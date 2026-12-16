@@ -5,6 +5,8 @@ use serde_json::{json, Value};
 
 pub const EXIT_FAILURE: i32 = 1;
 pub const EXIT_BAD_ARGS: i32 = 2;
+/// The change was saved to the config file but the resident process is not running to apply it.
+pub const EXIT_NOT_APPLIED: i32 = 3;
 pub const EXIT_AUTH: i32 = 4;
 
 #[derive(Debug)]
