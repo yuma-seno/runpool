@@ -1,0 +1,3569 @@
+diff --git a/Cargo.lock b/Cargo.lock
+index 48a1c0a..7293624 100644
+--- a/Cargo.lock
++++ b/Cargo.lock
+@@ -18,6 +18,15 @@ version = "0.1.10"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "366ffbaa4442f4684d91e2cd7c5ea7c4ed8add41959a31447066e279e432b618"
+ 
++[[package]]
++name = "accesskit"
++version = "0.25.2"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "4e883d1d28c5fd5568c79ed2d2bd48d9f2fd3945c8974ed0f53690ceddb051be"
++dependencies = [
++ "uuid",
++]
++
+ [[package]]
+ name = "adler2"
+ version = "2.0.1"
+@@ -148,6 +157,27 @@ version = "1.0.105"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "2cb931c189b85683d69a5cfad41d4d418671e1ac413dd209f3f2fc31e3cfd902"
+ 
++[[package]]
++name = "arboard"
++version = "3.7.0"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "aeb9553e62312c8756a5979254fc6d7da8bbeb5986a1e17037fab932f7037917"
++dependencies = [
++ "clipboard-win",
++ "image",
++ "log",
++ "objc2 0.6.5",
++ "objc2-app-kit 0.3.2",
++ "objc2-core-foundation",
++ "objc2-core-graphics",
++ "objc2-foundation 0.3.2",
++ "parking_lot",
++ "percent-encoding",
++ "windows-sys 0.61.2",
++ "wl-clipboard-rs",
++ "x11rb",
++]
++
+ [[package]]
+ name = "arc-swap"
+ version = "1.9.5"
+@@ -394,6 +424,21 @@ version = "0.23.1"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "ac07cdecf99051d9a5238b80f35af32cdeba5b336e55d957b318b50137e18da5"
+ 
++[[package]]
++name = "bit-set"
++version = "0.10.0"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "09ec2f926cc3060f09db9ebc5b52823d85268d24bb917e472c0c4bea35780a7d"
++dependencies = [
++ "bit-vec",
++]
++
++[[package]]
++name = "bit-vec"
++version = "0.9.1"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "b71798fca2c1fe1086445a7258a4bc81e6e49dcd24c8d0dd9a1e57395b603f51"
++
+ [[package]]
+ name = "bitflags"
+ version = "1.3.2"
+@@ -466,6 +511,20 @@ name = "bytemuck"
+ version = "1.25.2"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "95832e849adfb21180ccb6826a99da14e5d266ae5c2e668e1602cf234f153797"
++dependencies = [
++ "bytemuck_derive",
++]
++
++[[package]]
++name = "bytemuck_derive"
++version = "1.12.1"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "6a1f896587b6f2c069c73d2f0913e2d590c3990285cd2f0b6aa02b786b4c679c"
++dependencies = [
++ "proc-macro2",
++ "quote",
++ "syn 3.0.10",
++]
+ 
+ [[package]]
+ name = "byteorder"
+@@ -473,6 +532,12 @@ version = "1.5.1"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "34fb07aac3b9f547c7af8dc897dfe73c10847b6c71130c364bdd7891d979c816"
+ 
++[[package]]
++name = "byteorder-lite"
++version = "0.1.0"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "8f1fe948ff07f4bd06c30984e69f5b4899c516a3ef74f34df92a2df2ab535495"
++
+ [[package]]
+ name = "bytes"
+ version = "1.12.2"
+@@ -538,6 +603,15 @@ version = "0.2.2"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "f079e83a288787bcd14a6aea84cee5c87a67c5a3e660c30f557a3d24761b3527"
+ 
++[[package]]
++name = "cgl"
++version = "0.3.2"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "0ced0551234e87afee12411d535648dd89d2e7f34c78b753395567aff3d447ff"
++dependencies = [
++ "libc",
++]
++
+ [[package]]
+ name = "chacha20"
+ version = "0.10.2"
+@@ -599,6 +673,33 @@ version = "1.1.2"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "e0921b3876b3a1df8a1c9f912e7f94342458022c2e84288015893d83c4d62a79"
+ 
++[[package]]
++name = "clipboard-win"
++version = "5.5.0"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "9b76efc7832e7f5d7c01ab24ca5cd8041a47dd58e2f6054bfb53a815a2b4bf6f"
++dependencies = [
++ "error-code",
++]
++
++[[package]]
++name = "codespan-reporting"
++version = "0.13.1"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "af491d569909a7e4dee0ad7db7f5341fef5c614d5b8ec8cf765732aba3cff681"
++dependencies = [
++ "unicode-width",
++]
++
++[[package]]
++name = "color"
++version = "0.3.3"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "2ec7c5eb7a16992b1904d76c517d170ab353b0e0b3d5a0c81a8a0cd1037893cf"
++dependencies = [
++ "bytemuck",
++]
++
+ [[package]]
+ name = "colorchoice"
+ version = "1.0.6"
+@@ -715,6 +816,12 @@ version = "0.8.23"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "a31eee39dddec8330830986fcd7625edb5a24ec90ea038215273bbc3adb08ac6"
+ 
++[[package]]
++name = "crunchy"
++version = "0.2.4"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "460fbee9c2c2f33933d720630a6a0bac33ba7053db5344fac858d4b8952d77d5"
++
+ [[package]]
+ name = "crypto-common"
+ version = "0.1.7"
+@@ -829,6 +936,15 @@ dependencies = [
+  "libloading",
+ ]
+ 
++[[package]]
++name = "document-features"
++version = "0.2.12"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "d4b8a88685455ed29a21542a33abd9cb6510b6b129abadabdcef0f4c55bc8f61"
++dependencies = [
++ "litrs",
++]
++
+ [[package]]
+ name = "downcast-rs"
+ version = "1.2.1"
+@@ -841,6 +957,142 @@ version = "0.1.2"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "d8b14ccef22fc6f5a8f4d7d768562a182c04ce9a3b3157b91390b52ddfdf1a76"
+ 
++[[package]]
++name = "ecolor"
++version = "0.38.1"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "ad0cd7b06ea90f9f9dc0170e86e3965fbef8361954f934dd1eefb0d966e75da5"
++dependencies = [
++ "bytemuck",
++ "emath",
++]
++
++[[package]]
++name = "eframe"
++version = "0.38.1"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "a824764eaf4d7d9752c4642a54c105f0cbe35068823520b0120604b1b15f03fe"
++dependencies = [
++ "ahash",
++ "bytemuck",
++ "document-features",
++ "egui",
++ "egui-wgpu",
++ "egui-winit",
++ "egui_glow",
++ "glow",
++ "glutin",
++ "glutin-winit",
++ "image",
++ "js-sys",
++ "log",
++ "objc2 0.6.5",
++ "objc2-app-kit 0.3.2",
++ "objc2-foundation 0.3.2",
++ "parking_lot",
++ "percent-encoding",
++ "profiling",
++ "raw-window-handle",
++ "send_wrapper",
++ "static_assertions",
++ "wasm-bindgen",
++ "web-sys",
++ "web-time",
++ "windows-sys 0.61.2",
++ "winit",
++]
++
++[[package]]
++name = "egui"
++version = "0.38.1"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "45edb9465240e7d8b3837bacfeb690bce8bf9d8a63a02de7e6c1f8ae7285db26"
++dependencies = [
++ "accesskit",
++ "ahash",
++ "bitflags 2.13.2",
++ "emath",
++ "epaint",
++ "itertools",
++ "log",
++ "nohash-hasher",
++ "profiling",
++ "smallvec",
++ "unicode-segmentation",
++ "web-sys",
++]
++
++[[package]]
++name = "egui-wgpu"
++version = "0.38.1"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "e82e660b4546ed85f3130a3aed566861d59fa3b01ed2dc61c42b63224c64088e"
++dependencies = [
++ "ahash",
++ "bytemuck",
++ "document-features",
++ "egui",
++ "epaint",
++ "log",
++ "profiling",
++ "thiserror 2.0.21",
++ "type-map",
++ "web-time",
++ "wgpu",
++ "winit",
++]
++
++[[package]]
++name = "egui-winit"
++version = "0.38.1"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "a9521a24eb1fa605e4243e1275f9eaeb82759bef4b6ce9da0eecd371e5bd9390"
++dependencies = [
++ "arboard",
++ "block2 0.6.2",
++ "bytemuck",
++ "egui",
++ "log",
++ "objc2 0.6.5",
++ "objc2-app-kit 0.3.2",
++ "objc2-foundation 0.3.2",
++ "objc2-ui-kit 0.3.2",
++ "profiling",
++ "raw-window-handle",
++ "web-time",
++ "windows-sys 0.61.2",
++ "winit",
++]
++
++[[package]]
++name = "egui_glow"
++version = "0.38.1"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "2a0b25f3049f3c6a8dd5b5ed60276e3e8d2f0b36835bdecd5d68c1ed0fa245e7"
++dependencies = [
++ "bytemuck",
++ "egui",
++ "glow",
++ "log",
++ "profiling",
++ "winit",
++]
++
++[[package]]
++name = "either"
++version = "1.19.0"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "0e9c71c2167ca323c882b99918929403426e2373ea17242ff5653e0d5e1058be"
++
++[[package]]
++name = "emath"
++version = "0.38.1"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "81529a8267210f2d5956e1b248113915992b98046a2815a1e3e9989bf30e2c75"
++dependencies = [
++ "bytemuck",
++]
++
+ [[package]]
+ name = "endi"
+ version = "1.1.1"
+@@ -868,6 +1120,31 @@ dependencies = [
+  "syn 2.0.119",
+ ]
+ 
++[[package]]
++name = "epaint"
++version = "0.38.1"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "7e3c896059bf64a121101c8f6c2f45d067f95a8856e197f31a1b362c3e7380ba"
++dependencies = [
++ "ahash",
++ "bytemuck",
++ "ecolor",
++ "emath",
++ "font-types",
++ "harfrust",
++ "log",
++ "nohash-hasher",
++ "parking_lot",
++ "profiling",
++ "self_cell",
++ "skrifa",
++ "smallvec",
++ "unicode-general-category",
++ "unicode-properties",
++ "unicode-segmentation",
++ "vello_cpu",
++]
++
+ [[package]]
+ name = "equivalent"
+ version = "1.0.3"
+@@ -884,6 +1161,21 @@ dependencies = [
+  "windows-sys 0.61.2",
+ ]
+ 
++[[package]]
++name = "error-code"
++version = "3.4.0"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "0b5343afd4a8365a643ac588dab4cf234a190c7f6c88c9f6dd6ffe00837661b7"
++
++[[package]]
++name = "euclid"
++version = "0.22.14"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "f1a05365e3b1c6d1650318537c7460c6923f1abdd272ad6842baa2b509957a06"
++dependencies = [
++ "num-traits",
++]
++
+ [[package]]
+ name = "event-listener"
+ version = "5.4.2"
+@@ -910,6 +1202,12 @@ version = "2.5.0"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "da7c62ceae207dd37ea5b845da6a0696c799f85e97da1ab5b7910be3c1c80223"
+ 
++[[package]]
++name = "fax"
++version = "0.2.7"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "caf1079563223d5d59d83c85886a56e586cfd5c1a26292e971a0fa266531ac5a"
++
+ [[package]]
+ name = "fdeflate"
+ version = "0.3.7"
+@@ -919,12 +1217,35 @@ dependencies = [
+  "simd-adler32",
+ ]
+ 
++[[package]]
++name = "fearless_simd"
++version = "1.3.0"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "6a7107516a8be9a4ffe92495f3dbfe04348be0ad18f17c67a1d846511f99e599"
++
++[[package]]
++name = "fearless_simd_macros"
++version = "0.1.0"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "3e91d94c6885390b81782d7ee60fd6583b33907333a8b340de25ccf468353315"
++dependencies = [
++ "proc-macro2",
++ "quote",
++ "syn 3.0.10",
++]
++
+ [[package]]
+ name = "find-msvc-tools"
+ version = "0.1.18"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "4bdf85a5bc8b49a7a104626cda0d7687a65acf630529b5486b88f92a0d1160c1"
+ 
++[[package]]
++name = "fixedbitset"
++version = "0.5.9"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "5905ec755cc8386d7928353e4d356d2be3e89e81e5ca01fe630a1ca4d08dc175"
++
+ [[package]]
+ name = "flate2"
+ version = "1.1.11"
+@@ -936,6 +1257,27 @@ dependencies = [
+  "zlib-rs",
+ ]
+ 
++[[package]]
++name = "foldhash"
++version = "0.1.5"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "d9c4f5dac5e15c24eb999c26181a6ca40b39fe946cbe4c263c7209467bc83af2"
++
++[[package]]
++name = "foldhash"
++version = "0.2.0"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "77ce24cb58228fbb8aa041425bb1050850ac19177686ea6e0f41a70416f56fdb"
++
++[[package]]
++name = "font-types"
++version = "0.12.7"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "835ae9d781464a79026cde387f9cbc650c9a4909d7cf7e658b127e3c35d2f35d"
++dependencies = [
++ "bytemuck",
++]
++
+ [[package]]
+ name = "foreign-types"
+ version = "0.5.0"
+@@ -1102,11 +1444,162 @@ dependencies = [
+  "wasm-bindgen",
+ ]
+ 
++[[package]]
++name = "gl_generator"
++version = "0.14.0"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "1a95dfc23a2b4a9a2f5ab41d194f8bfda3cabec42af4e39f08c339eb2a0c124d"
++dependencies = [
++ "khronos_api",
++ "log",
++ "xml-rs",
++]
++
++[[package]]
++name = "glifo"
++version = "0.5.0"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "9ae2e3b09ea1cc45c994a405e4d4154901d4caa867d3e1be3a02be641f62fefa"
++dependencies = [
++ "bytemuck",
++ "foldhash 0.2.0",
++ "hashbrown 0.17.2",
++ "log",
++ "peniko",
++ "skrifa",
++ "smallvec",
++ "vello_common",
++]
++
++[[package]]
++name = "glow"
++version = "0.17.0"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "29038e1c483364cc6bb3cf78feee1816002e127c331a1eec55a4d202b9e1adb5"
++dependencies = [
++ "js-sys",
++ "slotmap",
++ "wasm-bindgen",
++ "web-sys",
++]
++
++[[package]]
++name = "glutin"
++version = "0.32.3"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "12124de845cacfebedff80e877bb37b5b75c34c5a4c89e47e1cdd67fb6041325"
++dependencies = [
++ "bitflags 2.13.2",
++ "cfg_aliases",
++ "cgl",
++ "dispatch2",
++ "glutin_egl_sys",
++ "glutin_glx_sys",
++ "glutin_wgl_sys",
++ "libloading",
++ "objc2 0.6.5",
++ "objc2-app-kit 0.3.2",
++ "objc2-core-foundation",
++ "objc2-foundation 0.3.2",
++ "once_cell",
++ "raw-window-handle",
++ "wayland-sys",
++ "windows-sys 0.52.0",
++ "x11-dl",
++]
++
++[[package]]
++name = "glutin-winit"
++version = "0.5.0"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "85edca7075f8fc728f28cb8fbb111a96c3b89e930574369e3e9c27eb75d3788f"
++dependencies = [
++ "cfg_aliases",
++ "glutin",
++ "raw-window-handle",
++ "winit",
++]
++
++[[package]]
++name = "glutin_egl_sys"
++version = "0.7.1"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "4c4680ba6195f424febdc3ba46e7a42a0e58743f2edb115297b86d7f8ecc02d2"
++dependencies = [
++ "gl_generator",
++ "windows-sys 0.52.0",
++]
++
++[[package]]
++name = "glutin_glx_sys"
++version = "0.6.1"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "8a7bb2938045a88b612499fbcba375a77198e01306f52272e692f8c1f3751185"
++dependencies = [
++ "gl_generator",
++ "x11-dl",
++]
++
++[[package]]
++name = "glutin_wgl_sys"
++version = "0.6.1"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "2c4ee00b289aba7a9e5306d57c2d05499b2e5dc427f84ac708bd2c090212cf3e"
++dependencies = [
++ "gl_generator",
++]
++
++[[package]]
++name = "guillotiere"
++version = "0.7.0"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "6b17e70c989c36bad147b27a58d148c0741c51448aa5653436547323e524d0ab"
++dependencies = [
++ "euclid",
++]
++
++[[package]]
++name = "half"
++version = "2.7.1"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "6ea2d84b969582b4b1864a92dc5d27cd2b77b622a8d79306834f1be5ba20d84b"
++dependencies = [
++ "cfg-if",
++ "crunchy",
++ "num-traits",
++ "zerocopy",
++]
++
++[[package]]
++name = "harfrust"
++version = "0.15.0"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "865dcc4105d51c323d8fedbb2d75b5e9c8ecddf5613f74c82f851d0afbc97114"
++dependencies = [
++ "bitflags 2.13.2",
++ "bytemuck",
++ "read-fonts",
++ "smallvec",
++ "yoke",
++]
++
++[[package]]
++name = "hashbrown"
++version = "0.15.5"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "9229cfe53dfd69f0609a49f65461bd93001ea1ef889cd5529dd176593f5338a1"
++dependencies = [
++ "foldhash 0.1.5",
++]
++
+ [[package]]
+ name = "hashbrown"
+ version = "0.17.2"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "735eaa21a6a5ffb2e84362faaeb90c05ba8e19797ca30428478cb6ea3a4921bc"
++dependencies = [
++ "foldhash 0.2.0",
++]
+ 
+ [[package]]
+ name = "heck"
+@@ -1354,6 +1847,20 @@ dependencies = [
+  "icu_properties",
+ ]
+ 
++[[package]]
++name = "image"
++version = "0.25.10"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "85ab80394333c02fe689eaf900ab500fbd0c2213da414687ebf995a65d5a6104"
++dependencies = [
++ "bytemuck",
++ "byteorder-lite",
++ "moxcms",
++ "num-traits",
++ "png",
++ "tiff",
++]
++
+ [[package]]
+ name = "indexmap"
+ version = "2.15.0"
+@@ -1361,7 +1868,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "79f7d9f3c5adb32b20c91a75e49ba642d67cf8a0c3df7432e685f2bfefa14b78"
+ dependencies = [
+  "equivalent",
+- "hashbrown",
++ "hashbrown 0.17.2",
+ ]
+ 
+ [[package]]
+@@ -1386,6 +1893,15 @@ version = "1.70.2"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "a6cb138bb79a146c1bd460005623e142ef0181e3d0219cb493e02f7d08a35695"
+ 
++[[package]]
++name = "itertools"
++version = "0.15.0"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "8b4baf93f58d4425749ca49a51c50ebab072c5df6994d08fed93541c331481dc"
++dependencies = [
++ "either",
++]
++
+ [[package]]
+ name = "itoa"
+ version = "1.0.19"
+@@ -1497,6 +2013,12 @@ dependencies = [
+  "zeroize",
+ ]
+ 
++[[package]]
++name = "khronos_api"
++version = "3.1.0"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "e2db585e1d738fc771bf08a151420d3ed193d9d895a36df7f6f8a9456b911ddc"
++
+ [[package]]
+ name = "ksni"
+ version = "0.3.9"
+@@ -1517,6 +2039,18 @@ dependencies = [
+  "zbus 5.19.0",
+ ]
+ 
++[[package]]
++name = "kurbo"
++version = "0.13.1"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "4b60dfc32f652b926df6192e55525b16d186c69d47876c3ead4da5cc9f8450e2"
++dependencies = [
++ "arrayvec",
++ "euclid",
++ "polycool",
++ "smallvec",
++]
++
+ [[package]]
+ name = "lazy_static"
+ version = "1.5.1"
+@@ -1548,6 +2082,12 @@ dependencies = [
+  "windows-link 0.2.1",
+ ]
+ 
++[[package]]
++name = "libm"
++version = "0.2.16"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "b6d2cec3eae94f9f509c767b45932f1ada8350c4bdb85af2fcab4a3c14807981"
++
+ [[package]]
+ name = "libredox"
+ version = "0.1.25"
+@@ -1560,6 +2100,12 @@ dependencies = [
+  "redox_syscall 0.9.5",
+ ]
+ 
++[[package]]
++name = "linebender_resource_handle"
++version = "0.1.1"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "d4a5ff6bcca6c4867b1c4fd4ef63e4db7436ef363e0ad7531d1558856bae64f4"
++
+ [[package]]
+ name = "linux-raw-sys"
+ version = "0.4.15"
+@@ -1578,6 +2124,21 @@ version = "0.8.3"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "47d9d19d1d6efa0109d2f65ff4c85cddd50bd572e5a00127ab10987290bcefae"
+ 
++[[package]]
++name = "litrs"
++version = "1.1.0"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "02b614978e47ce529faee66579f2b2fe19c94aa96d910a6a9a8043b2b02d8175"
++
++[[package]]
++name = "lock_api"
++version = "0.4.14"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "224399e74b87b5f3557511d98dff8b14089b3dadafcab6bb93eab67d3aace965"
++dependencies = [
++ "scopeguard",
++]
++
+ [[package]]
+ name = "log"
+ version = "0.4.35"
+@@ -1666,6 +2227,16 @@ dependencies = [
+  "windows-sys 0.61.2",
+ ]
+ 
++[[package]]
++name = "moxcms"
++version = "0.8.2"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "c43bc72de2af4ccf9054523f29f90a5d5358c7fa55b10cbed92de2208ba71191"
++dependencies = [
++ "num-traits",
++ "pxfm",
++]
++
+ [[package]]
+ name = "muda"
+ version = "0.22.2"
+@@ -1686,6 +2257,43 @@ dependencies = [
+  "windows-sys 0.61.2",
+ ]
+ 
++[[package]]
++name = "naga"
++version = "30.0.2"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "fd0dd362bf26c0ffdd143df6da66a25d287e196eff482f117771010b207ad163"
++dependencies = [
++ "arrayvec",
++ "bit-set",
++ "bitflags 2.13.2",
++ "cfg-if",
++ "cfg_aliases",
++ "codespan-reporting",
++ "half",
++ "hashbrown 0.17.2",
++ "indexmap",
++ "libm",
++ "log",
++ "naga-types",
++ "num-traits",
++ "once_cell",
++ "rustc-hash 1.1.0",
++ "thiserror 2.0.21",
++ "unicode-ident",
++]
++
++[[package]]
++name = "naga-types"
++version = "30.0.2"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "14474170feb673cfb18b3565111a9869797cc1d290fb9ec969c53f5e1e231c6d"
++dependencies = [
++ "hashbrown 0.17.2",
++ "indexmap",
++ "rustc-hash 1.1.0",
++ "thiserror 2.0.21",
++]
++
+ [[package]]
+ name = "ndk"
+ version = "0.9.0"
+@@ -1729,6 +2337,21 @@ dependencies = [
+  "memoffset",
+ ]
+ 
++[[package]]
++name = "nohash-hasher"
++version = "0.2.0"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "2bf50223579dc7cdcfb3bfcacf7069ff68243f8c363f62ffa99cf000a6b9c451"
++
++[[package]]
++name = "nom"
++version = "8.0.0"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "df9761775871bdef83bee530e60050f7e54b1105350d6884eb0fb4f46c2f9405"
++dependencies = [
++ "memchr",
++]
++
+ [[package]]
+ name = "nu-ansi-term"
+ version = "0.50.3"
+@@ -1808,6 +2431,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "071dfc062690e90b734c0b2273ce72ad0ffa95f0c74596bc250dcfd960262841"
+ dependencies = [
+  "autocfg",
++ "libm",
+ ]
+ 
+ [[package]]
+@@ -1880,8 +2504,10 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "d49e936b501e5c5bf01fda3a9452ff86dc3ea98ad5f283e1455153142d97518c"
+ dependencies = [
+  "bitflags 2.13.2",
++ "block2 0.6.2",
+  "objc2 0.6.5",
+  "objc2-core-foundation",
++ "objc2-core-graphics",
+  "objc2-foundation 0.3.2",
+ ]
+ 
+@@ -1939,7 +2565,10 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "e022c9d066895efa1345f8e33e584b9f958da2fd4cd116792e15e07e4720a807"
+ dependencies = [
+  "bitflags 2.13.2",
++ "dispatch2",
++ "objc2 0.6.5",
+  "objc2-core-foundation",
++ "objc2-io-surface",
+ ]
+ 
+ [[package]]
+@@ -1997,6 +2626,17 @@ dependencies = [
+  "objc2-core-foundation",
+ ]
+ 
++[[package]]
++name = "objc2-io-surface"
++version = "0.3.2"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "180788110936d59bab6bd83b6060ffdfffb3b922ba1396b312ae795e1de9d81d"
++dependencies = [
++ "bitflags 2.13.2",
++ "objc2 0.6.5",
++ "objc2-core-foundation",
++]
++
+ [[package]]
+ name = "objc2-link-presentation"
+ version = "0.2.2"
+@@ -2140,6 +2780,16 @@ dependencies = [
+  "pin-project-lite",
+ ]
+ 
++[[package]]
++name = "os_pipe"
++version = "1.2.4"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "54a351c59c9045dfd196da7bc84279dbe6d891c2fc0bb19b988de169dd60f1c9"
++dependencies = [
++ "libc",
++ "windows-sys 0.101.0",
++]
++
+ [[package]]
+ name = "owned_ttf_parser"
+ version = "0.25.3"
+@@ -2153,7 +2803,30 @@ dependencies = [
+ name = "parking"
+ version = "2.2.1"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "f38d5652c16fde515bb1ecef450ab0f6a219d619a7274976324d5e377f7dceba"
++checksum = "f38d5652c16fde515bb1ecef450ab0f6a219d619a7274976324d5e377f7dceba"
++
++[[package]]
++name = "parking_lot"
++version = "0.12.5"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "93857453250e3077bd71ff98b6a65ea6621a19bb0f559a85248955ac12c45a1a"
++dependencies = [
++ "lock_api",
++ "parking_lot_core",
++]
++
++[[package]]
++name = "parking_lot_core"
++version = "0.9.12"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "2621685985a2ebf1c516881c026032ac7deafcda1a2c9b7850dc81e3dfcb64c1"
++dependencies = [
++ "cfg-if",
++ "libc",
++ "redox_syscall 0.5.18",
++ "smallvec",
++ "windows-link 0.2.1",
++]
+ 
+ [[package]]
+ name = "pastey"
+@@ -2161,12 +2834,36 @@ version = "0.2.3"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "2ee67f1008b1ba2321834326597b8e186293b049a023cdef258527550b9935b4"
+ 
++[[package]]
++name = "peniko"
++version = "0.6.1"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "839c8299360d2e998bdb106dc0a6cd71dcc5f4df51df1b620361bf50e283cca6"
++dependencies = [
++ "bytemuck",
++ "color",
++ "kurbo",
++ "linebender_resource_handle",
++ "smallvec",
++]
++
+ [[package]]
+ name = "percent-encoding"
+ version = "2.3.2"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "9b4f627cb1b25917193a259e49bdad08f671f8d9708acfd5fe0a8c1455d87220"
+ 
++[[package]]
++name = "petgraph"
++version = "0.8.3"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "8701b58ea97060d5e5b155d383a69952a60943f0e6dfe30b04c287beb0b27455"
++dependencies = [
++ "fixedbitset",
++ "hashbrown 0.15.5",
++ "indexmap",
++]
++
+ [[package]]
+ name = "pin-project"
+ version = "1.2.0"
+@@ -2243,6 +2940,30 @@ dependencies = [
+  "windows-sys 0.101.0",
+ ]
+ 
++[[package]]
++name = "polycool"
++version = "0.4.0"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "50596ddc09eb5ad5f75cacd40209568e66df71baf86e1499a0e99c4cff12a5a6"
++dependencies = [
++ "arrayvec",
++]
++
++[[package]]
++name = "portable-atomic"
++version = "1.15.0"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "05c8b63e8d9609db387f0324918f81d68fe27748f084ef092fb35954d0539a85"
++
++[[package]]
++name = "portable-atomic-util"
++version = "0.2.8"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "10ab3eb7f3becc3a1cbc4f2c6f20267996cfc1a6467a873763411b136a122715"
++dependencies = [
++ "portable-atomic",
++]
++
+ [[package]]
+ name = "potential_utf"
+ version = "0.1.6"
+@@ -2279,6 +3000,24 @@ dependencies = [
+  "unicode-ident",
+ ]
+ 
++[[package]]
++name = "profiling"
++version = "1.0.18"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "3d595e54a326bc53c1c197b32d295e14b169e3cfeaa8dc82b529f947fba6bcf5"
++
++[[package]]
++name = "pxfm"
++version = "0.2.2"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "9d5207175643fe365c695fd1305b42d6092df342c55a9e9468fed7f65b6ad54f"
++
++[[package]]
++name = "quick-error"
++version = "2.0.1"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "a993555f31e5a609f617c12db6250dedcac1b0a85076912c436e6fc9b2c8e6a3"
++
+ [[package]]
+ name = "quick-xml"
+ version = "0.41.0"
+@@ -2299,7 +3038,7 @@ dependencies = [
+  "pin-project-lite",
+  "quinn-proto",
+  "quinn-udp",
+- "rustc-hash",
++ "rustc-hash 2.1.5",
+  "rustls",
+  "socket2",
+  "thiserror 2.0.21",
+@@ -2320,7 +3059,7 @@ dependencies = [
+  "rand 0.10.5",
+  "rand_pcg",
+  "ring",
+- "rustc-hash",
++ "rustc-hash 2.1.5",
+  "rustls",
+  "rustls-pki-types",
+  "slab",
+@@ -2421,6 +3160,20 @@ version = "0.6.2"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "20675572f6f24e9e76ef639bc5552774ed45f1c30e2951e1e99c59888861c539"
+ 
++[[package]]
++name = "read-fonts"
++version = "0.46.0"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "bdaa4fffe9ff3ca2c353fa9729792805b9b3e324695ff5a081f860612e81b330"
++dependencies = [
++ "bytemuck",
++ "foldhash 0.2.0",
++ "font-types",
++ "once_cell",
++ "smallvec",
++ "yoke",
++]
++
+ [[package]]
+ name = "redox_syscall"
+ version = "0.4.1"
+@@ -2430,6 +3183,15 @@ dependencies = [
+  "bitflags 1.3.2",
+ ]
+ 
++[[package]]
++name = "redox_syscall"
++version = "0.5.18"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "ed2bf2547551a7053d6fdfafda3f938979645c44812fbfcda098faae3f1a362d"
++dependencies = [
++ "bitflags 2.13.2",
++]
++
+ [[package]]
+ name = "redox_syscall"
+ version = "0.9.5"
+@@ -2467,6 +3229,12 @@ version = "0.8.12"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "d902046e6a28a1e4c3cab97258a0ce11e994903f01c2d97a9447a0b3df85f4f6"
+ 
++[[package]]
++name = "renderdoc-sys"
++version = "1.1.0"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "19b30a45b0cd0bcca8037f3d0dc3421eaf95327a17cad11964fb8179b4fc4832"
++
+ [[package]]
+ name = "reqwest"
+ version = "0.12.28"
+@@ -2527,6 +3295,7 @@ dependencies = [
+  "axum",
+  "clap",
+  "dirs",
++ "eframe",
+  "fs2",
+  "getrandom 0.2.17",
+  "keyring",
+@@ -2541,9 +3310,16 @@ dependencies = [
+  "tracing",
+  "tracing-subscriber",
+  "tray-icon",
++ "ureq",
+  "winit",
+ ]
+ 
++[[package]]
++name = "rustc-hash"
++version = "1.1.0"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "08d43f7aa6b08d49f382cde6a7982047c3426db949b1424bc4b7ec9ae12c6ce2"
++
+ [[package]]
+ name = "rustc-hash"
+ version = "2.1.5"
+@@ -2638,6 +3414,12 @@ version = "1.0.1"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "e1cf6437eb19a8f4a6cc0f7dca544973b0b78843adbfeb3683d1a94a0024a294"
+ 
++[[package]]
++name = "scopeguard"
++version = "1.2.0"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "94143f37725109f92c262ed2cf5e59bce7498c01bcc1502d7b9afe439a4e9f49"
++
+ [[package]]
+ name = "sctk-adwaita"
+ version = "0.10.1"
+@@ -2706,12 +3488,24 @@ dependencies = [
+  "libc",
+ ]
+ 
++[[package]]
++name = "self_cell"
++version = "1.3.0"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "2ab42ca02749e120097e328d91d415325bdf43b1c72c4c8badf37375fe40a813"
++
+ [[package]]
+ name = "semver"
+ version = "1.0.28"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "8a7852d02fc848982e0c167ef163aaff9cd91dc640ba85e263cb1ce46fae51cd"
+ 
++[[package]]
++name = "send_wrapper"
++version = "0.6.0"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "cd0b0ec5f1c1ca621c432a25813d8d60c88abe6d3e08a3eb9cf37d97a0fe3d73"
++
+ [[package]]
+ name = "serde"
+ version = "1.0.230"
+@@ -2866,12 +3660,34 @@ version = "0.1.5"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "e3a9fe34e3e7a50316060351f37187a3f546bce95496156754b601a5fa71b76e"
+ 
++[[package]]
++name = "skrifa"
++version = "0.49.0"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "a7459fb60888ad9a5f367dd293fa2fb9df142cb451aa6bfd6cd66a7d6a9b739d"
++dependencies = [
++ "bytemuck",
++ "once_cell",
++ "read-fonts",
++ "smallvec",
++ "yoke",
++]
++
+ [[package]]
+ name = "slab"
+ version = "0.4.12"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "0c790de23124f9ab44544d7ac05d60440adc586479ce501c1d6d7da3cd8c9cf5"
+ 
++[[package]]
++name = "slotmap"
++version = "1.1.1"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "bdd58c3c93c3d278ca835519292445cb4b0d4dc59ccfdf7ceadaab3f8aeb4038"
++dependencies = [
++ "version_check",
++]
++
+ [[package]]
+ name = "smallvec"
+ version = "1.16.6"
+@@ -3065,6 +3881,20 @@ dependencies = [
+  "cfg-if",
+ ]
+ 
++[[package]]
++name = "tiff"
++version = "0.11.3"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "b63feaf3343d35b6ca4d50483f94843803b0f51634937cc2ec519fc32232bc52"
++dependencies = [
++ "fax",
++ "flate2",
++ "half",
++ "quick-error",
++ "weezl",
++ "zune-jpeg",
++]
++
+ [[package]]
+ name = "tiny-skia"
+ version = "0.11.4"
+@@ -3364,6 +4194,17 @@ dependencies = [
+  "windows-sys 0.61.2",
+ ]
+ 
++[[package]]
++name = "tree_magic_mini"
++version = "3.2.2"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "b8765b90061cba6c22b5831f675da109ae5561588290f9fa2317adab2714d5a6"
++dependencies = [
++ "memchr",
++ "nom",
++ "petgraph",
++]
++
+ [[package]]
+ name = "try-lock"
+ version = "0.2.5"
+@@ -3376,6 +4217,15 @@ version = "0.25.1"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "d2df906b07856748fa3f6e0ad0cbaa047052d4a7dd609e231c4f72cee8c36f31"
+ 
++[[package]]
++name = "type-map"
++version = "0.5.1"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "cb30dbbd9036155e74adad6812e9898d03ec374946234fbcebd5dfc7b9187b90"
++dependencies = [
++ "rustc-hash 2.1.5",
++]
++
+ [[package]]
+ name = "typenum"
+ version = "1.20.1"
+@@ -3393,24 +4243,56 @@ dependencies = [
+  "windows-sys 0.61.2",
+ ]
+ 
++[[package]]
++name = "unicode-general-category"
++version = "1.1.0"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "0b993bddc193ae5bd0d623b49ec06ac3e9312875fdae725a975c51db1cc1677f"
++
+ [[package]]
+ name = "unicode-ident"
+ version = "1.0.27"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "a2c754d6c33795a1c324727428e5a7dedb5b06195f9890bdbcba760d3e246563"
+ 
++[[package]]
++name = "unicode-properties"
++version = "0.1.5"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "993ad287eb20e8ba755312801cfe1413e0f25d604075863acaddca10b04c1833"
++
+ [[package]]
+ name = "unicode-segmentation"
+ version = "1.14.0"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "8d309bcbf7a8c8c9b320728bfe9b8c49c0f177e26fd5bff47528db4cb7df8ddc"
+ 
++[[package]]
++name = "unicode-width"
++version = "0.2.3"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "ca718471876992059f251e33aafc334346ada08042b7661dd1fe313a9bced557"
++
+ [[package]]
+ name = "untrusted"
+ version = "0.9.0"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "8ecb6da28b8a351d773b68d5825ac39017e680750f980f3a1a85cd8dd28a47c1"
+ 
++[[package]]
++name = "ureq"
++version = "2.12.1"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "02d1a66277ed75f640d608235660df48c8e3c19f3b4edb6a263315626cc3c01d"
++dependencies = [
++ "base64 0.22.1",
++ "log",
++ "once_cell",
++ "serde",
++ "serde_json",
++ "url",
++]
++
+ [[package]]
+ name = "url"
+ version = "2.5.9"
+@@ -3461,6 +4343,36 @@ version = "0.1.1"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "ba73ea9cf16a25df0c8caa16c51acb937d5712a8429db78a3ee29d5dcacd3a65"
+ 
++[[package]]
++name = "vello_common"
++version = "0.4.0"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "6d9447018538224861c1bd825471dcc67ffa973c97de666bf6296b72dbb2f166"
++dependencies = [
++ "bytemuck",
++ "fearless_simd",
++ "fearless_simd_macros",
++ "guillotiere",
++ "log",
++ "peniko",
++ "smallvec",
++ "thiserror 2.0.21",
++]
++
++[[package]]
++name = "vello_cpu"
++version = "0.4.0"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "5d6b3db720c5d3aa8783cb1c042d8a77142df70bd0f742dc9005f6d6efe33ebf"
++dependencies = [
++ "bytemuck",
++ "fearless_simd",
++ "fearless_simd_macros",
++ "glifo",
++ "hashbrown 0.17.2",
++ "vello_common",
++]
++
+ [[package]]
+ name = "version_check"
+ version = "0.9.5"
+@@ -3675,6 +4587,131 @@ dependencies = [
+  "rustls-pki-types",
+ ]
+ 
++[[package]]
++name = "weezl"
++version = "0.1.12"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "a28ac98ddc8b9274cb41bb4d9d4d5c425b6020c50c46f25559911905610b4a88"
++
++[[package]]
++name = "wgpu"
++version = "30.0.2"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "146fc3d654250e6207921a66c87534c621bc886c70df83dcf466c1d66813810e"
++dependencies = [
++ "arrayvec",
++ "bitflags 2.13.2",
++ "bytemuck",
++ "cfg-if",
++ "cfg_aliases",
++ "document-features",
++ "hashbrown 0.17.2",
++ "js-sys",
++ "log",
++ "portable-atomic",
++ "profiling",
++ "raw-window-handle",
++ "smallvec",
++ "static_assertions",
++ "wasm-bindgen",
++ "wasm-bindgen-futures",
++ "web-sys",
++ "wgpu-core",
++ "wgpu-hal",
++ "wgpu-types",
++]
++
++[[package]]
++name = "wgpu-core"
++version = "30.0.2"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "ad661da2ee99f208c30090b585284b2ab5b8bf2358ddf2d2215592808ec62f1a"
++dependencies = [
++ "arrayvec",
++ "bit-set",
++ "bit-vec",
++ "bitflags 2.13.2",
++ "bytemuck",
++ "cfg_aliases",
++ "document-features",
++ "hashbrown 0.17.2",
++ "indexmap",
++ "log",
++ "naga",
++ "naga-types",
++ "once_cell",
++ "parking_lot",
++ "portable-atomic",
++ "profiling",
++ "raw-window-handle",
++ "rustc-hash 1.1.0",
++ "smallvec",
++ "thiserror 2.0.21",
++ "wgpu-core-deps-windows-linux-android",
++ "wgpu-hal",
++ "wgpu-naga-bridge",
++ "wgpu-types",
++]
++
++[[package]]
++name = "wgpu-core-deps-windows-linux-android"
++version = "30.0.2"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "1331b08fa2362c5d454eccc4448e6e4f01eccfea569a00e310adbfc4415f2bdc"
++dependencies = [
++ "wgpu-hal",
++]
++
++[[package]]
++name = "wgpu-hal"
++version = "30.0.2"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "a57452fe453658e141aafdb09de1028afa498805fab518238ddf372a518813ff"
++dependencies = [
++ "bitflags 2.13.2",
++ "cfg-if",
++ "cfg_aliases",
++ "hashbrown 0.17.2",
++ "libloading",
++ "log",
++ "naga",
++ "naga-types",
++ "portable-atomic",
++ "portable-atomic-util",
++ "raw-window-handle",
++ "renderdoc-sys",
++ "static_assertions",
++ "thiserror 2.0.21",
++ "wgpu-naga-bridge",
++ "wgpu-types",
++]
++
++[[package]]
++name = "wgpu-naga-bridge"
++version = "30.0.2"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "44a62ead68aad7cd40ac9e2cd2b8ec64f32dfbad2765f429b9fb74b8b735869f"
++dependencies = [
++ "naga",
++ "wgpu-types",
++]
++
++[[package]]
++name = "wgpu-types"
++version = "30.0.2"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "a9f6ee0bd50f5ab79fb8c25e3f33afb27126f034af4ba5909c7a0967058659e6"
++dependencies = [
++ "bitflags 2.13.2",
++ "bytemuck",
++ "js-sys",
++ "log",
++ "naga-types",
++ "raw-window-handle",
++ "static_assertions",
++ "web-sys",
++]
++
+ [[package]]
+ name = "winapi"
+ version = "0.3.9"
+@@ -4025,6 +5062,24 @@ dependencies = [
+  "memchr",
+ ]
+ 
++[[package]]
++name = "wl-clipboard-rs"
++version = "0.9.5"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "959c7ac3b8afde864f7a7448ac16f29b2b83350b7eccbf77fb781c3999aa6848"
++dependencies = [
++ "libc",
++ "log",
++ "os_pipe",
++ "rustix 1.1.6",
++ "thiserror 2.0.21",
++ "tree_magic_mini",
++ "wayland-backend",
++ "wayland-client",
++ "wayland-protocols",
++ "wayland-protocols-wlr",
++]
++
+ [[package]]
+ name = "writeable"
+ version = "0.6.4"
+@@ -4098,6 +5153,12 @@ version = "0.2.1"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "b9cc00251562a284751c9973bace760d86c0276c471b4be569fe6b068ee97a56"
+ 
++[[package]]
++name = "xml-rs"
++version = "0.8.29"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "e450f9b2ed1dff33c94c12589a87338689467b9c4f5d8a5710bd09a847d2c8a7"
++
+ [[package]]
+ name = "yoke"
+ version = "0.8.4"
+@@ -4360,6 +5421,21 @@ version = "1.0.23"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "29666d0abbfad1e3dc4dcf6144730dd3a3ab225bbbdac83319345b1b44ccfc1b"
+ 
++[[package]]
++name = "zune-core"
++version = "0.5.5"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "3514e5fd6f1c692bc739bae3db0800e91556c305919b06c4d757f69be1da4453"
++
++[[package]]
++name = "zune-jpeg"
++version = "0.5.17"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "6eb1cee40a2340f6da285a47e41ff72a40a3a62b23ded56a1612683014489165"
++dependencies = [
++ "zune-core",
++]
++
+ [[package]]
+ name = "zvariant"
+ version = "4.2.0"
+diff --git a/Cargo.toml b/Cargo.toml
+index cd82477..1724e81 100644
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -34,6 +34,10 @@ tokio-stream = { version = "0.1.19", features = ["sync"] }
+ tray-icon = { version = "0.28.0", default-features = false, features = ["ksni"], optional = true }
+ muda = { version = "0.22.2", default-features = false, optional = true }
+ winit = { version = "0.30.13", optional = true }
++# Settings window (`runpool __settings`): glow renderer, no bundled fonts (see src/gui/fonts).
++eframe = { version = "0.38.1", default-features = false, features = ["glow", "x11", "wayland"], optional = true }
++# Blocking client for the settings window; plain HTTP to 127.0.0.1, so no TLS.
++ureq = { version = "2", default-features = false, features = ["json"], optional = true }
+ 
+ [profile.release]
+ lto = true
+@@ -43,7 +47,7 @@ codegen-units = 1
+ [features]
+ # Tray icon in the resident process (src/gui/). Off by default: the default build and its
+ # dependency tree do not change.
+-gui = ["dep:tray-icon", "dep:muda", "dep:winit"]
++gui = ["dep:tray-icon", "dep:muda", "dep:winit", "dep:eframe", "dep:ureq"]
+ 
+ [dev-dependencies]
+ tempfile = "3.27.0"
+diff --git a/src/api.rs b/src/api.rs
+index 973d84d..4cc45ff 100644
+--- a/src/api.rs
++++ b/src/api.rs
+@@ -1,8 +1,9 @@
+ //! The localhost HTTP API (JSON). Every route requires the local key; responses never carry
+-//! tokens (nothing here has access to one).
++//! token values: the token route only writes, and status reports presence.
+ 
+ use crate::config::RepoConfig;
+ use crate::daemon::{Daemon, DaemonError, PoolFactory};
++use crate::token::{self, Ctx as TokenCtx};
+ use anyhow::{bail, Result};
+ use axum::body::Body;
+ use axum::extract::{Path, Query, Request, State};
+@@ -21,6 +22,7 @@ use tokio_stream::StreamExt;
+ struct Api<F: PoolFactory> {
+     daemon: Arc<Daemon<F>>,
+     key: String,
++    tokens: Arc<TokenCtx>,
+ }
+ 
+ type Shared<F> = State<Arc<Api<F>>>;
+@@ -33,15 +35,23 @@ pub async fn bind(addr: SocketAddr) -> Result<tokio::net::TcpListener> {
+     Ok(tokio::net::TcpListener::bind(addr).await?)
+ }
+ 
+-pub fn router<F: PoolFactory>(daemon: Arc<Daemon<F>>, key: String) -> Router {
+-    let api = Arc::new(Api { daemon, key });
++pub fn router<F: PoolFactory>(
++    daemon: Arc<Daemon<F>>,
++    key: String,
++    tokens: Arc<TokenCtx>,
++) -> Router {
++    let api = Arc::new(Api {
++        daemon,
++        key,
++        tokens,
++    });
+     Router::new()
+         .route("/v1/health", get(health::<F>))
+         .route("/v1/activate", post(activate::<F>))
+         .route("/v1/repos", get(list::<F>).post(add::<F>))
+         .route(
+             "/v1/repos/*id",
+-            get(show::<F>).put(update::<F>).delete(remove::<F>),
++            get(show::<F>).put(put_repo::<F>).delete(remove::<F>),
+         )
+         .route("/v1/enable", post(enable::<F>))
+         .route("/v1/disable", post(disable::<F>))
+@@ -129,8 +139,21 @@ async fn activate<F: PoolFactory>() -> Json<Value> {
+     Json(json!({"ok": true}))
+ }
+ 
+-async fn list<F: PoolFactory>(State(api): Shared<F>) -> Json<Value> {
+-    Json(json!({"repos": api.daemon.repos().await, "warnings": warnings()}))
++fn token_status<F: PoolFactory>(api: &Api<F>, id: &str) -> Result<Value, DaemonError> {
++    token::repo_token_status(&api.tokens, id).map_err(|e| DaemonError::Internal(e.to_string()))
++}
++
++async fn list<F: PoolFactory>(State(api): Shared<F>) -> Result<Json<Value>, DaemonError> {
++    let mut repos = Vec::new();
++    for r in api.daemon.repos().await {
++        let mut v = serde_json::to_value(&r).unwrap_or(Value::Null);
++        // Repos that were removed but are still draining have no configuration to hold a token.
++        if r.state != "draining" {
++            v["token"] = token_status(&api, &r.id)?;
++        }
++        repos.push(v);
++    }
++    Ok(Json(json!({"repos": repos, "warnings": warnings()})))
+ }
+ 
+ async fn show<F: PoolFactory>(
+@@ -138,8 +161,10 @@ async fn show<F: PoolFactory>(
+     Path(id): Path<String>,
+ ) -> Result<Json<Value>, DaemonError> {
+     let (status, config) = api.daemon.repo(&id).await?;
++    let mut repo = serde_json::to_value(&status).unwrap_or(Value::Null);
++    repo["token"] = token_status(&api, &id)?;
+     Ok(Json(
+-        json!({"repo": status, "config": config, "warnings": warnings()}),
++        json!({"repo": repo, "config": config, "warnings": warnings()}),
+     ))
+ }
+ 
+@@ -155,14 +180,48 @@ async fn add<F: PoolFactory>(
+     Ok(changed(api.daemon.add(repo).await?))
+ }
+ 
+-async fn update<F: PoolFactory>(
++/// `PUT /v1/repos/<id>` replaces the repo's configuration; `PUT /v1/repos/<id>/token` stores its
++/// token. The wildcard route cannot tell them apart, so a trailing `/token` counts only when the
++/// whole path is not itself a configured repo (a repo literally named `token`).
++async fn put_repo<F: PoolFactory>(
+     State(api): Shared<F>,
+     Path(id): Path<String>,
+-    Json(repo): Json<RepoConfig>,
++    Json(body): Json<Value>,
+ ) -> Result<Json<Value>, DaemonError> {
++    if let Some(repo) = id.strip_suffix("/token") {
++        if api.daemon.repo(&id).await.is_err() {
++            return set_token(&api, repo, body).await;
++        }
++    }
++    let repo: RepoConfig =
++        serde_json::from_value(body).map_err(|e| DaemonError::Invalid(e.to_string()))?;
+     Ok(changed(api.daemon.update(&id, repo).await?))
+ }
+ 
++#[derive(Deserialize)]
++struct TokenBody {
++    token: String,
++}
++
++/// Never echoes or logs the value; the error text comes from the store, which does not carry it.
++async fn set_token<F: PoolFactory>(
++    api: &Api<F>,
++    repo: &str,
++    body: Value,
++) -> Result<Json<Value>, DaemonError> {
++    api.daemon.repo(repo).await?;
++    let TokenBody { token } = serde_json::from_value(body)
++        .map_err(|_| DaemonError::Invalid("expected {\"token\": \"<value>\"}".into()))?;
++    let changed = token::set_repo_token(&api.tokens, repo, &token).map_err(|e| match e.code {
++        "bad_args" => DaemonError::Invalid(e.to_string()),
++        _ => DaemonError::Internal(e.to_string()),
++    })?;
++    tracing::info!(repo, changed, "token stored");
++    Ok(Json(
++        json!({"id": repo, "changed": changed, "token": token_status(api, repo)?}),
++    ))
++}
++
+ async fn remove<F: PoolFactory>(
+     State(api): Shared<F>,
+     Path(id): Path<String>,
+@@ -248,6 +307,7 @@ async fn logs<F: PoolFactory>(State(api): Shared<F>, Query(q): Query<LogQuery>)
+ #[cfg(test)]
+ mod tests {
+     use super::*;
++    use crate::auth::testing::MemoryStore;
+     use crate::config::Config;
+     use crate::daemon::testing::FakeFactory;
+     use crate::daemon_client::{ClientError, DaemonClient};
+@@ -276,7 +336,12 @@ mod tests {
+         daemon.start_enabled().await;
+         let listener = bind("127.0.0.1:0".parse().unwrap()).await.unwrap();
+         let port = listener.local_addr().unwrap().port();
+-        let app = router(daemon.clone(), KEY.into());
++        let tokens = Arc::new(TokenCtx {
++            store: Box::new(MemoryStore::default()),
++            dir: dir.clone(),
++            env_token: None,
++        });
++        let app = router(daemon.clone(), KEY.into(), tokens);
+         tokio::spawn(async move { axum::serve(listener, app).await });
+         Fixture {
+             fake,
+@@ -557,4 +622,78 @@ mod tests {
+             .await
+             .expect("force requested");
+     }
++
++    const SECRET: &str = "ghp_SECRETVALUE123";
++
++    async fn put_token(f: &Fixture, path: &str, key: &str, body: &str) -> (u16, String) {
++        let raw = format!(
++            "PUT /v1/repos/{path} HTTP/1.1\r\nHost: x\r\nAuthorization: Bearer {key}\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}",
++            body.len()
++        );
++        raw_http(f.port, &raw).await
++    }
++
++    /// Async on purpose: the tests run on a single-threaded runtime, so a blocking socket read
++    /// would stop the server task that has to answer it. The timeout turns any stall into a failure.
++    async fn raw_http(port: u16, req: &str) -> (u16, String) {
++        use tokio::io::{AsyncReadExt, AsyncWriteExt};
++        let mut s = tokio::net::TcpStream::connect(("127.0.0.1", port))
++            .await
++            .unwrap();
++        s.write_all(req.as_bytes()).await.unwrap();
++        let mut out = String::new();
++        tokio::time::timeout(Duration::from_secs(10), s.read_to_string(&mut out))
++            .await
++            .expect("response timed out")
++            .unwrap();
++        let status = out.split_whitespace().nth(1).unwrap().parse().unwrap();
++        (status, out)
++    }
++
++    #[tokio::test]
++    async fn token_status_goes_from_missing_to_stored_and_never_shows_the_value() {
++        let f = fixture("api-token").await;
++        let v = f.client.get("/v1/repos/a/b").await.unwrap();
++        assert_eq!(v["repo"]["token"]["status"], "missing");
++        assert!(v["repo"]["token"]["last_check"].is_null());
++        assert_eq!(v["repo"]["slots"].as_array().unwrap().len(), 2);
++        let l = f.client.get("/v1/repos").await.unwrap();
++        assert_eq!(l["repos"][0]["token"]["status"], "missing");
++
++        let body = format!("{{\"token\":\"{SECRET}\"}}");
++        let (code, resp) = put_token(&f, "a/b/token", KEY, &body).await;
++        assert_eq!(code, 200, "{resp}");
++        assert!(resp.contains("\"stored\""), "{resp}");
++
++        let v = f.client.get("/v1/repos/a/b").await.unwrap();
++        assert_eq!(v["repo"]["token"]["status"], "stored");
++        let l = f.client.get("/v1/repos").await.unwrap();
++        assert_eq!(l["repos"][0]["token"]["status"], "stored");
++        for text in [
++            resp,
++            v.to_string(),
++            l.to_string(),
++            f.client.get("/v1/health").await.unwrap().to_string(),
++            f.client.get("/v1/logs").await.unwrap().to_string(),
++            f.daemon.logs.tail(1000).join("\n"),
++        ] {
++            assert!(!text.contains(SECRET), "token leaked: {text}");
++        }
++    }
++
++    #[tokio::test]
++    async fn token_route_needs_the_key_a_known_repo_and_a_token() {
++        let f = fixture("api-token-errors").await;
++        let body = format!("{{\"token\":\"{SECRET}\"}}");
++        assert_eq!(put_token(&f, "a/b/token", "wrong", &body).await.0, 401);
++        assert_eq!(put_token(&f, "no/such/token", KEY, &body).await.0, 404);
++        assert_eq!(
++            put_token(&f, "a/b/token", KEY, "{\"token\":\"  \"}")
++                .await
++                .0,
++            422
++        );
++        let v = f.client.get("/v1/repos/a/b").await.unwrap();
++        assert_eq!(v["repo"]["token"]["status"], "missing");
++    }
+ }
+diff --git a/src/gui/client.rs b/src/gui/client.rs
+new file mode 100644
+index 0000000..c648ea0
+--- /dev/null
++++ b/src/gui/client.rs
+@@ -0,0 +1,173 @@
++//! Blocking [`ApiClient`] for the settings window. It runs on the worker thread, never on the
++//! UI thread. The endpoint and the key are read from the runtime files (the same ones the CLI
++//! client uses) on every call, so a resident process that was restarted is found again; the
++//! config file is never read.
++
++use crate::gui_model::{ApiClient, Method, Request, NOT_RUNNING};
++use crate::runtime::RuntimeFiles;
++use serde_json::Value;
++use std::time::Duration;
++
++pub struct UreqClient {
++    files: RuntimeFiles,
++    agent: ureq::Agent,
++}
++
++impl UreqClient {
++    pub fn new(files: RuntimeFiles) -> Self {
++        let agent = ureq::AgentBuilder::new()
++            .timeout(Duration::from_secs(10))
++            .build();
++        Self { files, agent }
++    }
++}
++
++impl ApiClient for UreqClient {
++    fn send(&self, req: &Request) -> Result<Value, String> {
++        // A missing file means no resident process, whatever the reason it is missing.
++        let port = self
++            .files
++            .read_endpoint()
++            .map_err(|_| NOT_RUNNING.to_string())?
++            .port;
++        let key = self.files.read_key().map_err(|_| NOT_RUNNING.to_string())?;
++        let method = match req.method {
++            Method::Get => "GET",
++            Method::Post => "POST",
++            Method::Put => "PUT",
++            Method::Delete => "DELETE",
++        };
++        let call = self
++            .agent
++            .request(method, &format!("http://127.0.0.1:{port}{}", req.path))
++            .set("Authorization", &format!("Bearer {key}"));
++        let result = match &req.body {
++            Some(b) => call.send_json(b),
++            None => call.call(),
++        };
++        match result {
++            // An empty body (e.g. 204) is a success with nothing to parse.
++            Ok(resp) => Ok(resp.into_json().unwrap_or(Value::Null)),
++            Err(ureq::Error::Status(401, _)) => {
++                Err("the runpool resident process rejected the API key".into())
++            }
++            Err(ureq::Error::Status(code, resp)) => {
++                let v: Value = resp.into_json().unwrap_or(Value::Null);
++                let msg = v["error"]["message"].as_str().unwrap_or("request failed");
++                Err(format!("{msg} (HTTP {code})"))
++            }
++            // The files outlived a crashed process.
++            Err(ureq::Error::Transport(t)) if t.kind() == ureq::ErrorKind::ConnectionFailed => {
++                Err(NOT_RUNNING.into())
++            }
++            Err(ureq::Error::Transport(t)) => Err(t.to_string()),
++        }
++    }
++}
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++    use crate::runtime::Endpoint;
++    use serde_json::json;
++    use std::io::{Read, Write};
++    use std::net::TcpListener;
++
++    fn files_for(port: u16) -> (tempfile::TempDir, RuntimeFiles) {
++        let dir = tempfile::tempdir().unwrap();
++        let files = RuntimeFiles::new(dir.path().to_path_buf());
++        files.write_key().unwrap();
++        files.write_endpoint(&Endpoint { port, pid: 1 }).unwrap();
++        (dir, files)
++    }
++
++    fn request_complete(raw: &[u8]) -> bool {
++        let text = String::from_utf8_lossy(raw);
++        let Some((head, body)) = text.split_once("\r\n\r\n") else {
++            return false;
++        };
++        let len = head
++            .lines()
++            .find_map(|l| {
++                l.to_ascii_lowercase()
++                    .strip_prefix("content-length:")
++                    .map(|v| v.trim().parse::<usize>().unwrap())
++            })
++            .unwrap_or(0);
++        body.len() >= len
++    }
++
++    /// Serve one canned response and return the raw request that came in.
++    fn serve_once(reply: &'static str) -> (u16, std::thread::JoinHandle<String>) {
++        let l = TcpListener::bind("127.0.0.1:0").unwrap();
++        let port = l.local_addr().unwrap().port();
++        let h = std::thread::spawn(move || {
++            let (mut s, _) = l.accept().unwrap();
++            // Headers and body may arrive in separate segments: read until the body is whole.
++            let mut raw = Vec::new();
++            let mut buf = [0u8; 4096];
++            while !request_complete(&raw) {
++                let n = s.read(&mut buf).unwrap();
++                assert!(n > 0, "connection closed before the request was complete");
++                raw.extend_from_slice(&buf[..n]);
++            }
++            s.write_all(reply.as_bytes()).unwrap();
++            String::from_utf8_lossy(&raw).into_owned()
++        });
++        (port, h)
++    }
++
++    fn put(path: &str) -> Request {
++        Request {
++            method: Method::Put,
++            path: path.into(),
++            body: Some(json!({"token": "t"})),
++            secret: true,
++        }
++    }
++
++    #[test]
++    fn sends_the_key_and_body_and_parses_the_reply() {
++        let (port, server) = serve_once(
++            "HTTP/1.1 200 OK\r\ncontent-type: application/json\r\ncontent-length: 11\r\nconnection: close\r\n\r\n{\"ok\":true}\n",
++        );
++        let (dir, files) = files_for(port);
++        let key = files.read_key().unwrap();
++        let v = UreqClient::new(files).send(&put("/v1/repos/o/a/token"));
++        assert_eq!(v, Ok(json!({"ok": true})));
++        let raw = server.join().unwrap();
++        assert!(raw.starts_with("PUT /v1/repos/o/a/token HTTP/1.1"), "{raw}");
++        assert!(raw.contains(&format!("Bearer {key}")), "{raw}");
++        assert!(raw.contains("{\"token\":\"t\"}"), "{raw}");
++        drop(dir);
++    }
++
++    #[test]
++    fn api_errors_carry_the_daemon_message() {
++        let (port, server) = serve_once(
++            "HTTP/1.1 409 Conflict\r\ncontent-type: application/json\r\ncontent-length: 41\r\nconnection: close\r\n\r\n{\"error\":{\"code\":\"x\",\"message\":\"exists\"}}",
++        );
++        let (_dir, files) = files_for(port);
++        let e = UreqClient::new(files).send(&put("/v1/repos")).unwrap_err();
++        server.join().unwrap();
++        assert_eq!(e, "exists (HTTP 409)");
++    }
++
++    #[test]
++    fn no_files_or_no_listener_means_not_running() {
++        let dir = tempfile::tempdir().unwrap();
++        let c = UreqClient::new(RuntimeFiles::new(dir.path().to_path_buf()));
++        assert_eq!(c.send(&put("/v1/repos")), Err(NOT_RUNNING.into()));
++        // Stale files: a port nothing listens on.
++        let port = TcpListener::bind("127.0.0.1:0")
++            .unwrap()
++            .local_addr()
++            .unwrap()
++            .port();
++        let (_d, files) = files_for(port);
++        assert_eq!(
++            UreqClient::new(files).send(&put("/v1/repos")),
++            Err(NOT_RUNNING.into())
++        );
++    }
++}
+diff --git a/src/gui/fonts/NotoSans-LICENSE.txt b/src/gui/fonts/NotoSans-LICENSE.txt
+new file mode 100644
+index 0000000..d645695
+--- /dev/null
++++ b/src/gui/fonts/NotoSans-LICENSE.txt
+@@ -0,0 +1,202 @@
++
++                                 Apache License
++                           Version 2.0, January 2004
++                        http://www.apache.org/licenses/
++
++   TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION
++
++   1. Definitions.
++
++      "License" shall mean the terms and conditions for use, reproduction,
++      and distribution as defined by Sections 1 through 9 of this document.
++
++      "Licensor" shall mean the copyright owner or entity authorized by
++      the copyright owner that is granting the License.
++
++      "Legal Entity" shall mean the union of the acting entity and all
++      other entities that control, are controlled by, or are under common
++      control with that entity. For the purposes of this definition,
++      "control" means (i) the power, direct or indirect, to cause the
++      direction or management of such entity, whether by contract or
++      otherwise, or (ii) ownership of fifty percent (50%) or more of the
++      outstanding shares, or (iii) beneficial ownership of such entity.
++
++      "You" (or "Your") shall mean an individual or Legal Entity
++      exercising permissions granted by this License.
++
++      "Source" form shall mean the preferred form for making modifications,
++      including but not limited to software source code, documentation
++      source, and configuration files.
++
++      "Object" form shall mean any form resulting from mechanical
++      transformation or translation of a Source form, including but
++      not limited to compiled object code, generated documentation,
++      and conversions to other media types.
++
++      "Work" shall mean the work of authorship, whether in Source or
++      Object form, made available under the License, as indicated by a
++      copyright notice that is included in or attached to the work
++      (an example is provided in the Appendix below).
++
++      "Derivative Works" shall mean any work, whether in Source or Object
++      form, that is based on (or derived from) the Work and for which the
++      editorial revisions, annotations, elaborations, or other modifications
++      represent, as a whole, an original work of authorship. For the purposes
++      of this License, Derivative Works shall not include works that remain
++      separable from, or merely link (or bind by name) to the interfaces of,
++      the Work and Derivative Works thereof.
++
++      "Contribution" shall mean any work of authorship, including
++      the original version of the Work and any modifications or additions
++      to that Work or Derivative Works thereof, that is intentionally
++      submitted to Licensor for inclusion in the Work by the copyright owner
++      or by an individual or Legal Entity authorized to submit on behalf of
++      the copyright owner. For the purposes of this definition, "submitted"
++      means any form of electronic, verbal, or written communication sent
++      to the Licensor or its representatives, including but not limited to
++      communication on electronic mailing lists, source code control systems,
++      and issue tracking systems that are managed by, or on behalf of, the
++      Licensor for the purpose of discussing and improving the Work, but
++      excluding communication that is conspicuously marked or otherwise
++      designated in writing by the copyright owner as "Not a Contribution."
++
++      "Contributor" shall mean Licensor and any individual or Legal Entity
++      on behalf of whom a Contribution has been received by Licensor and
++      subsequently incorporated within the Work.
++
++   2. Grant of Copyright License. Subject to the terms and conditions of
++      this License, each Contributor hereby grants to You a perpetual,
++      worldwide, non-exclusive, no-charge, royalty-free, irrevocable
++      copyright license to reproduce, prepare Derivative Works of,
++      publicly display, publicly perform, sublicense, and distribute the
++      Work and such Derivative Works in Source or Object form.
++
++   3. Grant of Patent License. Subject to the terms and conditions of
++      this License, each Contributor hereby grants to You a perpetual,
++      worldwide, non-exclusive, no-charge, royalty-free, irrevocable
++      (except as stated in this section) patent license to make, have made,
++      use, offer to sell, sell, import, and otherwise transfer the Work,
++      where such license applies only to those patent claims licensable
++      by such Contributor that are necessarily infringed by their
++      Contribution(s) alone or by combination of their Contribution(s)
++      with the Work to which such Contribution(s) was submitted. If You
++      institute patent litigation against any entity (including a
++      cross-claim or counterclaim in a lawsuit) alleging that the Work
++      or a Contribution incorporated within the Work constitutes direct
++      or contributory patent infringement, then any patent licenses
++      granted to You under this License for that Work shall terminate
++      as of the date such litigation is filed.
++
++   4. Redistribution. You may reproduce and distribute copies of the
++      Work or Derivative Works thereof in any medium, with or without
++      modifications, and in Source or Object form, provided that You
++      meet the following conditions:
++
++      (a) You must give any other recipients of the Work or
++          Derivative Works a copy of this License; and
++
++      (b) You must cause any modified files to carry prominent notices
++          stating that You changed the files; and
++
++      (c) You must retain, in the Source form of any Derivative Works
++          that You distribute, all copyright, patent, trademark, and
++          attribution notices from the Source form of the Work,
++          excluding those notices that do not pertain to any part of
++          the Derivative Works; and
++
++      (d) If the Work includes a "NOTICE" text file as part of its
++          distribution, then any Derivative Works that You distribute must
++          include a readable copy of the attribution notices contained
++          within such NOTICE file, excluding those notices that do not
++          pertain to any part of the Derivative Works, in at least one
++          of the following places: within a NOTICE text file distributed
++          as part of the Derivative Works; within the Source form or
++          documentation, if provided along with the Derivative Works; or,
++          within a display generated by the Derivative Works, if and
++          wherever such third-party notices normally appear. The contents
++          of the NOTICE file are for informational purposes only and
++          do not modify the License. You may add Your own attribution
++          notices within Derivative Works that You distribute, alongside
++          or as an addendum to the NOTICE text from the Work, provided
++          that such additional attribution notices cannot be construed
++          as modifying the License.
++
++      You may add Your own copyright statement to Your modifications and
++      may provide additional or different license terms and conditions
++      for use, reproduction, or distribution of Your modifications, or
++      for any such Derivative Works as a whole, provided Your use,
++      reproduction, and distribution of the Work otherwise complies with
++      the conditions stated in this License.
++
++   5. Submission of Contributions. Unless You explicitly state otherwise,
++      any Contribution intentionally submitted for inclusion in the Work
++      by You to the Licensor shall be under the terms and conditions of
++      this License, without any additional terms or conditions.
++      Notwithstanding the above, nothing herein shall supersede or modify
++      the terms of any separate license agreement you may have executed
++      with Licensor regarding such Contributions.
++
++   6. Trademarks. This License does not grant permission to use the trade
++      names, trademarks, service marks, or product names of the Licensor,
++      except as required for reasonable and customary use in describing the
++      origin of the Work and reproducing the content of the NOTICE file.
++
++   7. Disclaimer of Warranty. Unless required by applicable law or
++      agreed to in writing, Licensor provides the Work (and each
++      Contributor provides its Contributions) on an "AS IS" BASIS,
++      WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or
++      implied, including, without limitation, any warranties or conditions
++      of TITLE, NON-INFRINGEMENT, MERCHANTABILITY, or FITNESS FOR A
++      PARTICULAR PURPOSE. You are solely responsible for determining the
++      appropriateness of using or redistributing the Work and assume any
++      risks associated with Your exercise of permissions under this License.
++
++   8. Limitation of Liability. In no event and under no legal theory,
++      whether in tort (including negligence), contract, or otherwise,
++      unless required by applicable law (such as deliberate and grossly
++      negligent acts) or agreed to in writing, shall any Contributor be
++      liable to You for damages, including any direct, indirect, special,
++      incidental, or consequential damages of any character arising as a
++      result of this License or out of the use or inability to use the
++      Work (including but not limited to damages for loss of goodwill,
++      work stoppage, computer failure or malfunction, or any and all
++      other commercial damages or losses), even if such Contributor
++      has been advised of the possibility of such damages.
++
++   9. Accepting Warranty or Additional Liability. While redistributing
++      the Work or Derivative Works thereof, You may choose to offer,
++      and charge a fee for, acceptance of support, warranty, indemnity,
++      or other liability obligations and/or rights consistent with this
++      License. However, in accepting such obligations, You may act only
++      on Your own behalf and on Your sole responsibility, not on behalf
++      of any other Contributor, and only if You agree to indemnify,
++      defend, and hold each Contributor harmless for any liability
++      incurred by, or claims asserted against, such Contributor by reason
++      of your accepting any such warranty or additional liability.
++
++   END OF TERMS AND CONDITIONS
++
++   APPENDIX: How to apply the Apache License to your work.
++
++      To apply the Apache License to your work, attach the following
++      boilerplate notice, with the fields enclosed by brackets "[]"
++      replaced with your own identifying information. (Don't include
++      the brackets!)  The text should be enclosed in the appropriate
++      comment syntax for the file format. We also recommend that a
++      file or class name and description of purpose be included on the
++      same "printed page" as the copyright notice for easier
++      identification within third-party archives.
++
++   Copyright [yyyy] [name of copyright owner]
++
++   Licensed under the Apache License, Version 2.0 (the "License");
++   you may not use this file except in compliance with the License.
++   You may obtain a copy of the License at
++
++       http://www.apache.org/licenses/LICENSE-2.0
++
++   Unless required by applicable law or agreed to in writing, software
++   distributed under the License is distributed on an "AS IS" BASIS,
++   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++   See the License for the specific language governing permissions and
++   limitations under the License.
+diff --git a/src/gui/fonts/NotoSans-Regular.ttf b/src/gui/fonts/NotoSans-Regular.ttf
+new file mode 100644
+index 0000000..b5377ab
+Binary files /dev/null and b/src/gui/fonts/NotoSans-Regular.ttf differ
+diff --git a/src/gui/mod.rs b/src/gui/mod.rs
+index 6a83a33..8fd9d03 100644
+--- a/src/gui/mod.rs
++++ b/src/gui/mod.rs
+@@ -6,10 +6,14 @@
+ //! sends back [`Action`]s from the menu. Nothing goes through HTTP.
+ 
+ mod app;
++mod client;
+ mod console;
+ mod host;
+ mod icon;
+ pub mod model;
++mod settings;
++
++pub use settings::run as run_settings;
+ 
+ use crate::daemon::{Daemon, PoolFactory};
+ use crate::logbuf::LogBuffer;
+diff --git a/src/gui/model.rs b/src/gui/model.rs
+index a51a8a3..34341d8 100644
+--- a/src/gui/model.rs
++++ b/src/gui/model.rs
+@@ -140,9 +140,8 @@ const SETTINGS: &str = "settings";
+ const LOG: &str = "log";
+ const SETTINGS_FAILED: &str = "settings-failed";
+ 
+-/// Flip to `true` when the `__settings` window exists (#33); until then the menu item is
+-/// disabled and says so.
+-const SETTINGS_IMPLEMENTED: bool = false;
++/// The `__settings` window exists; `false` would show the menu item disabled and say so.
++const SETTINGS_IMPLEMENTED: bool = true;
+ const QUIT: &str = "quit";
+ const REPO_ON: &str = "repo-on:";
+ const REPO_OFF: &str = "repo-off:";
+@@ -473,9 +472,11 @@ mod tests {
+     }
+ 
+     #[test]
+-    fn settings_is_disabled_and_marked_while_not_implemented() {
++    fn settings_is_offered_in_the_menu() {
+         let shown = settings_button(menu(&state(vec![]), false, false));
+-        assert_eq!(shown, ("Open settings (not implemented yet)".into(), false));
++        assert_eq!(shown, ("Open settings".into(), true));
++        let shown = settings_button(menu(&state(vec![]), true, false));
++        assert_eq!(shown, ("Settings are open".into(), false));
+     }
+ 
+     #[test]
+diff --git a/src/gui/settings.rs b/src/gui/settings.rs
+new file mode 100644
+index 0000000..5dbe7ac
+--- /dev/null
++++ b/src/gui/settings.rs
+@@ -0,0 +1,295 @@
++//! The settings window (`runpool __settings`). Thin on purpose: it renders
++//! [`SettingsModel`] and forwards input as [`Command`]s to a worker thread that talks to the
++//! resident process, so the UI thread never waits on the network. The process ends when the
++//! window closes.
++
++use super::client::UreqClient;
++use crate::gui_model::{refresh_due, Command, SettingsModel, Snapshot, Source, REFRESH_MIN};
++use crate::gui_model::{Backend, MaskedBuffer};
++use crate::runtime::RuntimeFiles;
++use anyhow::{anyhow, Result};
++use eframe::egui;
++use std::sync::mpsc::{channel, Receiver, Sender};
++use std::time::{Duration, Instant};
++
++const FONT: &[u8] = include_bytes!("fonts/NotoSans-Regular.ttf");
++const REFRESH_EVERY: Duration = Duration::from_millis(1500);
++
++pub fn run() -> Result<()> {
++    let files = RuntimeFiles::new(RuntimeFiles::default_dir()?);
++    let options = eframe::NativeOptions {
++        viewport: egui::ViewportBuilder::default()
++            .with_title("runpool settings")
++            .with_inner_size([680.0, 560.0])
++            .with_min_inner_size([420.0, 320.0]),
++        ..Default::default()
++    };
++    eframe::run_native(
++        "runpool settings",
++        options,
++        Box::new(move |cc| {
++            install_font(&cc.egui_ctx);
++            Ok(Box::new(App::new(&cc.egui_ctx, files)))
++        }),
++    )
++    .map_err(|e| anyhow!("the settings window failed: {e}"))
++}
++
++/// eframe is built without its default fonts, so without this nothing could be drawn.
++fn install_font(ctx: &egui::Context) {
++    let mut fonts = egui::FontDefinitions::empty();
++    fonts
++        .font_data
++        .insert("noto-sans".into(), egui::FontData::from_static(FONT).into());
++    for family in [egui::FontFamily::Proportional, egui::FontFamily::Monospace] {
++        fonts
++            .families
++            .entry(family)
++            .or_default()
++            .push("noto-sans".into());
++    }
++    ctx.set_fonts(fonts);
++}
++
++/// Runs commands one after the other and repaints the window after each reply.
++fn spawn_worker(ctx: egui::Context, files: RuntimeFiles) -> (Sender<Command>, Receiver<Snapshot>) {
++    let (cmd_tx, cmd_rx) = channel::<Command>();
++    let (snap_tx, snap_rx) = channel();
++    std::thread::spawn(move || {
++        let client = UreqClient::new(files);
++        let mut backend = Backend::default();
++        for cmd in cmd_rx {
++            if snap_tx.send(backend.run(&client, cmd)).is_err() {
++                break;
++            }
++            ctx.request_repaint();
++        }
++    });
++    (cmd_tx, snap_rx)
++}
++
++/// Overwrite before dropping so the typed token does not linger in the allocation.
++fn wipe(s: &mut String) {
++    let n = s.len();
++    s.clear();
++    s.extend(std::iter::repeat_n('\0', n));
++    s.clear();
++}
++
++struct App {
++    model: SettingsModel,
++    tx: Sender<Command>,
++    rx: Receiver<Snapshot>,
++    /// Commands sent and not answered yet; the periodic refresh waits for zero.
++    in_flight: usize,
++    last_refresh: Instant,
++    /// The first reply has not arrived: nothing is known about the resident process yet.
++    connecting: bool,
++    /// The repository whose token field is open, and what has been typed into it.
++    token_for: Option<String>,
++    typed_token: String,
++    /// The repository of the add that is in flight, for the public-repository question.
++    adding: Option<String>,
++    public_question: Option<(String, String)>,
++}
++
++impl App {
++    fn new(ctx: &egui::Context, files: RuntimeFiles) -> Self {
++        let (tx, rx) = spawn_worker(ctx.clone(), files);
++        Self {
++            model: SettingsModel::default(),
++            tx,
++            rx,
++            in_flight: 0,
++            last_refresh: Instant::now() - REFRESH_EVERY,
++            connecting: true,
++            token_for: None,
++            typed_token: String::new(),
++            adding: None,
++            public_question: None,
++        }
++    }
++
++    fn send(&mut self, cmd: Command) {
++        if self.tx.send(cmd).is_ok() {
++            self.in_flight += 1;
++            self.last_refresh = Instant::now();
++        }
++    }
++
++    fn pump(&mut self, ctx: &egui::Context) {
++        while let Ok(s) = self.rx.try_recv() {
++            self.in_flight = self.in_flight.saturating_sub(1);
++            self.connecting = false;
++            self.model.apply(s);
++            if let Some(w) = self.model.public_warning.take() {
++                let id = self.adding.take().unwrap_or_default();
++                self.public_question = Some((id, w));
++            }
++        }
++        if self.in_flight == 0 && refresh_due(self.last_refresh.elapsed(), REFRESH_EVERY) {
++            self.send(Command::Refresh);
++        }
++        ctx.request_repaint_after(REFRESH_MIN);
++    }
++
++    fn add_form(&mut self, ui: &mut egui::Ui) {
++        ui.heading("Add a repository");
++        let f = &mut self.model.add_form;
++        egui::Grid::new("add").num_columns(2).show(ui, |ui| {
++            ui.label("Repository");
++            ui.text_edit_singleline(&mut f.repo);
++            ui.end_row();
++            ui.label("Image");
++            ui.text_edit_singleline(&mut f.image);
++            ui.end_row();
++            ui.label("or Dockerfile");
++            ui.text_edit_singleline(&mut f.dockerfile);
++            ui.end_row();
++            ui.label("Size");
++            ui.text_edit_singleline(&mut f.size);
++            ui.end_row();
++            ui.label("Labels");
++            ui.text_edit_singleline(&mut f.labels);
++            ui.end_row();
++        });
++        ui.label("Image or Dockerfile: fill in one. Labels are comma-separated owner/name.");
++        let id = f.repo.trim().to_string();
++        if ui.button("Add").clicked() {
++            if let Some(cmd) = self.model.add_command() {
++                self.adding = Some(id);
++                self.send(cmd);
++            }
++        }
++    }
++
++    fn repo_list(&mut self, ui: &mut egui::Ui) {
++        ui.heading("Repositories");
++        if self.model.rows.is_empty() {
++            ui.label("No repositories yet.");
++        }
++        let mut cmds = Vec::new();
++        // Taken out so the token field can use the rest of the model while rows are drawn.
++        let rows = std::mem::take(&mut self.model.rows);
++        for row in &rows {
++            ui.group(|ui| {
++                ui.horizontal(|ui| {
++                    ui.strong(&row.id);
++                    let mut on = row.enabled;
++                    if ui.checkbox(&mut on, "enabled").changed() {
++                        cmds.push(Command::SetEnabled(row.id.clone(), on));
++                    }
++                    if ui.button("Remove").clicked() {
++                        cmds.push(Command::Remove(row.id.clone()));
++                    }
++                });
++                if row.public {
++                    ui.colored_label(
++                        egui::Color32::from_rgb(220, 140, 0),
++                        "PUBLIC repository: untrusted code can run on your runners",
++                    );
++                }
++                let source = match &row.source {
++                    Source::Image(i) => format!("image {i}"),
++                    Source::Dockerfile(d) => format!("Dockerfile {d}"),
++                };
++                ui.label(format!(
++                    "{} | size {} | labels {} | state {} | slots {}",
++                    source,
++                    row.size,
++                    row.labels.join(", "),
++                    row.state,
++                    row.slots_text()
++                ));
++                ui.label(format!("Token: {}", row.token.text()));
++                if let Some(e) = &row.last_error {
++                    ui.colored_label(egui::Color32::LIGHT_RED, format!("Last error: {e}"));
++                }
++                let open = self.token_for.as_deref() == Some(row.id.as_str());
++                if !open {
++                    if ui.button("Set token...").clicked() {
++                        self.token_for = Some(row.id.clone());
++                        wipe(&mut self.typed_token);
++                    }
++                    return;
++                }
++                ui.horizontal(|ui| {
++                    ui.add(
++                        egui::TextEdit::singleline(&mut self.typed_token)
++                            .password(true)
++                            .hint_text("GitHub token"),
++                    );
++                    if ui.button("Save token").clicked() {
++                        let mut buf = MaskedBuffer::default();
++                        buf.set(&self.typed_token);
++                        wipe(&mut self.typed_token);
++                        self.model.token_input = buf;
++                        cmds.extend(self.model.token_command(&row.id));
++                        self.token_for = None;
++                    }
++                    if ui.button("Cancel").clicked() {
++                        wipe(&mut self.typed_token);
++                        self.token_for = None;
++                    }
++                });
++            });
++        }
++        self.model.rows = rows;
++        for c in cmds {
++            self.send(c);
++        }
++    }
++
++    /// A public repository was just added: keep it only if the user says so.
++    fn public_dialog(&mut self, ctx: &egui::Context) {
++        let Some((id, warning)) = self.public_question.clone() else {
++            return;
++        };
++        egui::Window::new("Public repository")
++            .collapsible(false)
++            .resizable(false)
++            .anchor(egui::Align2::CENTER_CENTER, [0.0, 0.0])
++            .show(ctx, |ui| {
++                ui.label(&warning);
++                ui.label("Anyone can open a pull request there and run code on your machine.");
++                ui.horizontal(|ui| {
++                    if ui.button("Keep it").clicked() {
++                        self.public_question = None;
++                    }
++                    if ui.button("Remove it").clicked() {
++                        self.public_question = None;
++                        self.send(Command::Remove(id.clone()));
++                    }
++                });
++            });
++    }
++}
++
++impl eframe::App for App {
++    fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
++        self.pump(ui.ctx());
++        egui::CentralPanel::default().show(ui, |ui| {
++            if self.connecting {
++                ui.label("Connecting to the resident process...");
++                return;
++            }
++            if self.model.resident_down() {
++                ui.heading("The resident process is not running");
++                ui.label("Start `runpool` (or log in again if it starts with the system); this window reconnects by itself.");
++                return;
++            }
++            egui::ScrollArea::vertical().show(ui, |ui| {
++                if let Some(e) = &self.model.error {
++                    ui.colored_label(egui::Color32::LIGHT_RED, e);
++                }
++                for w in &self.model.warnings {
++                    ui.colored_label(egui::Color32::from_rgb(220, 140, 0), w);
++                }
++                self.repo_list(ui);
++                ui.separator();
++                self.add_form(ui);
++            });
++        });
++        self.public_dialog(ui.ctx());
++    }
++}
+diff --git a/src/gui_model.rs b/src/gui_model.rs
+new file mode 100644
+index 0000000..09044f6
+--- /dev/null
++++ b/src/gui_model.rs
+@@ -0,0 +1,867 @@
++//! UI-free view-model of the settings window. No GUI dependency: the window (feature `gui`)
++//! only renders [`SettingsModel`] and forwards user input to it, so everything here is tested
++//! with a fake [`ApiClient`].
++//!
++//! The row shape follows `GET /v1/repos`; the per-repo `token` and `public` fields come from
++//! the token-status route and are optional, so an older daemon still parses.
++#![allow(dead_code)] // consumed by the GUI window, which lands separately
++
++use serde_json::{json, Value};
++use std::fmt;
++use std::time::Duration;
++
++/// Minimum / maximum automatic refresh period.
++pub const REFRESH_MIN: Duration = Duration::from_secs(1);
++pub const REFRESH_MAX: Duration = Duration::from_secs(2);
++
++#[derive(Debug, Clone, Copy, PartialEq, Eq)]
++pub enum Method {
++    Get,
++    Post,
++    Put,
++    Delete,
++}
++
++/// What the model asks the daemon to do; the client turns it into an authenticated HTTP call.
++#[derive(Clone, PartialEq)]
++pub struct Request {
++    pub method: Method,
++    pub path: String,
++    pub body: Option<Value>,
++    /// The body carries a secret: never print it.
++    pub secret: bool,
++}
++
++impl fmt::Debug for Request {
++    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
++        let mut d = f.debug_struct("Request");
++        d.field("method", &self.method).field("path", &self.path);
++        if self.secret {
++            d.field("body", &"<redacted>");
++        } else {
++            d.field("body", &self.body);
++        }
++        d.finish()
++    }
++}
++
++/// The error text of a client that found no resident process (see [`SettingsModel::resident_down`]).
++pub const NOT_RUNNING: &str = "the runpool resident process is not running";
++
++/// HTTP boundary. Implementations return the parsed JSON body, or a message for the user.
++pub trait ApiClient {
++    fn send(&self, req: &Request) -> Result<Value, String>;
++}
++
++/// Secret text that is never rendered, formatted or kept after submit.
++#[derive(Default)]
++pub struct MaskedBuffer(String);
++
++impl MaskedBuffer {
++    pub fn push_str(&mut self, s: &str) {
++        self.0.push_str(s);
++    }
++    pub fn set(&mut self, s: &str) {
++        self.clear();
++        self.0.push_str(s);
++    }
++    pub fn len(&self) -> usize {
++        self.0.chars().count()
++    }
++    pub fn is_empty(&self) -> bool {
++        self.0.is_empty()
++    }
++    /// What a password field shows: one bullet per character.
++    pub fn masked(&self) -> String {
++        "•".repeat(self.len())
++    }
++    pub fn clear(&mut self) {
++        // Overwrite before dropping so the old bytes do not linger in the allocation.
++        let n = self.0.len();
++        self.0.clear();
++        self.0.extend(std::iter::repeat_n('\0', n));
++        self.0.clear();
++    }
++    fn take(&mut self) -> String {
++        std::mem::take(&mut self.0)
++    }
++}
++
++impl fmt::Debug for MaskedBuffer {
++    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
++        write!(f, "MaskedBuffer(<{} chars>)", self.len())
++    }
++}
++
++impl fmt::Display for MaskedBuffer {
++    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
++        f.write_str(&self.masked())
++    }
++}
++
++impl Drop for MaskedBuffer {
++    fn drop(&mut self) {
++        self.clear();
++    }
++}
++
++#[derive(Debug, Clone, PartialEq, Eq)]
++pub enum TokenStatus {
++    Stored { last_check: Option<String> },
++    Missing,
++    Unknown,
++}
++
++impl TokenStatus {
++    pub fn text(&self) -> String {
++        match self {
++            TokenStatus::Stored {
++                last_check: Some(t),
++            } => format!("stored (checked {t})"),
++            TokenStatus::Stored { last_check: None } => "stored".into(),
++            TokenStatus::Missing => "missing".into(),
++            TokenStatus::Unknown => "unknown".into(),
++        }
++    }
++}
++
++#[derive(Debug, Clone, PartialEq, Eq)]
++pub enum Source {
++    Image(String),
++    Dockerfile(String),
++}
++
++#[derive(Debug, Clone, PartialEq, Eq)]
++pub struct RepoRow {
++    pub id: String,
++    pub enabled: bool,
++    pub state: String,
++    pub source: Source,
++    pub size: usize,
++    pub labels: Vec<String>,
++    pub token: TokenStatus,
++    /// Slots that are not idle/stopped (i.e. doing something).
++    pub active_slots: usize,
++    pub total_slots: usize,
++    pub last_error: Option<String>,
++    /// The API says the repository is public: self-hosted runners there are a risk.
++    pub public: bool,
++}
++
++impl RepoRow {
++    pub fn slots_text(&self) -> String {
++        format!("{}/{}", self.active_slots, self.total_slots)
++    }
++}
++
++fn mentions_public(w: &str) -> bool {
++    w.to_ascii_lowercase().contains("public")
++}
++
++/// Parse a `GET /v1/repos` body. Rows that lack an `id` are skipped. Returns the rows and the
++/// top-level warnings.
++pub fn parse_repos(v: &Value) -> (Vec<RepoRow>, Vec<String>) {
++    let strs = |v: Option<&Value>| -> Vec<String> {
++        v.and_then(Value::as_array)
++            .map(|a| {
++                a.iter()
++                    .filter_map(|s| s.as_str().map(String::from))
++                    .collect()
++            })
++            .unwrap_or_default()
++    };
++    let rows = v["repos"]
++        .as_array()
++        .map(|a| a.iter().filter_map(parse_row).collect())
++        .unwrap_or_default();
++    (rows, strs(v.get("warnings")))
++}
++
++fn parse_row(r: &Value) -> Option<RepoRow> {
++    let id = r["id"].as_str()?.to_string();
++    let slots = r["slots"].as_array().cloned().unwrap_or_default();
++    let active = slots
++        .iter()
++        .filter(|s| !matches!(s["phase"].as_str(), Some("idle" | "stopped") | None))
++        .count();
++    let last_error = r["error"].as_str().map(String::from).or_else(|| {
++        slots
++            .iter()
++            .find_map(|s| s["last_error"].as_str().map(String::from))
++    });
++    let source = match r["dockerfile"].as_str() {
++        Some(d) => Source::Dockerfile(d.into()),
++        None => Source::Image(r["image"].as_str().unwrap_or_default().into()),
++    };
++    let token = match r.get("token") {
++        Some(t) => match t["status"].as_str() {
++            Some("stored") => TokenStatus::Stored {
++                last_check: t["last_check"].as_str().map(String::from),
++            },
++            Some("missing") => TokenStatus::Missing,
++            _ => TokenStatus::Unknown,
++        },
++        None => TokenStatus::Unknown,
++    };
++    Some(RepoRow {
++        enabled: r["enabled"].as_bool().unwrap_or(false),
++        state: r["state"].as_str().unwrap_or("").into(),
++        source,
++        size: r["size"].as_u64().unwrap_or(0) as usize,
++        labels: r["labels"]
++            .as_array()
++            .map(|a| {
++                a.iter()
++                    .filter_map(|s| s.as_str().map(String::from))
++                    .collect()
++            })
++            .unwrap_or_default(),
++        token,
++        active_slots: active,
++        total_slots: slots.len(),
++        last_error,
++        public: r["public"].as_bool().unwrap_or(false),
++        id,
++    })
++}
++
++/// Raw add-repo form input.
++#[derive(Debug, Default, Clone, PartialEq)]
++pub struct AddForm {
++    pub repo: String,
++    pub size: String,
++    /// Comma-separated.
++    pub labels: String,
++    pub image: String,
++    pub dockerfile: String,
++}
++
++/// Validate the form; on success the JSON body for `POST /v1/repos`.
++pub fn validate_add(f: &AddForm) -> Result<Value, String> {
++    let repo = f.repo.trim();
++    match repo.split_once('/') {
++        Some((o, n)) if valid_part(o) && valid_part(n) && !n.contains('/') => {}
++        _ => return Err("repository must be written owner/name".into()),
++    }
++    let size: usize = f
++        .size
++        .trim()
++        .parse()
++        .map_err(|_| "size must be a whole number".to_string())?;
++    if size < 1 {
++        return Err("size must be at least 1".into());
++    }
++    let labels: Vec<&str> = f
++        .labels
++        .split(',')
++        .map(str::trim)
++        .filter(|l| !l.is_empty())
++        .collect();
++    let (image, dockerfile) = (f.image.trim(), f.dockerfile.trim());
++    let mut body = json!({"repo": repo, "size": size});
++    if !labels.is_empty() {
++        body["labels"] = json!(labels);
++    }
++    match (image.is_empty(), dockerfile.is_empty()) {
++        (false, true) => body["image"] = json!(image),
++        (true, false) => body["dockerfile"] = json!(dockerfile),
++        (true, true) => return Err("give either an image or a Dockerfile".into()),
++        (false, false) => return Err("give an image or a Dockerfile, not both".into()),
++    }
++    Ok(body)
++}
++
++fn valid_part(s: &str) -> bool {
++    !s.is_empty()
++        && s.chars()
++            .all(|c| c.is_ascii_alphanumeric() || matches!(c, '-' | '_' | '.'))
++}
++
++pub fn add_request(body: Value) -> Request {
++    Request {
++        method: Method::Post,
++        path: "/v1/repos".into(),
++        body: Some(body),
++        secret: false,
++    }
++}
++
++pub fn remove_request(id: &str) -> Request {
++    Request {
++        method: Method::Delete,
++        path: format!("/v1/repos/{id}"),
++        body: None,
++        secret: false,
++    }
++}
++
++pub fn enable_request(id: &str, enabled: bool) -> Request {
++    Request {
++        method: Method::Post,
++        path: if enabled { "/v1/enable" } else { "/v1/disable" }.into(),
++        body: Some(json!({"id": id})),
++        secret: false,
++    }
++}
++
++/// Token route per sibling v0.3b-1: `PUT /v1/repos/<id>/token` with `{"token": ...}`.
++fn token_request(id: &str, token: String) -> Request {
++    Request {
++        method: Method::Put,
++        path: format!("/v1/repos/{id}/token"),
++        body: Some(json!({"token": token})),
++        secret: true,
++    }
++}
++
++/// Whether the periodic refresh is due, given time since the last one.
++pub fn refresh_due(since_last: Duration, interval: Duration) -> bool {
++    since_last >= interval.clamp(REFRESH_MIN, REFRESH_MAX)
++}
++
++#[derive(Default)]
++pub struct SettingsModel {
++    pub rows: Vec<RepoRow>,
++    pub warnings: Vec<String>,
++    /// Set when the last add response indicates a public repository.
++    pub public_warning: Option<String>,
++    pub error: Option<String>,
++    pub token_input: MaskedBuffer,
++    pub add_form: AddForm,
++}
++
++impl fmt::Debug for SettingsModel {
++    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
++        f.debug_struct("SettingsModel")
++            .field("rows", &self.rows)
++            .field("warnings", &self.warnings)
++            .field("public_warning", &self.public_warning)
++            .field("error", &self.error)
++            .field("token_input", &self.token_input)
++            .field("add_form", &self.add_form)
++            .finish()
++    }
++}
++
++impl SettingsModel {
++    pub fn refresh(&mut self, c: &dyn ApiClient) {
++        let req = Request {
++            method: Method::Get,
++            path: "/v1/repos".into(),
++            body: None,
++            secret: false,
++        };
++        match c.send(&req) {
++            Ok(v) => {
++                let (rows, warnings) = parse_repos(&v);
++                self.rows = rows;
++                self.warnings = warnings;
++                self.error = None;
++            }
++            Err(e) => self.error = Some(e),
++        }
++    }
++
++    fn run(&mut self, c: &dyn ApiClient, req: Request) -> Option<Value> {
++        match c.send(&req) {
++            Ok(v) => {
++                self.error = None;
++                Some(v)
++            }
++            Err(e) => {
++                self.error = Some(e);
++                None
++            }
++        }
++    }
++
++    /// Submit the add form; clears it on success and refreshes the list.
++    pub fn add(&mut self, c: &dyn ApiClient) {
++        let body = match validate_add(&self.add_form) {
++            Ok(b) => b,
++            Err(e) => {
++                self.error = Some(e);
++                return;
++            }
++        };
++        if let Some(v) = self.run(c, add_request(body)) {
++            self.public_warning = v["warnings"]
++                .as_array()
++                .and_then(|a| {
++                    a.iter()
++                        .filter_map(Value::as_str)
++                        .find(|w| mentions_public(w))
++                })
++                .map(String::from);
++            self.add_form = AddForm::default();
++            self.refresh(c);
++        }
++    }
++
++    pub fn remove(&mut self, c: &dyn ApiClient, id: &str) {
++        if self.run(c, remove_request(id)).is_some() {
++            self.refresh(c);
++        }
++    }
++
++    pub fn set_enabled(&mut self, c: &dyn ApiClient, id: &str, enabled: bool) {
++        if self.run(c, enable_request(id, enabled)).is_some() {
++            self.refresh(c);
++        }
++    }
++
++    /// Send the typed token. The buffer is cleared whether or not the call succeeds, so a
++    /// failed submit never leaves the secret sitting in the window.
++    pub fn set_token(&mut self, c: &dyn ApiClient, id: &str) {
++        if self.token_input.is_empty() {
++            self.error = Some("enter a token first".into());
++            return;
++        }
++        let req = token_request(id, self.token_input.take());
++        self.token_input.clear();
++        if self.run(c, req).is_some() {
++            self.refresh(c);
++        }
++    }
++
++    pub fn has_public_warning(&self) -> bool {
++        self.public_warning.is_some() || self.rows.iter().any(|r| r.public)
++    }
++
++    /// The last call found no resident process: the window shows that instead of the list.
++    pub fn resident_down(&self) -> bool {
++        self.error.as_deref() == Some(NOT_RUNNING)
++    }
++
++    /// Validate the add form and hand it to the worker. The form is emptied at once and
++    /// comes back in [`Snapshot::refused_add`] if the daemon refuses it.
++    pub fn add_command(&mut self) -> Option<Command> {
++        if let Err(e) = validate_add(&self.add_form) {
++            self.error = Some(e);
++            return None;
++        }
++        Some(Command::Add(std::mem::take(&mut self.add_form)))
++    }
++
++    /// Move the typed token into a command; the field is empty from this call on.
++    pub fn token_command(&mut self, id: &str) -> Option<Command> {
++        if self.token_input.is_empty() {
++            self.error = Some("enter a token first".into());
++            return None;
++        }
++        Some(Command::SetToken {
++            id: id.into(),
++            token: std::mem::take(&mut self.token_input),
++        })
++    }
++
++    /// Take over what the worker reports after a command.
++    pub fn apply(&mut self, s: Snapshot) {
++        // Only into an empty form: whatever the user has typed since is not overwritten.
++        if let Some(form) = s.refused_add {
++            if self.add_form.repo.is_empty() {
++                self.add_form = form;
++            }
++        }
++        self.rows = s.rows;
++        self.warnings = s.warnings;
++        self.error = s.error;
++        if s.public_warning.is_some() {
++            self.public_warning = s.public_warning;
++        }
++    }
++}
++
++/// What the window asks the worker thread to do.
++#[derive(Debug)]
++pub enum Command {
++    Refresh,
++    Add(AddForm),
++    Remove(String),
++    SetEnabled(String, bool),
++    SetToken { id: String, token: MaskedBuffer },
++}
++
++/// What the worker reports back after a command: everything the window renders.
++#[derive(Debug, Clone, Default, PartialEq)]
++pub struct Snapshot {
++    pub rows: Vec<RepoRow>,
++    pub warnings: Vec<String>,
++    /// Set only by the reply to an add: the repository is public.
++    pub public_warning: Option<String>,
++    pub error: Option<String>,
++    /// The form of an add the daemon refused. It travels with the reply to that add, so a
++    /// refresh reply that overtakes it cannot take it.
++    pub refused_add: Option<AddForm>,
++}
++
++/// The worker thread's side: runs commands against the daemon with a blocking client.
++#[derive(Default)]
++pub struct Backend {
++    model: SettingsModel,
++}
++
++impl Backend {
++    pub fn run(&mut self, c: &dyn ApiClient, cmd: Command) -> Snapshot {
++        let m = &mut self.model;
++        m.public_warning = None;
++        let mut sent_form = None;
++        match cmd {
++            Command::Refresh => m.refresh(c),
++            Command::Add(form) => {
++                sent_form = Some(form.clone());
++                m.add_form = form;
++                m.add(c);
++            }
++            Command::Remove(id) => m.remove(c, &id),
++            Command::SetEnabled(id, on) => m.set_enabled(c, &id, on),
++            Command::SetToken { id, token } => {
++                m.token_input = token;
++                m.set_token(c, &id);
++            }
++        }
++        Snapshot {
++            rows: m.rows.clone(),
++            warnings: m.warnings.clone(),
++            public_warning: m.public_warning.take(),
++            error: m.error.clone(),
++            refused_add: sent_form.filter(|_| m.error.is_some()),
++        }
++    }
++}
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++    use std::cell::RefCell;
++
++    struct Fake {
++        calls: RefCell<Vec<Request>>,
++        reply: RefCell<Result<Value, String>>,
++    }
++    impl Fake {
++        fn new(reply: Value) -> Self {
++            Fake {
++                calls: RefCell::new(vec![]),
++                reply: RefCell::new(Ok(reply)),
++            }
++        }
++    }
++    impl ApiClient for Fake {
++        fn send(&self, req: &Request) -> Result<Value, String> {
++            self.calls.borrow_mut().push(req.clone());
++            self.reply.borrow().clone()
++        }
++    }
++
++    fn sample() -> Value {
++        json!({"repos": [
++            {"id": "o/a", "enabled": true, "size": 2, "image": "img:1", "labels": ["x", "y"],
++             "state": "running", "error": null,
++             "token": {"status": "stored", "last_check": "2026-01-01T00:00:00Z"},
++             "slots": [{"phase": "idle", "last_error": null},
++                       {"phase": "running", "last_error": "boom"}]},
++            {"id": "o/b", "enabled": false, "size": 1, "image": "", "dockerfile": "D",
++             "labels": [], "state": "disabled", "public": true,
++             "token": {"status": "missing", "last_check": null}, "slots": []},
++            {"nope": 1}
++        ], "warnings": ["w"]})
++    }
++
++    fn form() -> AddForm {
++        AddForm {
++            repo: "o/n".into(),
++            size: "2".into(),
++            labels: "a, b,".into(),
++            image: "img".into(),
++            dockerfile: String::new(),
++        }
++    }
++
++    #[test]
++    fn parses_rows() {
++        let (rows, w) = parse_repos(&sample());
++        assert_eq!(w, ["w"]);
++        assert_eq!(rows.len(), 2);
++        let a = &rows[0];
++        assert!(a.enabled);
++        assert_eq!(a.source, Source::Image("img:1".into()));
++        assert_eq!(
++            (a.size, a.labels.clone()),
++            (2, vec!["x".into(), "y".into()])
++        );
++        assert_eq!(a.slots_text(), "1/2");
++        assert_eq!(a.last_error.as_deref(), Some("boom"));
++        assert_eq!(a.token.text(), "stored (checked 2026-01-01T00:00:00Z)");
++        let b = &rows[1];
++        assert_eq!(b.source, Source::Dockerfile("D".into()));
++        assert_eq!(b.token, TokenStatus::Missing);
++        assert_eq!(b.token.text(), "missing");
++        assert!(b.public && !a.public);
++    }
++
++    #[test]
++    fn missing_token_field_is_unknown() {
++        let (rows, _) = parse_repos(&json!({"repos": [{"id": "o/a"}]}));
++        assert_eq!(rows[0].token, TokenStatus::Unknown);
++    }
++
++    #[test]
++    fn validates_add_input() {
++        let b = validate_add(&form()).unwrap();
++        assert_eq!(
++            b,
++            json!({"repo": "o/n", "size": 2, "labels": ["a", "b"], "image": "img"})
++        );
++        for bad in ["n", "o/", "/n", "o/n/x", "o n/x"] {
++            let f = AddForm {
++                repo: bad.into(),
++                ..form()
++            };
++            assert!(validate_add(&f).is_err(), "{bad}");
++        }
++        for bad in ["0", "-1", "x", ""] {
++            let f = AddForm {
++                size: bad.into(),
++                ..form()
++            };
++            assert!(validate_add(&f).is_err(), "{bad}");
++        }
++        let both = AddForm {
++            dockerfile: "D".into(),
++            ..form()
++        };
++        assert!(validate_add(&both).is_err());
++        let neither = AddForm {
++            image: String::new(),
++            ..form()
++        };
++        assert!(validate_add(&neither).is_err());
++        let df = AddForm {
++            image: String::new(),
++            dockerfile: "D".into(),
++            ..form()
++        };
++        assert_eq!(validate_add(&df).unwrap()["dockerfile"], "D");
++    }
++
++    #[test]
++    fn requests_have_expected_shape() {
++        let r = remove_request("o/a");
++        assert_eq!(
++            (r.method, r.path.as_str()),
++            (Method::Delete, "/v1/repos/o/a")
++        );
++        let e = enable_request("o/a", true);
++        assert_eq!(
++            (e.path.as_str(), e.body),
++            ("/v1/enable", Some(json!({"id": "o/a"})))
++        );
++        assert_eq!(enable_request("o/a", false).path, "/v1/disable");
++    }
++
++    #[test]
++    fn add_sends_clears_form_and_refreshes() {
++        let c = Fake::new(json!({"repos": [], "warnings": []}));
++        let mut m = SettingsModel {
++            add_form: form(),
++            ..Default::default()
++        };
++        m.add(&c);
++        let calls = c.calls.borrow();
++        assert_eq!(calls[0].method, Method::Post);
++        assert_eq!(calls[1].method, Method::Get);
++        assert!(m.add_form.repo.is_empty());
++        assert!(m.error.is_none());
++    }
++
++    #[test]
++    fn invalid_add_sends_nothing() {
++        let c = Fake::new(json!({}));
++        let mut m = SettingsModel::default();
++        m.add(&c);
++        assert!(c.calls.borrow().is_empty());
++        assert!(m.error.is_some());
++    }
++
++    #[test]
++    fn public_warning_from_row_or_add_response() {
++        let mut m = SettingsModel::default();
++        assert!(!m.has_public_warning());
++        m.refresh(&Fake::new(sample()));
++        assert!(m.has_public_warning());
++        let mut m = SettingsModel {
++            add_form: form(),
++            ..Default::default()
++        };
++        m.add(&Fake::new(
++            json!({"warnings": ["o/n is a PUBLIC repository"]}),
++        ));
++        assert!(m.public_warning.is_some() && m.has_public_warning());
++    }
++
++    #[test]
++    fn api_error_is_surfaced_and_keeps_rows() {
++        let c = Fake::new(json!({}));
++        let mut m = SettingsModel::default();
++        m.refresh(&Fake::new(sample()));
++        *c.reply.borrow_mut() = Err("down".into());
++        m.refresh(&c);
++        assert_eq!(m.error.as_deref(), Some("down"));
++        assert_eq!(m.rows.len(), 2);
++    }
++
++    #[test]
++    fn token_is_sent_then_cleared_and_never_printed() {
++        let secret = "ghp_SUPERSECRET123";
++        let c = Fake::new(json!({"repos": []}));
++        let mut m = SettingsModel::default();
++        m.token_input.set(secret);
++        assert_eq!(m.token_input.masked().chars().count(), secret.len());
++        for s in [
++            format!("{:?}", m),
++            format!("{:?}", m.token_input),
++            format!("{}", m.token_input),
++            m.token_input.masked(),
++        ] {
++            assert!(!s.contains("SECRET"), "{s}");
++        }
++        m.set_token(&c, "o/a");
++        assert!(m.token_input.is_empty());
++        let calls = c.calls.borrow();
++        let req = &calls[0];
++        assert_eq!(
++            (req.method, req.path.as_str()),
++            (Method::Put, "/v1/repos/o/a/token")
++        );
++        assert_eq!(req.body.as_ref().unwrap()["token"], secret);
++        assert!(!format!("{req:?}").contains("SECRET"));
++    }
++
++    #[test]
++    fn token_cleared_even_when_submit_fails() {
++        let c = Fake::new(json!({}));
++        *c.reply.borrow_mut() = Err("nope".into());
++        let mut m = SettingsModel::default();
++        m.token_input.set("secret");
++        m.set_token(&c, "o/a");
++        assert!(m.token_input.is_empty());
++        assert_eq!(m.error.as_deref(), Some("nope"));
++    }
++
++    #[test]
++    fn empty_token_sends_nothing() {
++        let c = Fake::new(json!({}));
++        let mut m = SettingsModel::default();
++        m.set_token(&c, "o/a");
++        assert!(c.calls.borrow().is_empty());
++    }
++
++    #[test]
++    fn worker_runs_commands_and_reports_a_snapshot() {
++        let c = Fake::new(sample());
++        let mut b = Backend::default();
++        let s = b.run(&c, Command::Refresh);
++        assert_eq!((s.rows.len(), s.error), (2, None));
++        let s = b.run(&c, Command::SetEnabled("o/a".into(), false));
++        let paths: Vec<_> = c.calls.borrow().iter().map(|r| r.path.clone()).collect();
++        assert_eq!(paths, ["/v1/repos", "/v1/disable", "/v1/repos"]);
++        assert_eq!(s.rows.len(), 2);
++    }
++
++    #[test]
++    fn public_warning_is_reported_once() {
++        let c = Fake::new(json!({"warnings": ["o/n is a PUBLIC repository"]}));
++        let mut b = Backend::default();
++        let first = b.run(&c, Command::Add(form()));
++        assert!(first.public_warning.is_some());
++        assert!(b.run(&c, Command::Refresh).public_warning.is_none());
++    }
++
++    #[test]
++    fn token_command_moves_the_secret_out_of_the_model() {
++        let c = Fake::new(json!({"repos": []}));
++        let mut m = SettingsModel::default();
++        m.token_input.set("ghp_SUPERSECRET123");
++        let cmd = m.token_command("o/a").unwrap();
++        assert!(m.token_input.is_empty());
++        assert!(!format!("{cmd:?}").contains("SECRET"));
++        Backend::default().run(&c, cmd);
++        let calls = c.calls.borrow();
++        assert_eq!(
++            calls[0].body.as_ref().unwrap()["token"],
++            "ghp_SUPERSECRET123"
++        );
++        assert!(m.token_command("o/a").is_none());
++        assert!(m.error.is_some());
++    }
++
++    #[test]
++    fn refused_add_gives_the_form_back_even_after_a_refresh_reply() {
++        let mut m = SettingsModel {
++            add_form: form(),
++            ..Default::default()
++        };
++        assert!(matches!(m.add_command(), Some(Command::Add(_))));
++        assert!(m.add_form.repo.is_empty());
++        // A refresh that was already in flight answers first.
++        m.apply(Snapshot::default());
++        assert!(m.add_form.repo.is_empty());
++        // The daemon refuses the add: the form comes back with that reply.
++        let c = Fake::new(json!({}));
++        *c.reply.borrow_mut() = Err("conflict".into());
++        let s = Backend::default().run(&c, Command::Add(form()));
++        assert!(s.refused_add.is_some());
++        m.apply(s);
++        assert_eq!(
++            (m.add_form.repo.as_str(), m.error.as_deref()),
++            ("o/n", Some("conflict"))
++        );
++    }
++
++    #[test]
++    fn accepted_add_leaves_the_form_empty_and_a_refused_one_keeps_typing() {
++        let c = Fake::new(json!({"repos": []}));
++        let s = Backend::default().run(&c, Command::Add(form()));
++        assert!(s.refused_add.is_none());
++        let mut m = SettingsModel::default();
++        m.apply(s);
++        assert!(m.add_form.repo.is_empty());
++        // Text typed while a refused add was in flight is not overwritten.
++        m.add_form.repo = "x/y".into();
++        m.apply(Snapshot {
++            refused_add: Some(form()),
++            error: Some("no".into()),
++            ..Default::default()
++        });
++        assert_eq!(m.add_form.repo, "x/y");
++    }
++
++    #[test]
++    fn invalid_form_makes_no_command() {
++        let mut m = SettingsModel::default();
++        assert!(m.add_command().is_none());
++        assert!(m.error.is_some());
++    }
++
++    #[test]
++    fn down_resident_is_told_apart_from_other_errors() {
++        let mut m = SettingsModel::default();
++        m.refresh(&Fake::new(json!({})));
++        assert!(!m.resident_down());
++        let c = Fake::new(json!({}));
++        *c.reply.borrow_mut() = Err(NOT_RUNNING.into());
++        m.refresh(&c);
++        assert!(m.resident_down());
++    }
++
++    #[test]
++    fn refresh_interval_is_clamped_to_one_to_two_seconds() {
++        let s = Duration::from_secs;
++        assert!(!refresh_due(Duration::from_millis(900), s(1)));
++        assert!(refresh_due(s(1), s(1)));
++        // A too-long interval is capped at 2 s, a too-short one raised to 1 s.
++        assert!(refresh_due(s(2), s(10)));
++        assert!(!refresh_due(Duration::from_millis(500), Duration::ZERO));
++    }
++}
+diff --git a/src/main.rs b/src/main.rs
+index 3bc6a33..ab0435d 100644
+--- a/src/main.rs
++++ b/src/main.rs
+@@ -9,6 +9,7 @@ mod engine;
+ mod github;
+ #[cfg(feature = "gui")]
+ mod gui;
++mod gui_model;
+ mod logbuf;
+ mod output;
+ mod pool;
+@@ -241,9 +242,11 @@ fn real_main(cli: Cli, logs: Arc<logbuf::LogBuffer>) -> Result<()> {
+             Ok(())
+         }
+         Some(Cmd::Open) => Err(service::open().into()),
++        #[cfg(feature = "gui")]
++        Some(Cmd::Settings) => gui::run_settings(),
++        #[cfg(not(feature = "gui"))]
+         Some(Cmd::Settings) => {
+-            println!("the settings window is not implemented yet");
+-            Ok(())
++            bail!("this build has no settings window (build with `--features gui`)")
+         }
+         Some(Cmd::Repo(cmd)) => {
+             let env = repo::Env::from_env(cli.config)?;
+diff --git a/src/repo.rs b/src/repo.rs
+index d2615ac..3d93bf4 100644
+--- a/src/repo.rs
++++ b/src/repo.rs
+@@ -759,7 +759,15 @@ mod tests {
+             env.runtime
+                 .write_endpoint(&crate::runtime::Endpoint { port, pid: 1 })
+                 .unwrap();
+-            let app = api::router(daemon, key);
++            let app = api::router(
++                daemon,
++                key,
++                Arc::new(crate::token::Ctx {
++                    store: Box::new(crate::auth::testing::MemoryStore::default()),
++                    dir: std::env::temp_dir(),
++                    env_token: None,
++                }),
++            );
+             tokio::spawn(async move { axum::serve(listener, app).await });
+             Self { env, fake }
+         }
+diff --git a/src/resident.rs b/src/resident.rs
+index 5751039..06216b8 100644
+--- a/src/resident.rs
++++ b/src/resident.rs
+@@ -77,7 +77,11 @@ pub async fn run(#[allow(unused_mut)] mut opts: Options) -> Result<()> {
+     }
+ 
+     let server = tokio::spawn({
+-        let app = api::router(daemon.clone(), key);
++        let app = api::router(
++            daemon.clone(),
++            key,
++            Arc::new(crate::token::Ctx::from_env()?),
++        );
+         async move { axum::serve(listener, app).await }
+     });
+     opts.runtime.write_endpoint(&Endpoint {
+diff --git a/src/service.rs b/src/service.rs
+index 85484cb..6c85cde 100644
+--- a/src/service.rs
++++ b/src/service.rs
+@@ -973,14 +973,11 @@ pub async fn run(cmd: ServiceCmd, config: Option<PathBuf>) -> Result<(Value, Str
+     Ok((v, h))
+ }
+ 
+-/// `runpool open`: reserved until the settings window exists.
++/// `runpool open`: reserved. The window is opened from the tray menu; asking the resident
++/// process to open it (rather than starting a second window) needs a route that does not exist.
+ pub fn open() -> CliError {
+-    CliError::new(
+-        "not_available",
+-        1,
+-        "`runpool open` is not available yet: the settings window is not implemented",
+-    )
+-    .hint("it will open the settings window of the running resident process in `gui` builds")
++    CliError::new("not_available", 1, "`runpool open` is not available yet")
++        .hint("use \"Open settings\" in the tray menu of a `gui` build")
+ }
+ 
+ #[cfg(test)]
+diff --git a/src/token.rs b/src/token.rs
+index b620746..170a966 100644
+--- a/src/token.rs
++++ b/src/token.rs
+@@ -159,6 +159,62 @@ pub fn set(ctx: &Ctx, args: &SetArgs, stdin: &mut dyn Read) -> Result<Value, Cli
+         "changed": changed, "dry_run": args.target.dry_run}))
+ }
+ 
++/// Store a repo's token exactly as `token set` does (empty values refused). Returns whether it changed.
++pub fn set_repo_token(ctx: &Ctx, repo: &str, value: &str) -> Result<bool, CliError> {
++    let value = value.trim();
++    if value.is_empty() {
++        return Err(CliError::bad_args("the token is empty"));
++    }
++    let key = auth::key_for(Some(repo));
++    let changed = ctx.store.get(&key).map_err(store_err)?.as_deref() != Some(value);
++    if changed {
++        ctx.store.set(&key, value).map_err(store_err)?;
++    }
++    Ok(changed)
++}
++
++/// What the settings window shows for a repo's token; never the value.
++/// `stored` means the repo's own entry exists; `effective_source` says what pools would actually use.
++pub fn repo_token_status(ctx: &Ctx, repo: &str) -> Result<Value, CliError> {
++    let key = auth::key_for(Some(repo));
++    let stored = ctx.store.get(&key).map_err(store_err)?.is_some();
++    let last = ctx.checks().get(&key).cloned();
++    let provider = StoreProvider {
++        store: ctx.store.as_ref(),
++        env_token: ctx.env_token.clone(),
++    };
++    let source = provider
++        .token(repo)
++        .map_err(store_err)?
++        .map(|t| t.source.as_str());
++    Ok(json!({
++        "status": if stored { "stored" } else { "missing" },
++        "last_check": last.as_ref().map(|c| rfc3339(c.at)),
++        "last_check_ok": last.map(|c| c.ok),
++        "effective_source": source,
++    }))
++}
++
++/// Seconds since the epoch as `YYYY-MM-DDTHH:MM:SSZ` (civil-from-days, no date crate needed).
++fn rfc3339(secs: u64) -> String {
++    let (days, rem) = ((secs / 86_400) as i64, secs % 86_400);
++    let z = days + 719_468;
++    let era = z.div_euclid(146_097);
++    let doe = z.rem_euclid(146_097);
++    let yoe = (doe - doe / 1460 + doe / 36_524 - doe / 146_096) / 365;
++    let doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
++    let mp = (5 * doy + 2) / 153;
++    let d = doy - (153 * mp + 2) / 5 + 1;
++    let m = if mp < 10 { mp + 3 } else { mp - 9 };
++    let y = yoe + era * 400 + i64::from(m <= 2);
++    format!(
++        "{y:04}-{m:02}-{d:02}T{:02}:{:02}:{:02}Z",
++        rem / 3600,
++        rem % 3600 / 60,
++        rem % 60
++    )
++}
++
+ pub fn rm(ctx: &Ctx, args: &TargetArgs) -> Result<Value, CliError> {
+     let key = target_key(args)?;
+     let changed = if args.dry_run {
+@@ -461,6 +517,12 @@ mod tests {
+         assert!(!text.contains(SECRET) && !text.contains("envsecret"));
+     }
+ 
++    #[test]
++    fn rfc3339_formats_utc() {
++        assert_eq!(rfc3339(0), "1970-01-01T00:00:00Z");
++        assert_eq!(rfc3339(1_709_210_096), "2024-02-29T12:34:56Z");
++    }
++
+     #[test]
+     fn status_warns_on_file_store() {
+         let d = tempfile::tempdir().unwrap();
