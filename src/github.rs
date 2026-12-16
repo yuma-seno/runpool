@@ -1,6 +1,6 @@
 //! Minimal GitHub REST client for self-hosted runner registration (JIT config).
 
-use anyhow::{anyhow, bail, Context, Result};
+use anyhow::{Context, Result};
 use reqwest::{header, Response, StatusCode};
 use serde::Deserialize;
 use serde_json::json;
@@ -174,16 +174,6 @@ impl GitHub {
 
 pub fn retry_after_of(err: &anyhow::Error) -> Option<Duration> {
     err.downcast_ref::<ApiError>().and_then(|a| a.retry_after)
-}
-
-pub fn read_token(env_name: &str) -> Result<String> {
-    match std::env::var(env_name) {
-        Ok(t) if !t.trim().is_empty() => Ok(t.trim().to_string()),
-        Ok(_) => bail!("environment variable {env_name} is empty"),
-        Err(_) => Err(anyhow!(
-            "environment variable {env_name} is not set (put your Fine-grained PAT there)"
-        )),
-    }
 }
 
 #[cfg(test)]

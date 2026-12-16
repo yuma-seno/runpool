@@ -99,6 +99,9 @@ fn pipe_logs<R: AsyncRead + Unpin + Send + 'static>(r: R, slot: usize) {
     });
 }
 
+/// How often idle offline registrations of this pool are deleted while it runs.
+const REAP_INTERVAL: Duration = Duration::from_secs(300);
+
 impl Pool {
     pub fn runner_prefix(&self) -> String {
         format!("{}-{}-", sanitize(&self.cfg.name_prefix), self.host)
@@ -108,19 +111,36 @@ impl Pool {
         format!("{}{}-{}", self.runner_prefix(), slot, rand_suffix())
     }
 
-    /// Remove runners/containers left by a previous crashed run (same host + prefix).
+    /// Remove containers and runners left by a previous crashed run (same host + prefix).
     /// Containers are matched by pool label too, so another pool's are never touched.
     pub async fn cleanup_orphans(&self) {
-        let prefix = self.runner_prefix();
         self.engine
-            .remove_by_prefix(&prefix, &self.cfg.display_name())
+            .remove_by_prefix(&self.runner_prefix(), &self.cfg.display_name())
             .await;
+        self.reap_offline_runners().await;
+    }
+
+    /// Delete idle `offline` registrations with this pool's prefix: the leftovers of a killed
+    /// process stay registered for a while. Names of the current slots are spared, since a
+    /// runner is `offline` between registering and its container connecting.
+    pub async fn reap_offline_runners(&self) {
+        let prefix = self.runner_prefix();
         match self.gh.list_runners().await {
             Ok(list) => {
-                for r in list
-                    .iter()
-                    .filter(|r| r.name.starts_with(&prefix) && !r.busy && r.status == "offline")
-                {
+                // Snapshot after the list: a slot that registered after the list cannot be in it,
+                // and one that registered before it already has its name set.
+                let mine: Vec<String> = self
+                    .state
+                    .slots()
+                    .into_iter()
+                    .filter_map(|s| s.runner_name)
+                    .collect();
+                for r in list.iter().filter(|r| {
+                    r.name.starts_with(&prefix)
+                        && !r.busy
+                        && r.status == "offline"
+                        && !mine.contains(&r.name)
+                }) {
                     tracing::info!(runner = %r.name, "deleting orphaned runner registration");
                     if let Err(e) = self.gh.delete_runner(r.id).await {
                         tracing::warn!(runner = %r.name, error = %e, "could not delete orphan");
@@ -153,12 +173,24 @@ impl Pool {
                 }
             })
         };
+        let reaper = {
+            let me = self.clone();
+            tokio::spawn(async move {
+                let mut tick = tokio::time::interval(REAP_INTERVAL);
+                tick.tick().await; // startup already reaped
+                loop {
+                    tick.tick().await;
+                    me.reap_offline_runners().await;
+                }
+            })
+        };
         while let Some(r) = set.join_next().await {
             if let Err(e) = r {
                 tracing::error!(error = %e, "slot task crashed");
             }
         }
         hb.abort();
+        reaper.abort();
         self.state.flush();
         tracing::info!("pool stopped");
         Ok(())
