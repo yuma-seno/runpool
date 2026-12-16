@@ -4,6 +4,8 @@
 FROM myoung34/github-runner:ubuntu-noble
 
 USER root
+# `npm` is Ubuntu's own package and depends on Ubuntu's `nodejs`. The base image installs its node from
+# that same archive, so no second node results; re-check `command -v -a node` if you change the base.
 RUN apt-get update \
  && apt-get install -y --no-install-recommends build-essential pkg-config libssl-dev acl npm \
  && rm -rf /var/lib/apt/lists/*

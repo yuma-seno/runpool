@@ -318,6 +318,17 @@ fn check(name: &str, ok: bool, detail: impl Into<String>, hint: impl Into<String
     json!({"name": name, "ok": ok, "detail": detail.into(), "hint": if ok { String::new() } else { hint.into() }})
 }
 
+/// The error the resident process recorded when it could not start `id`'s pool (an image build
+/// failure is one), or `None` when it is running, or the resident cannot be asked.
+async fn failed_pool_error<R: Resident>(resident: &R, id: &str) -> Option<String> {
+    let list = resident.get("/v1/repos").await.ok()?;
+    let repo = list["repos"].as_array()?.iter().find(|r| r["id"] == id)?;
+    if repo["state"] != "failed" {
+        return None;
+    }
+    repo["error"].as_str().map(str::to_string)
+}
+
 pub async fn doctor<R: Resident, E: EngineProbe>(env: &DoctorEnv<'_, R, E>) -> Outcome {
     let mut checks = vec![];
 
@@ -452,16 +463,25 @@ pub async fn doctor<R: Resident, E: EngineProbe>(env: &DoctorEnv<'_, R, E>) -> O
     for r in &repos {
         let name = format!("image:{}", r.display_name());
         if let Some(df) = &r.dockerfile {
-            let exists = df.is_file();
+            let build_error = match &env.resident {
+                Some(res) => failed_pool_error(res, &r.display_name()).await,
+                None => None,
+            };
+            let (ok, detail) = if !df.is_file() {
+                (false, format!("Dockerfile {} not found", df.display()))
+            } else if let Some(e) = build_error {
+                (false, format!("pool failed to start: {e}"))
+            } else {
+                (
+                    true,
+                    format!("built from {} when the pool starts", df.display()),
+                )
+            };
             checks.push(check(
                 &name,
-                exists,
-                if exists {
-                    format!("built from {} when the pool starts", df.display())
-                } else {
-                    format!("Dockerfile {} not found", df.display())
-                },
-                "fix `dockerfile` in the repo's configuration",
+                ok,
+                detail,
+                "fix the Dockerfile or `dockerfile` in the repo's configuration, then reload",
             ));
         } else if let Some(bin) = &bin {
             let ok = env.engine.has_image(bin, &r.image).await;
@@ -731,6 +751,60 @@ mod tests {
             running: true,
             image: true,
         }
+    }
+
+    /// A resident whose pool for `a/b` could not start because the image build failed.
+    struct BuildFailed;
+    impl Resident for BuildFailed {
+        async fn get(&self, path: &str) -> Result<Value, ClientError> {
+            Ok(match path {
+                "/v1/health" => json!({"version": "9.9", "pid": 42}),
+                "/v1/repos" => json!({"repos": [{"id": "a/b", "state": "failed",
+                    "error": "docker build failed: step 3"}]}),
+                p => panic!("unexpected {p}"),
+            })
+        }
+    }
+
+    #[tokio::test]
+    async fn doctor_surfaces_a_failed_image_build() {
+        let dir = tempfile::tempdir().unwrap();
+        let df = dir.path().join("Dockerfile");
+        std::fs::write(&df, "FROM scratch\n").unwrap();
+        let cfg = dir.path().join("config.toml");
+        std::fs::write(
+            &cfg,
+            format!(
+                "[[repo]]\nrepo = \"a/b\"\ndockerfile = {:?}\n",
+                df.to_str().unwrap()
+            ),
+        )
+        .unwrap();
+        let store = MemoryStore::default();
+        let e = DoctorEnv {
+            config_path: cfg,
+            resident: Some(BuildFailed),
+            engine: good_engine(),
+            store: &store,
+            env_token: None,
+            config_dir: dir.path().to_path_buf(),
+            key_path: dir.path().join("api.key"),
+            registered_exe: None,
+            running_exe: None,
+            tray_note: None,
+        };
+        let o = doctor(&e).await;
+        let image = o.value["checks"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|c| c["name"] == "image:a/b")
+            .unwrap();
+        assert_eq!(image["ok"], false);
+        assert!(image["detail"]
+            .as_str()
+            .unwrap()
+            .contains("docker build failed: step 3"));
     }
 
     #[tokio::test]
