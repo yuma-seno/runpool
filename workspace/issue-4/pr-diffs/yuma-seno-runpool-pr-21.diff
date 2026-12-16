@@ -1,0 +1,1499 @@
+diff --git a/README.md b/README.md
+index d7d327b..ff2439d 100644
+--- a/README.md
++++ b/README.md
+@@ -80,7 +80,12 @@ The JIT config is exposed to the container as `$ACTIONS_RUNNER_INPUT_JITCONFIG`
+ |---|---|
+ | `runpool init [--force]` | write a template `runpool.toml` |
+ | `runpool up` (alias `run`) | run the pool in the foreground; flags: `--dockerfile`, `--build-context`, `--image`, `--size`, `--engine` |
+-| `runpool status [--json]` | slots, phases, job counts, last errors (read from `runpool.state.json`) |
++| `runpool status [--repo R]` | the resident process and each pool's slots, phases, job counts, last errors; without the resident process: the configuration and any `up` state (`runpool.state.json`), reported as "not running" |
++| `runpool logs [--repo R] [-f] [--tail N]` | the resident process's log (`--repo` keeps lines that mention it) |
++| `runpool doctor` | checks: config, container engine present/running, resident process, a token per enabled repo (never the value), file permissions, images. Each is `{name, ok, detail, hint}`; exit 1 if any fails |
++| `runpool config get [KEY]` / `set KEY VALUE [--dry-run]` / `path` / `validate` | keys: `engine`, `backoff.min_secs`, `repo.<owner/name>.<field>`; `set` re-writes the file (comments are dropped) and does nothing when the value is already set |
++
++Every command takes `--json`: stdout is JSON only (logs go to stderr) and failures are `{"error":{"code","message","hint"}}`. Exit codes: 0 ok, 1 failure (or a failed `doctor`), 2 bad arguments / invalid configuration, 3 not found or resident process not running, 4 authentication.
+ 
+ `-c/--config` selects another config file. `RUST_LOG=debug` for more logs. Run under systemd / launchd / Task Scheduler for always-on use.
+ 
+diff --git a/src/cmds.rs b/src/cmds.rs
+new file mode 100644
+index 0000000..f72edda
+--- /dev/null
++++ b/src/cmds.rs
+@@ -0,0 +1,780 @@
++//! `runpool status`, `logs` and `doctor`. The resident process and the container engine are
++//! reached through traits so tests can stand in for them.
++
++use crate::auth::{CredentialStore, StoreProvider, TokenProvider};
++use crate::config::{Config, RepoConfig};
++use crate::daemon_client::{ClientError, DaemonClient};
++use crate::output::{CliError, Outcome, EXIT_BAD_ARGS, EXIT_FAILURE};
++use crate::state::{self, StateFile};
++use serde_json::{json, Value};
++use std::fmt::Write as _;
++use std::path::{Path, PathBuf};
++
++pub trait Resident {
++    async fn get(&self, path: &str) -> Result<Value, ClientError>;
++}
++
++impl Resident for DaemonClient {
++    async fn get(&self, path: &str) -> Result<Value, ClientError> {
++        DaemonClient::get(self, path).await
++    }
++}
++
++pub trait EngineProbe {
++    /// The binary (`docker` / `podman`) that `engine` (auto|docker|podman) resolves to.
++    async fn detect(&self, pref: &str) -> Result<String, String>;
++    async fn running(&self, bin: &str) -> Result<(), String>;
++    async fn has_image(&self, bin: &str, image: &str) -> bool;
++}
++
++pub struct RealEngine;
++
++impl RealEngine {
++    async fn succeeds(bin: &str, args: &[&str]) -> Result<(), String> {
++        let run = tokio::process::Command::new(bin)
++            .args(args)
++            .stdout(std::process::Stdio::null())
++            .stderr(std::process::Stdio::null())
++            .status();
++        match tokio::time::timeout(std::time::Duration::from_secs(15), run).await {
++            Ok(Ok(s)) if s.success() => Ok(()),
++            Ok(Ok(s)) => Err(format!("`{bin} {}` exited with {s}", args.join(" "))),
++            Ok(Err(e)) => Err(e.to_string()),
++            Err(_) => Err(format!("`{bin} {}` timed out", args.join(" "))),
++        }
++    }
++}
++
++impl EngineProbe for RealEngine {
++    async fn detect(&self, pref: &str) -> Result<String, String> {
++        crate::engine::Engine::detect(pref)
++            .await
++            .map(|e| e.bin().to_string())
++            .map_err(|e| e.to_string())
++    }
++    async fn running(&self, bin: &str) -> Result<(), String> {
++        Self::succeeds(bin, &["info"]).await
++    }
++    async fn has_image(&self, bin: &str, image: &str) -> bool {
++        Self::succeeds(bin, &["image", "inspect", image])
++            .await
++            .is_ok()
++    }
++}
++
++pub fn client_err(e: ClientError) -> CliError {
++    match e {
++        ClientError::NotRunning => not_running(),
++        ClientError::Unauthorized => CliError::auth(e.to_string())
++            .hint("the key file is stale: restart the resident process"),
++        e => CliError::new("resident", EXIT_FAILURE, e.to_string()),
++    }
++}
++
++pub fn not_running() -> CliError {
++    CliError::not_found("the runpool resident process is not running")
++        .hint("start it with `runpool` (no subcommand)")
++}
++
++/// Load the config for a command, telling a missing file (1) from an invalid one (2).
++pub fn load_config(path: &Path) -> Result<Config, CliError> {
++    if !path.exists() {
++        return Err(CliError::new(
++            "no_config",
++            EXIT_FAILURE,
++            format!("no configuration at {}", path.display()),
++        )
++        .hint("create one with `runpool init`, or pass --config"));
++    }
++    Config::load(path).map_err(|e| {
++        CliError::new("invalid_config", EXIT_BAD_ARGS, format!("{e:#}"))
++            .hint("fix the file; `runpool config validate` re-checks it")
++    })
++}
++
++// ---------------------------------------------------------------- status
++
++pub async fn status<R: Resident>(
++    resident: Option<&R>,
++    config_path: &Path,
++    repo: Option<&str>,
++) -> Result<Outcome, CliError> {
++    let live = match resident {
++        Some(r) => match r.get("/v1/health").await {
++            Ok(h) => Some((h, r.get("/v1/repos").await.map_err(client_err)?)),
++            Err(ClientError::NotRunning) => None,
++            Err(e) => return Err(client_err(e)),
++        },
++        None => None,
++    };
++    let Some((health, repos)) = live else {
++        return offline_status(config_path, repo);
++    };
++    let mut repos = repos["repos"].as_array().cloned().unwrap_or_default();
++    filter_repos(&mut repos, repo, "id")?;
++    let mut human = format!(
++        "runpool {} running | pid {} | up {}s\n",
++        health["version"].as_str().unwrap_or("?"),
++        health["pid"],
++        health["uptime_secs"]
++    );
++    for w in health["warnings"].as_array().into_iter().flatten() {
++        let _ = writeln!(human, "warning: {}", w.as_str().unwrap_or(""));
++    }
++    for r in &repos {
++        let _ = write!(
++            human,
++            "{} [{}] {} slots, image {}",
++            r["id"].as_str().unwrap_or("?"),
++            r["state"].as_str().unwrap_or("?"),
++            r["size"],
++            r["image"].as_str().unwrap_or("?")
++        );
++        if let Some(e) = r["error"].as_str() {
++            let _ = write!(human, " - ERR {e}");
++        }
++        human.push('\n');
++        if let Ok(slots) = serde_json::from_value::<Vec<state::SlotInfo>>(r["slots"].clone()) {
++            human.push_str(&slot_table(&slots, state::now_secs()));
++        }
++    }
++    let resident = json!({
++        "running": true,
++        "version": health["version"],
++        "pid": health["pid"],
++        "uptime_secs": health["uptime_secs"],
++        "warnings": health["warnings"],
++    });
++    Ok(Outcome::ok(
++        json!({"resident": resident, "repos": repos}),
++        human.trim_end(),
++    ))
++}
++
++/// Keep the entries whose `key` equals `wanted`; asking for one that is absent is exit 3.
++fn filter_repos(repos: &mut Vec<Value>, wanted: Option<&str>, key: &str) -> Result<(), CliError> {
++    let Some(id) = wanted else { return Ok(()) };
++    repos.retain(|r| r[key] == id);
++    if repos.is_empty() {
++        return Err(CliError::not_found(format!("no repo {id:?} is configured"))
++            .hint("`runpool status` lists the configured repos"));
++    }
++    Ok(())
++}
++
++/// Without the resident process only the configuration and the foreground `up` state file
++/// can be reported.
++fn offline_status(config_path: &Path, repo: Option<&str>) -> Result<Outcome, CliError> {
++    let cfg = load_config(config_path)?;
++    let mut repos: Vec<Value> = cfg
++        .repos
++        .iter()
++        .map(|r| {
++            json!({
++                "id": r.display_name(),
++                "kind": if r.org.is_some() { "org" } else { "repo" },
++                "enabled": r.enabled,
++                "size": r.size,
++                "image": r.image,
++                "labels": r.labels,
++                "state": null,
++            })
++        })
++        .collect();
++    filter_repos(&mut repos, repo, "id")?;
++    let st = cfg.state_file.as_deref().and_then(|p| state::read(p).ok());
++    let mut human = String::from("runpool resident process: not running\n");
++    match &st {
++        Some(st) => human.push_str(&state_text(st)),
++        None => {
++            for r in &repos {
++                let _ = writeln!(
++                    human,
++                    "{} (enabled: {}, {} slots)",
++                    r["id"].as_str().unwrap_or("?"),
++                    r["enabled"],
++                    r["size"]
++                );
++            }
++        }
++    }
++    Ok(Outcome::ok(
++        json!({"resident": {"running": false}, "repos": repos, "state": st}),
++        human.trim_end(),
++    ))
++}
++
++/// The `runpool up` state file, as `status` has always printed it.
++fn state_text(st: &StateFile) -> String {
++    let now = state::now_secs();
++    let age = now.saturating_sub(st.updated_at);
++    let mut s = format!(
++        "runpool pid {} | {} | {} | {}\nuptime: {}s\n",
++        st.pid,
++        st.engine,
++        st.image,
++        if age <= state::STALE_SECS {
++            "running".to_string()
++        } else {
++            format!("NOT RUNNING (last update {age}s ago)")
++        },
++        now.saturating_sub(st.started_at)
++    );
++    s.push_str(&slot_table(&st.slots, now));
++    s
++}
++
++fn slot_table(slots: &[state::SlotInfo], now: u64) -> String {
++    let mut s = format!(
++        "{:<5} {:<12} {:<7} {:<6} {:<5} runner / last error\n",
++        "slot", "phase", "for", "jobs", "fails"
++    );
++    for sl in slots {
++        let tail = match (&sl.last_error, &sl.runner_name) {
++            (Some(e), _) => format!("ERR {e}"),
++            (None, Some(n)) => n.clone(),
++            _ => "-".into(),
++        };
++        let _ = writeln!(
++            s,
++            "{:<5} {:<12} {:<7} {:<6} {:<5} {}",
++            sl.slot,
++            sl.phase,
++            format!("{}s", now.saturating_sub(sl.since)),
++            sl.completed_jobs,
++            sl.consecutive_failures,
++            tail
++        );
++    }
++    s
++}
++
++// ---------------------------------------------------------------- logs
++
++/// The resident process has one log for all pools, so `repo` keeps the lines that mention it.
++pub fn keep_lines(lines: &mut Vec<String>, repo: Option<&str>) {
++    if let Some(r) = repo {
++        lines.retain(|l| l.contains(r));
++    }
++}
++
++pub async fn logs<R: Resident>(
++    resident: Option<&R>,
++    repo: Option<&str>,
++    tail: usize,
++) -> Result<Outcome, CliError> {
++    let r = resident.ok_or_else(not_running)?;
++    let v = r
++        .get(&format!("/v1/logs?tail={tail}"))
++        .await
++        .map_err(client_err)?;
++    let mut lines: Vec<String> = serde_json::from_value(v["lines"].clone()).unwrap_or_default();
++    keep_lines(&mut lines, repo);
++    let human = lines.join("\n");
++    Ok(Outcome::ok(json!({"lines": lines}), human))
++}
++
++// ---------------------------------------------------------------- doctor
++
++pub struct DoctorEnv<'a, R, E> {
++    pub config_path: PathBuf,
++    pub resident: Option<R>,
++    pub engine: E,
++    pub store: &'a dyn CredentialStore,
++    pub env_token: Option<String>,
++    /// Holds `tokens.json` when the file store is in use.
++    pub config_dir: PathBuf,
++    pub key_path: PathBuf,
++}
++
++fn check(name: &str, ok: bool, detail: impl Into<String>, hint: impl Into<String>) -> Value {
++    json!({"name": name, "ok": ok, "detail": detail.into(), "hint": if ok { String::new() } else { hint.into() }})
++}
++
++pub async fn doctor<R: Resident, E: EngineProbe>(env: &DoctorEnv<'_, R, E>) -> Outcome {
++    let mut checks = vec![];
++
++    let cfg = load_config(&env.config_path);
++    match &cfg {
++        Ok(c) => checks.push(check(
++            "config",
++            true,
++            format!("{} ({} repos)", env.config_path.display(), c.repos.len()),
++            "",
++        )),
++        Err(e) => checks.push(check(
++            "config",
++            false,
++            e.message.clone(),
++            e.hint.clone().unwrap_or_default(),
++        )),
++    }
++    let repos: Vec<&RepoConfig> = cfg
++        .as_ref()
++        .map(|c| c.repos.iter().filter(|r| r.enabled).collect())
++        .unwrap_or_default();
++    let pref = cfg.as_ref().map(|c| c.engine.as_str()).unwrap_or("auto");
++
++    let bin = match env.engine.detect(pref).await {
++        Ok(bin) => {
++            checks.push(check("engine", true, format!("found `{bin}`"), ""));
++            Some(bin)
++        }
++        Err(e) => {
++            checks.push(check(
++                "engine",
++                false,
++                e,
++                "install Docker or Podman, or set `engine` in the config",
++            ));
++            None
++        }
++    };
++    if let Some(bin) = &bin {
++        match env.engine.running(bin).await {
++            Ok(()) => checks.push(check(
++                "engine_running",
++                true,
++                format!("`{bin}` answers"),
++                "",
++            )),
++            Err(e) => checks.push(check(
++                "engine_running",
++                false,
++                e,
++                format!("start the {bin} service/daemon (Docker Desktop, `systemctl start {bin}`)"),
++            )),
++        }
++    }
++
++    checks.push(match &env.resident {
++        None => check(
++            "resident",
++            false,
++            "not running (no endpoint/key file)",
++            "start it with `runpool` (no subcommand)",
++        ),
++        Some(r) => match r.get("/v1/health").await {
++            Ok(h) => check(
++                "resident",
++                true,
++                format!("version {}, pid {}", h["version"], h["pid"]),
++                "",
++            ),
++            Err(e) => check(
++                "resident",
++                false,
++                e.to_string(),
++                "restart the resident process (stale endpoint or key file)",
++            ),
++        },
++    });
++
++    let provider = StoreProvider {
++        store: env.store,
++        env_token: env.env_token.clone(),
++    };
++    for r in &repos {
++        let id = r.display_name();
++        let name = format!("token:{id}");
++        checks.push(match provider.token(&id) {
++            Ok(Some(t)) => check(&name, true, format!("source: {}", t.source.as_str()), ""),
++            Ok(None) => check(
++                &name,
++                false,
++                "no token found",
++                format!(
++                    "run `runpool token set {id} --stdin` (or `--default`), or export GITHUB_TOKEN"
++                ),
++            ),
++            Err(e) => check(
++                &name,
++                false,
++                format!("{e:#}"),
++                "check the credential store (`runpool token status`)",
++            ),
++        });
++    }
++
++    checks.push(permissions(env));
++
++    for r in &repos {
++        let name = format!("image:{}", r.display_name());
++        if let Some(df) = &r.dockerfile {
++            checks.push(check(
++                &name,
++                true,
++                format!("built from {} when the pool starts", df.display()),
++                "",
++            ));
++        } else if let Some(bin) = &bin {
++            let ok = env.engine.has_image(bin, &r.image).await;
++            checks.push(check(
++                &name,
++                ok,
++                if ok {
++                    format!("{} is present", r.image)
++                } else {
++                    format!("{} is not present locally", r.image)
++                },
++                format!("run `{bin} pull {}`", r.image),
++            ));
++        } else {
++            checks.push(check(
++                &name,
++                false,
++                "cannot check without a container engine",
++                "fix the `engine` check first",
++            ));
++        }
++    }
++
++    let all_ok = checks.iter().all(|c| c["ok"] == true);
++    let mut human = String::new();
++    for c in &checks {
++        let _ = writeln!(
++            human,
++            "[{}] {}: {}",
++            if c["ok"] == true { " ok " } else { "FAIL" },
++            c["name"].as_str().unwrap_or(""),
++            c["detail"].as_str().unwrap_or("")
++        );
++        if let Some(h) = c["hint"].as_str().filter(|h| !h.is_empty()) {
++            let _ = writeln!(human, "       hint: {h}");
++        }
++    }
++    Outcome {
++        value: json!({"ok": all_ok, "checks": checks}),
++        human: human.trim_end().to_string(),
++        exit: if all_ok { 0 } else { EXIT_FAILURE },
++    }
++}
++
++/// Secrets (API key, token file) must be user-only; the config must not be writable by others.
++fn permissions<R, E>(env: &DoctorEnv<'_, R, E>) -> Value {
++    #[cfg(unix)]
++    {
++        use std::os::unix::fs::PermissionsExt;
++        let files = [
++            (&env.key_path, 0o077, "chmod 600"),
++            (&env.config_dir.join("tokens.json"), 0o077, "chmod 600"),
++            (&env.config_path, 0o022, "chmod go-w"),
++        ];
++        let mut seen = vec![];
++        let mut bad = vec![];
++        for (p, forbidden, fix) in files {
++            if let Ok(m) = std::fs::metadata(p) {
++                let mode = m.permissions().mode() & 0o777;
++                seen.push(p.display().to_string());
++                if mode & forbidden != 0 {
++                    bad.push(format!(
++                        "{} is {mode:o}; `{fix} {}`",
++                        p.display(),
++                        p.display()
++                    ));
++                }
++            }
++        }
++        if bad.is_empty() {
++            check(
++                "file_permissions",
++                true,
++                format!("{} file(s) checked", seen.len()),
++                "",
++            )
++        } else {
++            check(
++                "file_permissions",
++                false,
++                bad.join("; "),
++                "restrict the files named above",
++            )
++        }
++    }
++    #[cfg(not(unix))]
++    {
++        let _ = env;
++        check("file_permissions", true, "not checked on this platform", "")
++    }
++}
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++    use crate::auth::testing::MemoryStore;
++    use std::collections::HashMap;
++
++    struct Fake {
++        unauthorized: bool,
++    }
++    impl Resident for Fake {
++        async fn get(&self, path: &str) -> Result<Value, ClientError> {
++            if self.unauthorized {
++                return Err(ClientError::Unauthorized);
++            }
++            Ok(match path.split('?').next().unwrap() {
++                "/v1/health" => {
++                    json!({"ok": true, "version": "9.9", "pid": 42, "uptime_secs": 7, "warnings": []})
++                }
++                "/v1/repos" => json!({"repos": [
++                    {"id": "a/b", "kind": "repo", "enabled": true, "size": 1, "image": "img",
++                     "labels": [], "state": "running", "error": null, "slots": []},
++                    {"id": "c/d", "kind": "repo", "enabled": false, "size": 2, "image": "img",
++                     "labels": [], "state": "disabled", "error": null, "slots": []}]}),
++                "/v1/logs" => json!({"lines": ["1 INFO pool a/b starting", "2 INFO other"]}),
++                p => panic!("unexpected {p}"),
++            })
++        }
++    }
++
++    struct FakeEngine {
++        present: bool,
++        running: bool,
++        image: bool,
++    }
++    impl EngineProbe for FakeEngine {
++        async fn detect(&self, _: &str) -> Result<String, String> {
++            if self.present {
++                Ok("docker".into())
++            } else {
++                Err("no container engine found".into())
++            }
++        }
++        async fn running(&self, _: &str) -> Result<(), String> {
++            if self.running {
++                Ok(())
++            } else {
++                Err("cannot connect to the daemon".into())
++            }
++        }
++        async fn has_image(&self, _: &str, _: &str) -> bool {
++            self.image
++        }
++    }
++
++    const CFG: &str = "[[repo]]\nrepo = \"a/b\"\nimage = \"img\"\n";
++
++    fn tmp_cfg(text: &str) -> (tempfile::TempDir, PathBuf) {
++        let d = tempfile::tempdir().unwrap();
++        let p = d.path().join("config.toml");
++        std::fs::write(&p, text).unwrap();
++        (d, p)
++    }
++
++    #[tokio::test]
++    async fn status_json_from_resident() {
++        let (_d, p) = tmp_cfg(CFG);
++        let o = status(
++            Some(&Fake {
++                unauthorized: false,
++            }),
++            &p,
++            None,
++        )
++        .await
++        .unwrap();
++        assert_eq!(o.exit, 0);
++        assert_eq!(o.value["resident"]["running"], true);
++        assert_eq!(o.value["resident"]["pid"], 42);
++        assert_eq!(o.value["repos"].as_array().unwrap().len(), 2);
++        assert!(o.human.contains("a/b [running]"), "{}", o.human);
++    }
++
++    #[tokio::test]
++    async fn status_repo_filter_and_not_found() {
++        let (_d, p) = tmp_cfg(CFG);
++        let f = Fake {
++            unauthorized: false,
++        };
++        let o = status(Some(&f), &p, Some("c/d")).await.unwrap();
++        assert_eq!(o.value["repos"][0]["id"], "c/d");
++        let e = status(Some(&f), &p, Some("x/y")).await.err().unwrap();
++        assert_eq!((e.code, e.exit), ("not_found", 3));
++    }
++
++    #[tokio::test]
++    async fn status_unauthorized_is_exit_4() {
++        let (_d, p) = tmp_cfg(CFG);
++        let e = status(Some(&Fake { unauthorized: true }), &p, None)
++            .await
++            .err()
++            .unwrap();
++        assert_eq!(e.exit, 4);
++    }
++
++    #[tokio::test]
++    async fn status_without_resident_reports_config() {
++        let (_d, p) = tmp_cfg(CFG);
++        let o = status::<Fake>(None, &p, None).await.unwrap();
++        assert_eq!(o.exit, 0);
++        assert_eq!(o.value["resident"]["running"], false);
++        assert_eq!(o.value["repos"][0]["id"], "a/b");
++        assert!(o.value["state"].is_null());
++        assert!(o.human.contains("not running"));
++    }
++
++    #[tokio::test]
++    async fn status_without_resident_shows_up_state_file() {
++        let (d, p) = tmp_cfg(CFG);
++        let sp = d.path().join("runpool.state.json");
++        state::State::new(sp, 1, "docker", "img");
++        let o = status::<Fake>(None, &p, None).await.unwrap();
++        assert_eq!(o.value["state"]["engine"], "docker");
++        assert!(o.human.contains("runpool pid"), "{}", o.human);
++    }
++
++    #[tokio::test]
++    async fn status_without_config_is_exit_1() {
++        let d = tempfile::tempdir().unwrap();
++        let e = status::<Fake>(None, &d.path().join("none.toml"), None)
++            .await
++            .err()
++            .unwrap();
++        assert_eq!((e.code, e.exit), ("no_config", 1));
++    }
++
++    #[tokio::test]
++    async fn logs_tail_filter_and_not_running() {
++        let f = Fake {
++            unauthorized: false,
++        };
++        let o = logs(Some(&f), None, 10).await.unwrap();
++        assert_eq!(o.value["lines"].as_array().unwrap().len(), 2);
++        let o = logs(Some(&f), Some("a/b"), 10).await.unwrap();
++        assert_eq!(o.value["lines"], json!(["1 INFO pool a/b starting"]));
++        let e = logs::<Fake>(None, None, 10).await.err().unwrap();
++        assert_eq!((e.code, e.exit), ("not_found", 3));
++    }
++
++    fn env<'a>(
++        store: &'a MemoryStore,
++        dir: &Path,
++        cfg: PathBuf,
++        up: bool,
++        engine: FakeEngine,
++    ) -> DoctorEnv<'a, Fake, FakeEngine> {
++        DoctorEnv {
++            config_path: cfg,
++            resident: up.then_some(Fake {
++                unauthorized: false,
++            }),
++            engine,
++            store,
++            env_token: None,
++            config_dir: dir.to_path_buf(),
++            key_path: dir.join("api.key"),
++        }
++    }
++
++    fn good_engine() -> FakeEngine {
++        FakeEngine {
++            present: true,
++            running: true,
++            image: true,
++        }
++    }
++
++    #[tokio::test]
++    async fn doctor_all_ok() {
++        let (d, p) = tmp_cfg(CFG);
++        let store = MemoryStore::default();
++        store
++            .set(&crate::auth::key_for(None), "secret-value")
++            .unwrap();
++        let o = doctor(&env(&store, d.path(), p, true, good_engine())).await;
++        assert_eq!(o.exit, 0, "{}", o.human);
++        assert_eq!(o.value["ok"], true);
++        for c in o.value["checks"].as_array().unwrap() {
++            for k in ["name", "ok", "detail", "hint"] {
++                assert!(c.get(k).is_some(), "{c}");
++            }
++        }
++        assert!(!o.value.to_string().contains("secret-value"));
++    }
++
++    #[tokio::test]
++    async fn doctor_reports_every_failure_and_exits_1() {
++        let (d, p) = tmp_cfg(CFG);
++        let store = MemoryStore::default();
++        let engine = FakeEngine {
++            present: true,
++            running: false,
++            image: false,
++        };
++        let o = doctor(&env(&store, d.path(), p, false, engine)).await;
++        assert_eq!(o.exit, 1);
++        let failed: Vec<&str> = o.value["checks"]
++            .as_array()
++            .unwrap()
++            .iter()
++            .filter(|c| c["ok"] == false)
++            .map(|c| c["name"].as_str().unwrap())
++            .collect();
++        assert_eq!(
++            failed,
++            ["engine_running", "resident", "token:a/b", "image:a/b"]
++        );
++        let hint = |n: &str| {
++            o.value["checks"]
++                .as_array()
++                .unwrap()
++                .iter()
++                .find(|c| c["name"] == n)
++                .unwrap()["hint"]
++                .as_str()
++                .unwrap()
++                .to_string()
++        };
++        assert!(hint("token:a/b").contains("runpool token set a/b"));
++        assert!(hint("image:a/b").contains("pull img"));
++    }
++
++    #[tokio::test]
++    async fn doctor_without_engine_or_config() {
++        let d = tempfile::tempdir().unwrap();
++        let store = MemoryStore::default();
++        let engine = FakeEngine {
++            present: false,
++            running: false,
++            image: false,
++        };
++        let o = doctor(&env(
++            &store,
++            d.path(),
++            d.path().join("nope.toml"),
++            false,
++            engine,
++        ))
++        .await;
++        assert_eq!(o.exit, 1);
++        let names: HashMap<&str, bool> = o.value["checks"]
++            .as_array()
++            .unwrap()
++            .iter()
++            .map(|c| (c["name"].as_str().unwrap(), c["ok"].as_bool().unwrap()))
++            .collect();
++        assert!(!names["config"]);
++        assert!(!names["engine"]);
++        assert!(!names.contains_key("engine_running"));
++    }
++
++    #[cfg(unix)]
++    #[tokio::test]
++    async fn doctor_flags_wide_key_file() {
++        use std::os::unix::fs::PermissionsExt;
++        let (d, p) = tmp_cfg(CFG);
++        let key = d.path().join("api.key");
++        std::fs::write(&key, "k").unwrap();
++        std::fs::set_permissions(&key, std::fs::Permissions::from_mode(0o644)).unwrap();
++        let store = MemoryStore::default();
++        let o = doctor(&env(&store, d.path(), p, true, good_engine())).await;
++        let perm = o.value["checks"]
++            .as_array()
++            .unwrap()
++            .iter()
++            .find(|c| c["name"] == "file_permissions")
++            .unwrap();
++        assert_eq!(perm["ok"], false);
++        assert!(perm["detail"].as_str().unwrap().contains("api.key"));
++    }
++}
+diff --git a/src/config.rs b/src/config.rs
+index abbca7e..511d556 100644
+--- a/src/config.rs
++++ b/src/config.rs
+@@ -267,6 +267,26 @@ pub fn config_path() -> Option<PathBuf> {
+     dirs::config_dir().map(|d| d.join("runpool").join("config.toml"))
+ }
+ 
++/// Replace `path` with `text`: temp file in the same directory, then rename.
++pub fn write_atomic(path: &Path, text: &str) -> Result<()> {
++    let dir = path
++        .parent()
++        .filter(|p| !p.as_os_str().is_empty())
++        .unwrap_or(Path::new("."));
++    std::fs::create_dir_all(dir).with_context(|| format!("cannot create {}", dir.display()))?;
++    let mut tmp_name = path
++        .file_name()
++        .context("config path has no file name")?
++        .to_owned();
++    tmp_name.push(".tmp");
++    let tmp = dir.join(tmp_name);
++    std::fs::write(&tmp, text).with_context(|| format!("cannot write {}", tmp.display()))?;
++    std::fs::rename(&tmp, path).map_err(|e| {
++        let _ = std::fs::remove_file(&tmp);
++        anyhow::Error::new(e).context(format!("cannot replace {}", path.display()))
++    })
++}
++
+ impl RepoConfig {
+     /// `repos/{owner}/{repo}` or `orgs/{org}`.
+     pub fn scope(&self) -> Result<String> {
+@@ -358,22 +378,7 @@ impl Config {
+     pub fn save(&self, path: &Path) -> Result<()> {
+         self.validate()?;
+         let text = toml::to_string_pretty(self).context("cannot serialize configuration")?;
+-        let dir = path
+-            .parent()
+-            .filter(|p| !p.as_os_str().is_empty())
+-            .unwrap_or(Path::new("."));
+-        std::fs::create_dir_all(dir).with_context(|| format!("cannot create {}", dir.display()))?;
+-        let mut tmp_name = path
+-            .file_name()
+-            .context("config path has no file name")?
+-            .to_owned();
+-        tmp_name.push(".tmp");
+-        let tmp = dir.join(tmp_name);
+-        std::fs::write(&tmp, text).with_context(|| format!("cannot write {}", tmp.display()))?;
+-        std::fs::rename(&tmp, path).map_err(|e| {
+-            let _ = std::fs::remove_file(&tmp);
+-            anyhow::Error::new(e).context(format!("cannot replace {}", path.display()))
+-        })
++        write_atomic(path, &text)
+     }
+ 
+     /// The repo `up` runs: the one named `selected` (`owner/name` or org), else the first enabled.
+diff --git a/src/config_cmd.rs b/src/config_cmd.rs
+new file mode 100644
+index 0000000..94f6879
+--- /dev/null
++++ b/src/config_cmd.rs
+@@ -0,0 +1,319 @@
++//! `runpool config get|set|path|validate`.
++//!
++//! Keys are dotted: `engine`, `state_file`, `backoff.min_secs`, and
++//! `repo.<owner/name or org>.<field>` for a `[[repo]]` entry (the field is what follows the
++//! last dot, so repository names may contain dots).
++
++use crate::cmds::load_config;
++use crate::config::{write_atomic, Config};
++use crate::output::{CliError, Outcome, EXIT_BAD_ARGS, EXIT_FAILURE};
++use clap::Subcommand;
++use serde_json::{json, Value};
++use std::path::Path;
++
++#[derive(Subcommand)]
++pub enum ConfigCmd {
++    /// Print a value (or the whole configuration), defaults included.
++    Get {
++        /// e.g. `engine`, `backoff.min_secs`, `repo.owner/name.size`; omit for everything.
++        key: Option<String>,
++    },
++    /// Set a value in the file. VALUE is read as TOML (`3`, `true`, `["a","b"]`), else as a
++    /// string. Comments in the file are not kept. Setting the current value changes nothing.
++    Set {
++        key: String,
++        value: String,
++        /// Validate and report the change without writing it.
++        #[arg(long)]
++        dry_run: bool,
++    },
++    /// Print the path of the configuration file.
++    Path,
++    /// Check the file parses and passes validation (invalid: exit 2).
++    Validate,
++}
++
++pub fn run(cmd: ConfigCmd, path: &Path) -> Result<Outcome, CliError> {
++    match cmd {
++        ConfigCmd::Path => Ok(Outcome::ok(
++            json!({"path": path, "exists": path.exists()}),
++            path.display().to_string(),
++        )),
++        ConfigCmd::Validate => {
++            let cfg = load_config(path)?;
++            Ok(Outcome::ok(
++                json!({"valid": true, "path": path, "repos": cfg.repos.len()}),
++                format!("{} is valid ({} repos)", path.display(), cfg.repos.len()),
++            ))
++        }
++        ConfigCmd::Get { key } => get(path, key.as_deref()),
++        ConfigCmd::Set {
++            key,
++            value,
++            dry_run,
++        } => set(path, &key, &value, dry_run),
++    }
++}
++
++/// The serialized `[[repo]]` array is addressed as `repo.<id>`.
++fn split_repo_key(key: &str) -> Option<Result<(&str, &str), CliError>> {
++    let rest = key.strip_prefix("repo.")?;
++    Some(rest.rsplit_once('.').ok_or_else(|| {
++        CliError::bad_args(format!("`{key}` needs a field: repo.<owner/name>.<field>"))
++    }))
++}
++
++fn get(path: &Path, key: Option<&str>) -> Result<Outcome, CliError> {
++    let cfg = load_config(path)?;
++    let all = serde_json::to_value(&cfg)
++        .map_err(|e| CliError::new("failure", EXIT_FAILURE, e.to_string()))?;
++    let Some(key) = key else {
++        return Ok(Outcome::ok(
++            json!({"config": all}),
++            serde_json::to_string_pretty(&all).unwrap_or_default(),
++        ));
++    };
++    let missing = || {
++        CliError::not_found(format!("no such key or value: {key}"))
++            .hint("run `runpool config get` to see the keys")
++    };
++    let found = match split_repo_key(key) {
++        Some(split) => {
++            let (id, field) = split?;
++            all["repo"]
++                .as_array()
++                .into_iter()
++                .flatten()
++                .find(|r| r["repo"] == id || r["org"] == id)
++                .and_then(|r| r.get(field))
++        }
++        None => key.split('.').try_fold(&all, |v, seg| v.get(seg)),
++    };
++    let value = found.cloned().ok_or_else(missing)?;
++    let human = match &value {
++        Value::String(s) => s.clone(),
++        v => v.to_string(),
++    };
++    Ok(Outcome::ok(json!({"key": key, "value": value}), human))
++}
++
++fn parse_value(raw: &str) -> toml::Value {
++    toml::from_str::<toml::Table>(&format!("v = {raw}"))
++        .ok()
++        .and_then(|mut t| t.remove("v"))
++        .unwrap_or_else(|| toml::Value::String(raw.to_string()))
++}
++
++fn invalid(e: impl std::fmt::Display) -> CliError {
++    CliError::new("invalid_config", EXIT_BAD_ARGS, e.to_string()).hint("the file was not changed")
++}
++
++fn set(path: &Path, key: &str, raw: &str, dry_run: bool) -> Result<Outcome, CliError> {
++    load_config(path)?;
++    let text = std::fs::read_to_string(path)
++        .map_err(|e| CliError::new("failure", EXIT_FAILURE, format!("{}: {e}", path.display())))?;
++    let before: toml::Table = toml::from_str(&text).map_err(invalid)?;
++    if before.contains_key("github") {
++        return Err(CliError::new(
++            "legacy_config",
++            EXIT_BAD_ARGS,
++            "this file uses the pre-0.2 single-repo layout, which `config set` does not edit",
++        )
++        .hint("rewrite it in the [[repo]] layout (see `runpool init`)"));
++    }
++    let value = parse_value(raw);
++    let mut after = before.clone();
++    match split_repo_key(key) {
++        Some(split) => {
++            let (id, field) = split?;
++            let entry = after
++                .get_mut("repo")
++                .and_then(|r| r.as_array_mut())
++                .into_iter()
++                .flatten()
++                .filter_map(|r| r.as_table_mut())
++                .find(|t| {
++                    [t.get("repo"), t.get("org")]
++                        .into_iter()
++                        .flatten()
++                        .any(|v| v.as_str() == Some(id))
++                })
++                .ok_or_else(|| CliError::not_found(format!("no repo {id:?} is configured")))?;
++            entry.insert(field.to_string(), value.clone());
++        }
++        None => {
++            let mut segs: Vec<&str> = key.split('.').collect();
++            let leaf = segs.pop().unwrap_or_default();
++            let mut table = &mut after;
++            for s in segs {
++                table = table
++                    .entry(s)
++                    .or_insert_with(|| toml::Value::Table(Default::default()))
++                    .as_table_mut()
++                    .ok_or_else(|| {
++                        CliError::bad_args(format!("`{s}` in `{key}` is not a table"))
++                    })?;
++            }
++            table.insert(leaf.to_string(), value.clone());
++        }
++    }
++    let changed = after != before;
++    let new_text = toml::to_string_pretty(&after).map_err(invalid)?;
++    // Deserializing is what rejects unknown keys and wrongly typed values.
++    Config::parse(&new_text).map_err(|e| invalid(format!("{e:#}")))?;
++    if changed && !dry_run {
++        write_atomic(path, &new_text)
++            .map_err(|e| CliError::new("failure", EXIT_FAILURE, format!("{e:#}")))?;
++    }
++    let value = serde_json::to_value(&value).unwrap_or(Value::Null);
++    let verb = match (changed, dry_run) {
++        (false, _) => "unchanged",
++        (true, true) => "would change",
++        (true, false) => "changed",
++    };
++    Ok(Outcome::ok(
++        json!({"key": key, "value": value, "changed": changed, "dry_run": dry_run, "path": path}),
++        format!("{key} = {value}: {verb}"),
++    ))
++}
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++
++    const CFG: &str = "engine = \"auto\"\n\n[[repo]]\nrepo = \"a/b.c\"\nsize = 2\n";
++
++    fn cfg_file(text: &str) -> (tempfile::TempDir, std::path::PathBuf) {
++        let d = tempfile::tempdir().unwrap();
++        let p = d.path().join("config.toml");
++        std::fs::write(&p, text).unwrap();
++        (d, p)
++    }
++
++    #[test]
++    fn path_reports_location() {
++        let (_d, p) = cfg_file(CFG);
++        let o = run(ConfigCmd::Path, &p).unwrap();
++        assert_eq!(o.value["exists"], true);
++        assert_eq!(o.value["path"], p.to_str().unwrap());
++        let o = run(ConfigCmd::Path, &p.with_extension("none")).unwrap();
++        assert_eq!(o.value["exists"], false);
++    }
++
++    #[test]
++    fn validate_ok_and_invalid_exit_2() {
++        let (_d, p) = cfg_file(CFG);
++        let o = run(ConfigCmd::Validate, &p).unwrap();
++        assert_eq!(
++            (o.value["valid"].clone(), o.value["repos"].clone()),
++            (json!(true), json!(1))
++        );
++        let (_d, bad) = cfg_file("engine = \"lxc\"\n");
++        let e = run(ConfigCmd::Validate, &bad).err().unwrap();
++        assert_eq!((e.code, e.exit), ("invalid_config", 2));
++        let (_d, bad) = cfg_file("engine = [\n");
++        assert_eq!(run(ConfigCmd::Validate, &bad).err().unwrap().exit, 2);
++        let e = run(ConfigCmd::Validate, &bad.with_extension("none"))
++            .err()
++            .unwrap();
++        assert_eq!((e.code, e.exit), ("no_config", 1));
++    }
++
++    #[test]
++    fn get_keys() {
++        let (_d, p) = cfg_file(CFG);
++        let g = |k: Option<&str>| {
++            run(
++                ConfigCmd::Get {
++                    key: k.map(Into::into),
++                },
++                &p,
++            )
++        };
++        assert_eq!(
++            g(Some("engine")).unwrap().value,
++            json!({"key": "engine", "value": "auto"})
++        );
++        assert_eq!(g(Some("backoff.min_secs")).unwrap().value["value"], 2);
++        assert_eq!(g(Some("repo.a/b.c.size")).unwrap().value["value"], 2);
++        // A default that the file does not spell out.
++        assert_eq!(g(Some("repo.a/b.c.enabled")).unwrap().value["value"], true);
++        assert!(g(None).unwrap().value["config"]["repo"].is_array());
++        assert_eq!(g(Some("nope")).err().unwrap().exit, 3);
++        assert_eq!(g(Some("repo.x/y.size")).err().unwrap().exit, 3);
++        assert_eq!(g(Some("repo.a/b.c")).err().unwrap().exit, 3);
++        assert_eq!(g(Some("repo.nofield")).err().unwrap().exit, 2);
++    }
++
++    fn set_cmd(p: &Path, k: &str, v: &str, dry: bool) -> Result<Outcome, CliError> {
++        run(
++            ConfigCmd::Set {
++                key: k.into(),
++                value: v.into(),
++                dry_run: dry,
++            },
++            p,
++        )
++    }
++
++    #[test]
++    fn set_writes_and_is_idempotent() {
++        let (_d, p) = cfg_file(CFG);
++        let o = set_cmd(&p, "backoff.max_secs", "120", false).unwrap();
++        assert_eq!(o.value["changed"], true);
++        assert_eq!(Config::load(&p).unwrap().backoff.max_secs, 120);
++        let o = set_cmd(&p, "repo.a/b.c.size", "5", false).unwrap();
++        assert_eq!(o.value["value"], 5);
++        assert_eq!(Config::load(&p).unwrap().repos[0].size, 5);
++        let o = set_cmd(&p, "engine", "podman", false).unwrap();
++        assert_eq!(o.value["value"], "podman");
++        let before = std::fs::read_to_string(&p).unwrap();
++        let o = set_cmd(&p, "engine", "podman", false).unwrap();
++        assert_eq!(o.value["changed"], false);
++        assert_eq!(std::fs::read_to_string(&p).unwrap(), before);
++    }
++
++    #[test]
++    fn set_dry_run_does_not_write() {
++        let (_d, p) = cfg_file(CFG);
++        let o = set_cmd(&p, "engine", "docker", true).unwrap();
++        assert_eq!(
++            (o.value["changed"].clone(), o.value["dry_run"].clone()),
++            (json!(true), json!(true))
++        );
++        assert_eq!(std::fs::read_to_string(&p).unwrap(), CFG);
++        assert!(o.human.contains("would change"));
++    }
++
++    #[test]
++    fn set_rejects_invalid_and_leaves_file() {
++        let (_d, p) = cfg_file(CFG);
++        for (k, v) in [
++            ("engine", "lxc"),
++            ("repo.a/b.c.size", "0"),
++            ("repo.a/b.c.size", "many"),
++            ("bogus", "1"),
++            ("backoff.min_secs", "0"),
++        ] {
++            let e = set_cmd(&p, k, v, false).err().unwrap();
++            assert_eq!((e.code, e.exit), ("invalid_config", 2), "{k}={v}");
++        }
++        assert_eq!(std::fs::read_to_string(&p).unwrap(), CFG);
++        let e = set_cmd(&p, "repo.x/y.size", "1", false).err().unwrap();
++        assert_eq!(e.exit, 3);
++    }
++
++    #[test]
++    fn set_refuses_legacy_layout() {
++        let (_d, p) = cfg_file("[github]\nrepo = \"a/b\"\n");
++        let e = set_cmd(&p, "engine", "docker", false).err().unwrap();
++        assert_eq!((e.code, e.exit), ("legacy_config", 2));
++    }
++
++    #[test]
++    fn list_values_parse_as_toml() {
++        let (_d, p) = cfg_file(CFG);
++        set_cmd(&p, "repo.a/b.c.labels", "[\"x\", \"y\"]", false).unwrap();
++        assert_eq!(Config::load(&p).unwrap().repos[0].labels, ["x", "y"]);
++    }
++}
+diff --git a/src/daemon_client.rs b/src/daemon_client.rs
+index f32f6f1..97055db 100644
+--- a/src/daemon_client.rs
++++ b/src/daemon_client.rs
+@@ -115,6 +115,43 @@ impl DaemonClient {
+         self.get("/v1/health").await
+     }
+ 
++    /// Stream `tail` lines and then each new log line to `on_line` until the process goes away.
++    pub async fn follow_logs(
++        &self,
++        tail: usize,
++        mut on_line: impl FnMut(&str),
++    ) -> Result<(), ClientError> {
++        let other = |e: reqwest::Error| ClientError::Other(e.to_string());
++        let mut resp = self
++            .http
++            .get(format!("{}/v1/logs?follow=true&tail={tail}", self.base))
++            .bearer_auth(&self.key)
++            .send()
++            .await
++            .map_err(|e| {
++                if e.is_connect() {
++                    ClientError::NotRunning
++                } else {
++                    other(e)
++                }
++            })?;
++        if resp.status() == reqwest::StatusCode::UNAUTHORIZED {
++            return Err(ClientError::Unauthorized);
++        }
++        if !resp.status().is_success() {
++            return Err(ClientError::Other(format!("HTTP {}", resp.status())));
++        }
++        let mut pending = String::new();
++        while let Some(chunk) = resp.chunk().await.map_err(other)? {
++            pending.push_str(&String::from_utf8_lossy(&chunk));
++            while let Some(i) = pending.find('\n') {
++                on_line(&pending[..i]);
++                pending.drain(..=i);
++            }
++        }
++        Ok(())
++    }
++
+     /// Ask the running process to show itself (a second start does this, then exits).
+     pub async fn activate(&self) -> Result<Value, ClientError> {
+         self.post("/v1/activate", &Value::Null).await
+@@ -150,4 +187,27 @@ mod tests {
+         let c = DaemonClient::locate(&files).unwrap();
+         assert!(matches!(c.health().await, Err(ClientError::NotRunning)));
+     }
++
++    #[tokio::test]
++    async fn follow_logs_yields_each_line() {
++        use tokio::io::{AsyncReadExt, AsyncWriteExt};
++        let l = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
++        let port = l.local_addr().unwrap().port();
++        tokio::spawn(async move {
++            let (mut s, _) = l.accept().await.unwrap();
++            let mut buf = [0u8; 1024];
++            let n = s.read(&mut buf).await.unwrap();
++            let req = String::from_utf8_lossy(&buf[..n]).to_string();
++            assert!(req.starts_with("GET /v1/logs?follow=true&tail=5 "), "{req}");
++            s.write_all(b"HTTP/1.1 200 OK\r\nConnection: close\r\n\r\none\ntw")
++                .await
++                .unwrap();
++            s.flush().await.unwrap();
++            s.write_all(b"o\n").await.unwrap();
++        });
++        let c = DaemonClient::new(port, "k".into()).unwrap();
++        let mut got = vec![];
++        c.follow_logs(5, |l| got.push(l.to_string())).await.unwrap();
++        assert_eq!(got, ["one", "two"]);
++    }
+ }
+diff --git a/src/main.rs b/src/main.rs
+index e7e695a..9d7c317 100644
+--- a/src/main.rs
++++ b/src/main.rs
+@@ -1,6 +1,8 @@
+ mod api;
+ mod auth;
++mod cmds;
+ mod config;
++mod config_cmd;
+ mod daemon;
+ mod daemon_client;
+ mod engine;
+@@ -52,8 +54,29 @@ enum Cmd {
+     /// Run the pool in the foreground until Ctrl+C / SIGTERM.
+     #[command(alias = "run")]
+     Up(UpArgs),
+-    /// Show the state of a running pool.
+-    Status,
++    /// Show the resident process and its pools (without it: the configuration and any `up` state).
++    Status {
++        /// Only this repo (`owner/name` or org).
++        #[arg(long)]
++        repo: Option<String>,
++    },
++    /// Show the resident process's log.
++    Logs {
++        /// Only lines that mention this repo (`owner/name` or org).
++        #[arg(long)]
++        repo: Option<String>,
++        /// Keep printing new lines (with --json: one `{"line": ...}` object per line).
++        #[arg(short, long)]
++        follow: bool,
++        /// How many of the newest lines to start with.
++        #[arg(long, default_value_t = 100)]
++        tail: usize,
++    },
++    /// Check the container engine, resident process, tokens, file permissions and images.
++    Doctor,
++    /// Read or change the configuration file.
++    #[command(subcommand)]
++    Config(config_cmd::ConfigCmd),
+     /// Manage the stored GitHub token (OS keyring).
+     #[command(subcommand)]
+     Token(token::TokenCmd),
+@@ -131,7 +154,52 @@ fn real_main(cli: Cli, logs: Arc<logbuf::LogBuffer>) -> Result<()> {
+     match cli.cmd {
+         Some(Cmd::Init { force }) => init(&legacy_path, force),
+         Some(Cmd::Up(args)) => rt.block_on(up(&legacy_path, args)),
+-        Some(Cmd::Status) => status(&legacy_path, cli.json),
++        Some(Cmd::Status { repo }) => {
++            // `status` has always read ./runpool.toml; the per-user file is the fallback.
++            let path = match cli.config {
++                Some(p) => p,
++                None if legacy_path.exists() => legacy_path,
++                None => user_config_path()?,
++            };
++            let resident = locate_resident();
++            let out = rt.block_on(cmds::status(resident.as_ref(), &path, repo.as_deref()))?;
++            finish(cli.json, out)
++        }
++        Some(Cmd::Logs { repo, follow, tail }) => {
++            let resident = locate_resident();
++            if follow {
++                let client = resident.ok_or_else(cmds::not_running)?;
++                return rt.block_on(follow_logs(&client, repo.as_deref(), tail, cli.json));
++            }
++            let out = rt.block_on(cmds::logs(resident.as_ref(), repo.as_deref(), tail))?;
++            finish(cli.json, out)
++        }
++        Some(Cmd::Doctor) => {
++            let dir = auth::config_dir()?;
++            let runtime = runtime::RuntimeFiles::new(runtime::RuntimeFiles::default_dir()?);
++            let store = tokio::task::block_in_place(|| auth::select_store(&dir));
++            let env = cmds::DoctorEnv {
++                config_path: match cli.config {
++                    Some(p) => p,
++                    None => user_config_path()?,
++                },
++                resident: locate_resident(),
++                engine: cmds::RealEngine,
++                store: store.as_ref(),
++                env_token: std::env::var(auth::ENV_VAR).ok(),
++                config_dir: dir,
++                key_path: runtime.key_path(),
++            };
++            let out = rt.block_on(cmds::doctor(&env));
++            finish(cli.json, out)
++        }
++        Some(Cmd::Config(cmd)) => {
++            let path = match cli.config {
++                Some(p) => p,
++                None => user_config_path()?,
++            };
++            finish(cli.json, config_cmd::run(cmd, &path)?)
++        }
+         Some(Cmd::Token(cmd)) => {
+             let (value, human) = rt.block_on(token::run(cmd))?;
+             output::print_ok(cli.json, &value, &human);
+@@ -253,49 +321,41 @@ async fn wait_signal() {
+     }
+ }
+ 
+-fn status(path: &std::path::Path, json: bool) -> Result<()> {
+-    let cfg = config::Config::load(path)?;
+-    let sp = cfg.state_file.context("state_file unset")?;
+-    let st = state::read(&sp)
+-        .with_context(|| format!("no state at {} - is `runpool up` running?", sp.display()))?;
+-    if json {
+-        println!("{}", serde_json::to_string_pretty(&st)?);
+-        return Ok(());
+-    }
+-    let now = state::now_secs();
+-    let age = now.saturating_sub(st.updated_at);
+-    let alive = age <= state::STALE_SECS;
+-    println!(
+-        "runpool pid {} | {} | {} | {}",
+-        st.pid,
+-        st.engine,
+-        st.image,
+-        if alive {
+-            "running".to_string()
+-        } else {
+-            format!("NOT RUNNING (last update {age}s ago)")
+-        }
+-    );
+-    println!("uptime: {}s", now.saturating_sub(st.started_at));
+-    println!(
+-        "{:<5} {:<12} {:<7} {:<6} {:<5} runner / last error",
+-        "slot", "phase", "for", "jobs", "fails"
+-    );
+-    for s in &st.slots {
+-        let tail = match (&s.last_error, &s.runner_name) {
+-            (Some(e), _) => format!("ERR {e}"),
+-            (None, Some(n)) => n.clone(),
+-            _ => "-".into(),
+-        };
+-        println!(
+-            "{:<5} {:<12} {:<7} {:<6} {:<5} {}",
+-            s.slot,
+-            s.phase,
+-            format!("{}s", now.saturating_sub(s.since)),
+-            s.completed_jobs,
+-            s.consecutive_failures,
+-            tail
+-        );
++fn user_config_path() -> Result<PathBuf> {
++    config::config_path().context("cannot determine the config directory")
++}
++
++fn locate_resident() -> Option<daemon_client::DaemonClient> {
++    let dir = runtime::RuntimeFiles::default_dir().ok()?;
++    daemon_client::DaemonClient::locate(&runtime::RuntimeFiles::new(dir)).ok()
++}
++
++/// Print a command's result; a non-zero exit code stands for a report, not an error.
++fn finish(json: bool, out: output::Outcome) -> Result<()> {
++    output::print_ok(json, &out.value, &out.human);
++    if out.exit != 0 {
++        std::process::exit(out.exit);
+     }
+     Ok(())
+ }
++
++async fn follow_logs(
++    client: &daemon_client::DaemonClient,
++    repo: Option<&str>,
++    tail: usize,
++    json: bool,
++) -> Result<()> {
++    client
++        .follow_logs(tail, |line| {
++            if repo.is_some_and(|r| !line.contains(r)) {
++                return;
++            }
++            if json {
++                println!("{}", serde_json::json!({ "line": line }));
++            } else {
++                println!("{line}");
++            }
++        })
++        .await
++        .map_err(|e| anyhow::Error::new(cmds::client_err(e)))
++}
+diff --git a/src/output.rs b/src/output.rs
+index ca7fe08..96a8172 100644
+--- a/src/output.rs
++++ b/src/output.rs
+@@ -1,10 +1,15 @@
+ //! Shared CLI output contract: with `--json`, stdout carries JSON only (logs go to
+ //! stderr) and failures are `{"error":{"code","message","hint"}}`.
++//!
++//! Exit codes: 0 ok, 1 failure (including a failed `doctor`), 2 bad arguments or invalid
++//! configuration, 3 not found / resident process not running, 4 authentication.
+ 
+ use serde_json::{json, Value};
+ 
+ pub const EXIT_FAILURE: i32 = 1;
+ pub const EXIT_BAD_ARGS: i32 = 2;
++/// A named thing (repo, config key) or the resident process the command needs is absent.
++pub const EXIT_NOT_FOUND: i32 = 3;
+ pub const EXIT_AUTH: i32 = 4;
+ 
+ #[derive(Debug)]
+@@ -27,6 +32,9 @@ impl CliError {
+     pub fn bad_args(message: impl Into<String>) -> Self {
+         Self::new("bad_args", EXIT_BAD_ARGS, message)
+     }
++    pub fn not_found(message: impl Into<String>) -> Self {
++        Self::new("not_found", EXIT_NOT_FOUND, message)
++    }
+     pub fn auth(message: impl Into<String>) -> Self {
+         Self::new("auth", EXIT_AUTH, message)
+     }
+@@ -74,6 +82,24 @@ pub fn print_ok(json: bool, value: &Value, human: &str) {
+     }
+ }
+ 
++/// A command's result: what to print and the exit code. A non-zero code with a value is a
++/// report (a failed `doctor`), not an error.
++pub struct Outcome {
++    pub value: Value,
++    pub human: String,
++    pub exit: i32,
++}
++
++impl Outcome {
++    pub fn ok(value: Value, human: impl Into<String>) -> Self {
++        Self {
++            value,
++            human: human.into(),
++            exit: 0,
++        }
++    }
++}
++
+ #[cfg(test)]
+ mod tests {
+     use super::*;
