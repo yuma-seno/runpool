@@ -973,14 +973,11 @@ pub async fn run(cmd: ServiceCmd, config: Option<PathBuf>) -> Result<(Value, Str
     Ok((v, h))
 }
 
-/// `runpool open`: reserved until the settings window exists.
+/// `runpool open`: reserved. The window is opened from the tray menu; asking the resident
+/// process to open it (rather than starting a second window) needs a route that does not exist.
 pub fn open() -> CliError {
-    CliError::new(
-        "not_available",
-        1,
-        "`runpool open` is not available yet: the settings window is not implemented",
-    )
-    .hint("it will open the settings window of the running resident process in `gui` builds")
+    CliError::new("not_available", 1, "`runpool open` is not available yet")
+        .hint("use \"Open settings\" in the tray menu of a `gui` build")
 }
 
 #[cfg(test)]
