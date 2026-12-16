@@ -21,15 +21,23 @@ keyring = { version = "3", default-features = false, features = ["apple-native",
 reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
-tokio = { version = "1", features = ["rt-multi-thread", "macros", "process", "signal", "time", "sync", "io-util"] }
+tokio = { version = "1", features = ["rt-multi-thread", "net", "macros", "process", "signal", "time", "sync", "io-util"] }
 toml = "0.8"
 tracing = "0.1"
 tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+axum = { version = "0.7", default-features = false, features = ["http1", "json", "tokio", "query"] }
+fs2 = { version = "0.4.3", default-features = false }
+getrandom = { version = "0.2", default-features = false }
+tokio-stream = { version = "0.1.19", features = ["sync"] }
 
 [profile.release]
 lto = true
 strip = true
 codegen-units = 1
+
+[features]
+# GUI/tray code (a later epic) lives behind this; no GUI dependency exists yet.
+gui = []
 
 [dev-dependencies]
 tempfile = "3.27.0"

@@ -1,9 +1,15 @@
+mod api;
 mod auth;
 mod config;
+mod daemon;
+mod daemon_client;
 mod engine;
 mod github;
+mod logbuf;
 mod output;
 mod pool;
+mod resident;
+mod runtime;
 mod state;
 mod token;
 
@@ -20,14 +26,20 @@ use tokio::sync::watch;
     about = "Resident pool of ephemeral GitHub Actions self-hosted runners (Docker/Podman, JIT config)"
 )]
 struct Cli {
-    /// Path to the TOML configuration.
-    #[arg(short, long, global = true, default_value = "runpool.toml")]
-    config: PathBuf,
+    /// Path to the TOML configuration (default: `runpool.toml` for `init`/`up`/`status`, the
+    /// per-user `config.toml` for the resident process).
+    #[arg(short, long, global = true)]
+    config: Option<PathBuf>,
+    /// Run the resident process without a tray icon (always the case in builds without the
+    /// `gui` feature).
+    #[arg(long)]
+    headless: bool,
     /// Machine-readable output: JSON only on stdout, logs on stderr.
     #[arg(long, global = true)]
     json: bool,
+    /// Without a subcommand `runpool` starts the resident process.
     #[command(subcommand)]
-    cmd: Cmd,
+    cmd: Option<Cmd>,
 }
 
 #[derive(Subcommand)]
@@ -69,15 +81,24 @@ struct UpArgs {
     engine: Option<String>,
 }
 
-#[tokio::main]
-async fn main() {
-    tracing_subscriber::fmt()
-        .with_env_filter(
-            tracing_subscriber::EnvFilter::try_from_default_env().unwrap_or_else(|_| "info".into()),
-        )
-        .with_target(false)
-        .with_writer(std::io::stderr)
-        .init();
+fn main() {
+    let logs = logbuf::LogBuffer::new();
+    {
+        use tracing_subscriber::layer::SubscriberExt;
+        use tracing_subscriber::util::SubscriberInitExt;
+        tracing_subscriber::registry()
+            .with(
+                tracing_subscriber::EnvFilter::try_from_default_env()
+                    .unwrap_or_else(|_| "info".into()),
+            )
+            .with(
+                tracing_subscriber::fmt::layer()
+                    .with_target(false)
+                    .with_writer(std::io::stderr),
+            )
+            .with(logbuf::LogLayer(logs.clone()))
+            .init();
+    }
     let cli = match Cli::try_parse() {
         Ok(c) => c,
         Err(e) => {
@@ -92,22 +113,51 @@ async fn main() {
         }
     };
     let json = cli.json;
-    if let Err(e) = real_main(cli).await {
+    if let Err(e) = real_main(cli, logs) {
         let e = output::classify(e);
         output::print_error(json, &e);
         std::process::exit(e.exit);
     }
 }
 
-async fn real_main(cli: Cli) -> Result<()> {
+fn real_main(cli: Cli, logs: Arc<logbuf::LogBuffer>) -> Result<()> {
+    let rt = tokio::runtime::Builder::new_multi_thread()
+        .enable_all()
+        .build()?;
+    let legacy_path = cli
+        .config
+        .clone()
+        .unwrap_or_else(|| PathBuf::from("runpool.toml"));
     match cli.cmd {
-        Cmd::Init { force } => init(&cli.config, force),
-        Cmd::Up(args) => up(&cli.config, args).await,
-        Cmd::Status => status(&cli.config, cli.json),
-        Cmd::Token(cmd) => {
-            let (value, human) = token::run(cmd).await?;
+        Some(Cmd::Init { force }) => init(&legacy_path, force),
+        Some(Cmd::Up(args)) => rt.block_on(up(&legacy_path, args)),
+        Some(Cmd::Status) => status(&legacy_path, cli.json),
+        Some(Cmd::Token(cmd)) => {
+            let (value, human) = rt.block_on(token::run(cmd))?;
             output::print_ok(cli.json, &value, &human);
             Ok(())
+        }
+        None => {
+            if !cli.headless && cfg!(feature = "gui") {
+                tracing::warn!("tray UI is not implemented yet; running headless");
+            }
+            let opts = resident::Options {
+                config_path: match cli.config {
+                    Some(p) => p,
+                    None => {
+                        config::config_path().context("cannot determine the config directory")?
+                    }
+                },
+                runtime: runtime::RuntimeFiles::new(runtime::RuntimeFiles::default_dir()?),
+                logs,
+            };
+            // The runtime lives on its own thread so the main thread stays free for a tray
+            // event loop (feature `gui`, later); today it just waits.
+            std::thread::Builder::new()
+                .name("runpool-runtime".into())
+                .spawn(move || rt.block_on(resident::run(opts)))?
+                .join()
+                .map_err(|_| anyhow::anyhow!("the resident runtime panicked"))?
         }
     }
 }

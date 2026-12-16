@@ -263,8 +263,6 @@ impl Default for Backoff {
 
 /// `<user config dir>/runpool/config.toml`: `%APPDATA%\runpool`,
 /// `~/Library/Application Support/runpool` or `~/.config/runpool`.
-// Used by the daemon and `config` subcommands that build on this.
-#[allow(dead_code)]
 pub fn config_path() -> Option<PathBuf> {
     dirs::config_dir().map(|d| d.join("runpool").join("config.toml"))
 }
@@ -357,7 +355,6 @@ impl Config {
 
     /// Write the configuration atomically: temp file in the same directory, then rename.
     // Used by the GUI/daemon that edits the file.
-    #[allow(dead_code)]
     pub fn save(&self, path: &Path) -> Result<()> {
         self.validate()?;
         let text = toml::to_string_pretty(self).context("cannot serialize configuration")?;
