@@ -1,0 +1,43 @@
+[
+  {
+    "path": "sessions/issue-4/atomaton.json",
+    "agent": "atomaton",
+    "messages": 21,
+    "calls": 9,
+    "failed": 0,
+    "refused": 0,
+    "skills": [],
+    "reported": false,
+    "tools": {
+      "list": 1,
+      "glob": 1,
+      "create_sub_issue": 6,
+      "launch_sub_agent": 1
+    },
+    "acts": {},
+    "runs": [
+      {
+        "started": "2026-12-16T09:07:25Z",
+        "ended": "2026-12-16T09:08:32Z",
+        "seconds": 67,
+        "ended_because": "completed",
+        "messages": 21,
+        "compactions": 0,
+        "iterations": 4,
+        "server_calls": {
+          "atomaton": {
+            "launch_sub_agent": 1
+          },
+          "files": {
+            "glob": 1,
+            "list": 1
+          },
+          "github": {
+            "create_sub_issue": 6
+          }
+        },
+        "loop_recoveries": 0
+      }
+    ]
+  }
+]
