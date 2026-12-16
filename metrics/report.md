@@ -10,10 +10,10 @@ A session appears in a dated window only if it recorded when its runs ended. Ses
 
 | window | runs | gave up | median seconds | longest | median round trips | median seconds each |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Last 7 days | 34 | 0% | 41 | 450 | 6 | 7.2 |
-| Last 30 days | 34 | 0% | 41 | 450 | 6 | 7.2 |
-| Last year | 34 | 0% | 41 | 450 | 6 | 7.2 |
-| All time | 34 | 0% | 41 | 450 | 6 | 7.2 |
+| Last 7 days | 35 | 0% | 37 | 450 | 6 | 7.1 |
+| Last 30 days | 35 | 0% | 37 | 450 | 6 | 7.1 |
+| Last year | 35 | 0% | 37 | 450 | 6 | 7.1 |
+| All time | 35 | 0% | 37 | 450 | 6 | 7.1 |
 
 **Gave up** is every ending that is not `completed` — a ceiling reached, a person asking, a provider hanging up, a loop cut short. Each one is a mechanism deciding the run should not continue, which is worth watching whether or not it was right.
 
@@ -21,7 +21,7 @@ What is left over is not the same as work delivered. `completed` is the core say
 
 | ended because | runs |
 | --- | ---: |
-| `completed` | 34 |
+| `completed` | 35 |
 
 ## Last 7 days
 
@@ -36,7 +36,7 @@ What is left over is not the same as work delivered. `completed` is the core say
 | | p50 | p90 | p99 | max | total |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | tokens per run | 298,280 | 1,126,766 | 1,992,511 | 1,992,511 | 7,570,294 |
-| messages per session | 29 | 95 | 112 | 112 | 668 |
+| messages per session | 29 | 95 | 112 | 112 | 673 |
 
 | agent | sessions | share |
 | --- | ---: | ---: |
@@ -61,8 +61,8 @@ What is left over is not the same as work delivered. `completed` is the core say
 | `merge_pr` | 7 | 0 | 0 | 0% |
 | `create_sub_issue` | 6 | 0 | 0 | 0% |
 | `get_pr_diff` | 6 | 0 | 0 | 0% |
+| `request_close_issue` | 6 | 0 | 0 | 0% |
 | `get_branch` | 5 | 0 | 0 | 0% |
-| `request_close_issue` | 5 | 0 | 0 | 0% |
 | `launch_sub_agent` | 3 | 0 | 0 | 0% |
 | `edit` | 2 | 0 | 0 | 0% |
 | `glob` | 2 | 0 | 0 | 0% |
@@ -97,7 +97,7 @@ No skill recorded.
 | | p50 | p90 | p99 | max | total |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | tokens per run | 298,280 | 1,126,766 | 1,992,511 | 1,992,511 | 7,570,294 |
-| messages per session | 29 | 95 | 112 | 112 | 668 |
+| messages per session | 29 | 95 | 112 | 112 | 673 |
 
 | agent | sessions | share |
 | --- | ---: | ---: |
@@ -122,8 +122,8 @@ No skill recorded.
 | `merge_pr` | 7 | 0 | 0 | 0% |
 | `create_sub_issue` | 6 | 0 | 0 | 0% |
 | `get_pr_diff` | 6 | 0 | 0 | 0% |
+| `request_close_issue` | 6 | 0 | 0 | 0% |
 | `get_branch` | 5 | 0 | 0 | 0% |
-| `request_close_issue` | 5 | 0 | 0 | 0% |
 | `launch_sub_agent` | 3 | 0 | 0 | 0% |
 | `edit` | 2 | 0 | 0 | 0% |
 | `glob` | 2 | 0 | 0 | 0% |
@@ -158,7 +158,7 @@ No skill recorded.
 | | p50 | p90 | p99 | max | total |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | tokens per run | 298,280 | 1,126,766 | 1,992,511 | 1,992,511 | 7,570,294 |
-| messages per session | 29 | 95 | 112 | 112 | 668 |
+| messages per session | 29 | 95 | 112 | 112 | 673 |
 
 | agent | sessions | share |
 | --- | ---: | ---: |
@@ -183,8 +183,8 @@ No skill recorded.
 | `merge_pr` | 7 | 0 | 0 | 0% |
 | `create_sub_issue` | 6 | 0 | 0 | 0% |
 | `get_pr_diff` | 6 | 0 | 0 | 0% |
+| `request_close_issue` | 6 | 0 | 0 | 0% |
 | `get_branch` | 5 | 0 | 0 | 0% |
-| `request_close_issue` | 5 | 0 | 0 | 0% |
 | `launch_sub_agent` | 3 | 0 | 0 | 0% |
 | `edit` | 2 | 0 | 0 | 0% |
 | `glob` | 2 | 0 | 0 | 0% |
@@ -219,7 +219,7 @@ No skill recorded.
 | | p50 | p90 | p99 | max | total |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | tokens per run | 298,280 | 1,126,766 | 1,992,511 | 1,992,511 | 7,570,294 |
-| messages per session | 29 | 95 | 112 | 112 | 668 |
+| messages per session | 29 | 95 | 112 | 112 | 673 |
 
 | agent | sessions | share |
 | --- | ---: | ---: |
@@ -244,8 +244,8 @@ No skill recorded.
 | `merge_pr` | 7 | 0 | 0 | 0% |
 | `create_sub_issue` | 6 | 0 | 0 | 0% |
 | `get_pr_diff` | 6 | 0 | 0 | 0% |
+| `request_close_issue` | 6 | 0 | 0 | 0% |
 | `get_branch` | 5 | 0 | 0 | 0% |
-| `request_close_issue` | 5 | 0 | 0 | 0% |
 | `launch_sub_agent` | 3 | 0 | 0 | 0% |
 | `edit` | 2 | 0 | 0 | 0% |
 | `glob` | 2 | 0 | 0 | 0% |
