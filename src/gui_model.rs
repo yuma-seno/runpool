@@ -286,6 +286,25 @@ pub fn add_request(body: Value) -> Request {
     }
 }
 
+fn show_request(id: &str) -> Request {
+    Request {
+        method: Method::Get,
+        path: format!("/v1/repos/{id}"),
+        body: None,
+        secret: false,
+    }
+}
+
+/// `PUT /v1/repos/<id>` replaces the whole configuration.
+fn replace_request(id: &str, config: Value) -> Request {
+    Request {
+        method: Method::Put,
+        path: format!("/v1/repos/{id}"),
+        body: Some(config),
+        secret: false,
+    }
+}
+
 pub fn remove_request(id: &str) -> Request {
     Request {
         method: Method::Delete,
@@ -375,13 +394,15 @@ impl SettingsModel {
         }
     }
 
-    /// Submit the add form; clears it on success and refreshes the list.
-    pub fn add(&mut self, c: &dyn ApiClient) {
+    /// Submit the add form; clears it on success and refreshes the list. Returns whether the
+    /// daemon accepted the add: a refresh that fails afterwards is only an error to show, the
+    /// repository is added all the same.
+    pub fn add(&mut self, c: &dyn ApiClient) -> bool {
         let body = match validate_add(&self.add_form) {
             Ok(b) => b,
             Err(e) => {
                 self.error = Some(e);
-                return;
+                return false;
             }
         };
         if let Some(v) = self.run(c, add_request(body)) {
@@ -394,6 +415,42 @@ impl SettingsModel {
                 })
                 .map(String::from);
             self.add_form = AddForm::default();
+            self.refresh(c);
+            return true;
+        }
+        false
+    }
+
+    /// Change or clear (empty text) the Dockerfile of `id`, as `repo set --dockerfile` does:
+    /// the path is made absolute, the configuration is validated, and the rest of the
+    /// configuration is sent back unchanged.
+    pub fn set_dockerfile(&mut self, c: &dyn ApiClient, id: &str, dockerfile: &str) {
+        let Some(shown) = self.run(c, show_request(id)) else {
+            return;
+        };
+        let mut config = shown["config"].clone();
+        let path = dockerfile.trim();
+        if path.is_empty() {
+            if let Some(o) = config.as_object_mut() {
+                o.remove("dockerfile");
+            }
+        } else {
+            match std::path::absolute(path) {
+                Ok(p) => config["dockerfile"] = json!(p),
+                Err(e) => {
+                    self.error = Some(format!("bad Dockerfile path: {e}"));
+                    return;
+                }
+            }
+        }
+        let checked = serde_json::from_value::<crate::config::RepoConfig>(config.clone())
+            .map_err(|e| e.to_string())
+            .and_then(|r| r.validate().map_err(|e| format!("{e:#}")));
+        if let Err(e) = checked {
+            self.error = Some(e);
+            return;
+        }
+        if self.run(c, replace_request(id, config)).is_some() {
             self.refresh(c);
         }
     }
@@ -479,7 +536,15 @@ pub enum Command {
     Add(AddForm),
     Remove(String),
     SetEnabled(String, bool),
-    SetToken { id: String, token: MaskedBuffer },
+    SetToken {
+        id: String,
+        token: MaskedBuffer,
+    },
+    /// Empty text clears the Dockerfile.
+    SetDockerfile {
+        id: String,
+        dockerfile: String,
+    },
 }
 
 /// What the worker reports back after a command: everything the window renders.
@@ -505,14 +570,17 @@ impl Backend {
     pub fn run(&mut self, c: &dyn ApiClient, cmd: Command) -> Snapshot {
         let m = &mut self.model;
         m.public_warning = None;
-        let mut sent_form = None;
+        let mut refused_add = None;
         match cmd {
             Command::Refresh => m.refresh(c),
             Command::Add(form) => {
-                sent_form = Some(form.clone());
-                m.add_form = form;
-                m.add(c);
+                m.add_form = form.clone();
+                // Only the add itself decides: an error from the refresh after it is not a refusal.
+                if !m.add(c) {
+                    refused_add = Some(form);
+                }
             }
+            Command::SetDockerfile { id, dockerfile } => m.set_dockerfile(c, &id, &dockerfile),
             Command::Remove(id) => m.remove(c, &id),
             Command::SetEnabled(id, on) => m.set_enabled(c, &id, on),
             Command::SetToken { id, token } => {
@@ -525,7 +593,7 @@ impl Backend {
             warnings: m.warnings.clone(),
             public_warning: m.public_warning.take(),
             error: m.error.clone(),
-            refused_add: sent_form.filter(|_| m.error.is_some()),
+            refused_add,
         }
     }
 }
@@ -835,6 +903,101 @@ mod tests {
             ..Default::default()
         });
         assert_eq!(m.add_form.repo, "x/y");
+    }
+
+    /// Answers each call from a list, in order, and records the requests.
+    struct Script {
+        calls: RefCell<Vec<Request>>,
+        replies: RefCell<Vec<Result<Value, String>>>,
+    }
+    impl Script {
+        fn new(replies: Vec<Result<Value, String>>) -> Self {
+            Script {
+                calls: RefCell::new(vec![]),
+                replies: RefCell::new(replies.into_iter().rev().collect()),
+            }
+        }
+    }
+    impl ApiClient for Script {
+        fn send(&self, req: &Request) -> Result<Value, String> {
+            self.calls.borrow_mut().push(req.clone());
+            self.replies.borrow_mut().pop().expect("unexpected call")
+        }
+    }
+
+    #[test]
+    fn failed_refresh_after_an_accepted_add_does_not_give_the_form_back() {
+        let c = Script::new(vec![Ok(json!({})), Err("down".into())]);
+        let s = Backend::default().run(&c, Command::Add(form()));
+        assert!(s.refused_add.is_none());
+        assert_eq!(s.error.as_deref(), Some("down"));
+        let mut m = SettingsModel::default();
+        m.apply(s);
+        assert!(m.add_form.repo.is_empty());
+        assert_eq!(m.error.as_deref(), Some("down"));
+    }
+
+    fn shown(dockerfile: Option<&str>) -> Value {
+        let mut config = json!({"repo": "o/a", "image": "img", "size": 2, "labels": ["x"]});
+        if let Some(d) = dockerfile {
+            config["dockerfile"] = json!(d);
+        }
+        json!({"repo": {"id": "o/a"}, "config": config})
+    }
+
+    #[test]
+    fn set_dockerfile_sends_the_whole_config_with_an_absolute_path() {
+        let c = Script::new(vec![
+            Ok(shown(None)),
+            Ok(json!({})),
+            Ok(json!({"repos": []})),
+        ]);
+        let mut m = SettingsModel::default();
+        m.set_dockerfile(&c, "o/a", " ci/Dockerfile ");
+        let calls = c.calls.borrow();
+        assert_eq!(calls[0].path, "/v1/repos/o/a");
+        assert_eq!(
+            (calls[1].method, calls[1].path.as_str()),
+            (Method::Put, "/v1/repos/o/a")
+        );
+        let body = calls[1].body.clone().unwrap();
+        let df = body["dockerfile"].as_str().unwrap();
+        assert!(std::path::Path::new(df).is_absolute() && df.ends_with("ci/Dockerfile"));
+        assert_eq!(
+            (body["image"].as_str(), body["size"].as_u64()),
+            (Some("img"), Some(2))
+        );
+        assert_eq!(calls[2].method, Method::Get);
+        assert!(m.error.is_none());
+    }
+
+    #[test]
+    fn empty_dockerfile_clears_it() {
+        let c = Script::new(vec![
+            Ok(shown(Some("/d/Dockerfile"))),
+            Ok(json!({})),
+            Ok(json!({})),
+        ]);
+        let mut m = SettingsModel::default();
+        m.set_dockerfile(&c, "o/a", "  ");
+        let body = c.calls.borrow()[1].body.clone().unwrap();
+        assert!(body.get("dockerfile").is_none(), "{body}");
+        assert_eq!(body["image"], "img");
+    }
+
+    #[test]
+    fn set_dockerfile_stops_on_an_invalid_config_or_a_failed_read() {
+        let mut bad = shown(None);
+        bad["config"]["size"] = json!(0);
+        let c = Script::new(vec![Ok(bad)]);
+        let mut m = SettingsModel::default();
+        m.set_dockerfile(&c, "o/a", "D");
+        assert_eq!(c.calls.borrow().len(), 1);
+        assert!(m.error.is_some());
+        let c = Script::new(vec![Err("gone".into())]);
+        m.set_dockerfile(&c, "o/a", "D");
+        assert_eq!(m.error.as_deref(), Some("gone"));
+        assert_eq!(c.calls.borrow().len(), 1);
     }
 
     #[test]

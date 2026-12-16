@@ -95,7 +95,7 @@ enum Cmd {
     /// Register the resident process to start at logon (per user).
     #[command(subcommand)]
     Service(service::ServiceCmd),
-    /// Open the settings window of the running resident process (not available yet).
+    /// Open the settings window (needs a `gui` build; it talks to the running resident process).
     Open,
     /// The settings window; the tray starts it as a child process of this executable.
     #[command(name = "__settings", hide = true)]
@@ -241,11 +241,10 @@ fn real_main(cli: Cli, logs: Arc<logbuf::LogBuffer>) -> Result<()> {
             output::print_ok(cli.json, &value, &human);
             Ok(())
         }
-        Some(Cmd::Open) => Err(service::open().into()),
         #[cfg(feature = "gui")]
-        Some(Cmd::Settings) => gui::run_settings(),
+        Some(Cmd::Settings | Cmd::Open) => gui::run_settings(),
         #[cfg(not(feature = "gui"))]
-        Some(Cmd::Settings) => {
+        Some(Cmd::Settings | Cmd::Open) => {
             bail!("this build has no settings window (build with `--features gui`)")
         }
         Some(Cmd::Repo(cmd)) => {
