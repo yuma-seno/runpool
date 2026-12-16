@@ -45,6 +45,9 @@ impl fmt::Debug for Request {
     }
 }
 
+/// The error text of a client that found no resident process (see [`SettingsModel::resident_down`]).
+pub const NOT_RUNNING: &str = "the runpool resident process is not running";
+
 /// HTTP boundary. Implementations return the parsed JSON body, or a message for the user.
 pub trait ApiClient {
     fn send(&self, req: &Request) -> Result<Value, String>;
@@ -325,6 +328,8 @@ pub struct SettingsModel {
     pub error: Option<String>,
     pub token_input: MaskedBuffer,
     pub add_form: AddForm,
+    /// The form of an add that has been sent and not answered yet.
+    pending_add: Option<AddForm>,
 }
 
 impl fmt::Debug for SettingsModel {
@@ -423,6 +428,102 @@ impl SettingsModel {
 
     pub fn has_public_warning(&self) -> bool {
         self.public_warning.is_some() || self.rows.iter().any(|r| r.public)
+    }
+
+    /// The last call found no resident process: the window shows that instead of the list.
+    pub fn resident_down(&self) -> bool {
+        self.error.as_deref() == Some(NOT_RUNNING)
+    }
+
+    /// Validate the add form and hand it to the worker. The form is emptied at once and
+    /// comes back in [`SettingsModel::apply`] if the daemon refuses it.
+    pub fn add_command(&mut self) -> Option<Command> {
+        if let Err(e) = validate_add(&self.add_form) {
+            self.error = Some(e);
+            return None;
+        }
+        let form = std::mem::take(&mut self.add_form);
+        self.pending_add = Some(form.clone());
+        Some(Command::Add(form))
+    }
+
+    /// Move the typed token into a command; the field is empty from this call on.
+    pub fn token_command(&mut self, id: &str) -> Option<Command> {
+        if self.token_input.is_empty() {
+            self.error = Some("enter a token first".into());
+            return None;
+        }
+        Some(Command::SetToken {
+            id: id.into(),
+            token: std::mem::take(&mut self.token_input),
+        })
+    }
+
+    /// Take over what the worker reports after a command.
+    pub fn apply(&mut self, s: Snapshot) {
+        if let Some(form) = self.pending_add.take() {
+            if s.error.is_some() {
+                self.add_form = form;
+            }
+        }
+        self.rows = s.rows;
+        self.warnings = s.warnings;
+        self.error = s.error;
+        if s.public_warning.is_some() {
+            self.public_warning = s.public_warning;
+        }
+    }
+}
+
+/// What the window asks the worker thread to do.
+#[derive(Debug)]
+pub enum Command {
+    Refresh,
+    Add(AddForm),
+    Remove(String),
+    SetEnabled(String, bool),
+    SetToken { id: String, token: MaskedBuffer },
+}
+
+/// What the worker reports back after a command: everything the window renders.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct Snapshot {
+    pub rows: Vec<RepoRow>,
+    pub warnings: Vec<String>,
+    /// Set only by the reply to an add: the repository is public.
+    pub public_warning: Option<String>,
+    pub error: Option<String>,
+}
+
+/// The worker thread's side: runs commands against the daemon with a blocking client.
+#[derive(Default)]
+pub struct Backend {
+    model: SettingsModel,
+}
+
+impl Backend {
+    pub fn run(&mut self, c: &dyn ApiClient, cmd: Command) -> Snapshot {
+        let m = &mut self.model;
+        m.public_warning = None;
+        match cmd {
+            Command::Refresh => m.refresh(c),
+            Command::Add(form) => {
+                m.add_form = form;
+                m.add(c);
+            }
+            Command::Remove(id) => m.remove(c, &id),
+            Command::SetEnabled(id, on) => m.set_enabled(c, &id, on),
+            Command::SetToken { id, token } => {
+                m.token_input = token;
+                m.set_token(c, &id);
+            }
+        }
+        Snapshot {
+            rows: m.rows.clone(),
+            warnings: m.warnings.clone(),
+            public_warning: m.public_warning.take(),
+            error: m.error.clone(),
+        }
     }
 }
 
@@ -651,6 +752,82 @@ mod tests {
         let mut m = SettingsModel::default();
         m.set_token(&c, "o/a");
         assert!(c.calls.borrow().is_empty());
+    }
+
+    #[test]
+    fn worker_runs_commands_and_reports_a_snapshot() {
+        let c = Fake::new(sample());
+        let mut b = Backend::default();
+        let s = b.run(&c, Command::Refresh);
+        assert_eq!((s.rows.len(), s.error), (2, None));
+        let s = b.run(&c, Command::SetEnabled("o/a".into(), false));
+        let paths: Vec<_> = c.calls.borrow().iter().map(|r| r.path.clone()).collect();
+        assert_eq!(paths, ["/v1/repos", "/v1/disable", "/v1/repos"]);
+        assert_eq!(s.rows.len(), 2);
+    }
+
+    #[test]
+    fn public_warning_is_reported_once() {
+        let c = Fake::new(json!({"warnings": ["o/n is a PUBLIC repository"]}));
+        let mut b = Backend::default();
+        let first = b.run(&c, Command::Add(form()));
+        assert!(first.public_warning.is_some());
+        assert!(b.run(&c, Command::Refresh).public_warning.is_none());
+    }
+
+    #[test]
+    fn token_command_moves_the_secret_out_of_the_model() {
+        let c = Fake::new(json!({"repos": []}));
+        let mut m = SettingsModel::default();
+        m.token_input.set("ghp_SUPERSECRET123");
+        let cmd = m.token_command("o/a").unwrap();
+        assert!(m.token_input.is_empty());
+        assert!(!format!("{cmd:?}").contains("SECRET"));
+        Backend::default().run(&c, cmd);
+        let calls = c.calls.borrow();
+        assert_eq!(
+            calls[0].body.as_ref().unwrap()["token"],
+            "ghp_SUPERSECRET123"
+        );
+        assert!(m.token_command("o/a").is_none());
+        assert!(m.error.is_some());
+    }
+
+    #[test]
+    fn refused_add_gives_the_form_back() {
+        let mut m = SettingsModel {
+            add_form: form(),
+            ..Default::default()
+        };
+        assert!(matches!(m.add_command(), Some(Command::Add(_))));
+        assert!(m.add_form.repo.is_empty());
+        m.apply(Snapshot {
+            error: Some("conflict".into()),
+            ..Default::default()
+        });
+        assert_eq!(m.add_form.repo, "o/n");
+        // An accepted add leaves the form empty.
+        m.add_command();
+        m.apply(Snapshot::default());
+        assert!(m.add_form.repo.is_empty() && m.error.is_none());
+    }
+
+    #[test]
+    fn invalid_form_makes_no_command() {
+        let mut m = SettingsModel::default();
+        assert!(m.add_command().is_none());
+        assert!(m.error.is_some());
+    }
+
+    #[test]
+    fn down_resident_is_told_apart_from_other_errors() {
+        let mut m = SettingsModel::default();
+        m.refresh(&Fake::new(json!({})));
+        assert!(!m.resident_down());
+        let c = Fake::new(json!({}));
+        *c.reply.borrow_mut() = Err(NOT_RUNNING.into());
+        m.refresh(&c);
+        assert!(m.resident_down());
     }
 
     #[test]

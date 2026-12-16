@@ -6,10 +6,14 @@
 //! sends back [`Action`]s from the menu. Nothing goes through HTTP.
 
 mod app;
+mod client;
 mod console;
 mod host;
 mod icon;
 pub mod model;
+mod settings;
+
+pub use settings::run as run_settings;
 
 use crate::daemon::{Daemon, PoolFactory};
 use crate::logbuf::LogBuffer;

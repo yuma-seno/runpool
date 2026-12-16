@@ -34,6 +34,10 @@ tokio-stream = { version = "0.1.19", features = ["sync"] }
 tray-icon = { version = "0.28.0", default-features = false, features = ["ksni"], optional = true }
 muda = { version = "0.22.2", default-features = false, optional = true }
 winit = { version = "0.30.13", optional = true }
+# Settings window (`runpool __settings`): glow renderer, no bundled fonts (see src/gui/fonts).
+eframe = { version = "0.38.1", default-features = false, features = ["glow", "x11", "wayland"], optional = true }
+# Blocking client for the settings window; plain HTTP to 127.0.0.1, so no TLS.
+ureq = { version = "2", default-features = false, features = ["json"], optional = true }
 
 [profile.release]
 lto = true
@@ -43,7 +47,7 @@ codegen-units = 1
 [features]
 # Tray icon in the resident process (src/gui/). Off by default: the default build and its
 # dependency tree do not change.
-gui = ["dep:tray-icon", "dep:muda", "dep:winit"]
+gui = ["dep:tray-icon", "dep:muda", "dep:winit", "dep:eframe", "dep:ureq"]
 
 [dev-dependencies]
 tempfile = "3.27.0"
