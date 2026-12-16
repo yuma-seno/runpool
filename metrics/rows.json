@@ -1983,6 +1983,42 @@
     ]
   },
   {
+    "path": "sessions/issue-48/atomaton.json",
+    "agent": "atomaton",
+    "messages": 6,
+    "calls": 0,
+    "failed": 0,
+    "refused": 0,
+    "skills": [],
+    "reported": true,
+    "tools": {},
+    "acts": {},
+    "runs": [
+      {
+        "started": "2026-12-16T14:22:52Z",
+        "ended": "2026-12-16T14:22:58Z",
+        "seconds": 6,
+        "ended_because": "completed",
+        "messages": 4,
+        "compactions": 0,
+        "iterations": 1,
+        "server_calls": {},
+        "loop_recoveries": 0
+      },
+      {
+        "started": "2026-12-16T14:22:59Z",
+        "ended": "2026-12-16T14:23:05Z",
+        "seconds": 6,
+        "ended_because": "completed",
+        "messages": 6,
+        "compactions": 0,
+        "iterations": 1,
+        "server_calls": {},
+        "loop_recoveries": 0
+      }
+    ]
+  },
+  {
     "path": "sessions/issue-5/architect.json",
     "agent": "architect",
     "messages": 23,
