@@ -249,5 +249,46 @@
         "loop_recoveries": 0
       }
     ]
+  },
+  {
+    "path": "sessions/issue-7/reviewer.json",
+    "agent": "reviewer",
+    "messages": 18,
+    "calls": 6,
+    "failed": 0,
+    "refused": 0,
+    "skills": [],
+    "reported": true,
+    "tools": {
+      "get_pr_diff": 1,
+      "grep": 2,
+      "read": 1,
+      "check_merge_readiness": 1,
+      "merge_pr": 1
+    },
+    "acts": {},
+    "runs": [
+      {
+        "started": "2026-12-16T09:14:29Z",
+        "ended": "2026-12-16T09:15:10Z",
+        "seconds": 41,
+        "ended_because": "completed",
+        "messages": 18,
+        "compactions": 0,
+        "iterations": 6,
+        "server_calls": {
+          "files_readonly": {
+            "grep": 2,
+            "read": 1
+          },
+          "github": {
+            "check_merge_readiness": 1,
+            "get_pr_diff": 1,
+            "merge_pr": 1
+          }
+        },
+        "loop_recoveries": 0
+      }
+    ]
   }
 ]
