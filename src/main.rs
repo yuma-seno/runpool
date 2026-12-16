@@ -242,9 +242,11 @@ fn real_main(cli: Cli, logs: Arc<logbuf::LogBuffer>) -> Result<()> {
             Ok(())
         }
         Some(Cmd::Open) => Err(service::open().into()),
+        #[cfg(feature = "gui")]
+        Some(Cmd::Settings) => gui::run_settings(),
+        #[cfg(not(feature = "gui"))]
         Some(Cmd::Settings) => {
-            println!("the settings window is not implemented yet");
-            Ok(())
+            bail!("this build has no settings window (build with `--features gui`)")
         }
         Some(Cmd::Repo(cmd)) => {
             let env = repo::Env::from_env(cli.config)?;

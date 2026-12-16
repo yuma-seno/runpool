@@ -140,9 +140,8 @@ const SETTINGS: &str = "settings";
 const LOG: &str = "log";
 const SETTINGS_FAILED: &str = "settings-failed";
 
-/// Flip to `true` when the `__settings` window exists (#33); until then the menu item is
-/// disabled and says so.
-const SETTINGS_IMPLEMENTED: bool = false;
+/// The `__settings` window exists; `false` would show the menu item disabled and say so.
+const SETTINGS_IMPLEMENTED: bool = true;
 const QUIT: &str = "quit";
 const REPO_ON: &str = "repo-on:";
 const REPO_OFF: &str = "repo-off:";
@@ -473,9 +472,11 @@ mod tests {
     }
 
     #[test]
-    fn settings_is_disabled_and_marked_while_not_implemented() {
+    fn settings_is_offered_in_the_menu() {
         let shown = settings_button(menu(&state(vec![]), false, false));
-        assert_eq!(shown, ("Open settings (not implemented yet)".into(), false));
+        assert_eq!(shown, ("Open settings".into(), true));
+        let shown = settings_button(menu(&state(vec![]), true, false));
+        assert_eq!(shown, ("Settings are open".into(), false));
     }
 
     #[test]
