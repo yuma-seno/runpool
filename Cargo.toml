@@ -29,6 +29,11 @@ axum = { version = "0.7", default-features = false, features = ["http1", "json",
 fs2 = { version = "0.4.3", default-features = false }
 getrandom = { version = "0.2", default-features = false }
 tokio-stream = { version = "0.1.19", features = ["sync"] }
+# Linux uses the StatusNotifierItem (ksni, pure Rust over D-Bus) backend, not GTK: no system
+# libraries are needed to build or run.
+tray-icon = { version = "0.28.0", default-features = false, features = ["ksni"], optional = true }
+muda = { version = "0.22.2", default-features = false, optional = true }
+winit = { version = "0.30.13", optional = true }
 
 [profile.release]
 lto = true
@@ -36,8 +41,9 @@ strip = true
 codegen-units = 1
 
 [features]
-# GUI/tray code (a later epic) lives behind this; no GUI dependency exists yet.
-gui = []
+# Tray icon in the resident process (src/gui/). Off by default: the default build and its
+# dependency tree do not change.
+gui = ["dep:tray-icon", "dep:muda", "dep:winit"]
 
 [dev-dependencies]
 tempfile = "3.27.0"

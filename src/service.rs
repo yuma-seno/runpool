@@ -133,9 +133,10 @@ pub struct SystemRunner;
 
 impl CommandRunner for SystemRunner {
     fn run(&self, cmd: &Cmd) -> std::io::Result<Output> {
-        let out = std::process::Command::new(&cmd.program)
+        let out = crate::proc::command(&cmd.program)
             .args(&cmd.args)
-            .stdin(std::process::Stdio::null())
+            .stdout(std::process::Stdio::piped())
+            .stderr(std::process::Stdio::piped())
             .output()?;
         Ok(Output {
             code: out.status.code().unwrap_or(-1),
@@ -143,11 +144,8 @@ impl CommandRunner for SystemRunner {
         })
     }
     fn spawn_detached(&self, cmd: &Cmd) -> std::io::Result<()> {
-        std::process::Command::new(&cmd.program)
+        crate::proc::command(&cmd.program)
             .args(&cmd.args)
-            .stdin(std::process::Stdio::null())
-            .stdout(std::process::Stdio::null())
-            .stderr(std::process::Stdio::null())
             .spawn()
             .map(|_| ())
     }

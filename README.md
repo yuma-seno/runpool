@@ -74,6 +74,14 @@ build_context = "examples"               # optional
 or `runpool up --dockerfile path/to/Dockerfile`. The tag is derived from the Dockerfile's content, so edits rebuild and unchanged files hit the layer cache.
 `examples/Dockerfile` is a thin layer on top of the default image that also sets `USER runner` and `ENTRYPOINT ["/actions-runner/run.sh"]`. For an image closer to GitHub-hosted `ubuntu-latest`, base your Dockerfile on `catthehacker/ubuntu:full-*` (very large, ~20 GB) plus the [actions/runner](https://github.com/actions/runner) release tarball.
 
+**Images for jobs that use external tools (e.g. Atomaton).** Those jobs need `setfacl`, `npm` and a writable `/usr/local/bin` for the non-root `runner` user. `examples/Dockerfile` adds `acl` and `npm` and makes `/usr/local/bin` writable by `runner`; point `dockerfile` at it (or a copy). A resident `runpool` builds the Dockerfile when a pool starts and when its configuration changes; a failed build marks the pool `failed` with the build error in `status`.
+
+Safety notes for such images:
+
+- Do not register public repositories: anyone can open a pull request that runs code in your container.
+- Do not pass the Docker socket or host directories into the container (`extra_args`, volumes); that hands the job the host.
+- Do not pass tokens into the container. runpool gives it only the one-time JIT config.
+
 The JIT config is exposed to the container as `$ACTIONS_RUNNER_INPUT_JITCONFIG` (change with `jit_env`). If your image needs a different entry command, set `command = [...]`.
 
 ## Commands
@@ -101,6 +109,14 @@ Manual check on a real Windows machine (automated tests cannot sign out):
 2. Sign out and sign back in.
 3. `runpool service status`: `running`; `runpool doctor`: `service_exe` and `resident` are `ok`.
 4. `runpool service uninstall` when done.
+
+### Tray icon (`gui` build)
+
+`cargo build --release --features gui` adds a tray icon to the resident process (`runpool` without a subcommand; `--headless` turns it off). The default build has no GUI code or dependencies. The icon is green (running), yellow (a repo failing or draining, or quitting), grey (paused, or nothing enabled) or red (every enabled repo failed). The menu has a status line, a check item per repo (applied at once), Pause all / Resume all (drains every pool without editing the config), Open settings (runs `runpool __settings` as a child process; a second window is not opened while one is running; not implemented yet), Open log file (`<data dir>/runpool/runpool.log`) and Quit (drains, then exits).
+
+On Linux the tray is a StatusNotifierItem over D-Bus (no GTK needed). Without a tray host (GNOME without the AppIndicator extension) or without a graphical session the process runs headless, and `runpool doctor` shows a failing `tray` check saying why.
+
+**Windows console.** The executable stays a console program, so the CLI, pipes and exit codes work. A `gui` resident process that is the only process on its console (started from Explorer or the logon task) detaches from it with `FreeConsole()`; started from a shell it keeps the console, runs in the foreground and Ctrl+C drains. Subcommands never detach. At logon the console window of the Task Scheduler entry can still flash briefly before the process detaches. To avoid the flash, point the task's action at a launcher that starts the console program hidden, for example `wscript.exe launch.vbs` with `CreateObject("WScript.Shell").Run """C:\path\to\runpool.exe""", 0, False` in `launch.vbs` (a manual edit in Task Scheduler; `runpool service install` does not do it). Not "Run whether user is logged on or not": that task has no desktop, so no tray. These options have not been tried on a real machine.
 
 ## Notes & limits
 

@@ -32,11 +32,7 @@ pub struct RealEngine;
 
 impl RealEngine {
     async fn succeeds(bin: &str, args: &[&str]) -> Result<(), String> {
-        let run = tokio::process::Command::new(bin)
-            .args(args)
-            .stdout(std::process::Stdio::null())
-            .stderr(std::process::Stdio::null())
-            .status();
+        let run = crate::proc::tokio_command(bin).args(args).status();
         match tokio::time::timeout(std::time::Duration::from_secs(15), run).await {
             Ok(Ok(s)) if s.success() => Ok(()),
             Ok(Ok(s)) => Err(format!("`{bin} {}` exited with {s}", args.join(" "))),
@@ -313,6 +309,9 @@ pub struct DoctorEnv<'a, R, E> {
     pub registered_exe: Option<PathBuf>,
     /// The binary running this `doctor`.
     pub running_exe: Option<PathBuf>,
+    /// What the resident process wrote about its tray (`tray: …` or `headless: <reason>`);
+    /// `None` when it has none (not running, no `gui` build, or `--headless`).
+    pub tray_note: Option<String>,
 }
 
 fn check(name: &str, ok: bool, detail: impl Into<String>, hint: impl Into<String>) -> Value {
@@ -398,6 +397,20 @@ pub async fn doctor<R: Resident, E: EngineProbe>(env: &DoctorEnv<'_, R, E>) -> O
         },
     });
 
+    if let (Some(_), Some(note)) = (&env.resident, &env.tray_note) {
+        let note = note.trim();
+        match note.strip_prefix("headless: ") {
+            Some(reason) => checks.push(check(
+                "tray",
+                false,
+                format!("no tray icon, running headless: {reason}"),
+                "install a tray host (GNOME: the AppIndicator extension) and restart runpool; \
+                 everything still works through the CLI",
+            )),
+            None => checks.push(check("tray", true, note, "")),
+        }
+    }
+
     let provider = StoreProvider {
         store: env.store,
         env_token: env.env_token.clone(),
@@ -439,11 +452,16 @@ pub async fn doctor<R: Resident, E: EngineProbe>(env: &DoctorEnv<'_, R, E>) -> O
     for r in &repos {
         let name = format!("image:{}", r.display_name());
         if let Some(df) = &r.dockerfile {
+            let exists = df.is_file();
             checks.push(check(
                 &name,
-                true,
-                format!("built from {} when the pool starts", df.display()),
-                "",
+                exists,
+                if exists {
+                    format!("built from {} when the pool starts", df.display())
+                } else {
+                    format!("Dockerfile {} not found", df.display())
+                },
+                "fix `dockerfile` in the repo's configuration",
             ));
         } else if let Some(bin) = &bin {
             let ok = env.engine.has_image(bin, &r.image).await;
@@ -703,6 +721,7 @@ mod tests {
             key_path: dir.join("api.key"),
             registered_exe: None,
             running_exe: None,
+            tray_note: None,
         }
     }
 
@@ -730,6 +749,31 @@ mod tests {
             }
         }
         assert!(!o.value.to_string().contains("secret-value"));
+    }
+
+    #[tokio::test]
+    async fn doctor_says_when_the_resident_process_has_no_tray() {
+        let (d, p) = tmp_cfg(CFG);
+        let store = MemoryStore::default();
+        store
+            .set(&crate::auth::key_for(None), "secret-value")
+            .unwrap();
+        let mut e = env(&store, d.path(), p, true, good_engine());
+        e.tray_note = Some("headless: no tray host on the session bus\n".into());
+        let o = doctor(&e).await;
+        let tray = o.value["checks"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|c| c["name"] == "tray")
+            .expect("a tray check");
+        assert_eq!(tray["ok"], false);
+        assert!(tray["detail"].as_str().unwrap().contains("no tray host"));
+        assert_eq!(o.exit, 1);
+
+        e.tray_note = Some("tray: shown".into());
+        let o = doctor(&e).await;
+        assert_eq!(o.exit, 0, "{}", o.human);
     }
 
     #[tokio::test]

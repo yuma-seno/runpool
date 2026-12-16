@@ -7,10 +7,13 @@ mod daemon;
 mod daemon_client;
 mod engine;
 mod github;
+#[cfg(feature = "gui")]
+mod gui;
 mod gui_model;
 mod logbuf;
 mod output;
 mod pool;
+mod proc;
 mod repo;
 mod resident;
 mod runtime;
@@ -94,6 +97,9 @@ enum Cmd {
     Service(service::ServiceCmd),
     /// Open the settings window of the running resident process (not available yet).
     Open,
+    /// The settings window; the tray starts it as a child process of this executable.
+    #[command(name = "__settings", hide = true)]
+    Settings,
     /// Manage the configured repositories (through the resident process when it runs).
     #[command(subcommand)]
     Repo(repo::RepoCmd),
@@ -213,6 +219,7 @@ fn real_main(cli: Cli, logs: Arc<logbuf::LogBuffer>) -> Result<()> {
                 key_path: runtime.key_path(),
                 registered_exe: service::registered_exe(),
                 running_exe: std::env::current_exe().ok(),
+                tray_note: std::fs::read_to_string(runtime.dir().join(resident::TRAY_NOTE)).ok(),
             };
             let out = rt.block_on(cmds::doctor(&env));
             finish(cli.json, out)
@@ -235,6 +242,10 @@ fn real_main(cli: Cli, logs: Arc<logbuf::LogBuffer>) -> Result<()> {
             Ok(())
         }
         Some(Cmd::Open) => Err(service::open().into()),
+        Some(Cmd::Settings) => {
+            println!("the settings window is not implemented yet");
+            Ok(())
+        }
         Some(Cmd::Repo(cmd)) => {
             let env = repo::Env::from_env(cli.config)?;
             let out = rt.block_on(repo::run(cmd, &env))?;
@@ -245,9 +256,6 @@ fn real_main(cli: Cli, logs: Arc<logbuf::LogBuffer>) -> Result<()> {
             Ok(())
         }
         None => {
-            if !cli.headless && cfg!(feature = "gui") {
-                tracing::warn!("tray UI is not implemented yet; running headless");
-            }
             let opts = resident::Options {
                 config_path: match cli.config {
                     Some(p) => p,
@@ -257,9 +265,15 @@ fn real_main(cli: Cli, logs: Arc<logbuf::LogBuffer>) -> Result<()> {
                 },
                 runtime: runtime::RuntimeFiles::new(runtime::RuntimeFiles::default_dir()?),
                 logs,
+                tray_note: None,
+                #[cfg(feature = "gui")]
+                tray: None,
             };
-            // The runtime lives on its own thread so the main thread stays free for a tray
-            // event loop (feature `gui`, later); today it just waits.
+            #[cfg(feature = "gui")]
+            if !cli.headless {
+                return gui::run(opts, rt);
+            }
+            // Headless: the runtime lives on its own thread and this one just waits.
             std::thread::Builder::new()
                 .name("runpool-runtime".into())
                 .spawn(move || rt.block_on(resident::run(opts)))?
