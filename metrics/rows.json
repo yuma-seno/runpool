@@ -1749,6 +1749,37 @@
     ]
   },
   {
+    "path": "sessions/issue-44/atomaton.json",
+    "agent": "atomaton",
+    "messages": 6,
+    "calls": 1,
+    "failed": 0,
+    "refused": 0,
+    "skills": [],
+    "reported": true,
+    "tools": {
+      "grep": 1
+    },
+    "acts": {},
+    "runs": [
+      {
+        "started": "2026-12-16T12:19:05Z",
+        "ended": "2026-12-16T12:19:15Z",
+        "seconds": 10,
+        "ended_because": "completed",
+        "messages": 6,
+        "compactions": 0,
+        "iterations": 2,
+        "server_calls": {
+          "files": {
+            "grep": 1
+          }
+        },
+        "loop_recoveries": 0
+      }
+    ]
+  },
+  {
     "path": "sessions/issue-5/architect.json",
     "agent": "architect",
     "messages": 23,
