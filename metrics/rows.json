@@ -329,8 +329,8 @@
   {
     "path": "sessions/issue-8/engineer.json",
     "agent": "engineer",
-    "messages": 107,
-    "calls": 49,
+    "messages": 112,
+    "calls": 50,
     "failed": 2,
     "refused": 3,
     "skills": [],
@@ -346,7 +346,8 @@
       "edit": 2,
       "commit_and_push": 2,
       "create_pr": 1,
-      "update_pr": 1
+      "update_pr": 1,
+      "request_close_issue": 1
     },
     "acts": {
       "other": 6,
@@ -400,6 +401,21 @@
           },
           "shell": {
             "bash": 10
+          }
+        },
+        "loop_recoveries": 0
+      },
+      {
+        "started": "2026-12-16T09:40:10Z",
+        "ended": "2026-12-16T09:40:34Z",
+        "seconds": 24,
+        "ended_because": "completed",
+        "messages": 112,
+        "compactions": 0,
+        "iterations": 11,
+        "server_calls": {
+          "atomaton_env": {
+            "request_close_issue": 1
           }
         },
         "loop_recoveries": 0
