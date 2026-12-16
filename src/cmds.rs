@@ -285,6 +285,10 @@ pub struct DoctorEnv<'a, R, E> {
     /// Holds `tokens.json` when the file store is in use.
     pub config_dir: PathBuf,
     pub key_path: PathBuf,
+    /// The executable the logon entry launches; `None` when none is registered.
+    pub registered_exe: Option<PathBuf>,
+    /// The binary running this `doctor`.
+    pub running_exe: Option<PathBuf>,
 }
 
 fn check(name: &str, ok: bool, detail: impl Into<String>, hint: impl Into<String>) -> Value {
@@ -397,6 +401,16 @@ pub async fn doctor<R: Resident, E: EngineProbe>(env: &DoctorEnv<'_, R, E>) -> O
     }
 
     checks.push(permissions(env));
+
+    if let Some(reg) = &env.registered_exe {
+        let problem = crate::service::registration_problem(reg, env.running_exe.as_deref());
+        checks.push(check(
+            "service_exe",
+            problem.is_none(),
+            problem.clone().unwrap_or_else(|| reg.display().to_string()),
+            "re-run `runpool service install` from the installed binary",
+        ));
+    }
 
     for r in &repos {
         let name = format!("image:{}", r.display_name());
@@ -663,6 +677,8 @@ mod tests {
             env_token: None,
             config_dir: dir.to_path_buf(),
             key_path: dir.join("api.key"),
+            registered_exe: None,
+            running_exe: None,
         }
     }
 

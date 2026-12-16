@@ -199,6 +199,8 @@ fn real_main(cli: Cli, logs: Arc<logbuf::LogBuffer>) -> Result<()> {
                 env_token: std::env::var(auth::ENV_VAR).ok(),
                 config_dir: dir,
                 key_path: runtime.key_path(),
+                registered_exe: service::registered_exe(),
+                running_exe: std::env::current_exe().ok(),
             };
             let out = rt.block_on(cmds::doctor(&env));
             finish(cli.json, out)

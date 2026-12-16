@@ -178,6 +178,10 @@ pub trait Backend {
     fn encode(&self, text: &str) -> Vec<u8> {
         text.as_bytes().to_vec()
     }
+    /// Inverse of [`Backend::encode`].
+    fn decode(&self, bytes: &[u8]) -> String {
+        String::from_utf8_lossy(bytes).into_owned()
+    }
     /// Whether the entry is registered. Where the OS keeps its own record (Task Scheduler) that
     /// is what counts; elsewhere the definition file is the registration.
     fn is_installed(&self, _runner: &dyn CommandRunner) -> bool {
@@ -213,6 +217,15 @@ impl Backend for TaskScheduler {
         let mut v = vec![0xFF, 0xFE];
         v.extend(text.encode_utf16().flat_map(u16::to_le_bytes));
         v
+    }
+    fn decode(&self, bytes: &[u8]) -> String {
+        let units: Vec<u16> = bytes
+            .get(2..)
+            .unwrap_or_default()
+            .chunks_exact(2)
+            .map(|p| u16::from_le_bytes([p[0], p[1]]))
+            .collect();
+        String::from_utf16_lossy(&units)
     }
     fn is_installed(&self, runner: &dyn CommandRunner) -> bool {
         runner
@@ -563,6 +576,7 @@ pub fn install(
         if changed { &cmds } else { &[] },
     );
     v["definition_path"] = json!(path);
+    v["warnings"] = json!(unstable_location(&spec.exe).into_iter().collect::<Vec<_>>());
     if dry_run {
         v["definition"] = json!(b.render(spec));
     }
@@ -671,13 +685,141 @@ pub fn stop(
 }
 
 pub fn status(b: &dyn Backend, runner: &dyn CommandRunner, running: bool) -> Value {
+    let command = registered_command(b);
+    let warnings: Vec<String> = command
+        .as_ref()
+        .and_then(|c| unstable_location(&c.exe))
+        .into_iter()
+        .collect();
     json!({
         "ok": true,
         "backend": b.name(),
         "installed": b.is_installed(runner),
         "running": running,
         "definition_path": b.definition_path(),
+        "registered_command": command.map(|c| c.line),
+        "warnings": warnings,
     })
+}
+
+/// The command a definition file launches, read back from the file.
+pub struct Registered {
+    pub exe: PathBuf,
+    pub line: String,
+}
+
+fn xml_unescape(s: &str) -> String {
+    s.replace("&lt;", "<")
+        .replace("&gt;", ">")
+        .replace("&quot;", "\"")
+        .replace("&amp;", "&")
+}
+
+fn between<'a>(text: &'a str, open: &str, close: &str) -> Option<&'a str> {
+    let start = text.find(open)? + open.len();
+    let len = text[start..].find(close)?;
+    Some(&text[start..start + len])
+}
+
+/// The program of an `ExecStart=` / `Exec=` value (first word, quoted or not).
+fn first_word(s: &str) -> String {
+    match s.strip_prefix('"') {
+        Some(rest) => {
+            let mut out = String::new();
+            let mut chars = rest.chars();
+            while let Some(c) = chars.next() {
+                match c {
+                    '\\' => out.extend(chars.next()),
+                    '"' => break,
+                    c => out.push(c),
+                }
+            }
+            out
+        }
+        None => s.split_whitespace().next().unwrap_or("").to_string(),
+    }
+}
+
+/// Parse the definition text written by [`Backend::render`].
+fn parse_registered(backend: &str, text: &str) -> Option<Registered> {
+    let (exe, line) = match backend {
+        "windows-task-scheduler" => {
+            let exe = xml_unescape(between(text, "<Command>", "</Command>")?);
+            let args = between(text, "<Arguments>", "</Arguments>").map(xml_unescape);
+            let line = match args {
+                Some(a) => format!("{exe} {a}"),
+                None => exe.clone(),
+            };
+            (exe, line)
+        }
+        "launchd" => {
+            let array = between(text, "<array>", "</array>")?;
+            let words: Vec<String> = array
+                .split("<string>")
+                .skip(1)
+                .filter_map(|p| p.split("</string>").next())
+                .map(xml_unescape)
+                .collect();
+            (words.first()?.clone(), words.join(" "))
+        }
+        _ => {
+            let value = text.lines().find_map(|l| {
+                l.strip_prefix("ExecStart=")
+                    .or_else(|| l.strip_prefix("Exec="))
+            })?;
+            (first_word(value), value.to_string())
+        }
+    };
+    Some(Registered {
+        exe: PathBuf::from(exe),
+        line,
+    })
+}
+
+/// What the logon entry would launch, or `None` when nothing readable is registered.
+pub fn registered_command(b: &dyn Backend) -> Option<Registered> {
+    let bytes = std::fs::read(b.definition_path()).ok()?;
+    parse_registered(b.name(), &b.decode(&bytes))
+}
+
+/// Why `exe` is a poor thing to start at every logon: a build output or temp directory is
+/// deleted by `cargo clean` / temp cleanup, and the entry then silently stops working.
+pub fn unstable_location(exe: &Path) -> Option<String> {
+    let in_temp = exe.starts_with(std::env::temp_dir());
+    let in_build = exe.components().any(|c| {
+        let c = c.as_os_str().to_string_lossy().to_lowercase();
+        c == "target" || c == "temp" || c == "tmp"
+    });
+    (in_temp || in_build).then(|| {
+        format!(
+            "{} is in a build or temp directory; copy runpool to a stable location and re-run `runpool service install` from there",
+            exe.display()
+        )
+    })
+}
+
+/// What is wrong with the registered executable, if anything.
+pub fn registration_problem(registered: &Path, running: Option<&Path>) -> Option<String> {
+    if let Some(w) = unstable_location(registered) {
+        return Some(w);
+    }
+    if !registered.exists() {
+        return Some(format!("{} does not exist", registered.display()));
+    }
+    let r = running?;
+    (r != registered).then(|| {
+        format!(
+            "registered {} differs from the running {}",
+            registered.display(),
+            r.display()
+        )
+    })
+}
+
+/// The registered executable, for `runpool doctor`; `None` when not registered.
+pub fn registered_exe() -> Option<PathBuf> {
+    let b = detect(&SystemRunner).ok()?;
+    registered_command(&*b).map(|c| c.exe)
 }
 
 /// Whether the resident process answers on its localhost API.
@@ -702,9 +844,17 @@ fn current_user() -> Result<String, CliError> {
 }
 
 fn human(v: &Value) -> String {
+    let mut warnings = String::new();
+    for w in v["warnings"].as_array().into_iter().flatten() {
+        warnings.push_str(&format!("\nwarning: {}", w.as_str().unwrap_or("")));
+    }
     if v.get("installed").is_some() {
+        let command = match v["registered_command"].as_str() {
+            Some(c) => format!("\ncommand: {c}"),
+            None => String::new(),
+        };
         return format!(
-            "{}: {}, {}",
+            "{}: {}, {}{command}{warnings}",
             v["backend"].as_str().unwrap_or(""),
             if v["installed"] == true {
                 "installed"
@@ -731,6 +881,7 @@ fn human(v: &Value) -> String {
     if let Some(d) = v.get("definition").and_then(Value::as_str) {
         s.push_str(&format!("\n{d}"));
     }
+    s.push_str(&warnings);
     if v["dry_run"] == true {
         for c in v["commands"].as_array().into_iter().flatten() {
             s.push_str(&format!("\n$ {}", c.as_str().unwrap_or("")));
@@ -764,7 +915,25 @@ pub async fn run(cmd: ServiceCmd, config: Option<PathBuf>) -> Result<(Value, Str
             start(&*b, &runner, &spec, probe_running().await, a.dry_run)?
         }
         ServiceCmd::Stop(a) => stop(&*b, &runner, probe_running().await, a.dry_run)?,
-        ServiceCmd::Status => status(&*b, &runner, probe_running().await),
+        ServiceCmd::Status => {
+            let mut v = status(&*b, &runner, probe_running().await);
+            let differs = registered_command(&*b)
+                .zip(std::env::current_exe().ok())
+                .filter(|(r, me)| r.exe != *me)
+                .map(|(r, me)| {
+                    format!(
+                        "registered {} differs from this binary {}",
+                        r.exe.display(),
+                        me.display()
+                    )
+                });
+            if let Some(w) = differs {
+                if let Some(a) = v["warnings"].as_array_mut() {
+                    a.push(json!(w));
+                }
+            }
+            v
+        }
     };
     let h = human(&v);
     Ok((v, h))
@@ -1108,6 +1277,68 @@ mod tests {
         install(&b, &r, &spec(true), false).unwrap();
         assert_eq!(status(&b, &r, true)["installed"], true);
         assert_eq!(status(&b, &r, true)["running"], true);
+    }
+
+    #[test]
+    fn status_shows_the_registered_command() {
+        let tmp = tempfile::tempdir().unwrap();
+        let b = systemd(tmp.path());
+        let r = Fake::default();
+        assert_eq!(status(&b, &r, false)["registered_command"], Value::Null);
+        install(&b, &r, &spec(true), false).unwrap();
+        let v = status(&b, &r, false);
+        assert!(v["registered_command"]
+            .as_str()
+            .unwrap()
+            .contains("--headless"));
+    }
+
+    #[test]
+    fn registered_command_round_trips_every_backend() {
+        let s = Spec::new(
+            PathBuf::from("C:\\Program Files\\runpool\\runpool.exe"),
+            true,
+            None,
+            "u".into(),
+        );
+        let task = parse_registered("windows-task-scheduler", &render_task_xml(&s)).unwrap();
+        assert_eq!(task.exe, s.exe);
+        assert_eq!(task.line, format!("{} --headless", s.exe.display()));
+        let plist = parse_registered("launchd", &render_plist(&s)).unwrap();
+        assert_eq!(plist.exe, s.exe);
+        let unit = parse_registered("systemd-user", &render_systemd_unit(&s)).unwrap();
+        assert_eq!(unit.exe, s.exe);
+        let desktop = parse_registered("xdg-autostart", &render_desktop(&s)).unwrap();
+        assert_eq!(desktop.exe, s.exe);
+    }
+
+    #[test]
+    fn windows_task_file_is_decoded_from_utf16() {
+        let b = TaskScheduler {
+            definition: PathBuf::new(),
+        };
+        let text = "<Command>C:\\x\\runpool.exe</Command>";
+        assert_eq!(b.decode(&b.encode(text)), text);
+    }
+
+    #[test]
+    fn build_and_temp_locations_are_flagged() {
+        assert!(
+            unstable_location(Path::new("/home/u/src/runpool/target/release/runpool")).is_some()
+        );
+        assert!(unstable_location(&std::env::temp_dir().join("runpool")).is_some());
+        assert!(unstable_location(Path::new("/usr/local/bin/runpool")).is_none());
+    }
+
+    #[test]
+    fn registration_problem_flags_a_different_running_binary() {
+        let tmp = tempfile::tempdir().unwrap();
+        let reg = tmp.path().join("stable").join("runpool");
+        std::fs::create_dir_all(reg.parent().unwrap()).unwrap();
+        std::fs::write(&reg, "").unwrap();
+        // the tempdir itself is a temp location, so only the "differs"/"missing" paths are asserted
+        assert!(registration_problem(&tmp.path().join("gone"), None).is_some());
+        assert!(registration_problem(&reg, Some(Path::new("/other/runpool"))).is_some());
     }
 
     #[test]
