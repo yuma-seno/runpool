@@ -10,10 +10,10 @@ A session appears in a dated window only if it recorded when its runs ended. Ses
 
 | window | runs | gave up | median seconds | longest | median round trips | median seconds each |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Last 7 days | 56 | 0% | 30 | 450 | 6 | 6.5 |
-| Last 30 days | 56 | 0% | 30 | 450 | 6 | 6.5 |
-| Last year | 56 | 0% | 30 | 450 | 6 | 6.5 |
-| All time | 56 | 0% | 30 | 450 | 6 | 6.5 |
+| Last 7 days | 57 | 0% | 28 | 450 | 6 | 6.3 |
+| Last 30 days | 57 | 0% | 28 | 450 | 6 | 6.3 |
+| Last year | 57 | 0% | 28 | 450 | 6 | 6.3 |
+| All time | 57 | 0% | 28 | 450 | 6 | 6.3 |
 
 **Gave up** is every ending that is not `completed` — a ceiling reached, a person asking, a provider hanging up, a loop cut short. Each one is a mechanism deciding the run should not continue, which is worth watching whether or not it was right.
 
@@ -21,7 +21,7 @@ What is left over is not the same as work delivered. `completed` is the core say
 
 | ended because | runs |
 | --- | ---: |
-| `completed` | 56 |
+| `completed` | 57 |
 
 ## Last 7 days
 
@@ -36,7 +36,7 @@ What is left over is not the same as work delivered. `completed` is the core say
 | | p50 | p90 | p99 | max | total |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | tokens per run | 219,344 | 1,029,671 | 1,992,511 | 1,992,511 | 11,089,773 |
-| messages per session | 28 | 101 | 112 | 112 | 1,094 |
+| messages per session | 28 | 101 | 112 | 112 | 1,100 |
 
 | agent | sessions | share |
 | --- | ---: | ---: |
@@ -57,7 +57,7 @@ What is left over is not the same as work delivered. `completed` is the core say
 | `create_pr` | 19 | 7 | 0 | 36.8% |
 | `commit_and_push` | 18 | 1 | 0 | 5.6% |
 | `merge_pr` | 12 | 0 | 0 | 0% |
-| `request_close_issue` | 11 | 0 | 0 | 0% |
+| `request_close_issue` | 12 | 0 | 0 | 0% |
 | `write` | 11 | 0 | 0 | 0% |
 | `get_issue` | 9 | 0 | 0 | 0% |
 | `merge_base_into_branch` | 9 | 2 | 0 | 22.2% |
@@ -99,7 +99,7 @@ No skill recorded.
 | | p50 | p90 | p99 | max | total |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | tokens per run | 219,344 | 1,029,671 | 1,992,511 | 1,992,511 | 11,089,773 |
-| messages per session | 28 | 101 | 112 | 112 | 1,094 |
+| messages per session | 28 | 101 | 112 | 112 | 1,100 |
 
 | agent | sessions | share |
 | --- | ---: | ---: |
@@ -120,7 +120,7 @@ No skill recorded.
 | `create_pr` | 19 | 7 | 0 | 36.8% |
 | `commit_and_push` | 18 | 1 | 0 | 5.6% |
 | `merge_pr` | 12 | 0 | 0 | 0% |
-| `request_close_issue` | 11 | 0 | 0 | 0% |
+| `request_close_issue` | 12 | 0 | 0 | 0% |
 | `write` | 11 | 0 | 0 | 0% |
 | `get_issue` | 9 | 0 | 0 | 0% |
 | `merge_base_into_branch` | 9 | 2 | 0 | 22.2% |
@@ -162,7 +162,7 @@ No skill recorded.
 | | p50 | p90 | p99 | max | total |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | tokens per run | 219,344 | 1,029,671 | 1,992,511 | 1,992,511 | 11,089,773 |
-| messages per session | 28 | 101 | 112 | 112 | 1,094 |
+| messages per session | 28 | 101 | 112 | 112 | 1,100 |
 
 | agent | sessions | share |
 | --- | ---: | ---: |
@@ -183,7 +183,7 @@ No skill recorded.
 | `create_pr` | 19 | 7 | 0 | 36.8% |
 | `commit_and_push` | 18 | 1 | 0 | 5.6% |
 | `merge_pr` | 12 | 0 | 0 | 0% |
-| `request_close_issue` | 11 | 0 | 0 | 0% |
+| `request_close_issue` | 12 | 0 | 0 | 0% |
 | `write` | 11 | 0 | 0 | 0% |
 | `get_issue` | 9 | 0 | 0 | 0% |
 | `merge_base_into_branch` | 9 | 2 | 0 | 22.2% |
@@ -225,7 +225,7 @@ No skill recorded.
 | | p50 | p90 | p99 | max | total |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | tokens per run | 219,344 | 1,029,671 | 1,992,511 | 1,992,511 | 11,089,773 |
-| messages per session | 28 | 101 | 112 | 112 | 1,094 |
+| messages per session | 28 | 101 | 112 | 112 | 1,100 |
 
 | agent | sessions | share |
 | --- | ---: | ---: |
@@ -246,7 +246,7 @@ No skill recorded.
 | `create_pr` | 19 | 7 | 0 | 36.8% |
 | `commit_and_push` | 18 | 1 | 0 | 5.6% |
 | `merge_pr` | 12 | 0 | 0 | 0% |
-| `request_close_issue` | 11 | 0 | 0 | 0% |
+| `request_close_issue` | 12 | 0 | 0 | 0% |
 | `write` | 11 | 0 | 0 | 0% |
 | `get_issue` | 9 | 0 | 0 | 0% |
 | `merge_base_into_branch` | 9 | 2 | 0 | 22.2% |
