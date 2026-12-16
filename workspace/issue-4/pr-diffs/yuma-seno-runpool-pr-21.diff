@@ -1,5 +1,5 @@
 diff --git a/README.md b/README.md
-index d7d327b..d87d506 100644
+index d7d327b..ff2439d 100644
 --- a/README.md
 +++ b/README.md
 @@ -80,7 +80,12 @@ The JIT config is exposed to the container as `$ACTIONS_RUNNER_INPUT_JITCONFIG`
@@ -12,7 +12,7 @@ index d7d327b..d87d506 100644
 +| `runpool doctor` | checks: config, container engine present/running, resident process, a token per enabled repo (never the value), file permissions, images. Each is `{name, ok, detail, hint}`; exit 1 if any fails |
 +| `runpool config get [KEY]` / `set KEY VALUE [--dry-run]` / `path` / `validate` | keys: `engine`, `backoff.min_secs`, `repo.<owner/name>.<field>`; `set` re-writes the file (comments are dropped) and does nothing when the value is already set |
 +
-+Every command takes `--json`: stdout is JSON only (logs go to stderr) and failures are `{"error":{"code","message","hint"}}`. Exit codes: 0 ok, 1 failure (or a failed `doctor`), 2 bad arguments / invalid configuration, 3 not found, resident process not running, or a change saved but not applied, 4 authentication.
++Every command takes `--json`: stdout is JSON only (logs go to stderr) and failures are `{"error":{"code","message","hint"}}`. Exit codes: 0 ok, 1 failure (or a failed `doctor`), 2 bad arguments / invalid configuration, 3 not found or resident process not running, 4 authentication.
  
  `-c/--config` selects another config file. `RUST_LOG=debug` for more logs. Run under systemd / launchd / Task Scheduler for always-on use.
  
@@ -1259,7 +1259,7 @@ index f32f6f1..97055db 100644
 +    }
  }
 diff --git a/src/main.rs b/src/main.rs
-index f3e166a..0df5603 100644
+index e7e695a..9d7c317 100644
 --- a/src/main.rs
 +++ b/src/main.rs
 @@ -1,6 +1,8 @@
@@ -1271,7 +1271,7 @@ index f3e166a..0df5603 100644
  mod daemon;
  mod daemon_client;
  mod engine;
-@@ -53,8 +55,29 @@ enum Cmd {
+@@ -52,8 +54,29 @@ enum Cmd {
      /// Run the pool in the foreground until Ctrl+C / SIGTERM.
      #[command(alias = "run")]
      Up(UpArgs),
@@ -1303,7 +1303,7 @@ index f3e166a..0df5603 100644
      /// Manage the stored GitHub token (OS keyring).
      #[command(subcommand)]
      Token(token::TokenCmd),
-@@ -135,7 +158,52 @@ fn real_main(cli: Cli, logs: Arc<logbuf::LogBuffer>) -> Result<()> {
+@@ -131,7 +154,52 @@ fn real_main(cli: Cli, logs: Arc<logbuf::LogBuffer>) -> Result<()> {
      match cli.cmd {
          Some(Cmd::Init { force }) => init(&legacy_path, force),
          Some(Cmd::Up(args)) => rt.block_on(up(&legacy_path, args)),
@@ -1357,7 +1357,7 @@ index f3e166a..0df5603 100644
          Some(Cmd::Token(cmd)) => {
              let (value, human) = rt.block_on(token::run(cmd))?;
              output::print_ok(cli.json, &value, &human);
-@@ -266,49 +334,41 @@ async fn wait_signal() {
+@@ -253,49 +321,41 @@ async fn wait_signal() {
      }
  }
  
@@ -1443,7 +1443,7 @@ index f3e166a..0df5603 100644
 +        .map_err(|e| anyhow::Error::new(cmds::client_err(e)))
 +}
 diff --git a/src/output.rs b/src/output.rs
-index f235554..68fdf25 100644
+index ca7fe08..96a8172 100644
 --- a/src/output.rs
 +++ b/src/output.rs
 @@ -1,10 +1,15 @@
@@ -1451,7 +1451,7 @@ index f235554..68fdf25 100644
  //! stderr) and failures are `{"error":{"code","message","hint"}}`.
 +//!
 +//! Exit codes: 0 ok, 1 failure (including a failed `doctor`), 2 bad arguments or invalid
-+//! configuration, 3 not found / resident process not running / change saved but not applied, 4 authentication.
++//! configuration, 3 not found / resident process not running, 4 authentication.
  
  use serde_json::{json, Value};
  
@@ -1459,10 +1459,10 @@ index f235554..68fdf25 100644
  pub const EXIT_BAD_ARGS: i32 = 2;
 +/// A named thing (repo, config key) or the resident process the command needs is absent.
 +pub const EXIT_NOT_FOUND: i32 = 3;
- /// The change was saved to the config file but the resident process is not running to apply it.
- pub const EXIT_NOT_APPLIED: i32 = 3;
  pub const EXIT_AUTH: i32 = 4;
-@@ -29,6 +34,9 @@ impl CliError {
+ 
+ #[derive(Debug)]
+@@ -27,6 +32,9 @@ impl CliError {
      pub fn bad_args(message: impl Into<String>) -> Self {
          Self::new("bad_args", EXIT_BAD_ARGS, message)
      }
@@ -1472,7 +1472,7 @@ index f235554..68fdf25 100644
      pub fn auth(message: impl Into<String>) -> Self {
          Self::new("auth", EXIT_AUTH, message)
      }
-@@ -76,6 +84,24 @@ pub fn print_ok(json: bool, value: &Value, human: &str) {
+@@ -74,6 +82,24 @@ pub fn print_ok(json: bool, value: &Value, human: &str) {
      }
  }
  
