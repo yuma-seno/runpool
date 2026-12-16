@@ -2232,12 +2232,12 @@
   {
     "path": "sessions/issue-50/atomaton.json",
     "agent": "atomaton",
-    "messages": 35,
+    "messages": 41,
     "calls": 16,
     "failed": 3,
     "refused": 0,
     "skills": [],
-    "reported": false,
+    "reported": true,
     "tools": {
       "grep": 2,
       "read": 4,
@@ -2274,6 +2274,17 @@
             "bash": 4
           }
         },
+        "loop_recoveries": 0
+      },
+      {
+        "started": "2026-12-16T15:31:28Z",
+        "ended": "2026-12-16T15:31:42Z",
+        "seconds": 14,
+        "ended_because": "completed",
+        "messages": 41,
+        "compactions": 0,
+        "iterations": 3,
+        "server_calls": {},
         "loop_recoveries": 0
       }
     ]
