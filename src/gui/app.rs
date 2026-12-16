@@ -26,6 +26,8 @@ pub struct App {
     /// What the tray currently shows, so an unchanged state touches nothing.
     shown: Option<(IconState, Vec<Item>)>,
     settings: Option<Child>,
+    /// The last attempt to start the settings window failed; the menu points at the log.
+    settings_failed: bool,
 }
 
 impl App {
@@ -43,6 +45,7 @@ impl App {
             tray: None,
             shown: None,
             settings: None,
+            settings_failed: false,
         }
     }
 
@@ -61,7 +64,8 @@ impl App {
             return;
         }
         let spawned = std::env::current_exe()
-            .and_then(|exe| crate::proc::command(exe).arg("__settings").spawn());
+            .and_then(|exe| crate::proc::detached_command(exe).arg("__settings").spawn());
+        self.settings_failed = spawned.is_err();
         match spawned {
             Ok(child) => self.settings = Some(child),
             Err(e) => tracing::warn!(error = %e, "could not open the settings window"),
@@ -70,7 +74,7 @@ impl App {
 
     fn create_tray(&mut self) -> Result<(), String> {
         let state = self.state.borrow().clone();
-        let (icon_state, items) = (model::icon_state(&state), model::menu(&state, false));
+        let (icon_state, items) = (model::icon_state(&state), model::menu(&state, false, false));
         let tray = TrayIconBuilder::new()
             .with_icon(to_icon(icon_state)?)
             .with_tooltip(format!("runpool: {}", model::status_line(&state)))
@@ -85,11 +89,12 @@ impl App {
     /// Bring the icon, tooltip and menu in line with the model.
     fn refresh(&mut self) {
         let settings_open = self.settings_open();
+        let settings_failed = self.settings_failed;
         let Some(tray) = &self.tray else { return };
         let state = self.state.borrow().clone();
         let next = (
             model::icon_state(&state),
-            model::menu(&state, settings_open),
+            model::menu(&state, settings_open, settings_failed),
         );
         if self.shown.as_ref() == Some(&next) {
             return;
