@@ -226,7 +226,7 @@ fn parse_row(r: &Value) -> Option<RepoRow> {
 }
 
 /// Raw add-repo form input.
-#[derive(Debug, Default, Clone)]
+#[derive(Debug, Default, Clone, PartialEq)]
 pub struct AddForm {
     pub repo: String,
     pub size: String,
@@ -328,8 +328,6 @@ pub struct SettingsModel {
     pub error: Option<String>,
     pub token_input: MaskedBuffer,
     pub add_form: AddForm,
-    /// The form of an add that has been sent and not answered yet.
-    pending_add: Option<AddForm>,
 }
 
 impl fmt::Debug for SettingsModel {
@@ -436,15 +434,13 @@ impl SettingsModel {
     }
 
     /// Validate the add form and hand it to the worker. The form is emptied at once and
-    /// comes back in [`SettingsModel::apply`] if the daemon refuses it.
+    /// comes back in [`Snapshot::refused_add`] if the daemon refuses it.
     pub fn add_command(&mut self) -> Option<Command> {
         if let Err(e) = validate_add(&self.add_form) {
             self.error = Some(e);
             return None;
         }
-        let form = std::mem::take(&mut self.add_form);
-        self.pending_add = Some(form.clone());
-        Some(Command::Add(form))
+        Some(Command::Add(std::mem::take(&mut self.add_form)))
     }
 
     /// Move the typed token into a command; the field is empty from this call on.
@@ -461,8 +457,9 @@ impl SettingsModel {
 
     /// Take over what the worker reports after a command.
     pub fn apply(&mut self, s: Snapshot) {
-        if let Some(form) = self.pending_add.take() {
-            if s.error.is_some() {
+        // Only into an empty form: whatever the user has typed since is not overwritten.
+        if let Some(form) = s.refused_add {
+            if self.add_form.repo.is_empty() {
                 self.add_form = form;
             }
         }
@@ -493,6 +490,9 @@ pub struct Snapshot {
     /// Set only by the reply to an add: the repository is public.
     pub public_warning: Option<String>,
     pub error: Option<String>,
+    /// The form of an add the daemon refused. It travels with the reply to that add, so a
+    /// refresh reply that overtakes it cannot take it.
+    pub refused_add: Option<AddForm>,
 }
 
 /// The worker thread's side: runs commands against the daemon with a blocking client.
@@ -505,9 +505,11 @@ impl Backend {
     pub fn run(&mut self, c: &dyn ApiClient, cmd: Command) -> Snapshot {
         let m = &mut self.model;
         m.public_warning = None;
+        let mut sent_form = None;
         match cmd {
             Command::Refresh => m.refresh(c),
             Command::Add(form) => {
+                sent_form = Some(form.clone());
                 m.add_form = form;
                 m.add(c);
             }
@@ -523,6 +525,7 @@ impl Backend {
             warnings: m.warnings.clone(),
             public_warning: m.public_warning.take(),
             error: m.error.clone(),
+            refused_add: sent_form.filter(|_| m.error.is_some()),
         }
     }
 }
@@ -794,22 +797,44 @@ mod tests {
     }
 
     #[test]
-    fn refused_add_gives_the_form_back() {
+    fn refused_add_gives_the_form_back_even_after_a_refresh_reply() {
         let mut m = SettingsModel {
             add_form: form(),
             ..Default::default()
         };
         assert!(matches!(m.add_command(), Some(Command::Add(_))));
         assert!(m.add_form.repo.is_empty());
+        // A refresh that was already in flight answers first.
+        m.apply(Snapshot::default());
+        assert!(m.add_form.repo.is_empty());
+        // The daemon refuses the add: the form comes back with that reply.
+        let c = Fake::new(json!({}));
+        *c.reply.borrow_mut() = Err("conflict".into());
+        let s = Backend::default().run(&c, Command::Add(form()));
+        assert!(s.refused_add.is_some());
+        m.apply(s);
+        assert_eq!(
+            (m.add_form.repo.as_str(), m.error.as_deref()),
+            ("o/n", Some("conflict"))
+        );
+    }
+
+    #[test]
+    fn accepted_add_leaves_the_form_empty_and_a_refused_one_keeps_typing() {
+        let c = Fake::new(json!({"repos": []}));
+        let s = Backend::default().run(&c, Command::Add(form()));
+        assert!(s.refused_add.is_none());
+        let mut m = SettingsModel::default();
+        m.apply(s);
+        assert!(m.add_form.repo.is_empty());
+        // Text typed while a refused add was in flight is not overwritten.
+        m.add_form.repo = "x/y".into();
         m.apply(Snapshot {
-            error: Some("conflict".into()),
+            refused_add: Some(form()),
+            error: Some("no".into()),
             ..Default::default()
         });
-        assert_eq!(m.add_form.repo, "o/n");
-        // An accepted add leaves the form empty.
-        m.add_command();
-        m.apply(Snapshot::default());
-        assert!(m.add_form.repo.is_empty() && m.error.is_none());
+        assert_eq!(m.add_form.repo, "x/y");
     }
 
     #[test]

@@ -81,16 +81,38 @@ mod tests {
         (dir, files)
     }
 
+    fn request_complete(raw: &[u8]) -> bool {
+        let text = String::from_utf8_lossy(raw);
+        let Some((head, body)) = text.split_once("\r\n\r\n") else {
+            return false;
+        };
+        let len = head
+            .lines()
+            .find_map(|l| {
+                l.to_ascii_lowercase()
+                    .strip_prefix("content-length:")
+                    .map(|v| v.trim().parse::<usize>().unwrap())
+            })
+            .unwrap_or(0);
+        body.len() >= len
+    }
+
     /// Serve one canned response and return the raw request that came in.
     fn serve_once(reply: &'static str) -> (u16, std::thread::JoinHandle<String>) {
         let l = TcpListener::bind("127.0.0.1:0").unwrap();
         let port = l.local_addr().unwrap().port();
         let h = std::thread::spawn(move || {
             let (mut s, _) = l.accept().unwrap();
+            // Headers and body may arrive in separate segments: read until the body is whole.
+            let mut raw = Vec::new();
             let mut buf = [0u8; 4096];
-            let n = s.read(&mut buf).unwrap();
+            while !request_complete(&raw) {
+                let n = s.read(&mut buf).unwrap();
+                assert!(n > 0, "connection closed before the request was complete");
+                raw.extend_from_slice(&buf[..n]);
+            }
             s.write_all(reply.as_bytes()).unwrap();
-            String::from_utf8_lossy(&buf[..n]).into_owned()
+            String::from_utf8_lossy(&raw).into_owned()
         });
         (port, h)
     }
