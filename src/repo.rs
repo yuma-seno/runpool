@@ -28,9 +28,9 @@ pub enum RepoCmd {
     },
     /// Change settings of a configured repository (lists given here replace the old ones).
     Set(SetArgs),
-    /// Enable a repository. Without --now the pool starts on the next reload/restart.
+    /// Enable a repository; the pool starts at once when the resident process runs.
     Enable(ToggleArgs),
-    /// Disable a repository. Without --now its pool stops on the next reload/restart.
+    /// Disable a repository; its pool drains at once when the resident process runs.
     Disable(ToggleArgs),
 }
 
@@ -87,9 +87,9 @@ pub struct SetArgs {
 #[derive(Args)]
 pub struct ToggleArgs {
     repo: String,
-    /// Start/drain the pool immediately.
+    /// Only save the change; the pool follows on the next reload/restart.
     #[arg(long)]
-    now: bool,
+    no_apply: bool,
     #[arg(long)]
     dry_run: bool,
 }
@@ -353,7 +353,7 @@ async fn execute(env: &Env, backend: &Backend, plan: Plan) -> Result<Outcome, Cl
     if dry_run {
         applied = false;
     } else {
-        // `enable/disable --now` on an unchanged entry still asks the daemon to reconcile.
+        // Unless --no-apply, an unchanged enable/disable still asks the daemon to reconcile.
         let live_now =
             matches!(op, Op::Enabled { now: true, .. }) && matches!(backend, Backend::Live(_));
         if changed || live_now {
@@ -594,7 +594,7 @@ async fn toggle(
         id: args.repo,
         op: Op::Enabled {
             enabled,
-            now: args.now,
+            now: !args.no_apply,
         },
         before: Some(before),
         after: Some(after),
@@ -945,11 +945,8 @@ mod tests {
         assert_eq!((r.image.as_str(), r.size), ("img:2", 5));
         assert_eq!(r.labels, ["l1", "l2"]);
         assert_eq!(r.extra_args, ["--cpus=2"]);
-        assert_eq!(
-            f.fake.started.lock().unwrap().len(),
-            1 + 1,
-            "pool restarted with the new settings"
-        );
+        let fake = f.fake.clone();
+        eventually(|| fake.started.lock().unwrap().len() == 2).await; // restarted with the new settings
         let again = f.run(&["set", "a/b", "--size", "5"]).await.unwrap();
         assert_eq!(again.value["changed"], false);
 
@@ -1007,14 +1004,14 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn enable_disable_live_with_and_without_now() {
+    async fn enable_disable_live_applies_unless_no_apply() {
         let f = Fixture::live("repo-toggle-live").await;
-        let out = f.run(&["disable", "a/b", "--now"]).await.unwrap();
+        let out = f.run(&["disable", "a/b"]).await.unwrap();
         assert_eq!((out.exit, out.value["applied"].clone()), (0, json!(true)));
         assert!(!f.saved().repos[0].enabled);
         let stopped = f.fake.stopped.clone();
         eventually(|| !stopped.lock().unwrap().is_empty()).await;
-        let saved_only = f.run(&["enable", "a/b"]).await.unwrap();
+        let saved_only = f.run(&["enable", "a/b", "--no-apply"]).await.unwrap();
         assert_eq!(
             (
                 saved_only.value["changed"].clone(),
@@ -1023,7 +1020,7 @@ mod tests {
             (json!(true), json!(false))
         );
         assert!(f.saved().repos[0].enabled);
-        let same = f.run(&["enable", "a/b"]).await.unwrap();
+        let same = f.run(&["enable", "a/b", "--no-apply"]).await.unwrap();
         assert_eq!(same.value["changed"], false);
     }
 
@@ -1038,7 +1035,7 @@ mod tests {
             (same.exit, same.value["changed"].clone()),
             (0, json!(false))
         );
-        let back = f.run(&["enable", "a/b", "--now"]).await.unwrap();
+        let back = f.run(&["enable", "a/b"]).await.unwrap();
         assert_eq!(back.exit, EXIT_NOT_APPLIED);
     }
 

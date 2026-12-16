@@ -9,7 +9,7 @@ use crate::pool::{self, DRAIN, RUN};
 use crate::state::SlotInfo;
 use anyhow::{Context, Result};
 use serde::Serialize;
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::future::Future;
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -85,6 +85,25 @@ pub trait PoolFactory: Send + Sync + 'static {
     ) -> impl Future<Output = Result<Arc<PoolHandle>>> + Send;
 }
 
+/// The token for a repo: the credential store first, then the repo's `token_env`.
+pub fn resolve_token(store: &dyn CredentialStore, repo: &RepoConfig) -> Result<String> {
+    let provider = StoreProvider {
+        store,
+        env_token: std::env::var(&repo.token_env).ok(),
+    };
+    Ok(provider
+        .token(&repo.display_name())?
+        .with_context(|| {
+            format!(
+                "no token for {}: run `runpool token set` or export {}",
+                repo.display_name(),
+                repo.token_env
+            )
+        })?
+        .expose()
+        .to_string())
+}
+
 /// Starts real pools: token from the credential store (then the repo's `token_env`), the container engine, the GitHub API.
 pub struct RealPoolFactory {
     pub store: Box<dyn CredentialStore>,
@@ -93,21 +112,7 @@ pub struct RealPoolFactory {
 
 impl PoolFactory for RealPoolFactory {
     async fn start(&self, repo: &RepoConfig, globals: &Globals) -> Result<Arc<PoolHandle>> {
-        let provider = StoreProvider {
-            store: self.store.as_ref(),
-            env_token: std::env::var(&repo.token_env).ok(),
-        };
-        let token = provider
-            .token(&repo.display_name())?
-            .with_context(|| {
-                format!(
-                    "no token for {}: run `runpool token set` or export {}",
-                    repo.display_name(),
-                    repo.token_env
-                )
-            })?
-            .expose()
-            .to_string();
+        let token = resolve_token(self.store.as_ref(), repo)?;
         let gh = crate::github::GitHub::new(&repo.api_url, repo.scope()?, token)?;
         let engine = crate::engine::Engine::detect(&globals.engine).await?;
         let image = match &repo.dockerfile {
@@ -162,6 +167,8 @@ struct Inner {
     draining: HashMap<String, Arc<PoolHandle>>,
     /// Why an enabled repo has no pool.
     failed: HashMap<String, String>,
+    /// Repos whose pool is being started right now (the lock is not held meanwhile).
+    starting: HashSet<String>,
 }
 
 #[derive(Debug, Serialize)]
@@ -215,6 +222,7 @@ impl<F: PoolFactory> Daemon<F> {
                 pools: HashMap::new(),
                 draining: HashMap::new(),
                 failed: HashMap::new(),
+                starting: HashSet::new(),
             }),
             started: Instant::now(),
             shutting_down: AtomicBool::new(false),
@@ -228,10 +236,12 @@ impl<F: PoolFactory> Daemon<F> {
 
     /// Start a pool for every enabled repo; failures are recorded per repo, not fatal.
     pub async fn start_enabled(self: &Arc<Self>) {
-        let mut g = self.inner.lock().await;
-        let ids: Vec<String> = g.config.repos.iter().map(|r| r.display_name()).collect();
+        let ids: Vec<String> = {
+            let g = self.inner.lock().await;
+            g.config.repos.iter().map(|r| r.display_name()).collect()
+        };
         for id in ids {
-            self.reconcile(&mut g, &id).await;
+            self.reconcile(&id).await;
         }
     }
 
@@ -240,10 +250,9 @@ impl<F: PoolFactory> Daemon<F> {
             .map_err(|e| DaemonError::Internal(format!("{e:#}")))
     }
 
-    /// Make the running pool for `id` match the configuration: start it, restart it when its
-    /// settings changed, or drain it when the repo is disabled or gone. A pool that is still
-    /// draining is reconciled again once it has finished.
-    async fn reconcile(self: &Arc<Self>, g: &mut Inner, id: &str) -> Option<String> {
+    /// Drain what no longer matches the configuration. Returns the spec to start when `id`
+    /// needs a new pool, and marks it as starting so nobody else starts it too.
+    fn settle(self: &Arc<Self>, g: &mut Inner, id: &str) -> Option<(RepoConfig, Globals)> {
         if self.shutting_down.load(Ordering::SeqCst) {
             return None;
         }
@@ -251,23 +260,13 @@ impl<F: PoolFactory> Daemon<F> {
         match (want, g.pools.get(id)) {
             (Some(w), Some(e)) if e.spec != w => self.drain(g, id),
             (None, Some(_)) => self.drain(g, id),
-            (Some(w), None) if !g.draining.contains_key(id) => {
+            (Some(w), None) if !g.draining.contains_key(id) && !g.starting.contains(id) => {
+                g.starting.insert(id.to_string());
                 let globals = Globals {
                     engine: g.config.engine.clone(),
                     backoff: g.config.backoff.clone(),
                 };
-                match self.factory.start(&w, &globals).await {
-                    Ok(handle) => {
-                        g.failed.remove(id);
-                        g.pools.insert(id.to_string(), Entry { handle, spec: w });
-                    }
-                    Err(e) => {
-                        let msg = format!("{e:#}");
-                        tracing::warn!(repo = id, error = %msg, "pool did not start");
-                        g.failed.insert(id.to_string(), msg.clone());
-                        return Some(format!("{id}: pool did not start: {msg}"));
-                    }
-                }
+                return Some((w, globals));
             }
             (None, None) => {
                 g.failed.remove(id);
@@ -275,6 +274,44 @@ impl<F: PoolFactory> Daemon<F> {
             _ => {}
         }
         None
+    }
+
+    /// Make the running pool for `id` match the configuration: start it, restart it when its
+    /// settings changed, or drain it when the repo is disabled or gone. A pool that is still
+    /// draining is reconciled again once it has finished.
+    ///
+    /// The lock is not held while a pool starts (a start can build an image); a change made
+    /// meanwhile is picked up when the start finishes.
+    async fn reconcile(self: &Arc<Self>, id: &str) -> Option<String> {
+        loop {
+            let (w, globals) = {
+                let mut g = self.inner.lock().await;
+                self.settle(&mut g, id)?
+            };
+            let started = self.factory.start(&w, &globals).await;
+            let mut g = self.inner.lock().await;
+            g.starting.remove(id);
+            match started {
+                Ok(handle) => {
+                    g.failed.remove(id);
+                    if self.shutting_down.load(Ordering::SeqCst) {
+                        handle.signal(DRAIN);
+                    }
+                    g.pools.insert(id.to_string(), Entry { handle, spec: w });
+                    // The configuration may have changed while the pool was starting.
+                    self.settle(&mut g, id);
+                    return None;
+                }
+                Err(e) => {
+                    let msg = format!("{e:#}");
+                    tracing::warn!(repo = id, error = %msg, "pool did not start");
+                    g.failed.insert(id.to_string(), msg.clone());
+                    if find(&g.config, id).filter(|r| r.enabled) == Some(&w) {
+                        return Some(format!("{id}: pool did not start: {msg}"));
+                    }
+                }
+            }
+        }
     }
 
     fn drain(self: &Arc<Self>, g: &mut Inner, id: &str) {
@@ -288,9 +325,8 @@ impl<F: PoolFactory> Daemon<F> {
         let id = id.to_string();
         tokio::spawn(async move {
             handle.wait().await;
-            let mut g = me.inner.lock().await;
-            g.draining.remove(&id);
-            me.reconcile(&mut g, &id).await;
+            me.inner.lock().await.draining.remove(&id);
+            me.reconcile(&id).await;
         });
     }
 
@@ -339,7 +375,8 @@ impl<F: PoolFactory> Daemon<F> {
             .map_err(|e| DaemonError::Invalid(format!("{e:#}")))?;
         self.persist(&next)?;
         g.config = next;
-        let warnings = self.reconcile(&mut g, &id).await.into_iter().collect();
+        drop(g);
+        let warnings = self.reconcile(&id).await.into_iter().collect();
         Ok(ChangeResult {
             id,
             changed: true,
@@ -358,7 +395,8 @@ impl<F: PoolFactory> Daemon<F> {
         }
         self.persist(&next)?;
         g.config = next;
-        self.reconcile(&mut g, id).await;
+        drop(g);
+        self.reconcile(id).await;
         Ok(ChangeResult {
             id: id.into(),
             changed: true,
@@ -399,7 +437,8 @@ impl<F: PoolFactory> Daemon<F> {
             .map_err(|e| DaemonError::Invalid(format!("{e:#}")))?;
         self.persist(&next)?;
         g.config = next;
-        let warnings = self.reconcile(&mut g, id).await.into_iter().collect();
+        drop(g);
+        let warnings = self.reconcile(id).await.into_iter().collect();
         Ok(ChangeResult {
             id: id.into(),
             changed: true,
@@ -430,9 +469,10 @@ impl<F: PoolFactory> Daemon<F> {
             self.persist(&next)?;
             g.config = next;
         }
+        drop(g);
         let mut warnings = vec![];
         if now {
-            warnings.extend(self.reconcile(&mut g, id).await);
+            warnings.extend(self.reconcile(id).await);
         }
         Ok(ChangeResult {
             id: id.into(),
@@ -446,15 +486,18 @@ impl<F: PoolFactory> Daemon<F> {
     pub async fn reload(self: &Arc<Self>) -> Result<Vec<String>, DaemonError> {
         let cfg =
             Config::load(&self.config_path).map_err(|e| DaemonError::Invalid(format!("{e:#}")))?;
-        let mut g = self.inner.lock().await;
-        g.config = cfg;
-        let mut ids: Vec<String> = g.config.repos.iter().map(|r| r.display_name()).collect();
-        ids.extend(g.pools.keys().cloned());
+        let mut ids: Vec<String> = {
+            let mut g = self.inner.lock().await;
+            g.config = cfg;
+            let mut ids: Vec<String> = g.config.repos.iter().map(|r| r.display_name()).collect();
+            ids.extend(g.pools.keys().cloned());
+            ids
+        };
         ids.sort();
         ids.dedup();
         let mut warnings = vec![];
         for id in ids {
-            warnings.extend(self.reconcile(&mut g, &id).await);
+            warnings.extend(self.reconcile(&id).await);
         }
         Ok(warnings)
     }
@@ -476,6 +519,10 @@ impl<F: PoolFactory> Daemon<F> {
     pub async fn shutdown(&self) {
         self.shutting_down.store(true, Ordering::SeqCst);
         self.signal_all(DRAIN).await;
+        // A pool that is still starting drains itself once it exists; wait for it to appear.
+        while !self.inner.lock().await.starting.is_empty() {
+            tokio::time::sleep(std::time::Duration::from_millis(50)).await;
+        }
         let handles: Vec<Arc<PoolHandle>> = {
             let g = self.inner.lock().await;
             g.pools
@@ -528,10 +575,14 @@ pub mod testing {
         pub started: StdMutex<Vec<RepoConfig>>,
         pub stopped: Arc<StdMutex<Vec<String>>>,
         pub fail_for: StdMutex<Option<String>>,
+        /// How long `start` takes, to stand in for an image build.
+        pub start_delay: StdMutex<std::time::Duration>,
     }
 
     impl PoolFactory for Arc<FakeFactory> {
         async fn start(&self, repo: &RepoConfig, _g: &Globals) -> Result<Arc<PoolHandle>> {
+            let delay = *self.start_delay.lock().unwrap();
+            tokio::time::sleep(delay).await;
             if self.fail_for.lock().unwrap().as_deref() == Some(&repo.display_name()) {
                 anyhow::bail!("no token");
             }

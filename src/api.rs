@@ -169,10 +169,15 @@ async fn remove<F: PoolFactory>(
     Ok(changed(api.daemon.remove(&id).await?))
 }
 
+fn yes() -> bool {
+    true
+}
+
 #[derive(Deserialize)]
 struct Toggle {
     id: String,
-    #[serde(default)]
+    /// Apply at once; false only saves the change.
+    #[serde(default = "yes")]
     now: bool,
 }
 
@@ -394,12 +399,12 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn disable_now_drains_and_enable_now_starts_again() {
+    async fn disable_and_enable_apply_unless_now_is_false() {
         let f = fixture("api-toggle").await;
-        // Without `now` the change is saved but the pool keeps running.
+        // With `now: false` the change is saved but the pool keeps running.
         let r = f
             .client
-            .post("/v1/disable", &json!({"id": "a/b"}))
+            .post("/v1/disable", &json!({"id": "a/b", "now": false}))
             .await
             .unwrap();
         assert_eq!(
@@ -411,7 +416,7 @@ mod tests {
 
         let r = f
             .client
-            .post("/v1/disable", &json!({"id": "a/b", "now": true}))
+            .post("/v1/disable", &json!({"id": "a/b"}))
             .await
             .unwrap();
         assert_eq!(r["applied"], true);
@@ -420,10 +425,28 @@ mod tests {
         assert!(["draining", "disabled"].contains(&list["repos"][0]["state"].as_str().unwrap()));
 
         f.client
-            .post("/v1/enable", &json!({"id": "a/b", "now": true}))
+            .post("/v1/enable", &json!({"id": "a/b"}))
             .await
             .unwrap();
         eventually("started again", || started(&f).len() == 2).await;
+    }
+
+    #[tokio::test]
+    async fn other_requests_are_answered_while_a_pool_is_starting() {
+        let f = fixture("api-slow-start").await;
+        *f.fake.start_delay.lock().unwrap() = Duration::from_millis(600);
+        let daemon = f.daemon.clone();
+        let add = tokio::spawn(async move {
+            let repo: crate::config::RepoConfig =
+                serde_json::from_value(json!({"repo": "c/d"})).unwrap();
+            daemon.add(repo).await
+        });
+        tokio::time::sleep(Duration::from_millis(100)).await;
+        tokio::time::timeout(Duration::from_millis(300), f.daemon.repos())
+            .await
+            .expect("listing waited for the pool to start");
+        add.await.unwrap().unwrap();
+        eventually("started", || started(&f).len() == 2).await;
     }
 
     #[tokio::test]
