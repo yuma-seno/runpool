@@ -1,0 +1,336 @@
+//! The pool: N slots, each looping "register JIT runner -> run container -> discard".
+
+use crate::config::Config;
+use crate::engine::Engine;
+use crate::github::{retry_after_of, GitHub};
+use crate::state::State;
+use anyhow::{anyhow, Result};
+use std::sync::Arc;
+use std::time::{Duration, SystemTime, UNIX_EPOCH};
+use tokio::io::{AsyncBufReadExt, AsyncRead, BufReader};
+use tokio::sync::watch;
+use tokio::task::JoinSet;
+
+/// Shutdown level carried on the watch channel.
+pub const RUN: u8 = 0;
+/// Stop starting new runners; let busy ones finish, stop idle ones.
+pub const DRAIN: u8 = 1;
+/// Stop everything now.
+pub const FORCE: u8 = 2;
+
+pub struct Pool {
+    pub cfg: Config,
+    pub gh: GitHub,
+    pub engine: Engine,
+    pub image: String,
+    pub state: State,
+    pub host: String,
+}
+
+enum Outcome {
+    Job,
+    Stopped,
+    Failed(String),
+}
+
+pub fn sanitize(s: &str) -> String {
+    let t: String = s
+        .chars()
+        .map(|c| {
+            if c.is_ascii_alphanumeric() || c == '-' || c == '_' {
+                c.to_ascii_lowercase()
+            } else {
+                '-'
+            }
+        })
+        .collect();
+    let t = t.trim_matches('-').to_string();
+    if t.is_empty() {
+        "host".into()
+    } else {
+        t
+    }
+}
+
+pub fn host_name() -> String {
+    let h = std::env::var("COMPUTERNAME")
+        .or_else(|_| std::env::var("HOSTNAME"))
+        .or_else(|_| std::env::var("HOST"))
+        .unwrap_or_else(|_| "host".into());
+    sanitize(&h)
+}
+
+fn rand_suffix() -> String {
+    let n = SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map(|d| d.subsec_nanos())
+        .unwrap_or(0) as u64;
+    let mix = n
+        .wrapping_mul(6364136223846793005)
+        .wrapping_add((std::process::id() as u64).wrapping_mul(1442695040888963407));
+    format!("{:06x}", (mix >> 20) & 0xff_ffff)
+}
+
+/// Exponential backoff: `min * 2^(fails-1)` capped at `max`, plus `jitter` (0.0..=1.0) * 25%.
+pub fn backoff_delay(fails: u32, min: u64, max: u64, jitter: f64) -> Duration {
+    let exp = fails.saturating_sub(1).min(20);
+    let base = min.saturating_mul(1u64 << exp).min(max) as f64;
+    Duration::from_secs_f64(base * (1.0 + 0.25 * jitter.clamp(0.0, 1.0)))
+}
+
+fn jitter() -> f64 {
+    SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map(|d| (d.subsec_nanos() % 1000) as f64 / 1000.0)
+        .unwrap_or(0.0)
+}
+
+async fn wait_level(rx: &mut watch::Receiver<u8>, level: u8) {
+    let _ = rx.wait_for(|v| *v >= level).await;
+}
+
+fn pipe_logs<R: AsyncRead + Unpin + Send + 'static>(r: R, slot: usize) {
+    tokio::spawn(async move {
+        let mut lines = BufReader::new(r).lines();
+        while let Ok(Some(line)) = lines.next_line().await {
+            tracing::info!(target: "runner", slot, "{line}");
+        }
+    });
+}
+
+impl Pool {
+    pub fn runner_prefix(&self) -> String {
+        format!("{}-{}-", sanitize(&self.cfg.pool.name_prefix), self.host)
+    }
+
+    fn runner_name(&self, slot: usize) -> String {
+        format!("{}{}-{}", self.runner_prefix(), slot, rand_suffix())
+    }
+
+    /// Remove runners/containers left by a previous crashed run (same host + prefix).
+    /// Only one runpool instance per host/prefix is supported.
+    pub async fn cleanup_orphans(&self) {
+        let prefix = self.runner_prefix();
+        self.engine.remove_by_prefix(&prefix).await;
+        match self.gh.list_runners().await {
+            Ok(list) => {
+                for r in list
+                    .iter()
+                    .filter(|r| r.name.starts_with(&prefix) && !r.busy && r.status == "offline")
+                {
+                    tracing::info!(runner = %r.name, "deleting orphaned runner registration");
+                    if let Err(e) = self.gh.delete_runner(r.id).await {
+                        tracing::warn!(runner = %r.name, error = %e, "could not delete orphan");
+                    }
+                }
+            }
+            Err(e) => tracing::warn!(error = %e, "could not list runners for orphan cleanup"),
+        }
+    }
+
+    pub async fn run(self: Arc<Self>, rx: watch::Receiver<u8>) -> Result<()> {
+        self.cleanup_orphans().await;
+        tracing::info!(size = self.cfg.pool.size, engine = self.engine.bin(), image = %self.image, "pool starting");
+
+        let mut set = JoinSet::new();
+        for slot in 0..self.cfg.pool.size {
+            let me = self.clone();
+            let rx = rx.clone();
+            set.spawn(async move { me.slot_loop(slot, rx).await });
+        }
+        let hb = {
+            let me = self.clone();
+            let mut rx = rx.clone();
+            tokio::spawn(async move {
+                loop {
+                    tokio::select! {
+                        _ = tokio::time::sleep(Duration::from_secs(5)) => me.state.flush(),
+                        _ = wait_level(&mut rx, FORCE + 1) => break,
+                    }
+                }
+            })
+        };
+        while let Some(r) = set.join_next().await {
+            if let Err(e) = r {
+                tracing::error!(error = %e, "slot task crashed");
+            }
+        }
+        hb.abort();
+        self.state.flush();
+        tracing::info!("pool stopped");
+        Ok(())
+    }
+
+    async fn slot_loop(&self, slot: usize, mut rx: watch::Receiver<u8>) {
+        // Stagger startup a little to avoid an API burst.
+        let stagger = Duration::from_millis(400 * slot as u64);
+        tokio::select! { _ = tokio::time::sleep(stagger) => {}, _ = wait_level(&mut rx, DRAIN) => {} }
+        let mut fails: u32 = 0;
+        while *rx.borrow() == RUN {
+            let outcome = self.run_once(slot, &mut rx).await;
+            let (err, retry_after) = match outcome {
+                Ok(Outcome::Job) => {
+                    fails = 0;
+                    self.state.update(slot, |s| {
+                        s.completed_jobs += 1;
+                        s.consecutive_failures = 0;
+                        s.last_error = None;
+                    });
+                    continue;
+                }
+                Ok(Outcome::Stopped) => continue,
+                Ok(Outcome::Failed(m)) => (m, None),
+                Err(e) => (format!("{e:#}"), retry_after_of(&e)),
+            };
+            fails += 1;
+            let mut delay = backoff_delay(
+                fails,
+                self.cfg.backoff.min_secs,
+                self.cfg.backoff.max_secs,
+                jitter(),
+            );
+            if let Some(ra) = retry_after {
+                delay = delay.max(ra);
+            }
+            tracing::warn!(slot, fails, retry_in = ?delay, error = %err, "slot failed");
+            self.state.update(slot, |s| {
+                s.phase = "backoff".into();
+                s.runner_name = None;
+                s.runner_id = None;
+                s.consecutive_failures = fails;
+                s.last_error = Some(err);
+            });
+            tokio::select! { _ = tokio::time::sleep(delay) => {}, _ = wait_level(&mut rx, DRAIN) => {} }
+        }
+        self.state.update(slot, |s| {
+            s.phase = "stopped".into();
+            s.runner_name = None;
+            s.runner_id = None;
+        });
+    }
+
+    async fn run_once(&self, slot: usize, rx: &mut watch::Receiver<u8>) -> Result<Outcome> {
+        let name = self.runner_name(slot);
+        self.state.update(slot, |s| {
+            s.phase = "registering".into();
+            s.runner_name = Some(name.clone());
+            s.runner_id = None;
+        });
+
+        let jit = self
+            .gh
+            .generate_jit(&name, &self.cfg.pool.labels, self.cfg.pool.runner_group_id)
+            .await?;
+        let id = jit.runner.id;
+
+        if *rx.borrow() != RUN {
+            let _ = self.gh.delete_runner(id).await;
+            return Ok(Outcome::Stopped);
+        }
+
+        let c = &self.cfg.container;
+        let mut child = match self.engine.spawn_runner(
+            &name,
+            &self.image,
+            &c.jit_env,
+            &jit.encoded_jit_config,
+            &c.extra_args,
+            c.command.as_deref(),
+        ) {
+            Ok(ch) => ch,
+            Err(e) => {
+                let _ = self.gh.delete_runner(id).await;
+                return Err(e);
+            }
+        };
+        if let Some(o) = child.stdout.take() {
+            pipe_logs(o, slot);
+        }
+        if let Some(e) = child.stderr.take() {
+            pipe_logs(e, slot);
+        }
+        self.state.update(slot, |s| {
+            s.phase = "running".into();
+            s.runner_id = Some(id);
+        });
+        tracing::info!(slot, runner = %name, id, "runner container started");
+
+        let mut level = *rx.borrow();
+        let mut stopped = false;
+        let mut rx_closed = false;
+        let mut tick = tokio::time::interval(Duration::from_secs(3));
+        let status = loop {
+            tokio::select! {
+                st = child.wait() => break st,
+                r = rx.changed(), if !rx_closed => {
+                    if r.is_err() { rx_closed = true; level = FORCE } else { level = *rx.borrow() }
+                    if level >= DRAIN {
+                        self.state.update(slot, |s| s.phase = "draining".into());
+                    }
+                    if level >= FORCE && !stopped {
+                        stopped = true;
+                        self.engine.stop(&name).await;
+                    }
+                }
+                _ = tick.tick(), if level >= DRAIN && !stopped => {
+                    // Idle runners would wait for a job forever; busy ones are left to finish.
+                    if let Ok(r) = self.gh.get_runner(id).await {
+                        if !r.busy {
+                            stopped = true;
+                            self.engine.stop(&name).await;
+                        }
+                    }
+                }
+            }
+        };
+
+        // An ephemeral runner removes itself after one job; this covers every other exit.
+        if let Err(e) = self.gh.delete_runner(id).await {
+            tracing::debug!(slot, error = %e, "runner cleanup");
+        }
+
+        if stopped {
+            return Ok(Outcome::Stopped);
+        }
+        let status = status.map_err(|e| anyhow!("waiting for container failed: {e}"))?;
+        if status.success() {
+            Ok(Outcome::Job)
+        } else {
+            Ok(Outcome::Failed(format!("container exited with {status}")))
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn backoff_grows_and_caps() {
+        let d = |f| backoff_delay(f, 2, 300, 0.0).as_secs();
+        assert_eq!(d(1), 2);
+        assert_eq!(d(2), 4);
+        assert_eq!(d(3), 8);
+        assert_eq!(d(9), 300);
+        assert_eq!(d(500), 300);
+    }
+
+    #[test]
+    fn backoff_jitter_bounded() {
+        let d = backoff_delay(1, 4, 300, 1.0).as_secs_f64();
+        assert!((4.0..=5.0).contains(&d));
+    }
+
+    #[test]
+    fn sanitize_names() {
+        assert_eq!(sanitize("My PC.local"), "my-pc-local");
+        assert_eq!(sanitize("..."), "host");
+    }
+
+    #[test]
+    fn rand_suffix_shape() {
+        let s = rand_suffix();
+        assert_eq!(s.len(), 6);
+        assert!(s.chars().all(|c| c.is_ascii_hexdigit()));
+    }
+}

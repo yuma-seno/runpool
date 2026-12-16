@@ -1,0 +1,11 @@
+[github]
+repo = "OWNER/REPO"
+token_env = "GITHUB_TOKEN"
+
+[pool]
+size = 4
+labels = ["self-hosted", "linux", "runpool"]
+
+[container]
+engine = "auto"
+dockerfile = "Dockerfile"   # built before start; omit to use `image`
