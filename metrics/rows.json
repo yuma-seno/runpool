@@ -2351,12 +2351,12 @@
   {
     "path": "sessions/issue-50/engineer.json",
     "agent": "engineer",
-    "messages": 52,
+    "messages": 58,
     "calls": 22,
     "failed": 1,
     "refused": 0,
     "skills": [],
-    "reported": false,
+    "reported": true,
     "tools": {
       "bash": 13,
       "fetch": 7,
@@ -2391,6 +2391,17 @@
             "fetch": 7
           }
         },
+        "loop_recoveries": 0
+      },
+      {
+        "started": "2026-12-16T15:41:24Z",
+        "ended": "2026-12-16T15:41:33Z",
+        "seconds": 9,
+        "ended_because": "completed",
+        "messages": 58,
+        "compactions": 0,
+        "iterations": 6,
+        "server_calls": {},
         "loop_recoveries": 0
       }
     ]
