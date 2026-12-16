@@ -10,6 +10,7 @@ mod output;
 mod pool;
 mod resident;
 mod runtime;
+mod service;
 mod state;
 mod token;
 
@@ -57,6 +58,11 @@ enum Cmd {
     /// Manage the stored GitHub token (OS keyring).
     #[command(subcommand)]
     Token(token::TokenCmd),
+    /// Register the resident process to start at logon (per user).
+    #[command(subcommand)]
+    Service(service::ServiceCmd),
+    /// Open the settings window of the running resident process (not available yet).
+    Open,
 }
 
 #[derive(Args)]
@@ -137,6 +143,12 @@ fn real_main(cli: Cli, logs: Arc<logbuf::LogBuffer>) -> Result<()> {
             output::print_ok(cli.json, &value, &human);
             Ok(())
         }
+        Some(Cmd::Service(cmd)) => {
+            let (value, human) = rt.block_on(service::run(cmd, cli.config))?;
+            output::print_ok(cli.json, &value, &human);
+            Ok(())
+        }
+        Some(Cmd::Open) => Err(service::open().into()),
         None => {
             if !cli.headless && cfg!(feature = "gui") {
                 tracing::warn!("tray UI is not implemented yet; running headless");
