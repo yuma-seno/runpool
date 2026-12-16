@@ -32,6 +32,10 @@ image = "myoung34/github-runner:ubuntu-noble"
 # instead of `image`. Relative paths are resolved from this file's directory.
 # dockerfile = "examples/Dockerfile"
 # build_context = "examples"
+# The default image's entrypoint cannot start from a JIT config, so runpool adds
+# `--user runner --entrypoint /actions-runner/run.sh` for it automatically (a
+# `--user`/`--entrypoint` given here wins). Custom images must start `run.sh`
+# themselves with ACTIONS_RUNNER_INPUT_JITCONFIG set.
 extra_args = []
 # Optional command override (default: the image's own entrypoint).
 # command = ["./run.sh"]

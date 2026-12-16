@@ -9,3 +9,7 @@ labels = ["self-hosted", "linux", "runpool"]
 [container]
 engine = "auto"
 dockerfile = "Dockerfile"   # built before start; omit to use `image`
+# With the default image runpool adds `--user runner --entrypoint /actions-runner/run.sh`
+# itself (its stock entrypoint cannot start from a JIT config). Custom images must
+# start run.sh with ACTIONS_RUNNER_INPUT_JITCONFIG set.
+# extra_args = ["--user", "runner", "--entrypoint", "/actions-runner/run.sh"]

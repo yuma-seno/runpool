@@ -59,18 +59,20 @@ Fine-grained PAT, kept on the host only:
 
 ## Images
 
-Default: `myoung34/github-runner:ubuntu-noble` (runner + a minimal toolset).
+Default: `myoung34/github-runner:ubuntu-noble` (runner + a minimal toolset). Its own entrypoint (`/entrypoint.sh`) has no JIT support, so for this image runpool adds `--user runner --entrypoint /actions-runner/run.sh` to `docker run` (the runner refuses to run as root). A `--user`/`--entrypoint` in `extra_args` overrides these.
+
+**Custom images** (via `image` or `dockerfile`) get no such args: the container must start `run.sh` with `ACTIONS_RUNNER_INPUT_JITCONFIG` set, as a non-root user.
 
 ```toml
 [container]
-image = "ghcr.io/me/my-runner:1"        # any image that starts a runner from $ACTIONS_RUNNER_INPUT_JITCONFIG
+image = "ghcr.io/me/my-runner:1"        # the container must start run.sh with ACTIONS_RUNNER_INPUT_JITCONFIG set
 # or
 dockerfile = "examples/Dockerfile"       # built on `up`, used instead of `image`
 build_context = "examples"               # optional
 ```
 
 or `runpool up --dockerfile path/to/Dockerfile`. The tag is derived from the Dockerfile's content, so edits rebuild and unchanged files hit the layer cache.
-`examples/Dockerfile` is a thin layer on top of the default image. For an image closer to GitHub-hosted `ubuntu-latest`, base your Dockerfile on `catthehacker/ubuntu:full-*` (very large, ~20 GB) plus the [actions/runner](https://github.com/actions/runner) release tarball.
+`examples/Dockerfile` is a thin layer on top of the default image that also sets `USER runner` and `ENTRYPOINT ["/actions-runner/run.sh"]`. For an image closer to GitHub-hosted `ubuntu-latest`, base your Dockerfile on `catthehacker/ubuntu:full-*` (very large, ~20 GB) plus the [actions/runner](https://github.com/actions/runner) release tarball.
 
 The JIT config is exposed to the container as `$ACTIONS_RUNNER_INPUT_JITCONFIG` (change with `jit_env`). If your image needs a different entry command, set `command = [...]`.
 
