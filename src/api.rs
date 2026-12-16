@@ -625,20 +625,27 @@ mod tests {
 
     const SECRET: &str = "ghp_SECRETVALUE123";
 
-    fn put_token(f: &Fixture, path: &str, key: &str, body: &str) -> (u16, String) {
+    async fn put_token(f: &Fixture, path: &str, key: &str, body: &str) -> (u16, String) {
         let raw = format!(
             "PUT /v1/repos/{path} HTTP/1.1\r\nHost: x\r\nAuthorization: Bearer {key}\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}",
             body.len()
         );
-        raw_http(f.port, &raw)
+        raw_http(f.port, &raw).await
     }
 
-    fn raw_http(port: u16, req: &str) -> (u16, String) {
-        use std::io::{Read, Write};
-        let mut s = std::net::TcpStream::connect(("127.0.0.1", port)).unwrap();
-        s.write_all(req.as_bytes()).unwrap();
+    /// Async on purpose: the tests run on a single-threaded runtime, so a blocking socket read
+    /// would stop the server task that has to answer it. The timeout turns any stall into a failure.
+    async fn raw_http(port: u16, req: &str) -> (u16, String) {
+        use tokio::io::{AsyncReadExt, AsyncWriteExt};
+        let mut s = tokio::net::TcpStream::connect(("127.0.0.1", port))
+            .await
+            .unwrap();
+        s.write_all(req.as_bytes()).await.unwrap();
         let mut out = String::new();
-        s.read_to_string(&mut out).unwrap();
+        tokio::time::timeout(Duration::from_secs(10), s.read_to_string(&mut out))
+            .await
+            .expect("response timed out")
+            .unwrap();
         let status = out.split_whitespace().nth(1).unwrap().parse().unwrap();
         (status, out)
     }
@@ -654,7 +661,7 @@ mod tests {
         assert_eq!(l["repos"][0]["token"]["status"], "missing");
 
         let body = format!("{{\"token\":\"{SECRET}\"}}");
-        let (code, resp) = put_token(&f, "a/b/token", KEY, &body);
+        let (code, resp) = put_token(&f, "a/b/token", KEY, &body).await;
         assert_eq!(code, 200, "{resp}");
         assert!(resp.contains("\"stored\""), "{resp}");
 
@@ -678,9 +685,14 @@ mod tests {
     async fn token_route_needs_the_key_a_known_repo_and_a_token() {
         let f = fixture("api-token-errors").await;
         let body = format!("{{\"token\":\"{SECRET}\"}}");
-        assert_eq!(put_token(&f, "a/b/token", "wrong", &body).0, 401);
-        assert_eq!(put_token(&f, "no/such/token", KEY, &body).0, 404);
-        assert_eq!(put_token(&f, "a/b/token", KEY, "{\"token\":\"  \"}").0, 422);
+        assert_eq!(put_token(&f, "a/b/token", "wrong", &body).await.0, 401);
+        assert_eq!(put_token(&f, "no/such/token", KEY, &body).await.0, 404);
+        assert_eq!(
+            put_token(&f, "a/b/token", KEY, "{\"token\":\"  \"}")
+                .await
+                .0,
+            422
+        );
         let v = f.client.get("/v1/repos/a/b").await.unwrap();
         assert_eq!(v["repo"]["token"]["status"], "missing");
     }
