@@ -7,6 +7,7 @@ mod daemon;
 mod daemon_client;
 mod engine;
 mod github;
+mod gui_model;
 mod logbuf;
 mod output;
 mod pool;
