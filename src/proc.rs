@@ -13,6 +13,19 @@ pub fn command<S: AsRef<std::ffi::OsStr>>(program: S) -> std::process::Command {
     c
 }
 
+/// For a child that outlives the call and talks to nobody (a window). Its std handles are null
+/// rather than inherited: a resident process that freed its console has none to give, and
+/// Windows then refuses the spawn with os error 50.
+#[cfg(feature = "gui")]
+pub fn detached_command<S: AsRef<std::ffi::OsStr>>(program: S) -> std::process::Command {
+    use std::process::Stdio;
+    let mut c = command(program);
+    c.stdin(Stdio::null())
+        .stdout(Stdio::null())
+        .stderr(Stdio::null());
+    c
+}
+
 pub fn tokio_command<S: AsRef<std::ffi::OsStr>>(program: S) -> tokio::process::Command {
     #[allow(unused_mut)]
     let mut c = tokio::process::Command::new(program);
@@ -23,6 +36,15 @@ pub fn tokio_command<S: AsRef<std::ffi::OsStr>>(program: S) -> tokio::process::C
 
 #[cfg(test)]
 mod tests {
+    #[cfg(feature = "gui")]
+    #[test]
+    fn detached_command_keeps_program_and_args() {
+        let mut c = super::detached_command("prog");
+        c.arg("__settings");
+        assert_eq!(c.get_program(), "prog");
+        assert_eq!(c.get_args().collect::<Vec<_>>(), ["__settings"]);
+    }
+
     /// A call site that builds its own `Command` would pop a console window on Windows.
     #[test]
     fn no_call_site_bypasses_the_helpers() {

@@ -126,6 +126,11 @@ const PAUSE: &str = "pause";
 const RESUME: &str = "resume";
 const SETTINGS: &str = "settings";
 const LOG: &str = "log";
+const SETTINGS_FAILED: &str = "settings-failed";
+
+/// Flip to `true` when the `__settings` window exists (#33); until then the menu item is
+/// disabled and says so.
+const SETTINGS_IMPLEMENTED: bool = false;
 const QUIT: &str = "quit";
 const REPO_ON: &str = "repo-on:";
 const REPO_OFF: &str = "repo-off:";
@@ -158,15 +163,38 @@ pub fn parse_id(id: &str) -> Option<Action> {
         PAUSE => Some(Action::Pause),
         RESUME => Some(Action::Resume),
         SETTINGS => Some(Action::OpenSettings),
-        LOG => Some(Action::OpenLog),
+        LOG | SETTINGS_FAILED => Some(Action::OpenLog),
         QUIT => Some(Action::Quit),
         _ => None,
     }
 }
 
+fn settings_items(implemented: bool, open: bool, failed: bool) -> Vec<Item> {
+    let (text, enabled) = if !implemented {
+        ("Open settings (not implemented yet)", false)
+    } else if open {
+        ("Settings are open", false)
+    } else {
+        ("Open settings", true)
+    };
+    let mut items = vec![Item::Button {
+        id: SETTINGS.into(),
+        text: text.into(),
+        enabled,
+    }];
+    if failed {
+        items.push(Item::Button {
+            id: SETTINGS_FAILED.into(),
+            text: "Settings failed to start \u{2013} open log".into(),
+            enabled: true,
+        });
+    }
+    items
+}
+
 /// The whole menu. `settings_open`: the settings window (a child process) is running, so a
-/// second one is not offered.
-pub fn menu(s: &TrayState, settings_open: bool) -> Vec<Item> {
+/// second one is not offered. `settings_failed`: starting it failed, so the log is offered.
+pub fn menu(s: &TrayState, settings_open: bool, settings_failed: bool) -> Vec<Item> {
     let mut items = vec![Item::Label(status_line(s)), Item::Separator];
     for r in &s.repos {
         let suffix = match r.phase {
@@ -189,16 +217,11 @@ pub fn menu(s: &TrayState, settings_open: bool) -> Vec<Item> {
         text: if s.paused { "Resume all" } else { "Pause all" }.into(),
         enabled: !s.quitting,
     });
-    items.push(Item::Button {
-        id: SETTINGS.into(),
-        text: if settings_open {
-            "Settings are open"
-        } else {
-            "Open settings"
-        }
-        .into(),
-        enabled: !settings_open,
-    });
+    items.extend(settings_items(
+        SETTINGS_IMPLEMENTED,
+        settings_open,
+        settings_failed,
+    ));
     items.push(Item::Button {
         id: LOG.into(),
         text: "Open log file".into(),
@@ -280,7 +303,7 @@ mod tests {
         let mut s = state(vec![repo("a/b", true, Phase::Draining)]);
         s.quitting = true;
         assert_eq!(icon_state(&s), IconState::Degraded);
-        let items = menu(&s, false);
+        let items = menu(&s, false, false);
         assert!(items.iter().any(|i| matches!(
             i,
             Item::Button { id, enabled: false, .. } if id == "quit"
@@ -305,7 +328,7 @@ mod tests {
             repo("a/b", true, Phase::Running),
             repo("a/c", false, Phase::Idle),
         ]);
-        let items = menu(&s, false);
+        let items = menu(&s, false, false);
         let checks: Vec<(&str, bool)> = items
             .iter()
             .filter_map(|i| match i {
@@ -334,7 +357,7 @@ mod tests {
     fn pause_item_toggles_with_the_state() {
         let mut s = state(vec![]);
         let find = |s: &TrayState| {
-            menu(s, false)
+            menu(s, false, false)
                 .into_iter()
                 .find_map(|i| match i {
                     Item::Button { id, text, .. } if id == "pause" || id == "resume" => {
@@ -351,25 +374,54 @@ mod tests {
         assert_eq!(parse_id("resume"), Some(Action::Resume));
     }
 
+    fn settings_button(items: Vec<Item>) -> (String, bool) {
+        items
+            .into_iter()
+            .find_map(|i| match i {
+                Item::Button { id, text, enabled } if id == "settings" => Some((text, enabled)),
+                _ => None,
+            })
+            .unwrap()
+    }
+
+    #[test]
+    fn settings_is_disabled_and_marked_while_not_implemented() {
+        let shown = settings_button(menu(&state(vec![]), false, false));
+        assert_eq!(shown, ("Open settings (not implemented yet)".into(), false));
+    }
+
     #[test]
     fn a_second_settings_window_is_not_offered_while_one_is_open() {
-        let s = state(vec![]);
-        let settings = |open| {
-            menu(&s, open)
-                .into_iter()
-                .find_map(|i| match i {
-                    Item::Button { id, enabled, .. } if id == "settings" => Some(enabled),
-                    _ => None,
-                })
-                .unwrap()
+        assert_eq!(
+            settings_button(settings_items(true, false, false)),
+            ("Open settings".into(), true)
+        );
+        assert_eq!(
+            settings_button(settings_items(true, true, false)),
+            ("Settings are open".into(), false)
+        );
+    }
+
+    #[test]
+    fn a_failed_start_adds_an_entry_that_opens_the_log() {
+        let has = |items: &[Item]| {
+            items.iter().any(|i| matches!(
+                i,
+                Item::Button { id, enabled: true, text } if id == "settings-failed" && text.contains("open log")
+            ))
         };
-        assert!(settings(false));
-        assert!(!settings(true));
+        assert!(!has(&menu(&state(vec![]), false, false)));
+        assert!(has(&menu(&state(vec![]), false, true)));
+        assert_eq!(parse_id("settings-failed"), Some(Action::OpenLog));
     }
 
     #[test]
     fn the_menu_ends_with_log_and_quit_and_every_button_id_parses() {
-        let items = menu(&state(vec![repo("a/b", true, Phase::Running)]), false);
+        let items = menu(
+            &state(vec![repo("a/b", true, Phase::Running)]),
+            false,
+            false,
+        );
         assert!(matches!(items.last(), Some(Item::Button { id, .. }) if id == "quit"));
         for i in &items {
             match i {
