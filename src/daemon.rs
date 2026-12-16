@@ -169,6 +169,8 @@ struct Inner {
     failed: HashMap<String, String>,
     /// Repos whose pool is being started right now (the lock is not held meanwhile).
     starting: HashSet<String>,
+    /// "Pause all": every pool is drained, the configuration is left as it is.
+    paused: bool,
 }
 
 #[derive(Debug, Serialize)]
@@ -227,6 +229,7 @@ impl<F: PoolFactory> Daemon<F> {
                 draining: HashMap::new(),
                 failed: HashMap::new(),
                 starting: HashSet::new(),
+                paused: false,
             }),
             started: Instant::now(),
             shutting_down: AtomicBool::new(false),
@@ -262,7 +265,9 @@ impl<F: PoolFactory> Daemon<F> {
         if self.shutting_down.load(Ordering::SeqCst) {
             return None;
         }
-        let want = find(&g.config, id).filter(|r| r.enabled).cloned();
+        let want = find(&g.config, id)
+            .filter(|r| r.enabled && !g.paused)
+            .cloned();
         match (want, g.pools.get(id)) {
             (Some(w), Some(e)) if e.spec != w => self.drain(g, id),
             (None, Some(_)) => self.drain(g, id),
@@ -488,6 +493,35 @@ impl<F: PoolFactory> Daemon<F> {
         })
     }
 
+    // Used by the tray (feature `gui`); the CLI/API do not need them.
+    #[cfg_attr(not(feature = "gui"), allow(dead_code))]
+    pub fn is_shutting_down(&self) -> bool {
+        self.shutting_down.load(Ordering::SeqCst)
+    }
+
+    #[cfg_attr(not(feature = "gui"), allow(dead_code))]
+    pub async fn is_paused(&self) -> bool {
+        self.inner.lock().await.paused
+    }
+
+    /// Drain every pool (`true`) or start the enabled repos again (`false`) without touching
+    /// the configuration file.
+    #[cfg_attr(not(feature = "gui"), allow(dead_code))]
+    pub async fn set_paused(self: &Arc<Self>, paused: bool) {
+        let ids: Vec<String> = {
+            let mut g = self.inner.lock().await;
+            g.paused = paused;
+            let mut ids: Vec<String> = g.config.repos.iter().map(|r| r.display_name()).collect();
+            ids.extend(g.pools.keys().cloned());
+            ids.sort();
+            ids.dedup();
+            ids
+        };
+        for id in ids {
+            self.reconcile(&id).await;
+        }
+    }
+
     /// Re-read the configuration file and apply the difference to the running pools.
     pub async fn reload(self: &Arc<Self>) -> Result<Vec<String>, DaemonError> {
         let cfg =
@@ -583,6 +617,39 @@ fn status_of(g: &Inner, r: &RepoConfig) -> RepoStatus {
             .or_else(|| draining.map(|h| h.slots()))
             .unwrap_or_default(),
         id,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::testing::FakeFactory;
+    use super::*;
+
+    #[tokio::test]
+    async fn pause_drains_every_pool_and_resume_starts_them_again() {
+        let fake = Arc::new(FakeFactory::default());
+        let config = Config::parse("[[repo]]\nrepo = \"a/b\"\n").unwrap();
+        let daemon = Daemon::new(
+            fake.clone(),
+            std::env::temp_dir().join("runpool-pause-test.toml"),
+            config,
+            LogBuffer::new(),
+        );
+        daemon.start_enabled().await;
+        assert_eq!(fake.started.lock().unwrap().len(), 1);
+
+        daemon.set_paused(true).await;
+        assert!(daemon.is_paused().await);
+        while daemon.repos().await[0].state == "draining"
+            || daemon.repos().await[0].state == "running"
+        {
+            tokio::time::sleep(std::time::Duration::from_millis(10)).await;
+        }
+        assert_eq!(*fake.stopped.lock().unwrap(), vec!["a/b".to_string()]);
+
+        daemon.set_paused(false).await;
+        assert!(!daemon.is_paused().await);
+        assert_eq!(fake.started.lock().unwrap().len(), 2);
     }
 }
 

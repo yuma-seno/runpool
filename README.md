@@ -102,6 +102,14 @@ Manual check on a real Windows machine (automated tests cannot sign out):
 3. `runpool service status`: `running`; `runpool doctor`: `service_exe` and `resident` are `ok`.
 4. `runpool service uninstall` when done.
 
+### Tray icon (`gui` build)
+
+`cargo build --release --features gui` adds a tray icon to the resident process (`runpool` without a subcommand; `--headless` turns it off). The default build has no GUI code or dependencies. The icon is green (running), yellow (a repo failing or draining, or quitting), grey (paused, or nothing enabled) or red (every enabled repo failed). The menu has a status line, a check item per repo (applied at once), Pause all / Resume all (drains every pool without editing the config), Open settings (runs `runpool __settings` as a child process; a second window is not opened while one is running; not implemented yet), Open log file (`<data dir>/runpool/runpool.log`) and Quit (drains, then exits).
+
+On Linux the tray is a StatusNotifierItem over D-Bus (no GTK needed). Without a tray host (GNOME without the AppIndicator extension) or without a graphical session the process runs headless, and `runpool doctor` shows a failing `tray` check saying why.
+
+**Windows console.** The executable stays a console program, so the CLI, pipes and exit codes work. A `gui` resident process that is the only process on its console (started from Explorer or the logon task) detaches from it with `FreeConsole()`; started from a shell it keeps the console, runs in the foreground and Ctrl+C drains. Subcommands never detach. At logon the console window of the Task Scheduler entry can still flash briefly before the process detaches. To avoid the flash, point the task's action at a launcher that starts the console program hidden, for example `wscript.exe launch.vbs` with `CreateObject("WScript.Shell").Run """C:\path\to\runpool.exe""", 0, False` in `launch.vbs` (a manual edit in Task Scheduler; `runpool service install` does not do it). Not "Run whether user is logged on or not": that task has no desktop, so no tray. These options have not been tried on a real machine.
+
 ## Notes & limits
 
 - One runpool instance per host. Startup cleanup only removes the containers (label `runpool.pool`) and offline registrations of its own pool.
