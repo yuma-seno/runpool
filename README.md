@@ -93,7 +93,7 @@ Every command takes `--json`: stdout is JSON only (logs go to stderr) and failur
 
 ## Notes & limits
 
-- One runpool instance per host and `name_prefix` (startup cleanup removes offline registrations with that prefix).
+- One runpool instance per host. Startup cleanup only removes the containers (label `runpool.pool`) and offline registrations of its own pool.
 - Mounting `/var/run/docker.sock` through `extra_args` gives jobs control of the host's Docker — only do that for trusted repositories.
 - Public repositories: self-hosted runners on public repos run untrusted PR code; prefer private repos.
 

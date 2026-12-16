@@ -109,10 +109,12 @@ impl Pool {
     }
 
     /// Remove runners/containers left by a previous crashed run (same host + prefix).
-    /// Only one runpool instance per host/prefix is supported.
+    /// Containers are matched by pool label too, so another pool's are never touched.
     pub async fn cleanup_orphans(&self) {
         let prefix = self.runner_prefix();
-        self.engine.remove_by_prefix(&prefix).await;
+        self.engine
+            .remove_by_prefix(&prefix, &self.cfg.display_name())
+            .await;
         match self.gh.list_runners().await {
             Ok(list) => {
                 for r in list
@@ -232,6 +234,7 @@ impl Pool {
         let c = &self.cfg;
         let mut child = match self.engine.spawn_runner(
             &name,
+            &c.display_name(),
             &self.image,
             &c.jit_env,
             &jit.encoded_jit_config,

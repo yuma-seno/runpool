@@ -7,6 +7,9 @@ use std::path::Path;
 use std::process::Stdio;
 use tokio::process::{Child, Command};
 
+/// Container label carrying the id of the pool that started it.
+pub const POOL_LABEL: &str = "runpool.pool";
+
 #[derive(Debug, Clone)]
 pub struct Engine {
     bin: String,
@@ -91,6 +94,7 @@ impl Engine {
     /// client's environment) so it never shows up in the process list.
     pub fn run_args(
         name: &str,
+        pool: &str,
         image: &str,
         jit_env: &str,
         extra: &[String],
@@ -101,6 +105,8 @@ impl Engine {
             "--rm".into(),
             "--name".into(),
             name.into(),
+            "--label".into(),
+            format!("{POOL_LABEL}={pool}"),
             "-e".into(),
             jit_env.into(),
         ];
@@ -112,9 +118,11 @@ impl Engine {
         a
     }
 
+    #[allow(clippy::too_many_arguments)]
     pub fn spawn_runner(
         &self,
         name: &str,
+        pool: &str,
         image: &str,
         jit_env: &str,
         jit: &str,
@@ -122,7 +130,7 @@ impl Engine {
         command: Option<&[String]>,
     ) -> Result<Child> {
         Command::new(&self.bin)
-            .args(Self::run_args(name, image, jit_env, extra, command))
+            .args(Self::run_args(name, pool, image, jit_env, extra, command))
             .env(jit_env, jit)
             .stdin(Stdio::null())
             .stdout(Stdio::piped())
@@ -141,10 +149,24 @@ impl Engine {
             .await;
     }
 
-    /// Force-remove leftover containers whose name starts with `prefix`.
-    pub async fn remove_by_prefix(&self, prefix: &str) {
+    /// `ps` arguments selecting one pool's containers. The label is what scopes it: two
+    /// pools (e.g. two repos) may share a name prefix, so the name alone would also match
+    /// the other pool's running containers.
+    pub fn list_args(prefix: &str, pool: &str) -> Vec<String> {
+        vec![
+            "ps".into(),
+            "-aq".into(),
+            "--filter".into(),
+            format!("name={prefix}"),
+            "--filter".into(),
+            format!("label={POOL_LABEL}={pool}"),
+        ]
+    }
+
+    /// Force-remove leftover containers of `pool` whose name starts with `prefix`.
+    pub async fn remove_by_prefix(&self, prefix: &str, pool: &str) {
         let out = Command::new(&self.bin)
-            .args(["ps", "-aq", "--filter", &format!("name={prefix}")])
+            .args(Self::list_args(prefix, pool))
             .stderr(Stdio::null())
             .output()
             .await;
@@ -177,6 +199,7 @@ mod tests {
     fn run_args_never_contain_secret_value() {
         let a = Engine::run_args(
             "n1",
+            "a/b",
             "img:1",
             "ACTIONS_RUNNER_INPUT_JITCONFIG",
             &["--cpus=2".into()],
@@ -189,6 +212,8 @@ mod tests {
                 "--rm",
                 "--name",
                 "n1",
+                "--label",
+                "runpool.pool=a/b",
                 "-e",
                 "ACTIONS_RUNNER_INPUT_JITCONFIG",
                 "--cpus=2",
@@ -198,8 +223,17 @@ mod tests {
     }
 
     #[test]
+    fn same_prefix_different_pools_select_different_containers() {
+        let a = Engine::list_args("runpool-h-", "o/a");
+        let b = Engine::list_args("runpool-h-", "o/b");
+        assert_ne!(a, b);
+        assert!(a.contains(&"label=runpool.pool=o/a".to_string()));
+        assert!(!a.iter().any(|x| x.contains("o/b")));
+    }
+
+    #[test]
     fn run_args_with_command() {
-        let a = Engine::run_args("n", "i", "E", &[], Some(&["./run.sh".to_string()]));
+        let a = Engine::run_args("n", "p", "i", "E", &[], Some(&["./run.sh".to_string()]));
         assert_eq!(a.last().unwrap(), "./run.sh");
     }
 
