@@ -13,10 +13,18 @@ use std::net::{IpAddr, Ipv4Addr, SocketAddr};
 use std::path::PathBuf;
 use std::sync::Arc;
 
+/// Written next to the runtime files for `doctor`: what the tray of this process is doing.
+pub const TRAY_NOTE: &str = "tray.status";
+
 pub struct Options {
     pub config_path: PathBuf,
     pub runtime: RuntimeFiles,
     pub logs: Arc<LogBuffer>,
+    /// Why this process has no tray (`headless: <reason>`); `doctor` shows it.
+    pub tray_note: Option<String>,
+    /// The tray's connection to the daemon (builds with the `gui` feature).
+    #[cfg(feature = "gui")]
+    pub tray: Option<crate::gui::Link>,
 }
 
 /// A missing config file means "no repos yet": the API can add them.
@@ -32,7 +40,7 @@ fn load_or_empty(path: &std::path::Path) -> Result<Config> {
     })
 }
 
-pub async fn run(opts: Options) -> Result<()> {
+pub async fn run(#[allow(unused_mut)] mut opts: Options) -> Result<()> {
     let Some(_lock) = opts.runtime.acquire_lock()? else {
         // Another resident process owns the pools: tell it and leave.
         match DaemonClient::locate(&opts.runtime) {
@@ -56,6 +64,13 @@ pub async fn run(opts: Options) -> Result<()> {
     };
     let daemon = Daemon::new(factory, opts.config_path.clone(), config, opts.logs);
     daemon.start_enabled().await;
+    if let Some(note) = &opts.tray_note {
+        let _ = std::fs::write(opts.runtime.dir().join(TRAY_NOTE), note);
+    }
+    #[cfg(feature = "gui")]
+    if let Some(link) = opts.tray.take() {
+        link.attach(daemon.clone());
+    }
 
     let server = tokio::spawn({
         let app = api::router(daemon.clone(), key);
@@ -93,5 +108,6 @@ pub async fn run(opts: Options) -> Result<()> {
         }
     }
     opts.runtime.clear();
+    let _ = std::fs::remove_file(opts.runtime.dir().join(TRAY_NOTE));
     Ok(())
 }
