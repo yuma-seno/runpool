@@ -10,10 +10,10 @@ A session appears in a dated window only if it recorded when its runs ended. Ses
 
 | window | runs | gave up | median seconds | longest | median round trips | median seconds each |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Last 7 days | 22 | 0% | 43 | 450 | 6 | 7.4 |
-| Last 30 days | 22 | 0% | 43 | 450 | 6 | 7.4 |
-| Last year | 22 | 0% | 43 | 450 | 6 | 7.4 |
-| All time | 22 | 0% | 43 | 450 | 6 | 7.4 |
+| Last 7 days | 23 | 0% | 41 | 450 | 6 | 7.3 |
+| Last 30 days | 23 | 0% | 41 | 450 | 6 | 7.3 |
+| Last year | 23 | 0% | 41 | 450 | 6 | 7.3 |
+| All time | 23 | 0% | 41 | 450 | 6 | 7.3 |
 
 **Gave up** is every ending that is not `completed` — a ceiling reached, a person asking, a provider hanging up, a loop cut short. Each one is a mechanism deciding the run should not continue, which is worth watching whether or not it was right.
 
@@ -21,7 +21,7 @@ What is left over is not the same as work delivered. `completed` is the core say
 
 | ended because | runs |
 | --- | ---: |
-| `completed` | 22 |
+| `completed` | 23 |
 
 ## Last 7 days
 
@@ -36,7 +36,7 @@ What is left over is not the same as work delivered. `completed` is the core say
 | | p50 | p90 | p99 | max | total |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | tokens per run | 298,280 | 1,992,511 | 1,992,511 | 1,992,511 | 4,211,032 |
-| messages per session | 28 | 47 | 112 | 112 | 369 |
+| messages per session | 28 | 47 | 112 | 112 | 377 |
 
 | agent | sessions | share |
 | --- | ---: | ---: |
@@ -57,13 +57,13 @@ What is left over is not the same as work delivered. `completed` is the core say
 | `check_merge_readiness` | 6 | 0 | 0 | 0% |
 | `create_sub_issue` | 6 | 0 | 0 | 0% |
 | `create_pr` | 5 | 1 | 0 | 20% |
-| `get_issue` | 4 | 0 | 0 | 0% |
+| `get_issue` | 5 | 0 | 0 | 0% |
 | `get_pr_diff` | 4 | 0 | 0 | 0% |
 | `merge_pr` | 4 | 0 | 0 | 0% |
 | `request_close_issue` | 4 | 0 | 0 | 0% |
+| `launch_sub_agent` | 3 | 0 | 0 | 0% |
 | `edit` | 2 | 0 | 0 | 0% |
 | `glob` | 2 | 0 | 0 | 0% |
-| `launch_sub_agent` | 2 | 0 | 0 | 0% |
 | `list` | 2 | 0 | 0 | 0% |
 | `merge_base_into_branch` | 2 | 1 | 0 | 50% |
 | `get_branch` | 1 | 0 | 0 | 0% |
@@ -96,7 +96,7 @@ No skill recorded.
 | | p50 | p90 | p99 | max | total |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | tokens per run | 298,280 | 1,992,511 | 1,992,511 | 1,992,511 | 4,211,032 |
-| messages per session | 28 | 47 | 112 | 112 | 369 |
+| messages per session | 28 | 47 | 112 | 112 | 377 |
 
 | agent | sessions | share |
 | --- | ---: | ---: |
@@ -117,13 +117,13 @@ No skill recorded.
 | `check_merge_readiness` | 6 | 0 | 0 | 0% |
 | `create_sub_issue` | 6 | 0 | 0 | 0% |
 | `create_pr` | 5 | 1 | 0 | 20% |
-| `get_issue` | 4 | 0 | 0 | 0% |
+| `get_issue` | 5 | 0 | 0 | 0% |
 | `get_pr_diff` | 4 | 0 | 0 | 0% |
 | `merge_pr` | 4 | 0 | 0 | 0% |
 | `request_close_issue` | 4 | 0 | 0 | 0% |
+| `launch_sub_agent` | 3 | 0 | 0 | 0% |
 | `edit` | 2 | 0 | 0 | 0% |
 | `glob` | 2 | 0 | 0 | 0% |
-| `launch_sub_agent` | 2 | 0 | 0 | 0% |
 | `list` | 2 | 0 | 0 | 0% |
 | `merge_base_into_branch` | 2 | 1 | 0 | 50% |
 | `get_branch` | 1 | 0 | 0 | 0% |
@@ -156,7 +156,7 @@ No skill recorded.
 | | p50 | p90 | p99 | max | total |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | tokens per run | 298,280 | 1,992,511 | 1,992,511 | 1,992,511 | 4,211,032 |
-| messages per session | 28 | 47 | 112 | 112 | 369 |
+| messages per session | 28 | 47 | 112 | 112 | 377 |
 
 | agent | sessions | share |
 | --- | ---: | ---: |
@@ -177,13 +177,13 @@ No skill recorded.
 | `check_merge_readiness` | 6 | 0 | 0 | 0% |
 | `create_sub_issue` | 6 | 0 | 0 | 0% |
 | `create_pr` | 5 | 1 | 0 | 20% |
-| `get_issue` | 4 | 0 | 0 | 0% |
+| `get_issue` | 5 | 0 | 0 | 0% |
 | `get_pr_diff` | 4 | 0 | 0 | 0% |
 | `merge_pr` | 4 | 0 | 0 | 0% |
 | `request_close_issue` | 4 | 0 | 0 | 0% |
+| `launch_sub_agent` | 3 | 0 | 0 | 0% |
 | `edit` | 2 | 0 | 0 | 0% |
 | `glob` | 2 | 0 | 0 | 0% |
-| `launch_sub_agent` | 2 | 0 | 0 | 0% |
 | `list` | 2 | 0 | 0 | 0% |
 | `merge_base_into_branch` | 2 | 1 | 0 | 50% |
 | `get_branch` | 1 | 0 | 0 | 0% |
@@ -216,7 +216,7 @@ No skill recorded.
 | | p50 | p90 | p99 | max | total |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | tokens per run | 298,280 | 1,992,511 | 1,992,511 | 1,992,511 | 4,211,032 |
-| messages per session | 28 | 47 | 112 | 112 | 369 |
+| messages per session | 28 | 47 | 112 | 112 | 377 |
 
 | agent | sessions | share |
 | --- | ---: | ---: |
@@ -237,13 +237,13 @@ No skill recorded.
 | `check_merge_readiness` | 6 | 0 | 0 | 0% |
 | `create_sub_issue` | 6 | 0 | 0 | 0% |
 | `create_pr` | 5 | 1 | 0 | 20% |
-| `get_issue` | 4 | 0 | 0 | 0% |
+| `get_issue` | 5 | 0 | 0 | 0% |
 | `get_pr_diff` | 4 | 0 | 0 | 0% |
 | `merge_pr` | 4 | 0 | 0 | 0% |
 | `request_close_issue` | 4 | 0 | 0 | 0% |
+| `launch_sub_agent` | 3 | 0 | 0 | 0% |
 | `edit` | 2 | 0 | 0 | 0% |
 | `glob` | 2 | 0 | 0 | 0% |
-| `launch_sub_agent` | 2 | 0 | 0 | 0% |
 | `list` | 2 | 0 | 0 | 0% |
 | `merge_base_into_branch` | 2 | 1 | 0 | 50% |
 | `get_branch` | 1 | 0 | 0 | 0% |
