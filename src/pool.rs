@@ -234,7 +234,7 @@ impl Pool {
             &self.image,
             &c.jit_env,
             &jit.encoded_jit_config,
-            &c.extra_args,
+            &run_extra_args(&self.image, &c.extra_args),
             c.command.as_deref(),
         ) {
             Ok(ch) => ch,
@@ -301,9 +301,74 @@ impl Pool {
     }
 }
 
+/// The built-in default image's entrypoint has no JIT support, so run the runner
+/// binary directly, as the non-root `runner` user (run.sh refuses to run as root).
+/// A user-supplied `--user`/`-u` or `--entrypoint` wins; other images are untouched.
+fn run_extra_args(image: &str, extra: &[String]) -> Vec<String> {
+    let mut args = Vec::new();
+    if image == crate::config::DEFAULT_IMAGE {
+        let has = |names: &[&str]| {
+            extra.iter().any(|a| {
+                names
+                    .iter()
+                    .any(|n| a == n || a.strip_prefix(n).is_some_and(|r| r.starts_with('=')))
+            })
+        };
+        if !has(&["--user", "-u"]) {
+            args.extend(["--user".to_string(), "runner".to_string()]);
+        }
+        if !has(&["--entrypoint"]) {
+            args.extend([
+                "--entrypoint".to_string(),
+                "/actions-runner/run.sh".to_string(),
+            ]);
+        }
+    }
+    args.extend_from_slice(extra);
+    args
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn v(a: &[&str]) -> Vec<String> {
+        a.iter().map(|s| s.to_string()).collect()
+    }
+
+    #[test]
+    fn default_image_gets_user_and_entrypoint() {
+        let a = run_extra_args(crate::config::DEFAULT_IMAGE, &v(&["--cpus=2"]));
+        assert_eq!(
+            a,
+            v(&[
+                "--user",
+                "runner",
+                "--entrypoint",
+                "/actions-runner/run.sh",
+                "--cpus=2"
+            ])
+        );
+    }
+
+    #[test]
+    fn user_supplied_entrypoint_and_user_win() {
+        let extra = v(&["--entrypoint=/x", "-u", "1000"]);
+        assert_eq!(run_extra_args(crate::config::DEFAULT_IMAGE, &extra), extra);
+        let a = run_extra_args(crate::config::DEFAULT_IMAGE, &v(&["--user=root"]));
+        assert_eq!(
+            a,
+            v(&["--entrypoint", "/actions-runner/run.sh", "--user=root"])
+        );
+    }
+
+    #[test]
+    fn other_images_are_untouched() {
+        assert_eq!(
+            run_extra_args("my/img:1", &v(&["--cpus=2"])),
+            v(&["--cpus=2"])
+        );
+    }
 
     #[test]
     fn backoff_grows_and_caps() {
