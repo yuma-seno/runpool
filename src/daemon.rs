@@ -104,6 +104,19 @@ pub fn resolve_token(store: &dyn CredentialStore, repo: &RepoConfig) -> Result<S
         .to_string())
 }
 
+/// The image a repo's pool runs: the tag `build` returns for its `dockerfile`, else its `image`.
+/// A build error is returned as is, so the daemon records it as the pool's failure.
+async fn image_for<B, Fut>(repo: &RepoConfig, build: B) -> Result<String>
+where
+    B: FnOnce(PathBuf, Option<PathBuf>) -> Fut,
+    Fut: Future<Output = Result<String>>,
+{
+    match &repo.dockerfile {
+        Some(df) => build(df.clone(), repo.build_context.clone()).await,
+        None => Ok(repo.image.clone()),
+    }
+}
+
 /// Starts real pools: token from the credential store (then the repo's `token_env`), the container engine, the GitHub API.
 pub struct RealPoolFactory {
     pub store: Box<dyn CredentialStore>,
@@ -115,10 +128,11 @@ impl PoolFactory for RealPoolFactory {
         let token = resolve_token(self.store.as_ref(), repo)?;
         let gh = crate::github::GitHub::new(&repo.api_url, repo.scope()?, token)?;
         let engine = crate::engine::Engine::detect(&globals.engine).await?;
-        let image = match &repo.dockerfile {
-            Some(df) => engine.build(df, repo.build_context.as_deref()).await?,
-            None => repo.image.clone(),
-        };
+        let eng = &engine;
+        let image = image_for(repo, |df, ctx| async move {
+            eng.build(&df, ctx.as_deref()).await
+        })
+        .await?;
         std::fs::create_dir_all(&self.state_dir)?;
         let state_path = self.state_dir.join(format!(
             "{}.state.json",
@@ -650,6 +664,63 @@ mod tests {
         daemon.set_paused(false).await;
         assert!(!daemon.is_paused().await);
         assert_eq!(fake.started.lock().unwrap().len(), 2);
+    }
+
+    fn repo_with(extra: &str) -> RepoConfig {
+        let c = Config::parse(&format!(
+            "[[repo]]\nrepo = \"a/b\"\nimage = \"plain\"\n{extra}"
+        ))
+        .unwrap();
+        c.repos[0].clone()
+    }
+
+    #[tokio::test]
+    async fn a_dockerfile_replaces_the_image_with_the_built_tag() {
+        let repo = repo_with("dockerfile = \"d/Dockerfile\"\nbuild_context = \"ctx\"\n");
+        let image = image_for(&repo, |df, ctx| {
+            let got = format!("built:{}:{}", df.display(), ctx.unwrap().display());
+            async move { Ok(got) }
+        })
+        .await
+        .unwrap();
+        assert_eq!(image, "built:d/Dockerfile:ctx");
+
+        let plain = image_for(&repo_with(""), |_, _| async {
+            panic!("no dockerfile, nothing to build")
+        })
+        .await
+        .unwrap();
+        assert_eq!(plain, "plain");
+    }
+
+    #[tokio::test]
+    async fn a_build_error_marks_the_pool_failed_with_the_message() {
+        struct Building;
+        impl PoolFactory for Building {
+            async fn start(&self, repo: &RepoConfig, _: &Globals) -> Result<Arc<PoolHandle>> {
+                image_for(repo, |_, _| async {
+                    anyhow::bail!("docker build failed: step 3")
+                })
+                .await?;
+                unreachable!("the build fails")
+            }
+        }
+        let config =
+            Config::parse("[[repo]]\nrepo = \"a/b\"\ndockerfile = \"Dockerfile\"\n").unwrap();
+        let daemon = Daemon::new(
+            Building,
+            std::env::temp_dir().join("runpool-build-fail-test.toml"),
+            config,
+            LogBuffer::new(),
+        );
+        daemon.start_enabled().await;
+        let repos = daemon.repos().await;
+        assert_eq!(repos[0].state, "failed");
+        assert!(repos[0]
+            .error
+            .as_deref()
+            .unwrap()
+            .contains("docker build failed: step 3"));
     }
 }
 
