@@ -49,13 +49,16 @@ struct UpArgs {
     /// Build context for --dockerfile (default: the Dockerfile's directory).
     #[arg(long)]
     build_context: Option<PathBuf>,
-    /// Override [container].image.
+    /// Override the repo's `image`.
     #[arg(long)]
     image: Option<String>,
-    /// Override [pool].size.
+    /// Which [[repo]] to run (`owner/name` or org); default: the first enabled one.
+    #[arg(long)]
+    repo: Option<String>,
+    /// Override the repo's `size`.
     #[arg(long)]
     size: Option<usize>,
-    /// Override [container].engine (auto|docker|podman).
+    /// Override `engine` (auto|docker|podman).
     #[arg(long)]
     engine: Option<String>,
 }
@@ -100,41 +103,41 @@ fn init(path: &std::path::Path, force: bool) -> Result<()> {
 
 async fn up(path: &std::path::Path, args: UpArgs) -> Result<()> {
     let mut cfg = config::Config::load(path)?;
+    if let Some(e) = args.engine {
+        cfg.engine = e;
+    }
+    let mut repo = cfg.select(args.repo.as_deref())?.clone();
     if let Some(d) = args.dockerfile {
-        cfg.container.dockerfile = Some(d);
+        repo.dockerfile = Some(d);
     }
     if let Some(c) = args.build_context {
-        cfg.container.build_context = Some(c);
+        repo.build_context = Some(c);
     }
     if let Some(i) = args.image {
-        cfg.container.image = i;
+        repo.image = i;
     }
     if let Some(s) = args.size {
-        cfg.pool.size = s;
+        repo.size = s;
     }
-    if let Some(e) = args.engine {
-        cfg.container.engine = e;
-    }
+    let backoff = cfg.backoff.clone();
+    let state_path = cfg.state_file.clone().context("state_file unset")?;
+    cfg.repos = vec![repo.clone()];
     cfg.validate()?;
 
-    let token = github::read_token(&cfg.github.token_env)?;
-    let gh = github::GitHub::new(&cfg.github.api_url, cfg.github.scope()?, token)?;
-    let engine = engine::Engine::detect(&cfg.container.engine).await?;
+    let token = github::read_token(&repo.token_env)?;
+    let gh = github::GitHub::new(&repo.api_url, repo.scope()?, token)?;
+    let engine = engine::Engine::detect(&cfg.engine).await?;
 
-    let image = match &cfg.container.dockerfile {
-        Some(df) => {
-            engine
-                .build(df, cfg.container.build_context.as_deref())
-                .await?
-        }
-        None => cfg.container.image.clone(),
+    let image = match &repo.dockerfile {
+        Some(df) => engine.build(df, repo.build_context.as_deref()).await?,
+        None => repo.image.clone(),
     };
 
-    let state_path = cfg.state_file.clone().context("state_file unset")?;
-    let st = state::State::new(state_path, cfg.pool.size, engine.bin(), &image);
+    let st = state::State::new(state_path, repo.size, engine.bin(), &image);
     let pool = Arc::new(pool::Pool {
         host: pool::host_name(),
-        cfg,
+        cfg: repo,
+        backoff,
         gh,
         engine,
         image,
