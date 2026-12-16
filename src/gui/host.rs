@@ -1,7 +1,7 @@
 //! Things the tray needs from the desktop: whether a tray exists, and opening a file.
 
+use crate::proc::command;
 use std::path::Path;
-use std::process::Command;
 
 /// `Err(reason)` when no tray can show the icon, so the resident process runs headless.
 ///
@@ -16,7 +16,7 @@ pub fn tray_host() -> Result<(), String> {
             return Err("no graphical session (DISPLAY and WAYLAND_DISPLAY are unset)".into());
         }
         // `busctl` ships with systemd; where it is missing the answer is unknown, not "no".
-        let owned = Command::new("busctl")
+        let owned = command("busctl")
             .args(["--user", "status", "org.kde.StatusNotifierWatcher"])
             .stdout(std::process::Stdio::null())
             .stderr(std::process::Stdio::null())
@@ -43,7 +43,7 @@ pub fn open_path(path: &Path) -> std::io::Result<()> {
     } else {
         "xdg-open"
     };
-    let mut child = Command::new(opener).arg(path).spawn()?;
+    let mut child = command(opener).arg(path).spawn()?;
     // Reap it; the opener may stay around as long as the viewer does.
     std::thread::spawn(move || {
         let _ = child.wait();

@@ -32,7 +32,7 @@ pub struct RealEngine;
 
 impl RealEngine {
     async fn succeeds(bin: &str, args: &[&str]) -> Result<(), String> {
-        let run = tokio::process::Command::new(bin)
+        let run = crate::proc::tokio_command(bin)
             .args(args)
             .stdout(std::process::Stdio::null())
             .stderr(std::process::Stdio::null())

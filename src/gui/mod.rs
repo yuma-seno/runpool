@@ -170,6 +170,9 @@ fn write_note(runtime: &Path, note: &str) {
 /// Run the resident process with a tray icon: the event loop here, the runtime on its own
 /// thread. Falls back to the headless process, saying why in `doctor`, when there is no tray.
 pub fn run(mut opts: resident::Options, rt: tokio::runtime::Runtime) -> Result<()> {
+    // First, before the runtime can start any engine child: a child attached to the console
+    // that is freed afterwards dies with 0xc000013a.
+    console::detach_if_alone();
     let setup = host::tray_host().and_then(|()| {
         let mut builder = EventLoop::<UiEvent>::with_user_event();
         #[cfg(target_os = "macos")]
@@ -188,9 +191,6 @@ pub fn run(mut opts: resident::Options, rt: tokio::runtime::Runtime) -> Result<(
             return rt.block_on(resident::run(opts));
         }
     };
-    // From here on this process is the tray's: let go of an empty console window.
-    console::detach_if_alone();
-
     let proxy = event_loop.create_proxy();
     let (state_tx, state_rx) = watch::channel(TrayState::default());
     let (action_tx, action_rx) = mpsc::unbounded_channel();

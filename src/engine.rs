@@ -5,7 +5,9 @@ use std::collections::hash_map::DefaultHasher;
 use std::hash::{Hash, Hasher};
 use std::path::Path;
 use std::process::Stdio;
-use tokio::process::{Child, Command};
+use tokio::process::Child;
+
+use crate::proc::tokio_command;
 
 /// Container label carrying the id of the pool that started it.
 pub const POOL_LABEL: &str = "runpool.pool";
@@ -24,7 +26,7 @@ impl Engine {
             _ => vec!["docker", "podman"],
         };
         for c in &candidates {
-            let ok = Command::new(c)
+            let ok = tokio_command(c)
                 .arg("--version")
                 .stdout(Stdio::null())
                 .stderr(Stdio::null())
@@ -79,7 +81,7 @@ impl Engine {
             .unwrap_or(Path::new("."));
         let ctx = context.unwrap_or(default_ctx);
         tracing::info!(%tag, dockerfile = %dockerfile.display(), "building runner image");
-        let status = Command::new(&self.bin)
+        let status = tokio_command(&self.bin)
             .args(Self::build_args(&tag, dockerfile, ctx))
             .status()
             .await
@@ -129,7 +131,7 @@ impl Engine {
         extra: &[String],
         command: Option<&[String]>,
     ) -> Result<Child> {
-        Command::new(&self.bin)
+        tokio_command(&self.bin)
             .args(Self::run_args(name, pool, image, jit_env, extra, command))
             .env(jit_env, jit)
             .stdin(Stdio::null())
@@ -141,7 +143,7 @@ impl Engine {
     }
 
     pub async fn stop(&self, name: &str) {
-        let _ = Command::new(&self.bin)
+        let _ = tokio_command(&self.bin)
             .args(["stop", "-t", "10", name])
             .stdout(Stdio::null())
             .stderr(Stdio::null())
@@ -165,7 +167,7 @@ impl Engine {
 
     /// Force-remove leftover containers of `pool` whose name starts with `prefix`.
     pub async fn remove_by_prefix(&self, prefix: &str, pool: &str) {
-        let out = Command::new(&self.bin)
+        let out = tokio_command(&self.bin)
             .args(Self::list_args(prefix, pool))
             .stderr(Stdio::null())
             .output()
@@ -179,7 +181,7 @@ impl Engine {
             return;
         }
         tracing::info!(count = ids.len(), "removing leftover containers");
-        let _ = Command::new(&self.bin)
+        let _ = tokio_command(&self.bin)
             .arg("rm")
             .arg("-f")
             .args(&ids)

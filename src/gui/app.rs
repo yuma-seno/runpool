@@ -5,7 +5,7 @@ use super::model::{self, Action, IconState, Item, TrayState};
 use super::{host, icon, write_note, UiEvent};
 use muda::{CheckMenuItem, Menu, MenuItem, PredefinedMenuItem};
 use std::path::PathBuf;
-use std::process::{Child, Command};
+use std::process::Child;
 use std::time::{Duration, Instant};
 use tokio::sync::{mpsc, watch};
 use tray_icon::{Icon, TrayIcon, TrayIconBuilder};
@@ -60,8 +60,8 @@ impl App {
         if self.settings_open() {
             return;
         }
-        let spawned =
-            std::env::current_exe().and_then(|exe| Command::new(exe).arg("__settings").spawn());
+        let spawned = std::env::current_exe()
+            .and_then(|exe| crate::proc::command(exe).arg("__settings").spawn());
         match spawned {
             Ok(child) => self.settings = Some(child),
             Err(e) => tracing::warn!(error = %e, "could not open the settings window"),
