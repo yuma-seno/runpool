@@ -29,6 +29,10 @@ pub struct RepoView {
     pub phase: Phase,
     /// Runner slots that are retrying after a failure.
     pub failing_slots: usize,
+    /// Configured slots (the pool size); 0 for a removed repo that is only draining.
+    pub size: usize,
+    /// Slots whose runner is registered and up.
+    pub running: usize,
 }
 
 /// Everything the tray shows, taken from the daemon.
@@ -92,7 +96,15 @@ pub fn status_line(s: &TrayState) -> String {
         return "All repositories disabled".into();
     }
     let count = |p: Phase| s.repos.iter().filter(|r| r.enabled && r.phase == p).count();
-    let mut line = format!("{} of {enabled} running", count(Phase::Running));
+    let (up, size) = s
+        .repos
+        .iter()
+        .filter(|r| r.enabled)
+        .fold((0, 0), |(u, z), r| (u + r.running, z + r.size));
+    let mut line = format!(
+        "{} of {enabled} repos running \u{b7} {up} of {size} slots up",
+        count(Phase::Running)
+    );
     for (n, word) in [
         (count(Phase::Failed), "failed"),
         (count(Phase::Draining), "draining"),
@@ -202,10 +214,15 @@ pub fn menu(s: &TrayState, settings_open: bool, settings_failed: bool) -> Vec<It
             Phase::Draining => " (draining)",
             _ => "",
         };
+        let slots = if r.size > 0 {
+            format!(" ({}/{} slots)", r.running, r.size)
+        } else {
+            String::new()
+        };
         // The id carries the value a click sets, so the handler needs no view of the state.
         items.push(Item::Check {
             id: format!("{}{}", if r.enabled { REPO_OFF } else { REPO_ON }, r.id),
-            text: format!("{}{suffix}", r.id),
+            text: format!("{}{slots}{suffix}", r.id),
             checked: r.enabled,
         });
     }
@@ -246,7 +263,75 @@ mod tests {
             enabled,
             phase,
             failing_slots: 0,
+            size: 4,
+            running: if phase == Phase::Running { 4 } else { 0 },
         }
+    }
+
+    fn texts(s: &TrayState) -> Vec<String> {
+        menu(s, false, false)
+            .into_iter()
+            .filter_map(|i| match i {
+                Item::Check { text, .. } => Some(text),
+                _ => None,
+            })
+            .collect()
+    }
+
+    #[test]
+    fn one_repo_shows_its_slots_in_item_and_status() {
+        let s = state(vec![repo("a/b", true, Phase::Running)]);
+        assert_eq!(
+            status_line(&s),
+            "1 of 1 repos running \u{b7} 4 of 4 slots up"
+        );
+        assert_eq!(texts(&s), vec!["a/b (4/4 slots)"]);
+    }
+
+    #[test]
+    fn several_repos_sum_slots_of_enabled_repos_only() {
+        let mut partial = repo("a/b", true, Phase::Running);
+        partial.running = 3;
+        let s = state(vec![
+            partial,
+            repo("a/c", true, Phase::Running),
+            repo("a/d", false, Phase::Idle),
+        ]);
+        assert_eq!(
+            status_line(&s),
+            "2 of 2 repos running \u{b7} 7 of 8 slots up"
+        );
+        assert_eq!(
+            texts(&s),
+            vec!["a/b (3/4 slots)", "a/c (4/4 slots)", "a/d (0/4 slots)"]
+        );
+    }
+
+    #[test]
+    fn slot_counts_coexist_with_failed_and_draining_suffixes() {
+        let s = state(vec![
+            repo("a/b", true, Phase::Failed),
+            repo("a/c", true, Phase::Draining),
+        ]);
+        assert_eq!(
+            texts(&s),
+            vec!["a/b (0/4 slots) (failed)", "a/c (0/4 slots) (draining)"]
+        );
+        assert_eq!(
+            status_line(&s),
+            "0 of 2 repos running \u{b7} 0 of 8 slots up, 1 failed, 1 draining"
+        );
+    }
+
+    #[test]
+    fn paused_and_disabled_states_keep_their_status_and_slot_text() {
+        let mut s = state(vec![repo("a/b", true, Phase::Running)]);
+        s.paused = true;
+        assert_eq!(status_line(&s), "Paused");
+        assert_eq!(texts(&s), vec!["a/b (4/4 slots)"]);
+        let off = state(vec![repo("a/b", false, Phase::Idle)]);
+        assert_eq!(status_line(&off), "All repositories disabled");
+        assert_eq!(texts(&off), vec!["a/b (0/4 slots)"]);
     }
 
     fn state(repos: Vec<RepoView>) -> TrayState {
@@ -318,7 +403,10 @@ mod tests {
             repo("a/d", true, Phase::Draining),
             repo("a/e", false, Phase::Idle),
         ]);
-        assert_eq!(status_line(&s), "1 of 3 running, 1 failed, 1 draining");
+        assert_eq!(
+            status_line(&s),
+            "1 of 3 repos running \u{b7} 4 of 12 slots up, 1 failed, 1 draining"
+        );
         assert_eq!(status_line(&state(vec![])), "No repositories configured");
     }
 

@@ -105,6 +105,8 @@ async fn snapshot<F: PoolFactory>(daemon: &Arc<Daemon<F>>) -> TrayState {
                     .iter()
                     .filter(|s| s.consecutive_failures > 0)
                     .count(),
+                size: r.size,
+                running: r.slots.iter().filter(|s| s.phase == "running").count(),
                 id: r.id,
                 enabled: r.enabled,
             })
