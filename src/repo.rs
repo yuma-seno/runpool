@@ -759,7 +759,15 @@ mod tests {
             env.runtime
                 .write_endpoint(&crate::runtime::Endpoint { port, pid: 1 })
                 .unwrap();
-            let app = api::router(daemon, key);
+            let app = api::router(
+                daemon,
+                key,
+                Arc::new(crate::token::Ctx {
+                    store: Box::new(crate::auth::testing::MemoryStore::default()),
+                    dir: std::env::temp_dir(),
+                    env_token: None,
+                }),
+            );
             tokio::spawn(async move { axum::serve(listener, app).await });
             Self { env, fake }
         }

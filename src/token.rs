@@ -159,6 +159,62 @@ pub fn set(ctx: &Ctx, args: &SetArgs, stdin: &mut dyn Read) -> Result<Value, Cli
         "changed": changed, "dry_run": args.target.dry_run}))
 }
 
+/// Store a repo's token exactly as `token set` does (empty values refused). Returns whether it changed.
+pub fn set_repo_token(ctx: &Ctx, repo: &str, value: &str) -> Result<bool, CliError> {
+    let value = value.trim();
+    if value.is_empty() {
+        return Err(CliError::bad_args("the token is empty"));
+    }
+    let key = auth::key_for(Some(repo));
+    let changed = ctx.store.get(&key).map_err(store_err)?.as_deref() != Some(value);
+    if changed {
+        ctx.store.set(&key, value).map_err(store_err)?;
+    }
+    Ok(changed)
+}
+
+/// What the settings window shows for a repo's token; never the value.
+/// `stored` means the repo's own entry exists; `effective_source` says what pools would actually use.
+pub fn repo_token_status(ctx: &Ctx, repo: &str) -> Result<Value, CliError> {
+    let key = auth::key_for(Some(repo));
+    let stored = ctx.store.get(&key).map_err(store_err)?.is_some();
+    let last = ctx.checks().get(&key).cloned();
+    let provider = StoreProvider {
+        store: ctx.store.as_ref(),
+        env_token: ctx.env_token.clone(),
+    };
+    let source = provider
+        .token(repo)
+        .map_err(store_err)?
+        .map(|t| t.source.as_str());
+    Ok(json!({
+        "status": if stored { "stored" } else { "missing" },
+        "last_check": last.as_ref().map(|c| rfc3339(c.at)),
+        "last_check_ok": last.map(|c| c.ok),
+        "effective_source": source,
+    }))
+}
+
+/// Seconds since the epoch as `YYYY-MM-DDTHH:MM:SSZ` (civil-from-days, no date crate needed).
+fn rfc3339(secs: u64) -> String {
+    let (days, rem) = ((secs / 86_400) as i64, secs % 86_400);
+    let z = days + 719_468;
+    let era = z.div_euclid(146_097);
+    let doe = z.rem_euclid(146_097);
+    let yoe = (doe - doe / 1460 + doe / 36_524 - doe / 146_096) / 365;
+    let doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
+    let mp = (5 * doy + 2) / 153;
+    let d = doy - (153 * mp + 2) / 5 + 1;
+    let m = if mp < 10 { mp + 3 } else { mp - 9 };
+    let y = yoe + era * 400 + i64::from(m <= 2);
+    format!(
+        "{y:04}-{m:02}-{d:02}T{:02}:{:02}:{:02}Z",
+        rem / 3600,
+        rem % 3600 / 60,
+        rem % 60
+    )
+}
+
 pub fn rm(ctx: &Ctx, args: &TargetArgs) -> Result<Value, CliError> {
     let key = target_key(args)?;
     let changed = if args.dry_run {
@@ -459,6 +515,12 @@ mod tests {
         assert!(v.get("warning").is_none());
         let text = format!("{v}{}", human_line(&v));
         assert!(!text.contains(SECRET) && !text.contains("envsecret"));
+    }
+
+    #[test]
+    fn rfc3339_formats_utc() {
+        assert_eq!(rfc3339(0), "1970-01-01T00:00:00Z");
+        assert_eq!(rfc3339(1_709_210_096), "2024-02-29T12:34:56Z");
     }
 
     #[test]
