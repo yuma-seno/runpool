@@ -83,5 +83,57 @@
         "loop_recoveries": 0
       }
     ]
+  },
+  {
+    "path": "sessions/issue-5/architect.json",
+    "agent": "architect",
+    "messages": 18,
+    "calls": 6,
+    "failed": 0,
+    "refused": 0,
+    "skills": [],
+    "reported": true,
+    "tools": {
+      "list": 1,
+      "glob": 1,
+      "search_issues": 1,
+      "read": 2,
+      "grep": 1
+    },
+    "acts": {},
+    "runs": [
+      {
+        "started": "2026-12-16T09:07:47Z",
+        "ended": "2026-12-16T09:09:24Z",
+        "seconds": 97,
+        "ended_because": "completed",
+        "messages": 16,
+        "compactions": 0,
+        "iterations": 3,
+        "server_calls": {
+          "files_readonly": {
+            "glob": 1,
+            "grep": 1,
+            "list": 1,
+            "read": 2
+          },
+          "search": {
+            "search_issues": 1
+          }
+        },
+        "loop_recoveries": 0
+      },
+      {
+        "started": "2026-12-16T09:09:25Z",
+        "ended": "2026-12-16T09:09:52Z",
+        "seconds": 27,
+        "ended_because": "completed",
+        "messages": 18,
+        "compactions": 0,
+        "iterations": 2,
+        "server_calls": {},
+        "loop_recoveries": 0
+      }
+    ]
   }
 ]
