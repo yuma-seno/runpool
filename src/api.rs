@@ -1,8 +1,9 @@
 //! The localhost HTTP API (JSON). Every route requires the local key; responses never carry
-//! tokens (nothing here has access to one).
+//! token values: the token route only writes, and status reports presence.
 
 use crate::config::RepoConfig;
 use crate::daemon::{Daemon, DaemonError, PoolFactory};
+use crate::token::{self, Ctx as TokenCtx};
 use anyhow::{bail, Result};
 use axum::body::Body;
 use axum::extract::{Path, Query, Request, State};
@@ -21,6 +22,7 @@ use tokio_stream::StreamExt;
 struct Api<F: PoolFactory> {
     daemon: Arc<Daemon<F>>,
     key: String,
+    tokens: Arc<TokenCtx>,
 }
 
 type Shared<F> = State<Arc<Api<F>>>;
@@ -33,15 +35,23 @@ pub async fn bind(addr: SocketAddr) -> Result<tokio::net::TcpListener> {
     Ok(tokio::net::TcpListener::bind(addr).await?)
 }
 
-pub fn router<F: PoolFactory>(daemon: Arc<Daemon<F>>, key: String) -> Router {
-    let api = Arc::new(Api { daemon, key });
+pub fn router<F: PoolFactory>(
+    daemon: Arc<Daemon<F>>,
+    key: String,
+    tokens: Arc<TokenCtx>,
+) -> Router {
+    let api = Arc::new(Api {
+        daemon,
+        key,
+        tokens,
+    });
     Router::new()
         .route("/v1/health", get(health::<F>))
         .route("/v1/activate", post(activate::<F>))
         .route("/v1/repos", get(list::<F>).post(add::<F>))
         .route(
             "/v1/repos/*id",
-            get(show::<F>).put(update::<F>).delete(remove::<F>),
+            get(show::<F>).put(put_repo::<F>).delete(remove::<F>),
         )
         .route("/v1/enable", post(enable::<F>))
         .route("/v1/disable", post(disable::<F>))
@@ -129,8 +139,21 @@ async fn activate<F: PoolFactory>() -> Json<Value> {
     Json(json!({"ok": true}))
 }
 
-async fn list<F: PoolFactory>(State(api): Shared<F>) -> Json<Value> {
-    Json(json!({"repos": api.daemon.repos().await, "warnings": warnings()}))
+fn token_status<F: PoolFactory>(api: &Api<F>, id: &str) -> Result<Value, DaemonError> {
+    token::repo_token_status(&api.tokens, id).map_err(|e| DaemonError::Internal(e.to_string()))
+}
+
+async fn list<F: PoolFactory>(State(api): Shared<F>) -> Result<Json<Value>, DaemonError> {
+    let mut repos = Vec::new();
+    for r in api.daemon.repos().await {
+        let mut v = serde_json::to_value(&r).unwrap_or(Value::Null);
+        // Repos that were removed but are still draining have no configuration to hold a token.
+        if r.state != "draining" {
+            v["token"] = token_status(&api, &r.id)?;
+        }
+        repos.push(v);
+    }
+    Ok(Json(json!({"repos": repos, "warnings": warnings()})))
 }
 
 async fn show<F: PoolFactory>(
@@ -138,8 +161,10 @@ async fn show<F: PoolFactory>(
     Path(id): Path<String>,
 ) -> Result<Json<Value>, DaemonError> {
     let (status, config) = api.daemon.repo(&id).await?;
+    let mut repo = serde_json::to_value(&status).unwrap_or(Value::Null);
+    repo["token"] = token_status(&api, &id)?;
     Ok(Json(
-        json!({"repo": status, "config": config, "warnings": warnings()}),
+        json!({"repo": repo, "config": config, "warnings": warnings()}),
     ))
 }
 
@@ -155,12 +180,46 @@ async fn add<F: PoolFactory>(
     Ok(changed(api.daemon.add(repo).await?))
 }
 
-async fn update<F: PoolFactory>(
+/// `PUT /v1/repos/<id>` replaces the repo's configuration; `PUT /v1/repos/<id>/token` stores its
+/// token. The wildcard route cannot tell them apart, so a trailing `/token` counts only when the
+/// whole path is not itself a configured repo (a repo literally named `token`).
+async fn put_repo<F: PoolFactory>(
     State(api): Shared<F>,
     Path(id): Path<String>,
-    Json(repo): Json<RepoConfig>,
+    Json(body): Json<Value>,
 ) -> Result<Json<Value>, DaemonError> {
+    if let Some(repo) = id.strip_suffix("/token") {
+        if api.daemon.repo(&id).await.is_err() {
+            return set_token(&api, repo, body).await;
+        }
+    }
+    let repo: RepoConfig =
+        serde_json::from_value(body).map_err(|e| DaemonError::Invalid(e.to_string()))?;
     Ok(changed(api.daemon.update(&id, repo).await?))
+}
+
+#[derive(Deserialize)]
+struct TokenBody {
+    token: String,
+}
+
+/// Never echoes or logs the value; the error text comes from the store, which does not carry it.
+async fn set_token<F: PoolFactory>(
+    api: &Api<F>,
+    repo: &str,
+    body: Value,
+) -> Result<Json<Value>, DaemonError> {
+    api.daemon.repo(repo).await?;
+    let TokenBody { token } = serde_json::from_value(body)
+        .map_err(|_| DaemonError::Invalid("expected {\"token\": \"<value>\"}".into()))?;
+    let changed = token::set_repo_token(&api.tokens, repo, &token).map_err(|e| match e.code {
+        "bad_args" => DaemonError::Invalid(e.to_string()),
+        _ => DaemonError::Internal(e.to_string()),
+    })?;
+    tracing::info!(repo, changed, "token stored");
+    Ok(Json(
+        json!({"id": repo, "changed": changed, "token": token_status(api, repo)?}),
+    ))
 }
 
 async fn remove<F: PoolFactory>(
@@ -248,6 +307,7 @@ async fn logs<F: PoolFactory>(State(api): Shared<F>, Query(q): Query<LogQuery>) 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::auth::testing::MemoryStore;
     use crate::config::Config;
     use crate::daemon::testing::FakeFactory;
     use crate::daemon_client::{ClientError, DaemonClient};
@@ -276,7 +336,12 @@ mod tests {
         daemon.start_enabled().await;
         let listener = bind("127.0.0.1:0".parse().unwrap()).await.unwrap();
         let port = listener.local_addr().unwrap().port();
-        let app = router(daemon.clone(), KEY.into());
+        let tokens = Arc::new(TokenCtx {
+            store: Box::new(MemoryStore::default()),
+            dir: dir.clone(),
+            env_token: None,
+        });
+        let app = router(daemon.clone(), KEY.into(), tokens);
         tokio::spawn(async move { axum::serve(listener, app).await });
         Fixture {
             fake,
@@ -556,5 +621,67 @@ mod tests {
         tokio::time::timeout(wait, f.daemon.force_requested())
             .await
             .expect("force requested");
+    }
+
+    const SECRET: &str = "ghp_SECRETVALUE123";
+
+    fn put_token(f: &Fixture, path: &str, key: &str, body: &str) -> (u16, String) {
+        let raw = format!(
+            "PUT /v1/repos/{path} HTTP/1.1\r\nHost: x\r\nAuthorization: Bearer {key}\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}",
+            body.len()
+        );
+        raw_http(f.port, &raw)
+    }
+
+    fn raw_http(port: u16, req: &str) -> (u16, String) {
+        use std::io::{Read, Write};
+        let mut s = std::net::TcpStream::connect(("127.0.0.1", port)).unwrap();
+        s.write_all(req.as_bytes()).unwrap();
+        let mut out = String::new();
+        s.read_to_string(&mut out).unwrap();
+        let status = out.split_whitespace().nth(1).unwrap().parse().unwrap();
+        (status, out)
+    }
+
+    #[tokio::test]
+    async fn token_status_goes_from_missing_to_stored_and_never_shows_the_value() {
+        let f = fixture("api-token").await;
+        let v = f.client.get("/v1/repos/a/b").await.unwrap();
+        assert_eq!(v["repo"]["token"]["status"], "missing");
+        assert!(v["repo"]["token"]["last_check"].is_null());
+        assert_eq!(v["repo"]["slots"].as_array().unwrap().len(), 2);
+        let l = f.client.get("/v1/repos").await.unwrap();
+        assert_eq!(l["repos"][0]["token"]["status"], "missing");
+
+        let body = format!("{{\"token\":\"{SECRET}\"}}");
+        let (code, resp) = put_token(&f, "a/b/token", KEY, &body);
+        assert_eq!(code, 200, "{resp}");
+        assert!(resp.contains("\"stored\""), "{resp}");
+
+        let v = f.client.get("/v1/repos/a/b").await.unwrap();
+        assert_eq!(v["repo"]["token"]["status"], "stored");
+        let l = f.client.get("/v1/repos").await.unwrap();
+        assert_eq!(l["repos"][0]["token"]["status"], "stored");
+        for text in [
+            resp,
+            v.to_string(),
+            l.to_string(),
+            f.client.get("/v1/health").await.unwrap().to_string(),
+            f.client.get("/v1/logs").await.unwrap().to_string(),
+            f.daemon.logs.tail(1000).join("\n"),
+        ] {
+            assert!(!text.contains(SECRET), "token leaked: {text}");
+        }
+    }
+
+    #[tokio::test]
+    async fn token_route_needs_the_key_a_known_repo_and_a_token() {
+        let f = fixture("api-token-errors").await;
+        let body = format!("{{\"token\":\"{SECRET}\"}}");
+        assert_eq!(put_token(&f, "a/b/token", "wrong", &body).0, 401);
+        assert_eq!(put_token(&f, "no/such/token", KEY, &body).0, 404);
+        assert_eq!(put_token(&f, "a/b/token", KEY, "{\"token\":\"  \"}").0, 422);
+        let v = f.client.get("/v1/repos/a/b").await.unwrap();
+        assert_eq!(v["repo"]["token"]["status"], "missing");
     }
 }

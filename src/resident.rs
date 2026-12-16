@@ -58,7 +58,11 @@ pub async fn run(opts: Options) -> Result<()> {
     daemon.start_enabled().await;
 
     let server = tokio::spawn({
-        let app = api::router(daemon.clone(), key);
+        let app = api::router(
+            daemon.clone(),
+            key,
+            Arc::new(crate::token::Ctx::from_env()?),
+        );
         async move { axum::serve(listener, app).await }
     });
     opts.runtime.write_endpoint(&Endpoint {
