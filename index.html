@@ -137,15 +137,15 @@
       <h1>Issue trees</h1>
     </div>
     <div class="bar-meta">
-      Updated 09:07 UTC · run <b>#3</b><br>
-      5 trees · 5 issues · 0 pull requests
+      Updated 09:08 UTC · run <b>#2</b><br>
+      5 trees · 11 issues · 1 pull requests
     </div>
   </div>
 </header>
 
 <main class="wrap">
   <div class="summary">
-    <span class="count all">All <span class="n">5</span></span>
+    <span class="count all">All <span class="n">11</span></span>
     <span class="count"><span class="pip" style="background:var(--need)"></span>Needs you <span class="n">0</span></span>
     <span class="count"><span class="pip" style="background:var(--run)"></span>Running <span class="n">3</span></span>
     <span class="count"><span class="pip" style="background:var(--open)"></span>Open <span class="n">2</span></span>
@@ -154,14 +154,66 @@
   <p class="lede">One line is one issue and the pull request that delivers it; the bar counts that issue's own sub-issues. Fold a row by clicking it.</p>
 
   <section class="tree">
-      <div class="row root">
-        <span class="caret"></span>
-        <span class="state running"><span class="pip" style="background:var(--run)"></span>running</span>
-        <span class="issue"><span class="num">#5</span><span class="ttl">Decide GUI/tray stack for runpool-tray (egui + tray-icon)</span></span>
-        <span class="prog"></span>
-        <span class="prs"><span class="none">—</span></span>
-        <span class="age">1m</span>
-      </div>
+      <details class="node" open>
+        <summary class="row root">
+          <span class="caret"></span>
+          <span class="state running"><span class="pip" style="background:var(--run)"></span>running</span>
+          <span class="issue"><span class="num">#4</span><span class="ttl">Epic v0.2: daemon, multi-repo config, keyring, AI-friendly CLI</span></span>
+          <span class="prog"><span class="meter"><i style="flex:6;background:var(--open-bar)"></i></span><span class="t">0/6</span></span>
+          <span class="prs"><span class="none">—</span></span>
+          <span class="age">1m</span>
+        </summary>
+        <div class="children">
+          <div class="row">
+            <span class="caret"></span>
+            <span class="state open"><span class="pip" style="background:var(--open)"></span>open</span>
+            <span class="issue"><span class="num">#7</span><span class="ttl">2a: config — multi-repo `[[repo]]` config.toml + legacy single-repo compatibility</span></span>
+            <span class="prog"></span>
+            <span class="prs"><span class="none">—</span></span>
+            <span class="age">1m</span>
+          </div>
+          <div class="row">
+            <span class="caret"></span>
+            <span class="state open"><span class="pip" style="background:var(--open)"></span>open</span>
+            <span class="issue"><span class="num">#12</span><span class="ttl">2f: `service install/uninstall/start/stop/status` per OS (+ reserved `open`)</span></span>
+            <span class="prog"></span>
+            <span class="prs"><span class="none">—</span></span>
+            <span class="age">1m</span>
+          </div>
+          <div class="row">
+            <span class="caret"></span>
+            <span class="state open"><span class="pip" style="background:var(--open)"></span>open</span>
+            <span class="issue"><span class="num">#11</span><span class="ttl">2e: `status`, `logs`, `doctor`, `config get/set/path/validate` with --json</span></span>
+            <span class="prog"></span>
+            <span class="prs"><span class="none">—</span></span>
+            <span class="age">1m</span>
+          </div>
+          <div class="row">
+            <span class="caret"></span>
+            <span class="state open"><span class="pip" style="background:var(--open)"></span>open</span>
+            <span class="issue"><span class="num">#10</span><span class="ttl">2d: `repo add/rm/list/show/set/enable/disable` commands (daemon API or direct file)</span></span>
+            <span class="prog"></span>
+            <span class="prs"><span class="none">—</span></span>
+            <span class="age">1m</span>
+          </div>
+          <div class="row">
+            <span class="caret"></span>
+            <span class="state open"><span class="pip" style="background:var(--open)"></span>open</span>
+            <span class="issue"><span class="num">#9</span><span class="ttl">2c: keyring token storage + `token set/rm/status/check` + auth trait</span></span>
+            <span class="prog"></span>
+            <span class="prs"><span class="none">—</span></span>
+            <span class="age">1m</span>
+          </div>
+          <div class="row">
+            <span class="caret"></span>
+            <span class="state open"><span class="pip" style="background:var(--open)"></span>open</span>
+            <span class="issue"><span class="num">#8</span><span class="ttl">2b: daemon — `runpool daemon` + 127.0.0.1 HTTP API + local key-file auth</span></span>
+            <span class="prog"></span>
+            <span class="prs"><span class="none">—</span></span>
+            <span class="age">1m</span>
+          </div>
+        </div>
+      </details>
   </section>
   <section class="tree">
       <div class="row root">
@@ -169,7 +221,7 @@
         <span class="state running"><span class="pip" style="background:var(--run)"></span>running</span>
         <span class="issue"><span class="num">#3</span><span class="ttl">v0.1.1: default image must start from JIT config; fix README</span></span>
         <span class="prog"></span>
-        <span class="prs"><span class="none">—</span></span>
+        <span class="prs"><span class="prs"><span class="pr failing"><span class="mark">✗</span><span class="n">#13</span>checks failing</span></span></span>
         <span class="age">1m</span>
       </div>
   </section>
@@ -177,7 +229,7 @@
       <div class="row root">
         <span class="caret"></span>
         <span class="state running"><span class="pip" style="background:var(--run)"></span>running</span>
-        <span class="issue"><span class="num">#4</span><span class="ttl">Epic v0.2: daemon, multi-repo config, keyring, AI-friendly CLI</span></span>
+        <span class="issue"><span class="num">#5</span><span class="ttl">Decide GUI/tray stack for runpool-tray (egui + tray-icon)</span></span>
         <span class="prog"></span>
         <span class="prs"><span class="none">—</span></span>
         <span class="age">1m</span>
@@ -211,7 +263,7 @@
       <span><i style="background:var(--open)"></i>open</span>
       <span><i style="background:#A2AAB6"></i>done</span>
     </div>
-    <span>Generated by Atomaton at the start and end of every run · issues and pull requests as of 09:07 UTC</span>
+    <span>Generated by Atomaton at the start and end of every run · issues and pull requests as of 09:08 UTC</span>
   </footer>
 </main>
 </body>
