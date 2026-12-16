@@ -803,14 +803,14 @@
   {
     "path": "sessions/issue-26/reviewer.json",
     "agent": "reviewer",
-    "messages": 8,
-    "calls": 1,
+    "messages": 13,
+    "calls": 2,
     "failed": 0,
     "refused": 0,
     "skills": [],
     "reported": true,
     "tools": {
-      "check_merge_readiness": 1
+      "check_merge_readiness": 2
     },
     "acts": {},
     "runs": [
@@ -822,6 +822,21 @@
         "messages": 8,
         "compactions": 0,
         "iterations": 2,
+        "server_calls": {
+          "github": {
+            "check_merge_readiness": 1
+          }
+        },
+        "loop_recoveries": 0
+      },
+      {
+        "started": "2026-12-16T10:28:07Z",
+        "ended": "2026-12-16T10:28:14Z",
+        "seconds": 7,
+        "ended_because": "completed",
+        "messages": 13,
+        "compactions": 0,
+        "iterations": 3,
         "server_calls": {
           "github": {
             "check_merge_readiness": 1
