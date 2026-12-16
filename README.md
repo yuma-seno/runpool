@@ -74,6 +74,14 @@ build_context = "examples"               # optional
 or `runpool up --dockerfile path/to/Dockerfile`. The tag is derived from the Dockerfile's content, so edits rebuild and unchanged files hit the layer cache.
 `examples/Dockerfile` is a thin layer on top of the default image that also sets `USER runner` and `ENTRYPOINT ["/actions-runner/run.sh"]`. For an image closer to GitHub-hosted `ubuntu-latest`, base your Dockerfile on `catthehacker/ubuntu:full-*` (very large, ~20 GB) plus the [actions/runner](https://github.com/actions/runner) release tarball.
 
+**Images for jobs that use external tools (e.g. Atomaton).** Those jobs need `setfacl`, `npm` and a writable `/usr/local/bin` for the non-root `runner` user. `examples/Dockerfile` adds `acl` and `npm` and makes `/usr/local/bin` writable by `runner`; point `dockerfile` at it (or a copy). A resident `runpool` builds the Dockerfile when a pool starts and when its configuration changes; a failed build marks the pool `failed` with the build error in `status`.
+
+Safety notes for such images:
+
+- Do not register public repositories: anyone can open a pull request that runs code in your container.
+- Do not pass the Docker socket or host directories into the container (`extra_args`, volumes); that hands the job the host.
+- Do not pass tokens into the container. runpool gives it only the one-time JIT config.
+
 The JIT config is exposed to the container as `$ACTIONS_RUNNER_INPUT_JITCONFIG` (change with `jit_env`). If your image needs a different entry command, set `command = [...]`.
 
 ## Commands
