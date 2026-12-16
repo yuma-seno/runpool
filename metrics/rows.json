@@ -2019,6 +2019,55 @@
     ]
   },
   {
+    "path": "sessions/issue-48/engineer.json",
+    "agent": "engineer",
+    "messages": 55,
+    "calls": 25,
+    "failed": 3,
+    "refused": 0,
+    "skills": [],
+    "reported": false,
+    "tools": {
+      "read": 8,
+      "grep": 2,
+      "bash": 6,
+      "edit": 6,
+      "commit_and_push": 1,
+      "create_pr": 2
+    },
+    "acts": {
+      "search": 2,
+      "verify": 2,
+      "other": 2
+    },
+    "runs": [
+      {
+        "started": "2026-12-16T14:49:01Z",
+        "ended": "2026-12-16T14:53:21Z",
+        "seconds": 260,
+        "ended_because": "completed",
+        "messages": 55,
+        "compactions": 0,
+        "iterations": 20,
+        "server_calls": {
+          "files": {
+            "edit": 6,
+            "grep": 2,
+            "read": 8
+          },
+          "github": {
+            "commit_and_push": 1,
+            "create_pr": 2
+          },
+          "shell": {
+            "bash": 6
+          }
+        },
+        "loop_recoveries": 0
+      }
+    ]
+  },
+  {
     "path": "sessions/issue-5/architect.json",
     "agent": "architect",
     "messages": 23,
