@@ -5,12 +5,13 @@
 //! selected at run time, so the generated definitions and the commands are unit-testable
 //! anywhere; the OS is only touched through [`CommandRunner`].
 
-use crate::daemon_client::DaemonClient;
+use crate::daemon_client::{DaemonClient, Stopped};
 use crate::output::CliError;
 use crate::runtime::RuntimeFiles;
 use clap::{Args, Subcommand};
 use serde_json::{json, Value};
 use std::path::{Path, PathBuf};
+use std::time::Duration;
 
 const TASK_NAME: &str = "runpool";
 const LAUNCHD_LABEL: &str = "io.github.yuma-seno.runpool";
@@ -24,8 +25,8 @@ pub enum ServiceCmd {
     Uninstall(DryRun),
     /// Start the registered resident process now.
     Start(DryRun),
-    /// Stop the registered resident process.
-    Stop(DryRun),
+    /// Drain the resident process (like Ctrl+C), then fall back to the OS stop after a timeout.
+    Stop(StopArgs),
     /// Report whether it is registered and whether the resident process is reachable.
     Status,
 }
@@ -46,6 +47,19 @@ pub struct DryRun {
     #[arg(long)]
     pub dry_run: bool,
 }
+
+#[derive(Args)]
+pub struct StopArgs {
+    /// Show the commands without running them.
+    #[arg(long)]
+    pub dry_run: bool,
+    /// Seconds to wait for the drain before the OS stop kills the process.
+    #[arg(long, default_value_t = DEFAULT_STOP_TIMEOUT_SECS)]
+    pub timeout: u64,
+}
+
+/// Busy runners finish their job while draining; a minute is enough for an idle pool.
+pub const DEFAULT_STOP_TIMEOUT_SECS: u64 = 60;
 
 /// What the logon entry launches.
 #[derive(Debug, Clone)]
@@ -646,26 +660,30 @@ pub fn start(
     Ok(v)
 }
 
+/// `drained`: the resident process already exited after a graceful shutdown request, so the OS
+/// stop is not needed (and not run). Otherwise the OS stop is the fallback and the result says
+/// `"shutdown": "forced"`. A dry run shows the OS commands that would be the fallback.
 pub fn stop(
     b: &dyn Backend,
     runner: &dyn CommandRunner,
     running: bool,
+    drained: bool,
     dry_run: bool,
 ) -> Result<Value, CliError> {
     require_installed(b, runner)?;
-    let cmds = b.stop_cmds()?;
-    let changed = running;
-    let v = result(
-        "stop",
-        b,
-        changed,
-        dry_run,
-        if changed { &cmds } else { &[] },
-    );
-    if changed && !dry_run {
+    if drained {
+        let mut v = result("stop", b, true, dry_run, &[]);
+        v["shutdown"] = json!("drained");
+        return Ok(v);
+    }
+    // A backend that cannot stop a process (XDG) can only report it when a stop is needed.
+    let cmds = if running { b.stop_cmds()? } else { vec![] };
+    let mut v = result("stop", b, running, dry_run, &cmds);
+    if running && !dry_run {
         for c in &cmds {
             execute(runner, c)?;
         }
+        v["shutdown"] = json!("forced");
     }
     Ok(v)
 }
@@ -689,6 +707,17 @@ async fn probe_running() -> bool {
         Ok(c) => c.health().await.is_ok(),
         Err(_) => false,
     }
+}
+
+/// Ask the resident process to drain and wait for it to exit; `false` means the OS stop is next.
+async fn drain_resident(timeout_secs: u64) -> bool {
+    let Ok(dir) = RuntimeFiles::default_dir() else {
+        return false;
+    };
+    let Ok(c) = DaemonClient::locate(&RuntimeFiles::new(dir)) else {
+        return false;
+    };
+    c.stop(Duration::from_secs(timeout_secs), false).await == Stopped::Drained
 }
 
 fn current_user() -> Result<String, CliError> {
@@ -728,6 +757,9 @@ fn human(v: &Value) -> String {
         "service {action}: {state} [{}]",
         v["backend"].as_str().unwrap_or("")
     );
+    if let Some(m) = v.get("shutdown").and_then(Value::as_str) {
+        s.push_str(&format!(" ({m})"));
+    }
     if let Some(d) = v.get("definition").and_then(Value::as_str) {
         s.push_str(&format!("\n{d}"));
     }
@@ -763,7 +795,11 @@ pub async fn run(cmd: ServiceCmd, config: Option<PathBuf>) -> Result<(Value, Str
             let spec = Spec::new(current_exe()?, false, config.as_deref(), current_user()?);
             start(&*b, &runner, &spec, probe_running().await, a.dry_run)?
         }
-        ServiceCmd::Stop(a) => stop(&*b, &runner, probe_running().await, a.dry_run)?,
+        ServiceCmd::Stop(a) => {
+            let running = probe_running().await;
+            let drained = running && !a.dry_run && drain_resident(a.timeout).await;
+            stop(&*b, &runner, running, drained, a.dry_run)?
+        }
         ServiceCmd::Status => status(&*b, &runner, probe_running().await),
     };
     let h = human(&v);
@@ -1039,7 +1075,7 @@ mod tests {
             start(&b, &r, &spec(true), true, false).unwrap()["changed"],
             false
         );
-        assert_eq!(stop(&b, &r, false, false).unwrap()["changed"], false);
+        assert_eq!(stop(&b, &r, false, false, false).unwrap()["changed"], false);
         assert_eq!(r.calls().len(), n);
         assert_eq!(
             start(&b, &r, &spec(true), false, true).unwrap()["changed"],
@@ -1047,7 +1083,8 @@ mod tests {
         );
         assert_eq!(r.calls().len(), n, "dry run runs nothing");
         start(&b, &r, &spec(true), false, false).unwrap();
-        stop(&b, &r, true, false).unwrap();
+        let forced = stop(&b, &r, true, false, false).unwrap();
+        assert_eq!(forced["shutdown"], "forced");
         assert_eq!(
             r.calls()[n..],
             [
@@ -1055,6 +1092,21 @@ mod tests {
                 "systemctl --user stop runpool.service"
             ]
         );
+    }
+
+    #[test]
+    fn drained_stop_runs_no_os_command() {
+        let tmp = tempfile::tempdir().unwrap();
+        let b = systemd(tmp.path());
+        let r = Fake::default();
+        install(&b, &r, &spec(true), false).unwrap();
+        let n = r.calls().len();
+        let v = stop(&b, &r, true, true, false).unwrap();
+        assert_eq!(
+            (v["changed"].clone(), v["shutdown"].clone()),
+            (json!(true), json!("drained"))
+        );
+        assert_eq!(r.calls().len(), n);
     }
 
     #[test]
@@ -1081,7 +1133,14 @@ mod tests {
             r.calls(),
             vec!["spawn /opt/run pool/runpool --headless --config /cfg/a b.toml"]
         );
-        assert_eq!(stop(&b, &r, true, false).unwrap_err().code, "unsupported");
+        assert_eq!(
+            stop(&b, &r, true, false, false).unwrap_err().code,
+            "unsupported"
+        );
+        // A drained process needs no OS stop, so even XDG can stop it.
+        let v = stop(&b, &r, true, true, false).unwrap();
+        assert_eq!(v["shutdown"], "drained");
+        assert_eq!(r.calls().len(), 1, "only the earlier spawn");
     }
 
     #[test]

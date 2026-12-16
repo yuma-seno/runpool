@@ -6,7 +6,7 @@ Every runner takes exactly one job, then its container is thrown away (`--rm`) a
 - **No PAT in containers.** The host calls the [JIT config API](https://docs.github.com/en/rest/actions/self-hosted-runners#create-configuration-for-a-just-in-time-runner-for-a-repository) (`generate-jitconfig`); the container only receives a single-use JIT config, passed as an environment variable (never on the command line).
 - **Docker or Podman**, Linux / macOS / Windows hosts (Linux containers).
 - **Keeps the pool full:** crashes and API errors restart with exponential backoff + jitter (honours `Retry-After`).
-- **Clean shutdown:** Ctrl+C / SIGTERM stops idle runners, lets busy ones finish; a second Ctrl+C forces. Leftover registrations/containers from a crashed run are cleaned on start.
+- **Clean shutdown:** Ctrl+C / SIGTERM stops idle runners, lets busy ones finish; a second Ctrl+C forces. `runpool stop` does the same for a resident process started by hand, and `runpool service stop` drains it before falling back to the OS stop; both report `"shutdown": "drained"` or `"forced"` in `--json`. Leftover registrations/containers from a crashed run are cleaned on start.
 - **Bring your own image**, or point at a Dockerfile and runpool builds it before starting.
 
 ## Install
