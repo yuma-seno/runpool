@@ -25,24 +25,22 @@ impl Engine {
             "podman" => vec!["podman"],
             _ => vec!["docker", "podman"],
         };
+        let mut failures = Vec::new();
         for c in &candidates {
-            let ok = tokio_command(c)
-                .arg("--version")
-                .stdout(Stdio::null())
-                .stderr(Stdio::null())
-                .status()
-                .await
-                .map(|s| s.success())
-                .unwrap_or(false);
-            if ok {
-                return Ok(Self {
-                    bin: (*c).to_string(),
-                });
+            match tokio_command(c).arg("--version").status().await {
+                Ok(s) if s.success() => {
+                    return Ok(Self {
+                        bin: (*c).to_string(),
+                    })
+                }
+                Ok(s) => failures.push(format!("`{c} --version` exited with {s}")),
+                Err(e) => failures.push(format!("`{c}`: {e}")),
             }
         }
         bail!(
-            "no container engine found (tried: {})",
-            candidates.join(", ")
+            "no container engine found (tried: {}): {}",
+            candidates.join(", "),
+            failures.join("; ")
         )
     }
 
@@ -81,13 +79,24 @@ impl Engine {
             .unwrap_or(Path::new("."));
         let ctx = context.unwrap_or(default_ctx);
         tracing::info!(%tag, dockerfile = %dockerfile.display(), "building runner image");
-        let status = tokio_command(&self.bin)
+        // Output is captured, not inherited: a resident process has no console to print to.
+        let out = tokio_command(&self.bin)
             .args(Self::build_args(&tag, dockerfile, ctx))
-            .status()
+            .stdout(Stdio::piped())
+            .stderr(Stdio::piped())
+            .output()
             .await
             .with_context(|| format!("failed to run `{} build`", self.bin))?;
-        if !status.success() {
-            bail!("`{} build` failed ({status})", self.bin);
+        if !out.status.success() {
+            let err = String::from_utf8_lossy(&out.stderr);
+            let tail: Vec<&str> = err.lines().rev().take(10).collect();
+            let tail: Vec<&str> = tail.into_iter().rev().collect();
+            bail!(
+                "`{} build` failed ({}): {}",
+                self.bin,
+                out.status,
+                tail.join("\n")
+            );
         }
         Ok(tag)
     }
@@ -134,7 +143,6 @@ impl Engine {
         tokio_command(&self.bin)
             .args(Self::run_args(name, pool, image, jit_env, extra, command))
             .env(jit_env, jit)
-            .stdin(Stdio::null())
             .stdout(Stdio::piped())
             .stderr(Stdio::piped())
             .kill_on_drop(true)
@@ -145,8 +153,6 @@ impl Engine {
     pub async fn stop(&self, name: &str) {
         let _ = tokio_command(&self.bin)
             .args(["stop", "-t", "10", name])
-            .stdout(Stdio::null())
-            .stderr(Stdio::null())
             .status()
             .await;
     }
@@ -169,7 +175,7 @@ impl Engine {
     pub async fn remove_by_prefix(&self, prefix: &str, pool: &str) {
         let out = tokio_command(&self.bin)
             .args(Self::list_args(prefix, pool))
-            .stderr(Stdio::null())
+            .stdout(Stdio::piped())
             .output()
             .await;
         let Ok(out) = out else { return };
@@ -185,8 +191,6 @@ impl Engine {
             .arg("rm")
             .arg("-f")
             .args(&ids)
-            .stdout(Stdio::null())
-            .stderr(Stdio::null())
             .status()
             .await;
     }

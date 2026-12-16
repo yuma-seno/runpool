@@ -18,8 +18,6 @@ pub fn tray_host() -> Result<(), String> {
         // `busctl` ships with systemd; where it is missing the answer is unknown, not "no".
         let owned = command("busctl")
             .args(["--user", "status", "org.kde.StatusNotifierWatcher"])
-            .stdout(std::process::Stdio::null())
-            .stderr(std::process::Stdio::null())
             .status();
         if let Ok(s) = owned {
             if !s.success() {

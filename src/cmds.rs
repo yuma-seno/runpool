@@ -32,11 +32,7 @@ pub struct RealEngine;
 
 impl RealEngine {
     async fn succeeds(bin: &str, args: &[&str]) -> Result<(), String> {
-        let run = crate::proc::tokio_command(bin)
-            .args(args)
-            .stdout(std::process::Stdio::null())
-            .stderr(std::process::Stdio::null())
-            .status();
+        let run = crate::proc::tokio_command(bin).args(args).status();
         match tokio::time::timeout(std::time::Duration::from_secs(15), run).await {
             Ok(Ok(s)) if s.success() => Ok(()),
             Ok(Ok(s)) => Err(format!("`{bin} {}` exited with {s}", args.join(" "))),
