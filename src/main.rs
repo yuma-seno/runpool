@@ -1,8 +1,11 @@
+mod auth;
 mod config;
 mod engine;
 mod github;
+mod output;
 mod pool;
 mod state;
+mod token;
 
 use anyhow::{bail, Context, Result};
 use clap::{Args, Parser, Subcommand};
@@ -20,6 +23,9 @@ struct Cli {
     /// Path to the TOML configuration.
     #[arg(short, long, global = true, default_value = "runpool.toml")]
     config: PathBuf,
+    /// Machine-readable output: JSON only on stdout, logs on stderr.
+    #[arg(long, global = true)]
+    json: bool,
     #[command(subcommand)]
     cmd: Cmd,
 }
@@ -35,10 +41,10 @@ enum Cmd {
     #[command(alias = "run")]
     Up(UpArgs),
     /// Show the state of a running pool.
-    Status {
-        #[arg(long)]
-        json: bool,
-    },
+    Status,
+    /// Manage the stored GitHub token (OS keyring).
+    #[command(subcommand)]
+    Token(token::TokenCmd),
 }
 
 #[derive(Args)]
@@ -70,19 +76,39 @@ async fn main() {
             tracing_subscriber::EnvFilter::try_from_default_env().unwrap_or_else(|_| "info".into()),
         )
         .with_target(false)
+        .with_writer(std::io::stderr)
         .init();
-    if let Err(e) = real_main().await {
-        eprintln!("error: {e:#}");
-        std::process::exit(1);
+    let cli = match Cli::try_parse() {
+        Ok(c) => c,
+        Err(e) => {
+            // Help/version print normally; real usage errors honour --json.
+            let json = std::env::args().any(|a| a == "--json");
+            if json && e.use_stderr() {
+                let msg = e.render().to_string();
+                output::print_error(true, &output::CliError::bad_args(msg.trim()));
+                std::process::exit(output::EXIT_BAD_ARGS);
+            }
+            e.exit()
+        }
+    };
+    let json = cli.json;
+    if let Err(e) = real_main(cli).await {
+        let e = output::classify(e);
+        output::print_error(json, &e);
+        std::process::exit(e.exit);
     }
 }
 
-async fn real_main() -> Result<()> {
-    let cli = Cli::parse();
+async fn real_main(cli: Cli) -> Result<()> {
     match cli.cmd {
         Cmd::Init { force } => init(&cli.config, force),
         Cmd::Up(args) => up(&cli.config, args).await,
-        Cmd::Status { json } => status(&cli.config, json),
+        Cmd::Status => status(&cli.config, cli.json),
+        Cmd::Token(cmd) => {
+            let (value, human) = token::run(cmd).await?;
+            output::print_ok(cli.json, &value, &human);
+            Ok(())
+        }
     }
 }
 
