@@ -2,12 +2,12 @@
 //! configuration. Starting a pool goes through [`PoolFactory`], so tests use a fake instead of
 //! Docker and GitHub.
 
+use crate::auth::{CredentialStore, StoreProvider, TokenProvider};
 use crate::config::{Backoff, Config, RepoConfig};
 use crate::logbuf::LogBuffer;
 use crate::pool::{self, DRAIN, RUN};
 use crate::state::SlotInfo;
-use crate::token::TokenProvider;
-use anyhow::Result;
+use anyhow::{Context, Result};
 use serde::Serialize;
 use std::collections::HashMap;
 use std::future::Future;
@@ -85,15 +85,29 @@ pub trait PoolFactory: Send + Sync + 'static {
     ) -> impl Future<Output = Result<Arc<PoolHandle>>> + Send;
 }
 
-/// Starts real pools: token from the [`TokenProvider`], the container engine, the GitHub API.
+/// Starts real pools: token from the credential store (then the repo's `token_env`), the container engine, the GitHub API.
 pub struct RealPoolFactory {
-    pub tokens: Arc<dyn TokenProvider>,
+    pub store: Box<dyn CredentialStore>,
     pub state_dir: PathBuf,
 }
 
 impl PoolFactory for RealPoolFactory {
     async fn start(&self, repo: &RepoConfig, globals: &Globals) -> Result<Arc<PoolHandle>> {
-        let token = self.tokens.token(repo)?;
+        let provider = StoreProvider {
+            store: self.store.as_ref(),
+            env_token: std::env::var(&repo.token_env).ok(),
+        };
+        let token = provider
+            .token(&repo.display_name())?
+            .with_context(|| {
+                format!(
+                    "no token for {}: run `runpool token set` or export {}",
+                    repo.display_name(),
+                    repo.token_env
+                )
+            })?
+            .expose()
+            .to_string();
         let gh = crate::github::GitHub::new(&repo.api_url, repo.scope()?, token)?;
         let engine = crate::engine::Engine::detect(&globals.engine).await?;
         let image = match &repo.dockerfile {

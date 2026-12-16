@@ -1,13 +1,13 @@
 //! The resident process: single instance, owns the pools, serves the localhost API.
 
 use crate::api;
+use crate::auth;
 use crate::config::{Backoff, Config};
 use crate::daemon::{Daemon, RealPoolFactory};
 use crate::daemon_client::DaemonClient;
 use crate::logbuf::LogBuffer;
 use crate::pool::FORCE;
 use crate::runtime::{Endpoint, RuntimeFiles};
-use crate::token::TokenProvider;
 use anyhow::{Context, Result};
 use std::net::{IpAddr, Ipv4Addr, SocketAddr};
 use std::path::PathBuf;
@@ -16,7 +16,6 @@ use std::sync::Arc;
 pub struct Options {
     pub config_path: PathBuf,
     pub runtime: RuntimeFiles,
-    pub tokens: Arc<dyn TokenProvider>,
     pub logs: Arc<LogBuffer>,
 }
 
@@ -52,7 +51,7 @@ pub async fn run(opts: Options) -> Result<()> {
     let port = listener.local_addr()?.port();
 
     let factory = RealPoolFactory {
-        tokens: opts.tokens,
+        store: auth::select_store(&auth::config_dir()?),
         state_dir: opts.runtime.dir().join("state"),
     };
     let daemon = Daemon::new(factory, opts.config_path.clone(), config, opts.logs);
