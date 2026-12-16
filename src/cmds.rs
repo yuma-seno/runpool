@@ -452,11 +452,16 @@ pub async fn doctor<R: Resident, E: EngineProbe>(env: &DoctorEnv<'_, R, E>) -> O
     for r in &repos {
         let name = format!("image:{}", r.display_name());
         if let Some(df) = &r.dockerfile {
+            let exists = df.is_file();
             checks.push(check(
                 &name,
-                true,
-                format!("built from {} when the pool starts", df.display()),
-                "",
+                exists,
+                if exists {
+                    format!("built from {} when the pool starts", df.display())
+                } else {
+                    format!("Dockerfile {} not found", df.display())
+                },
+                "fix `dockerfile` in the repo's configuration",
             ));
         } else if let Some(bin) = &bin {
             let ok = env.engine.has_image(bin, &r.image).await;
