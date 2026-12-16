@@ -12,6 +12,7 @@ mod gui;
 mod logbuf;
 mod output;
 mod pool;
+mod proc;
 mod repo;
 mod resident;
 mod runtime;
