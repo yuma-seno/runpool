@@ -29,6 +29,8 @@ pub struct PoolHandle {
     level: watch::Sender<u8>,
     done: watch::Receiver<bool>,
     slots: Box<dyn Fn() -> Vec<SlotInfo> + Send + Sync>,
+    /// What the pool runs: the built tag when the repo has a `dockerfile`, else its `image`.
+    image: String,
 }
 
 impl PoolHandle {
@@ -36,6 +38,7 @@ impl PoolHandle {
     pub fn spawn<Fut>(
         run: impl FnOnce(watch::Receiver<u8>) -> Fut,
         slots: impl Fn() -> Vec<SlotInfo> + Send + Sync + 'static,
+        image: String,
     ) -> Arc<Self>
     where
         Fut: Future<Output = ()> + Send + 'static,
@@ -51,7 +54,12 @@ impl PoolHandle {
             level,
             done,
             slots: Box::new(slots),
+            image,
         })
+    }
+
+    pub fn image(&self) -> &str {
+        &self.image
     }
 
     pub fn signal(&self, level: u8) {
@@ -149,6 +157,7 @@ impl PoolFactory for RealPoolFactory {
             state,
         });
         let for_slots = pool.clone();
+        let image = pool.image.clone();
         Ok(PoolHandle::spawn(
             move |rx| async move {
                 if let Err(e) = pool.run(rx).await {
@@ -156,6 +165,7 @@ impl PoolFactory for RealPoolFactory {
                 }
             },
             move || for_slots.state.slots(),
+            image,
         ))
     }
 }
@@ -622,7 +632,12 @@ fn status_of(g: &Inner, r: &RepoConfig) -> RepoStatus {
         kind: if r.org.is_some() { "org" } else { "repo" },
         enabled: r.enabled,
         size: r.size,
-        image: r.image.clone(),
+        // A running pool reports what it actually runs (the built tag); otherwise the configured image.
+        image: pool
+            .map(|e| e.handle.image())
+            .or_else(|| draining.map(|h| h.image()))
+            .unwrap_or(&r.image)
+            .to_string(),
         labels: r.labels.clone(),
         state,
         error,
@@ -694,6 +709,25 @@ mod tests {
     }
 
     #[tokio::test]
+    async fn status_shows_the_built_tag_of_a_running_pool() {
+        let config = Config::parse(
+            "[[repo]]\nrepo = \"a/b\"\nimage = \"base\"\ndockerfile = \"d/Dockerfile\"\n\
+             [[repo]]\nrepo = \"c/d\"\nimage = \"plain\"\n",
+        )
+        .unwrap();
+        let daemon = Daemon::new(
+            Arc::new(FakeFactory::default()),
+            std::env::temp_dir().join("runpool-status-image-test.toml"),
+            config,
+            LogBuffer::new(),
+        );
+        daemon.start_enabled().await;
+        let repos = daemon.repos().await;
+        assert_eq!(repos[0].image, "built:d/Dockerfile");
+        assert_eq!(repos[1].image, "plain");
+    }
+
+    #[tokio::test]
     async fn a_build_error_marks_the_pool_failed_with_the_message() {
         struct Building;
         impl PoolFactory for Building {
@@ -750,6 +784,10 @@ pub mod testing {
             let stopped = self.stopped.clone();
             let name = repo.display_name();
             let size = repo.size;
+            let image = match &repo.dockerfile {
+                Some(df) => format!("built:{}", df.display()),
+                None => repo.image.clone(),
+            };
             Ok(PoolHandle::spawn(
                 move |mut rx| async move {
                     let _ = rx.wait_for(|l| *l >= DRAIN).await;
@@ -769,6 +807,7 @@ pub mod testing {
                         })
                         .collect()
                 },
+                image,
             ))
         }
     }

@@ -74,7 +74,9 @@ build_context = "examples"               # optional
 or `runpool up --dockerfile path/to/Dockerfile`. The tag is derived from the Dockerfile's content, so edits rebuild and unchanged files hit the layer cache.
 `examples/Dockerfile` is a thin layer on top of the default image that also sets `USER runner` and `ENTRYPOINT ["/actions-runner/run.sh"]`. For an image closer to GitHub-hosted `ubuntu-latest`, base your Dockerfile on `catthehacker/ubuntu:full-*` (very large, ~20 GB) plus the [actions/runner](https://github.com/actions/runner) release tarball.
 
-**Images for jobs that use external tools (e.g. Atomaton).** Those jobs need `setfacl`, `npm` and a writable `/usr/local/bin` for the non-root `runner` user. `examples/Dockerfile` adds `acl` and `npm` and makes `/usr/local/bin` writable by `runner`; point `dockerfile` at it (or a copy). A resident `runpool` builds the Dockerfile when a pool starts and when its configuration changes; a failed build marks the pool `failed` with the build error in `status`.
+**Images for jobs that use external tools (e.g. Atomaton).** Those jobs need `setfacl`, `npm` and a writable `/usr/local/bin` for the non-root `runner` user. `examples/Dockerfile` adds `acl` and `npm` and makes `/usr/local/bin` writable by `runner`; point `dockerfile` at it (or a copy). A resident `runpool` builds the Dockerfile when a pool starts and when its configuration changes; a failed build marks the pool `failed` with the build error in `status`. `runpool repo set <repo> --dockerfile <path>` sets it without editing the file (the path is stored absolute).
+
+To check the tools inside the image, run a loop, because under `sh` (dash) `command -v a b c` looks only at the first name: `docker run --rm --entrypoint sh <image> -c 'for c in setfacl npm node; do command -v $c; done'`. Use `type -a node` to see every location of one command (`command -v -a` is not portable).
 
 Safety notes for such images:
 
