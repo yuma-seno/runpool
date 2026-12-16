@@ -8,6 +8,7 @@ mod github;
 mod logbuf;
 mod output;
 mod pool;
+mod repo;
 mod resident;
 mod runtime;
 mod service;
@@ -63,6 +64,9 @@ enum Cmd {
     Service(service::ServiceCmd),
     /// Open the settings window of the running resident process (not available yet).
     Open,
+    /// Manage the configured repositories (through the resident process when it runs).
+    #[command(subcommand)]
+    Repo(repo::RepoCmd),
 }
 
 #[derive(Args)]
@@ -149,6 +153,15 @@ fn real_main(cli: Cli, logs: Arc<logbuf::LogBuffer>) -> Result<()> {
             Ok(())
         }
         Some(Cmd::Open) => Err(service::open().into()),
+        Some(Cmd::Repo(cmd)) => {
+            let env = repo::Env::from_env(cli.config)?;
+            let out = rt.block_on(repo::run(cmd, &env))?;
+            repo::emit(cli.json, &out);
+            if out.exit != 0 {
+                std::process::exit(out.exit);
+            }
+            Ok(())
+        }
         None => {
             if !cli.headless && cfg!(feature = "gui") {
                 tracing::warn!("tray UI is not implemented yet; running headless");
