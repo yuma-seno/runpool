@@ -91,6 +91,17 @@ Every command takes `--json`: stdout is JSON only (logs go to stderr) and failur
 
 `-c/--config` selects another config file. `RUST_LOG=debug` for more logs. Run under systemd / launchd / Task Scheduler for always-on use.
 
+### Logon start
+
+`runpool service install` registers the binary that ran it, so run it from the installed copy (for example `%LOCALAPPDATA%\Programs\runpool\runpool.exe`), not from `target\release` or a temp directory. `install` and `service status` warn about such a path, `service status` prints the registered command, and `runpool doctor` fails the `service_exe` check when the registered path is in a build/temp directory, missing, or differs from the running binary.
+
+Manual check on a real Windows machine (automated tests cannot sign out):
+
+1. `runpool service install`, then `runpool service status`: the command shows the installed path, no warnings.
+2. Sign out and sign back in.
+3. `runpool service status`: `running`; `runpool doctor`: `service_exe` and `resident` are `ok`.
+4. `runpool service uninstall` when done.
+
 ## Notes & limits
 
 - One runpool instance per host. Startup cleanup only removes the containers (label `runpool.pool`) and offline registrations of its own pool.
