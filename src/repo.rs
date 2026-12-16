@@ -75,6 +75,9 @@ pub struct SetArgs {
     repo: String,
     #[arg(long)]
     image: Option<String>,
+    /// Build this Dockerfile for the pool instead of pulling `image`.
+    #[arg(long)]
+    dockerfile: Option<PathBuf>,
     #[arg(long)]
     size: Option<usize>,
     /// Prefix of runner and container names.
@@ -460,6 +463,11 @@ async fn public_warning(env: &Env, repo: &str) -> Option<String> {
     })
 }
 
+/// The resident process has another working directory than this shell.
+fn absolute_dockerfile(d: &std::path::Path) -> Result<PathBuf, CliError> {
+    std::path::absolute(d).map_err(|e| CliError::bad_args(format!("bad --dockerfile path: {e}")))
+}
+
 fn new_repo(args: &AddArgs) -> Result<RepoConfig, CliError> {
     let mut v = match (&args.repo, &args.org) {
         (Some(r), None) => json!({"repo": r}),
@@ -482,10 +490,7 @@ fn new_repo(args: &AddArgs) -> Result<RepoConfig, CliError> {
         v["enabled"] = json!(false);
     }
     if let Some(d) = &args.dockerfile {
-        // The resident process has another working directory than this shell.
-        let abs = std::path::absolute(d)
-            .map_err(|e| CliError::bad_args(format!("bad --dockerfile path: {e}")))?;
-        v["dockerfile"] = json!(abs);
+        v["dockerfile"] = json!(absolute_dockerfile(d)?);
     }
     let repo: RepoConfig =
         serde_json::from_value(v).map_err(|e| CliError::bad_args(e.to_string()))?;
@@ -542,13 +547,14 @@ pub async fn run(cmd: RepoCmd, env: &Env) -> Result<Outcome, CliError> {
         }
         RepoCmd::Set(args) => {
             if args.image.is_none()
+                && args.dockerfile.is_none()
                 && args.size.is_none()
                 && args.name_prefix.is_none()
                 && args.labels.is_empty()
                 && args.extra_args.is_empty()
             {
                 return Err(CliError::bad_args(
-                    "nothing to change: give --image, --size, --name-prefix, --label or --extra-arg",
+                    "nothing to change: give --image, --dockerfile, --size, --name-prefix, --label or --extra-arg",
                 ));
             }
             let before = backend
@@ -558,6 +564,9 @@ pub async fn run(cmd: RepoCmd, env: &Env) -> Result<Outcome, CliError> {
             let mut after = before.clone();
             if let Some(i) = args.image {
                 after.image = i;
+            }
+            if let Some(d) = args.dockerfile {
+                after.dockerfile = Some(absolute_dockerfile(&d)?);
             }
             if let Some(s) = args.size {
                 after.size = s;
@@ -965,6 +974,15 @@ mod tests {
         eventually(|| fake.started.lock().unwrap().len() == 2).await; // restarted with the new settings
         let again = f.run(&["set", "a/b", "--size", "5"]).await.unwrap();
         assert_eq!(again.value["changed"], false);
+
+        let f = Fixture::file("repo-set-dockerfile");
+        let out = f
+            .run(&["set", "a/b", "--dockerfile", "ci/Dockerfile"])
+            .await
+            .unwrap();
+        assert_eq!(out.value["changed"], true);
+        let df = f.saved().repos[0].dockerfile.clone().unwrap();
+        assert!(df.is_absolute() && df.ends_with("ci/Dockerfile"), "{df:?}");
 
         let f = Fixture::file("repo-set-file");
         let out = f.run(&["set", "a/b", "--size", "6"]).await.unwrap();
