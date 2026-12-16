@@ -1,0 +1,3 @@
+test gui::client::tests::api_errors_carry_the_daemon_message ... FAILED
+test result: FAILED. 162 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.68s
+error: test failed, to rerun pass `--bin runpool`
