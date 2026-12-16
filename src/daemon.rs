@@ -15,7 +15,7 @@ use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Arc;
 use std::time::Instant;
-use tokio::sync::{watch, Mutex};
+use tokio::sync::{watch, Mutex, Notify};
 
 /// Settings shared by every pool.
 #[derive(Clone)]
@@ -200,6 +200,10 @@ pub struct Daemon<F: PoolFactory> {
     inner: Mutex<Inner>,
     started: Instant,
     shutting_down: AtomicBool,
+    /// Set by the API: the same requests as the first and second Ctrl+C. `notify_one` keeps a
+    /// permit, so a request that arrives before the resident loop waits is not lost.
+    drain_requested: Notify,
+    force_requested: Notify,
     pub logs: Arc<LogBuffer>,
 }
 
@@ -226,6 +230,8 @@ impl<F: PoolFactory> Daemon<F> {
             }),
             started: Instant::now(),
             shutting_down: AtomicBool::new(false),
+            drain_requested: Notify::new(),
+            force_requested: Notify::new(),
             logs,
         })
     }
@@ -513,6 +519,22 @@ impl<F: PoolFactory> Daemon<F> {
         {
             h.signal(level);
         }
+    }
+
+    /// Ask the resident loop to drain (`force`: to stop the busy runners too).
+    pub fn request_shutdown(&self, force: bool) {
+        self.drain_requested.notify_one();
+        if force {
+            self.force_requested.notify_one();
+        }
+    }
+
+    pub async fn drain_requested(&self) {
+        self.drain_requested.notified().await
+    }
+
+    pub async fn force_requested(&self) {
+        self.force_requested.notified().await
     }
 
     /// Drain every pool and wait until all of them have finished.

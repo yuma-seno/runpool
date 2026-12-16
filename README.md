@@ -6,7 +6,7 @@ Every runner takes exactly one job, then its container is thrown away (`--rm`) a
 - **No PAT in containers.** The host calls the [JIT config API](https://docs.github.com/en/rest/actions/self-hosted-runners#create-configuration-for-a-just-in-time-runner-for-a-repository) (`generate-jitconfig`); the container only receives a single-use JIT config, passed as an environment variable (never on the command line).
 - **Docker or Podman**, Linux / macOS / Windows hosts (Linux containers).
 - **Keeps the pool full:** crashes and API errors restart with exponential backoff + jitter (honours `Retry-After`).
-- **Clean shutdown:** Ctrl+C / SIGTERM stops idle runners, lets busy ones finish; a second Ctrl+C forces. Leftover registrations/containers from a crashed run are cleaned on start.
+- **Clean shutdown:** Ctrl+C / SIGTERM stops idle runners, lets busy ones finish; a second Ctrl+C forces. `runpool stop` does the same for a resident process started by hand, and `runpool service stop` drains it before falling back to the OS stop; both report `"shutdown": "drained"` or `"forced"` in `--json`. Leftover registrations/containers from a crashed run are cleaned on start.
 - **Bring your own image**, or point at a Dockerfile and runpool builds it before starting.
 
 ## Install
@@ -93,7 +93,7 @@ Every command takes `--json`: stdout is JSON only (logs go to stderr) and failur
 
 ## Notes & limits
 
-- One runpool instance per host and `name_prefix` (startup cleanup removes offline registrations with that prefix).
+- One runpool instance per host. Startup cleanup only removes the containers (label `runpool.pool`) and offline registrations of its own pool.
 - Mounting `/var/run/docker.sock` through `extra_args` gives jobs control of the host's Docker — only do that for trusted repositories.
 - Public repositories: self-hosted runners on public repos run untrusted PR code; prefer private repos.
 

@@ -7,6 +7,7 @@
 use crate::runtime::RuntimeFiles;
 use serde_json::Value;
 use std::fmt;
+use std::time::Duration;
 
 #[derive(Debug)]
 pub enum ClientError {
@@ -39,6 +40,17 @@ impl fmt::Display for ClientError {
 }
 
 impl std::error::Error for ClientError {}
+
+/// How a [`DaemonClient::stop`] ended.
+#[derive(Debug, PartialEq, Eq, Clone, Copy)]
+pub enum Stopped {
+    /// The process drained and exited on the first request.
+    Drained,
+    /// It only exited after a forced request (busy runners were stopped).
+    Forced,
+    /// It still answers.
+    Alive,
+}
 
 pub struct DaemonClient {
     base: String,
@@ -150,6 +162,42 @@ impl DaemonClient {
             }
         }
         Ok(())
+    }
+
+    /// Ask the process to drain and exit, then wait up to `timeout` for it to stop answering.
+    /// With `force` a second request (the second Ctrl+C) follows a timeout, with another
+    /// `timeout` to exit. An error from the request itself counts as `Alive`: the caller decides
+    /// what to do about a process it could not ask.
+    pub async fn stop(&self, timeout: Duration, force: bool) -> Stopped {
+        if self.post("/v1/shutdown", &Value::Null).await.is_err() {
+            return Stopped::Alive;
+        }
+        if self.wait_gone(timeout).await {
+            return Stopped::Drained;
+        }
+        if force
+            && self
+                .post("/v1/shutdown", &serde_json::json!({"force": true}))
+                .await
+                .is_ok()
+            && self.wait_gone(timeout).await
+        {
+            return Stopped::Forced;
+        }
+        Stopped::Alive
+    }
+
+    async fn wait_gone(&self, timeout: Duration) -> bool {
+        let deadline = tokio::time::Instant::now() + timeout;
+        loop {
+            if self.health().await.is_err() {
+                return true;
+            }
+            if tokio::time::Instant::now() >= deadline {
+                return false;
+            }
+            tokio::time::sleep(Duration::from_millis(100)).await;
+        }
     }
 
     /// Ask the running process to show itself (a second start does this, then exits).

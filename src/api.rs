@@ -46,6 +46,7 @@ pub fn router<F: PoolFactory>(daemon: Arc<Daemon<F>>, key: String) -> Router {
         .route("/v1/enable", post(enable::<F>))
         .route("/v1/disable", post(disable::<F>))
         .route("/v1/reload", post(reload::<F>))
+        .route("/v1/shutdown", post(shutdown::<F>))
         .route("/v1/logs", get(logs::<F>))
         .layer(middleware::from_fn_with_state(api.clone(), auth::<F>))
         .with_state(api)
@@ -199,6 +200,25 @@ async fn reload<F: PoolFactory>(State(api): Shared<F>) -> Result<Json<Value>, Da
     let mut w = api.daemon.reload().await?;
     w.extend(warnings());
     Ok(Json(json!({"ok": true, "warnings": w})))
+}
+
+#[derive(Deserialize, Default)]
+struct ShutdownBody {
+    /// Like the second Ctrl+C: stop busy runners instead of waiting for their jobs.
+    #[serde(default)]
+    force: bool,
+}
+
+/// Same drain as the first Ctrl+C (`{"force": true}`: the second). Returns at once; the process
+/// ends when the drain is done, so callers poll `/v1/health` to see it go.
+async fn shutdown<F: PoolFactory>(
+    State(api): Shared<F>,
+    body: Option<Json<ShutdownBody>>,
+) -> Json<Value> {
+    let force = body.is_some_and(|b| b.force);
+    tracing::info!(force, "shutdown requested through the API");
+    api.daemon.request_shutdown(force);
+    Json(json!({"ok": true, "state": if force { "forcing" } else { "draining" }}))
 }
 
 #[derive(Deserialize)]
@@ -513,5 +533,28 @@ mod tests {
         assert_eq!(resp.chunk().await.unwrap().unwrap(), "old\n");
         f.daemon.logs.push("new".into());
         assert_eq!(resp.chunk().await.unwrap().unwrap(), "new\n");
+    }
+
+    #[tokio::test]
+    async fn shutdown_requests_a_drain_and_a_force_without_ending_the_server() {
+        let f = fixture("api-shutdown").await;
+        let wait = Duration::from_millis(150);
+        // The fixture has no resident loop to act on the request, so the server stays up.
+        assert_eq!(
+            f.client.stop(wait, false).await,
+            crate::daemon_client::Stopped::Alive
+        );
+        tokio::time::timeout(wait, f.daemon.drain_requested())
+            .await
+            .expect("drain requested");
+        assert!(
+            tokio::time::timeout(Duration::from_millis(50), f.daemon.force_requested())
+                .await
+                .is_err()
+        );
+        f.client.stop(wait, true).await;
+        tokio::time::timeout(wait, f.daemon.force_requested())
+            .await
+            .expect("force requested");
     }
 }

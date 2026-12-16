@@ -112,9 +112,11 @@ impl Pool {
     }
 
     /// Remove containers and runners left by a previous crashed run (same host + prefix).
-    /// Only one runpool instance per host/prefix is supported.
+    /// Containers are matched by pool label too, so another pool's are never touched.
     pub async fn cleanup_orphans(&self) {
-        self.engine.remove_by_prefix(&self.runner_prefix()).await;
+        self.engine
+            .remove_by_prefix(&self.runner_prefix(), &self.cfg.display_name())
+            .await;
         self.reap_offline_runners().await;
     }
 
@@ -123,14 +125,16 @@ impl Pool {
     /// runner is `offline` between registering and its container connecting.
     pub async fn reap_offline_runners(&self) {
         let prefix = self.runner_prefix();
-        let mine: Vec<String> = self
-            .state
-            .slots()
-            .into_iter()
-            .filter_map(|s| s.runner_name)
-            .collect();
         match self.gh.list_runners().await {
             Ok(list) => {
+                // Snapshot after the list: a slot that registered after the list cannot be in it,
+                // and one that registered before it already has its name set.
+                let mine: Vec<String> = self
+                    .state
+                    .slots()
+                    .into_iter()
+                    .filter_map(|s| s.runner_name)
+                    .collect();
                 for r in list.iter().filter(|r| {
                     r.name.starts_with(&prefix)
                         && !r.busy
@@ -262,6 +266,7 @@ impl Pool {
         let c = &self.cfg;
         let mut child = match self.engine.spawn_runner(
             &name,
+            &c.display_name(),
             &self.image,
             &c.jit_env,
             &jit.encoded_jit_config,
