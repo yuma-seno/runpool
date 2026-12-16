@@ -1,10 +1,15 @@
 //! Shared CLI output contract: with `--json`, stdout carries JSON only (logs go to
 //! stderr) and failures are `{"error":{"code","message","hint"}}`.
+//!
+//! Exit codes: 0 ok, 1 failure (including a failed `doctor`), 2 bad arguments or invalid
+//! configuration, 3 not found / resident process not running, 4 authentication.
 
 use serde_json::{json, Value};
 
 pub const EXIT_FAILURE: i32 = 1;
 pub const EXIT_BAD_ARGS: i32 = 2;
+/// A named thing (repo, config key) or the resident process the command needs is absent.
+pub const EXIT_NOT_FOUND: i32 = 3;
 pub const EXIT_AUTH: i32 = 4;
 
 #[derive(Debug)]
@@ -26,6 +31,9 @@ impl CliError {
     }
     pub fn bad_args(message: impl Into<String>) -> Self {
         Self::new("bad_args", EXIT_BAD_ARGS, message)
+    }
+    pub fn not_found(message: impl Into<String>) -> Self {
+        Self::new("not_found", EXIT_NOT_FOUND, message)
     }
     pub fn auth(message: impl Into<String>) -> Self {
         Self::new("auth", EXIT_AUTH, message)
@@ -71,6 +79,24 @@ pub fn print_ok(json: bool, value: &Value, human: &str) {
         println!("{value}");
     } else {
         println!("{human}");
+    }
+}
+
+/// A command's result: what to print and the exit code. A non-zero code with a value is a
+/// report (a failed `doctor`), not an error.
+pub struct Outcome {
+    pub value: Value,
+    pub human: String,
+    pub exit: i32,
+}
+
+impl Outcome {
+    pub fn ok(value: Value, human: impl Into<String>) -> Self {
+        Self {
+            value,
+            human: human.into(),
+            exit: 0,
+        }
     }
 }
 

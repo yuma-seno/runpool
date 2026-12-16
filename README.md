@@ -80,7 +80,12 @@ The JIT config is exposed to the container as `$ACTIONS_RUNNER_INPUT_JITCONFIG` 
 |---|---|
 | `runpool init [--force]` | write a template `runpool.toml` |
 | `runpool up` (alias `run`) | run the pool in the foreground; flags: `--dockerfile`, `--build-context`, `--image`, `--size`, `--engine` |
-| `runpool status [--json]` | slots, phases, job counts, last errors (read from `runpool.state.json`) |
+| `runpool status [--repo R]` | the resident process and each pool's slots, phases, job counts, last errors; without the resident process: the configuration and any `up` state (`runpool.state.json`), reported as "not running" |
+| `runpool logs [--repo R] [-f] [--tail N]` | the resident process's log (`--repo` keeps lines that mention it) |
+| `runpool doctor` | checks: config, container engine present/running, resident process, a token per enabled repo (never the value), file permissions, images. Each is `{name, ok, detail, hint}`; exit 1 if any fails |
+| `runpool config get [KEY]` / `set KEY VALUE [--dry-run]` / `path` / `validate` | keys: `engine`, `backoff.min_secs`, `repo.<owner/name>.<field>`; `set` re-writes the file (comments are dropped) and does nothing when the value is already set |
+
+Every command takes `--json`: stdout is JSON only (logs go to stderr) and failures are `{"error":{"code","message","hint"}}`. Exit codes: 0 ok, 1 failure (or a failed `doctor`), 2 bad arguments / invalid configuration, 3 not found or resident process not running, 4 authentication.
 
 `-c/--config` selects another config file. `RUST_LOG=debug` for more logs. Run under systemd / launchd / Task Scheduler for always-on use.
 

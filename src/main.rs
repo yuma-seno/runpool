@@ -1,6 +1,8 @@
 mod api;
 mod auth;
+mod cmds;
 mod config;
+mod config_cmd;
 mod daemon;
 mod daemon_client;
 mod engine;
@@ -52,8 +54,29 @@ enum Cmd {
     /// Run the pool in the foreground until Ctrl+C / SIGTERM.
     #[command(alias = "run")]
     Up(UpArgs),
-    /// Show the state of a running pool.
-    Status,
+    /// Show the resident process and its pools (without it: the configuration and any `up` state).
+    Status {
+        /// Only this repo (`owner/name` or org).
+        #[arg(long)]
+        repo: Option<String>,
+    },
+    /// Show the resident process's log.
+    Logs {
+        /// Only lines that mention this repo (`owner/name` or org).
+        #[arg(long)]
+        repo: Option<String>,
+        /// Keep printing new lines (with --json: one `{"line": ...}` object per line).
+        #[arg(short, long)]
+        follow: bool,
+        /// How many of the newest lines to start with.
+        #[arg(long, default_value_t = 100)]
+        tail: usize,
+    },
+    /// Check the container engine, resident process, tokens, file permissions and images.
+    Doctor,
+    /// Read or change the configuration file.
+    #[command(subcommand)]
+    Config(config_cmd::ConfigCmd),
     /// Manage the stored GitHub token (OS keyring).
     #[command(subcommand)]
     Token(token::TokenCmd),
@@ -131,7 +154,52 @@ fn real_main(cli: Cli, logs: Arc<logbuf::LogBuffer>) -> Result<()> {
     match cli.cmd {
         Some(Cmd::Init { force }) => init(&legacy_path, force),
         Some(Cmd::Up(args)) => rt.block_on(up(&legacy_path, args)),
-        Some(Cmd::Status) => status(&legacy_path, cli.json),
+        Some(Cmd::Status { repo }) => {
+            // `status` has always read ./runpool.toml; the per-user file is the fallback.
+            let path = match cli.config {
+                Some(p) => p,
+                None if legacy_path.exists() => legacy_path,
+                None => user_config_path()?,
+            };
+            let resident = locate_resident();
+            let out = rt.block_on(cmds::status(resident.as_ref(), &path, repo.as_deref()))?;
+            finish(cli.json, out)
+        }
+        Some(Cmd::Logs { repo, follow, tail }) => {
+            let resident = locate_resident();
+            if follow {
+                let client = resident.ok_or_else(cmds::not_running)?;
+                return rt.block_on(follow_logs(&client, repo.as_deref(), tail, cli.json));
+            }
+            let out = rt.block_on(cmds::logs(resident.as_ref(), repo.as_deref(), tail))?;
+            finish(cli.json, out)
+        }
+        Some(Cmd::Doctor) => {
+            let dir = auth::config_dir()?;
+            let runtime = runtime::RuntimeFiles::new(runtime::RuntimeFiles::default_dir()?);
+            let store = tokio::task::block_in_place(|| auth::select_store(&dir));
+            let env = cmds::DoctorEnv {
+                config_path: match cli.config {
+                    Some(p) => p,
+                    None => user_config_path()?,
+                },
+                resident: locate_resident(),
+                engine: cmds::RealEngine,
+                store: store.as_ref(),
+                env_token: std::env::var(auth::ENV_VAR).ok(),
+                config_dir: dir,
+                key_path: runtime.key_path(),
+            };
+            let out = rt.block_on(cmds::doctor(&env));
+            finish(cli.json, out)
+        }
+        Some(Cmd::Config(cmd)) => {
+            let path = match cli.config {
+                Some(p) => p,
+                None => user_config_path()?,
+            };
+            finish(cli.json, config_cmd::run(cmd, &path)?)
+        }
         Some(Cmd::Token(cmd)) => {
             let (value, human) = rt.block_on(token::run(cmd))?;
             output::print_ok(cli.json, &value, &human);
@@ -253,49 +321,41 @@ async fn wait_signal() {
     }
 }
 
-fn status(path: &std::path::Path, json: bool) -> Result<()> {
-    let cfg = config::Config::load(path)?;
-    let sp = cfg.state_file.context("state_file unset")?;
-    let st = state::read(&sp)
-        .with_context(|| format!("no state at {} - is `runpool up` running?", sp.display()))?;
-    if json {
-        println!("{}", serde_json::to_string_pretty(&st)?);
-        return Ok(());
-    }
-    let now = state::now_secs();
-    let age = now.saturating_sub(st.updated_at);
-    let alive = age <= state::STALE_SECS;
-    println!(
-        "runpool pid {} | {} | {} | {}",
-        st.pid,
-        st.engine,
-        st.image,
-        if alive {
-            "running".to_string()
-        } else {
-            format!("NOT RUNNING (last update {age}s ago)")
-        }
-    );
-    println!("uptime: {}s", now.saturating_sub(st.started_at));
-    println!(
-        "{:<5} {:<12} {:<7} {:<6} {:<5} runner / last error",
-        "slot", "phase", "for", "jobs", "fails"
-    );
-    for s in &st.slots {
-        let tail = match (&s.last_error, &s.runner_name) {
-            (Some(e), _) => format!("ERR {e}"),
-            (None, Some(n)) => n.clone(),
-            _ => "-".into(),
-        };
-        println!(
-            "{:<5} {:<12} {:<7} {:<6} {:<5} {}",
-            s.slot,
-            s.phase,
-            format!("{}s", now.saturating_sub(s.since)),
-            s.completed_jobs,
-            s.consecutive_failures,
-            tail
-        );
+fn user_config_path() -> Result<PathBuf> {
+    config::config_path().context("cannot determine the config directory")
+}
+
+fn locate_resident() -> Option<daemon_client::DaemonClient> {
+    let dir = runtime::RuntimeFiles::default_dir().ok()?;
+    daemon_client::DaemonClient::locate(&runtime::RuntimeFiles::new(dir)).ok()
+}
+
+/// Print a command's result; a non-zero exit code stands for a report, not an error.
+fn finish(json: bool, out: output::Outcome) -> Result<()> {
+    output::print_ok(json, &out.value, &out.human);
+    if out.exit != 0 {
+        std::process::exit(out.exit);
     }
     Ok(())
+}
+
+async fn follow_logs(
+    client: &daemon_client::DaemonClient,
+    repo: Option<&str>,
+    tail: usize,
+    json: bool,
+) -> Result<()> {
+    client
+        .follow_logs(tail, |line| {
+            if repo.is_some_and(|r| !line.contains(r)) {
+                return;
+            }
+            if json {
+                println!("{}", serde_json::json!({ "line": line }));
+            } else {
+                println!("{line}");
+            }
+        })
+        .await
+        .map_err(|e| anyhow::Error::new(cmds::client_err(e)))
 }

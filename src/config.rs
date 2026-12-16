@@ -267,6 +267,26 @@ pub fn config_path() -> Option<PathBuf> {
     dirs::config_dir().map(|d| d.join("runpool").join("config.toml"))
 }
 
+/// Replace `path` with `text`: temp file in the same directory, then rename.
+pub fn write_atomic(path: &Path, text: &str) -> Result<()> {
+    let dir = path
+        .parent()
+        .filter(|p| !p.as_os_str().is_empty())
+        .unwrap_or(Path::new("."));
+    std::fs::create_dir_all(dir).with_context(|| format!("cannot create {}", dir.display()))?;
+    let mut tmp_name = path
+        .file_name()
+        .context("config path has no file name")?
+        .to_owned();
+    tmp_name.push(".tmp");
+    let tmp = dir.join(tmp_name);
+    std::fs::write(&tmp, text).with_context(|| format!("cannot write {}", tmp.display()))?;
+    std::fs::rename(&tmp, path).map_err(|e| {
+        let _ = std::fs::remove_file(&tmp);
+        anyhow::Error::new(e).context(format!("cannot replace {}", path.display()))
+    })
+}
+
 impl RepoConfig {
     /// `repos/{owner}/{repo}` or `orgs/{org}`.
     pub fn scope(&self) -> Result<String> {
@@ -358,22 +378,7 @@ impl Config {
     pub fn save(&self, path: &Path) -> Result<()> {
         self.validate()?;
         let text = toml::to_string_pretty(self).context("cannot serialize configuration")?;
-        let dir = path
-            .parent()
-            .filter(|p| !p.as_os_str().is_empty())
-            .unwrap_or(Path::new("."));
-        std::fs::create_dir_all(dir).with_context(|| format!("cannot create {}", dir.display()))?;
-        let mut tmp_name = path
-            .file_name()
-            .context("config path has no file name")?
-            .to_owned();
-        tmp_name.push(".tmp");
-        let tmp = dir.join(tmp_name);
-        std::fs::write(&tmp, text).with_context(|| format!("cannot write {}", tmp.display()))?;
-        std::fs::rename(&tmp, path).map_err(|e| {
-            let _ = std::fs::remove_file(&tmp);
-            anyhow::Error::new(e).context(format!("cannot replace {}", path.display()))
-        })
+        write_atomic(path, &text)
     }
 
     /// The repo `up` runs: the one named `selected` (`owner/name` or org), else the first enabled.

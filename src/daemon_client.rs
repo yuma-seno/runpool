@@ -115,6 +115,43 @@ impl DaemonClient {
         self.get("/v1/health").await
     }
 
+    /// Stream `tail` lines and then each new log line to `on_line` until the process goes away.
+    pub async fn follow_logs(
+        &self,
+        tail: usize,
+        mut on_line: impl FnMut(&str),
+    ) -> Result<(), ClientError> {
+        let other = |e: reqwest::Error| ClientError::Other(e.to_string());
+        let mut resp = self
+            .http
+            .get(format!("{}/v1/logs?follow=true&tail={tail}", self.base))
+            .bearer_auth(&self.key)
+            .send()
+            .await
+            .map_err(|e| {
+                if e.is_connect() {
+                    ClientError::NotRunning
+                } else {
+                    other(e)
+                }
+            })?;
+        if resp.status() == reqwest::StatusCode::UNAUTHORIZED {
+            return Err(ClientError::Unauthorized);
+        }
+        if !resp.status().is_success() {
+            return Err(ClientError::Other(format!("HTTP {}", resp.status())));
+        }
+        let mut pending = String::new();
+        while let Some(chunk) = resp.chunk().await.map_err(other)? {
+            pending.push_str(&String::from_utf8_lossy(&chunk));
+            while let Some(i) = pending.find('\n') {
+                on_line(&pending[..i]);
+                pending.drain(..=i);
+            }
+        }
+        Ok(())
+    }
+
     /// Ask the running process to show itself (a second start does this, then exits).
     pub async fn activate(&self) -> Result<Value, ClientError> {
         self.post("/v1/activate", &Value::Null).await
@@ -149,5 +186,28 @@ mod tests {
         files.write_key().unwrap();
         let c = DaemonClient::locate(&files).unwrap();
         assert!(matches!(c.health().await, Err(ClientError::NotRunning)));
+    }
+
+    #[tokio::test]
+    async fn follow_logs_yields_each_line() {
+        use tokio::io::{AsyncReadExt, AsyncWriteExt};
+        let l = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let port = l.local_addr().unwrap().port();
+        tokio::spawn(async move {
+            let (mut s, _) = l.accept().await.unwrap();
+            let mut buf = [0u8; 1024];
+            let n = s.read(&mut buf).await.unwrap();
+            let req = String::from_utf8_lossy(&buf[..n]).to_string();
+            assert!(req.starts_with("GET /v1/logs?follow=true&tail=5 "), "{req}");
+            s.write_all(b"HTTP/1.1 200 OK\r\nConnection: close\r\n\r\none\ntw")
+                .await
+                .unwrap();
+            s.flush().await.unwrap();
+            s.write_all(b"o\n").await.unwrap();
+        });
+        let c = DaemonClient::new(port, "k".into()).unwrap();
+        let mut got = vec![];
+        c.follow_logs(5, |l| got.push(l.to_string())).await.unwrap();
+        assert_eq!(got, ["one", "two"]);
     }
 }
