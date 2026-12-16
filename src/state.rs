@@ -82,6 +82,10 @@ impl State {
         self.flush();
     }
 
+    pub fn slots(&self) -> Vec<SlotInfo> {
+        self.inner.lock().unwrap().slots.clone()
+    }
+
     pub fn flush(&self) {
         let snapshot = {
             let mut g = self.inner.lock().unwrap();

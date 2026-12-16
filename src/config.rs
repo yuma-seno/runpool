@@ -1,7 +1,7 @@
 //! TOML configuration.
 
 use anyhow::{bail, Context, Result};
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 use std::path::{Path, PathBuf};
 
 pub const DEFAULT_IMAGE: &str = "myoung34/github-runner:ubuntu-noble";
@@ -49,60 +49,45 @@ max_secs = 300
 # state_file = "runpool.state.json"
 "#;
 
-#[derive(Debug, Clone, Deserialize)]
+/// One pool: the runners kept alive for a single repository (or organisation).
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 #[serde(deny_unknown_fields)]
-pub struct Config {
-    pub github: Github,
-    #[serde(default)]
-    pub pool: Pool,
-    #[serde(default)]
-    pub container: Container,
-    #[serde(default)]
-    pub backoff: Backoff,
-    pub state_file: Option<PathBuf>,
-}
-
-#[derive(Debug, Clone, Deserialize)]
-#[serde(deny_unknown_fields)]
-pub struct Github {
+pub struct RepoConfig {
+    /// `owner/name`. Exactly one of `repo` / `org` must be set.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub repo: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub org: Option<String>,
+    #[serde(default = "default_true")]
+    pub enabled: bool,
+    #[serde(default = "default_image")]
+    pub image: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub dockerfile: Option<PathBuf>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub build_context: Option<PathBuf>,
+    #[serde(default = "default_size")]
+    pub size: usize,
+    #[serde(default = "default_labels")]
+    pub labels: Vec<String>,
+    #[serde(default)]
+    pub extra_args: Vec<String>,
+    #[serde(default = "default_prefix")]
+    pub name_prefix: String,
+    #[serde(default = "default_group")]
+    pub runner_group_id: u64,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub command: Option<Vec<String>>,
+    #[serde(default = "default_jit_env")]
+    pub jit_env: String,
+    /// Name of the environment variable holding the PAT; the token itself is never stored.
     #[serde(default = "default_token_env")]
     pub token_env: String,
     #[serde(default = "default_api")]
     pub api_url: String,
 }
 
-#[derive(Debug, Clone, Deserialize)]
-#[serde(deny_unknown_fields)]
-pub struct Pool {
-    #[serde(default = "default_size")]
-    pub size: usize,
-    #[serde(default = "default_labels")]
-    pub labels: Vec<String>,
-    #[serde(default = "default_group")]
-    pub runner_group_id: u64,
-    #[serde(default = "default_prefix")]
-    pub name_prefix: String,
-}
-
-#[derive(Debug, Clone, Deserialize)]
-#[serde(deny_unknown_fields)]
-pub struct Container {
-    #[serde(default = "default_engine")]
-    pub engine: String,
-    #[serde(default = "default_image")]
-    pub image: String,
-    pub dockerfile: Option<PathBuf>,
-    pub build_context: Option<PathBuf>,
-    #[serde(default)]
-    pub extra_args: Vec<String>,
-    pub command: Option<Vec<String>>,
-    #[serde(default = "default_jit_env")]
-    pub jit_env: String,
-}
-
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 #[serde(deny_unknown_fields)]
 pub struct Backoff {
     #[serde(default = "default_min")]
@@ -111,6 +96,132 @@ pub struct Backoff {
     pub max_secs: u64,
 }
 
+/// Whole configuration: global settings plus one entry per repository.
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+#[serde(deny_unknown_fields)]
+pub struct Config {
+    #[serde(default = "default_engine")]
+    pub engine: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub state_file: Option<PathBuf>,
+    #[serde(default)]
+    pub backoff: Backoff,
+    #[serde(default, rename = "repo")]
+    pub repos: Vec<RepoConfig>,
+}
+
+/// The pre-0.2 single-repo layout (`[github]`, `[pool]`, `[container]`, `[backoff]`).
+mod legacy {
+    use super::*;
+
+    #[derive(Deserialize)]
+    #[serde(deny_unknown_fields)]
+    pub struct Config {
+        pub github: Github,
+        #[serde(default)]
+        pub pool: Pool,
+        #[serde(default)]
+        pub container: Container,
+        #[serde(default)]
+        pub backoff: Backoff,
+        pub state_file: Option<PathBuf>,
+    }
+
+    #[derive(Deserialize)]
+    #[serde(deny_unknown_fields)]
+    pub struct Github {
+        pub repo: Option<String>,
+        pub org: Option<String>,
+        #[serde(default = "default_token_env")]
+        pub token_env: String,
+        #[serde(default = "default_api")]
+        pub api_url: String,
+    }
+
+    #[derive(Deserialize)]
+    #[serde(deny_unknown_fields)]
+    pub struct Pool {
+        #[serde(default = "default_size")]
+        pub size: usize,
+        #[serde(default = "default_labels")]
+        pub labels: Vec<String>,
+        #[serde(default = "default_group")]
+        pub runner_group_id: u64,
+        #[serde(default = "default_prefix")]
+        pub name_prefix: String,
+    }
+
+    #[derive(Deserialize)]
+    #[serde(deny_unknown_fields)]
+    pub struct Container {
+        #[serde(default = "default_engine")]
+        pub engine: String,
+        #[serde(default = "default_image")]
+        pub image: String,
+        pub dockerfile: Option<PathBuf>,
+        pub build_context: Option<PathBuf>,
+        #[serde(default)]
+        pub extra_args: Vec<String>,
+        pub command: Option<Vec<String>>,
+        #[serde(default = "default_jit_env")]
+        pub jit_env: String,
+    }
+
+    impl Default for Pool {
+        fn default() -> Self {
+            Self {
+                size: default_size(),
+                labels: default_labels(),
+                runner_group_id: default_group(),
+                name_prefix: default_prefix(),
+            }
+        }
+    }
+    impl Default for Container {
+        fn default() -> Self {
+            Self {
+                engine: default_engine(),
+                image: default_image(),
+                dockerfile: None,
+                build_context: None,
+                extra_args: vec![],
+                command: None,
+                jit_env: default_jit_env(),
+            }
+        }
+    }
+
+    impl From<Config> for super::Config {
+        fn from(c: Config) -> Self {
+            super::Config {
+                engine: c.container.engine,
+                state_file: c.state_file,
+                backoff: c.backoff,
+                repos: vec![RepoConfig {
+                    repo: c.github.repo,
+                    org: c.github.org,
+                    enabled: true,
+                    image: c.container.image,
+                    dockerfile: c.container.dockerfile,
+                    build_context: c.container.build_context,
+                    size: c.pool.size,
+                    labels: c.pool.labels,
+                    extra_args: c.container.extra_args,
+                    name_prefix: c.pool.name_prefix,
+                    runner_group_id: c.pool.runner_group_id,
+                    command: c.container.command,
+                    jit_env: c.container.jit_env,
+                    token_env: c.github.token_env,
+                    api_url: c.github.api_url,
+                }],
+            }
+        }
+    }
+}
+
+fn default_true() -> bool {
+    true
+}
 fn default_token_env() -> String {
     "GITHUB_TOKEN".into()
 }
@@ -145,29 +256,6 @@ fn default_max() -> u64 {
     300
 }
 
-impl Default for Pool {
-    fn default() -> Self {
-        Self {
-            size: default_size(),
-            labels: default_labels(),
-            runner_group_id: default_group(),
-            name_prefix: default_prefix(),
-        }
-    }
-}
-impl Default for Container {
-    fn default() -> Self {
-        Self {
-            engine: default_engine(),
-            image: default_image(),
-            dockerfile: None,
-            build_context: None,
-            extra_args: vec![],
-            command: None,
-            jit_env: default_jit_env(),
-        }
-    }
-}
 impl Default for Backoff {
     fn default() -> Self {
         Self {
@@ -177,21 +265,86 @@ impl Default for Backoff {
     }
 }
 
-/// Scope of the runner registration endpoints.
-impl Github {
+/// `<user config dir>/runpool/config.toml`: `%APPDATA%\runpool`,
+/// `~/Library/Application Support/runpool` or `~/.config/runpool`.
+pub fn config_path() -> Option<PathBuf> {
+    dirs::config_dir().map(|d| d.join("runpool").join("config.toml"))
+}
+
+/// Replace `path` with `text`: temp file in the same directory, then rename.
+pub fn write_atomic(path: &Path, text: &str) -> Result<()> {
+    let dir = path
+        .parent()
+        .filter(|p| !p.as_os_str().is_empty())
+        .unwrap_or(Path::new("."));
+    std::fs::create_dir_all(dir).with_context(|| format!("cannot create {}", dir.display()))?;
+    let mut tmp_name = path
+        .file_name()
+        .context("config path has no file name")?
+        .to_owned();
+    tmp_name.push(".tmp");
+    let tmp = dir.join(tmp_name);
+    std::fs::write(&tmp, text).with_context(|| format!("cannot write {}", tmp.display()))?;
+    std::fs::rename(&tmp, path).map_err(|e| {
+        let _ = std::fs::remove_file(&tmp);
+        anyhow::Error::new(e).context(format!("cannot replace {}", path.display()))
+    })
+}
+
+impl RepoConfig {
     /// `repos/{owner}/{repo}` or `orgs/{org}`.
     pub fn scope(&self) -> Result<String> {
         match (&self.repo, &self.org) {
             (Some(r), None) => Ok(format!("repos/{r}")),
             (None, Some(o)) => Ok(format!("orgs/{o}")),
-            _ => bail!("[github]: set exactly one of `repo` or `org`"),
+            _ => bail!("set exactly one of `repo` or `org`"),
         }
+    }
+
+    /// Human-readable identity, used in error messages.
+    pub fn display_name(&self) -> String {
+        self.repo
+            .as_deref()
+            .or(self.org.as_deref())
+            .unwrap_or("<unnamed>")
+            .to_string()
+    }
+
+    pub fn validate(&self) -> Result<()> {
+        self.scope()?;
+        if let Some(r) = &self.repo {
+            let ok = r.split('/').count() == 2 && r.split('/').all(|s| !s.is_empty());
+            if !ok {
+                bail!("repo must look like \"owner/name\" (got {r:?})");
+            }
+        }
+        if let Some(o) = &self.org {
+            if o.is_empty() || o.contains('/') {
+                bail!("org must be a bare organisation name (got {o:?})");
+            }
+        }
+        if self.size == 0 {
+            bail!("size must be at least 1");
+        }
+        if self.labels.is_empty() {
+            bail!("labels must not be empty");
+        }
+        Ok(())
     }
 }
 
 impl Config {
+    /// Parse either the multi-repo layout or a legacy single-repo file.
     pub fn parse(text: &str) -> Result<Self> {
-        let cfg: Config = toml::from_str(text).context("invalid TOML configuration")?;
+        let table: toml::Table = toml::from_str(text).context("invalid TOML configuration")?;
+        let cfg: Config = if table.contains_key("github") {
+            table
+                .try_into::<legacy::Config>()
+                .context("invalid legacy configuration")?
+                .into()
+        } else {
+            table.try_into().context("invalid configuration")?
+        };
         cfg.validate()?;
         Ok(cfg)
     }
@@ -208,14 +361,12 @@ impl Config {
             .parent()
             .filter(|p| !p.as_os_str().is_empty())
             .unwrap_or(Path::new("."));
-        for p in [
-            &mut cfg.container.dockerfile,
-            &mut cfg.container.build_context,
-            &mut cfg.state_file,
-        ]
-        .into_iter()
-        .flatten()
-        {
+        let paths = cfg
+            .repos
+            .iter_mut()
+            .flat_map(|r| [&mut r.dockerfile, &mut r.build_context])
+            .chain([&mut cfg.state_file]);
+        for p in paths.flatten() {
             if p.is_relative() {
                 *p = base.join(&*p);
             }
@@ -226,26 +377,44 @@ impl Config {
         Ok(cfg)
     }
 
+    /// Write the configuration atomically: temp file in the same directory, then rename.
+    // Used by the GUI/daemon that edits the file.
+    pub fn save(&self, path: &Path) -> Result<()> {
+        self.validate()?;
+        let text = toml::to_string_pretty(self).context("cannot serialize configuration")?;
+        write_atomic(path, &text)
+    }
+
+    /// The repo `up` runs: the one named `selected` (`owner/name` or org), else the first enabled.
+    pub fn select(&self, selected: Option<&str>) -> Result<&RepoConfig> {
+        match selected {
+            Some(name) => self
+                .repos
+                .iter()
+                .find(|r| r.repo.as_deref() == Some(name) || r.org.as_deref() == Some(name))
+                .with_context(|| format!("no [[repo]] named {name:?} in the configuration")),
+            None => self
+                .repos
+                .iter()
+                .find(|r| r.enabled)
+                .context("no enabled [[repo]] in the configuration"),
+        }
+    }
+
     pub fn validate(&self) -> Result<()> {
-        let scope = self.github.scope()?;
-        if let Some(r) = &self.github.repo {
-            let ok = r.split('/').count() == 2 && r.split('/').all(|s| !s.is_empty());
-            if !ok {
-                bail!("[github].repo must look like \"owner/name\" (got {r:?})");
-            }
-        }
-        let _ = scope;
-        if self.pool.size == 0 {
-            bail!("[pool].size must be at least 1");
-        }
-        if self.pool.labels.is_empty() {
-            bail!("[pool].labels must not be empty");
-        }
-        if !matches!(self.container.engine.as_str(), "auto" | "docker" | "podman") {
-            bail!("[container].engine must be \"auto\", \"docker\" or \"podman\"");
+        if !matches!(self.engine.as_str(), "auto" | "docker" | "podman") {
+            bail!("engine must be \"auto\", \"docker\" or \"podman\"");
         }
         if self.backoff.min_secs == 0 || self.backoff.max_secs < self.backoff.min_secs {
             bail!("[backoff]: need 0 < min_secs <= max_secs");
+        }
+        let mut seen = std::collections::HashSet::new();
+        for (i, r) in self.repos.iter().enumerate() {
+            r.validate()
+                .with_context(|| format!("[[repo]] #{} ({})", i + 1, r.display_name()))?;
+            if !seen.insert(r.scope()?.to_ascii_lowercase()) {
+                bail!("duplicate [[repo]] entry for {}", r.display_name());
+            }
         }
         Ok(())
     }
@@ -255,43 +424,209 @@ impl Config {
 mod tests {
     use super::*;
 
-    #[test]
-    fn template_parses() {
-        let cfg = Config::parse(TEMPLATE).unwrap();
-        assert_eq!(cfg.pool.size, 4);
-        assert_eq!(cfg.github.scope().unwrap(), "repos/OWNER/REPO");
-        assert_eq!(cfg.container.image, DEFAULT_IMAGE);
+    const MULTI: &str = r#"
+engine = "podman"
+[backoff]
+min_secs = 3
+max_secs = 60
+
+[[repo]]
+repo = "a/b"
+size = 2
+labels = ["x"]
+name_prefix = "bee"
+extra_args = ["--cpus=2"]
+
+[[repo]]
+org = "acme"
+enabled = false
+image = "img:1"
+"#;
+
+    fn one(extra: &str) -> String {
+        format!("[[repo]]\nrepo=\"a/b\"\n{extra}")
     }
 
     #[test]
-    fn minimal_uses_defaults() {
+    fn template_parses_as_legacy() {
+        let cfg = Config::parse(TEMPLATE).unwrap();
+        assert_eq!(cfg.repos.len(), 1);
+        assert_eq!(cfg.repos[0].size, 4);
+        assert_eq!(cfg.repos[0].scope().unwrap(), "repos/OWNER/REPO");
+        assert_eq!(cfg.repos[0].image, DEFAULT_IMAGE);
+    }
+
+    #[test]
+    fn parses_multi_repo() {
+        let cfg = Config::parse(MULTI).unwrap();
+        assert_eq!(cfg.engine, "podman");
+        assert_eq!(cfg.backoff.max_secs, 60);
+        assert_eq!(cfg.repos.len(), 2);
+        let a = &cfg.repos[0];
+        assert_eq!((a.size, a.name_prefix.as_str()), (2, "bee"));
+        assert_eq!(a.labels, ["x"]);
+        assert!(a.enabled);
+        let b = &cfg.repos[1];
+        assert_eq!(b.scope().unwrap(), "orgs/acme");
+        assert!(!b.enabled);
+        assert_eq!(b.image, "img:1");
+        // `select` skips disabled entries unless named.
+        assert_eq!(cfg.select(None).unwrap().repo.as_deref(), Some("a/b"));
+        assert_eq!(
+            cfg.select(Some("acme")).unwrap().org.as_deref(),
+            Some("acme")
+        );
+        assert!(cfg.select(Some("nope")).is_err());
+    }
+
+    #[test]
+    fn defaults() {
+        let cfg = Config::parse(&one("")).unwrap();
+        assert_eq!(cfg.engine, "auto");
+        assert_eq!(cfg.backoff, Backoff::default());
+        let r = &cfg.repos[0];
+        assert!(r.enabled);
+        assert_eq!(r.size, 4);
+        assert_eq!(r.image, DEFAULT_IMAGE);
+        assert_eq!(r.labels, default_labels());
+        assert_eq!(r.name_prefix, "runpool");
+        assert_eq!(r.token_env, "GITHUB_TOKEN");
+        assert!(r.dockerfile.is_none() && r.extra_args.is_empty());
+    }
+
+    #[test]
+    fn legacy_maps_to_one_repo() {
+        let legacy = r#"
+state_file = "s.json"
+[github]
+repo = "a/b"
+token_env = "MY_TOKEN"
+[pool]
+size = 2
+labels = ["x"]
+name_prefix = "bee"
+runner_group_id = 7
+[container]
+engine = "docker"
+image = "img:1"
+extra_args = ["--cpus=2"]
+jit_env = "J"
+[backoff]
+min_secs = 3
+max_secs = 60
+"#;
+        let cfg = Config::parse(legacy).unwrap();
+        assert_eq!(cfg.engine, "docker");
+        assert_eq!(cfg.state_file, Some(PathBuf::from("s.json")));
+        assert_eq!(cfg.backoff.min_secs, 3);
+        assert_eq!(
+            cfg.repos,
+            vec![RepoConfig {
+                repo: Some("a/b".into()),
+                org: None,
+                enabled: true,
+                image: "img:1".into(),
+                dockerfile: None,
+                build_context: None,
+                size: 2,
+                labels: vec!["x".into()],
+                extra_args: vec!["--cpus=2".into()],
+                name_prefix: "bee".into(),
+                runner_group_id: 7,
+                command: None,
+                jit_env: "J".into(),
+                token_env: "MY_TOKEN".into(),
+                api_url: default_api(),
+            }]
+        );
+    }
+
+    #[test]
+    fn legacy_minimal_uses_defaults() {
         let cfg = Config::parse("[github]\norg = \"acme\"\n").unwrap();
-        assert_eq!(cfg.github.scope().unwrap(), "orgs/acme");
-        assert_eq!(cfg.github.token_env, "GITHUB_TOKEN");
-        assert!(cfg.container.dockerfile.is_none());
+        assert_eq!(cfg.repos[0].scope().unwrap(), "orgs/acme");
+        assert_eq!(cfg.repos[0].token_env, "GITHUB_TOKEN");
     }
 
     #[test]
     fn rejects_bad_values() {
+        let bad = |t: &str| Config::parse(t).unwrap_err().to_string();
+        // legacy
         assert!(Config::parse("[github]\n").is_err());
         assert!(Config::parse("[github]\nrepo=\"a\"\n").is_err());
         assert!(Config::parse("[github]\nrepo=\"a/b\"\norg=\"c\"\n").is_err());
         assert!(Config::parse("[github]\nrepo=\"a/b\"\n[pool]\nsize=0\n").is_err());
         assert!(Config::parse("[github]\nrepo=\"a/b\"\n[container]\nengine=\"lxc\"\n").is_err());
-        assert!(
-            Config::parse("[github]\nrepo=\"a/b\"\n[backoff]\nmin_secs=9\nmax_secs=3\n").is_err()
-        );
         assert!(Config::parse("[github]\nrepo=\"a/b\"\nbogus=1\n").is_err());
+        // multi
+        assert!(bad("[[repo]]\n").contains("[[repo]] #1"));
+        assert!(Config::parse("[[repo]]\nrepo=\"a/b\"\norg=\"c\"\n").is_err());
+        assert!(Config::parse("[[repo]]\nrepo=\"a\"\n").is_err());
+        assert!(Config::parse(&one("size=0\n")).is_err());
+        assert!(Config::parse(&one("labels=[]\n")).is_err());
+        assert!(Config::parse(&one("bogus=1\n")).is_err());
+        assert!(Config::parse(&format!("engine=\"lxc\"\n{}", one(""))).is_err());
+        assert!(Config::parse(&format!("[backoff]\nmin_secs=9\nmax_secs=3\n{}", one(""))).is_err());
+        assert!(bad(&format!("{}{}", one(""), one(""))).contains("duplicate"));
     }
 
     #[test]
     fn dockerfile_parses() {
-        let cfg =
-            Config::parse("[github]\nrepo=\"a/b\"\n[container]\ndockerfile=\"x/Dockerfile\"\n")
-                .unwrap();
+        let cfg = Config::parse(&one("dockerfile=\"x/Dockerfile\"\n")).unwrap();
         assert_eq!(
-            cfg.container.dockerfile.unwrap(),
+            cfg.repos[0].dockerfile.clone().unwrap(),
             PathBuf::from("x/Dockerfile")
         );
+    }
+
+    fn scratch_dir(name: &str) -> PathBuf {
+        let d = std::env::temp_dir().join(format!("runpool-test-{}-{name}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&d);
+        d
+    }
+
+    #[test]
+    fn save_round_trips_atomically() {
+        let dir = scratch_dir("save");
+        let path = dir.join("nested").join("config.toml");
+        let cfg = Config::parse(MULTI).unwrap();
+        cfg.save(&path).unwrap();
+        assert_eq!(
+            Config::parse(&std::fs::read_to_string(&path).unwrap()).unwrap(),
+            cfg
+        );
+        // Overwrite works and leaves no temp file behind.
+        cfg.save(&path).unwrap();
+        let names: Vec<_> = std::fs::read_dir(path.parent().unwrap())
+            .unwrap()
+            .map(|e| e.unwrap().file_name())
+            .collect();
+        assert_eq!(names, ["config.toml"]);
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn save_refuses_invalid_config() {
+        let dir = scratch_dir("invalid");
+        let mut cfg = Config::parse(MULTI).unwrap();
+        cfg.repos[0].size = 0;
+        assert!(cfg.save(&dir.join("config.toml")).is_err());
+        assert!(!dir.join("config.toml").exists());
+    }
+
+    #[test]
+    fn load_resolves_relative_paths_and_state_file() {
+        let dir = scratch_dir("load");
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("runpool.toml");
+        std::fs::write(
+            &path,
+            "[github]\nrepo=\"a/b\"\n[container]\ndockerfile=\"D\"\n",
+        )
+        .unwrap();
+        let cfg = Config::load(&path).unwrap();
+        assert_eq!(cfg.repos[0].dockerfile, Some(dir.join("D")));
+        assert_eq!(cfg.state_file, Some(dir.join("runpool.state.json")));
+        let _ = std::fs::remove_dir_all(&dir);
     }
 }

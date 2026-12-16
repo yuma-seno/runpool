@@ -1,6 +1,6 @@
 //! The pool: N slots, each looping "register JIT runner -> run container -> discard".
 
-use crate::config::Config;
+use crate::config::{Backoff, RepoConfig};
 use crate::engine::Engine;
 use crate::github::{retry_after_of, GitHub};
 use crate::state::State;
@@ -19,7 +19,8 @@ pub const DRAIN: u8 = 1;
 pub const FORCE: u8 = 2;
 
 pub struct Pool {
-    pub cfg: Config,
+    pub cfg: RepoConfig,
+    pub backoff: Backoff,
     pub gh: GitHub,
     pub engine: Engine,
     pub image: String,
@@ -100,7 +101,7 @@ fn pipe_logs<R: AsyncRead + Unpin + Send + 'static>(r: R, slot: usize) {
 
 impl Pool {
     pub fn runner_prefix(&self) -> String {
-        format!("{}-{}-", sanitize(&self.cfg.pool.name_prefix), self.host)
+        format!("{}-{}-", sanitize(&self.cfg.name_prefix), self.host)
     }
 
     fn runner_name(&self, slot: usize) -> String {
@@ -130,10 +131,10 @@ impl Pool {
 
     pub async fn run(self: Arc<Self>, rx: watch::Receiver<u8>) -> Result<()> {
         self.cleanup_orphans().await;
-        tracing::info!(size = self.cfg.pool.size, engine = self.engine.bin(), image = %self.image, "pool starting");
+        tracing::info!(size = self.cfg.size, engine = self.engine.bin(), image = %self.image, "pool starting");
 
         let mut set = JoinSet::new();
-        for slot in 0..self.cfg.pool.size {
+        for slot in 0..self.cfg.size {
             let me = self.clone();
             let rx = rx.clone();
             set.spawn(async move { me.slot_loop(slot, rx).await });
@@ -185,8 +186,8 @@ impl Pool {
             fails += 1;
             let mut delay = backoff_delay(
                 fails,
-                self.cfg.backoff.min_secs,
-                self.cfg.backoff.max_secs,
+                self.backoff.min_secs,
+                self.backoff.max_secs,
                 jitter(),
             );
             if let Some(ra) = retry_after {
@@ -219,7 +220,7 @@ impl Pool {
 
         let jit = self
             .gh
-            .generate_jit(&name, &self.cfg.pool.labels, self.cfg.pool.runner_group_id)
+            .generate_jit(&name, &self.cfg.labels, self.cfg.runner_group_id)
             .await?;
         let id = jit.runner.id;
 
@@ -228,7 +229,7 @@ impl Pool {
             return Ok(Outcome::Stopped);
         }
 
-        let c = &self.cfg.container;
+        let c = &self.cfg;
         let mut child = match self.engine.spawn_runner(
             &name,
             &self.image,

@@ -1,8 +1,21 @@
+mod api;
+mod auth;
+mod cmds;
 mod config;
+mod config_cmd;
+mod daemon;
+mod daemon_client;
 mod engine;
 mod github;
+mod logbuf;
+mod output;
 mod pool;
+mod repo;
+mod resident;
+mod runtime;
+mod service;
 mod state;
+mod token;
 
 use anyhow::{bail, Context, Result};
 use clap::{Args, Parser, Subcommand};
@@ -17,11 +30,20 @@ use tokio::sync::watch;
     about = "Resident pool of ephemeral GitHub Actions self-hosted runners (Docker/Podman, JIT config)"
 )]
 struct Cli {
-    /// Path to the TOML configuration.
-    #[arg(short, long, global = true, default_value = "runpool.toml")]
-    config: PathBuf,
+    /// Path to the TOML configuration (default: `runpool.toml` for `init`/`up`/`status`, the
+    /// per-user `config.toml` for the resident process).
+    #[arg(short, long, global = true)]
+    config: Option<PathBuf>,
+    /// Run the resident process without a tray icon (always the case in builds without the
+    /// `gui` feature).
+    #[arg(long)]
+    headless: bool,
+    /// Machine-readable output: JSON only on stdout, logs on stderr.
+    #[arg(long, global = true)]
+    json: bool,
+    /// Without a subcommand `runpool` starts the resident process.
     #[command(subcommand)]
-    cmd: Cmd,
+    cmd: Option<Cmd>,
 }
 
 #[derive(Subcommand)]
@@ -34,11 +56,40 @@ enum Cmd {
     /// Run the pool in the foreground until Ctrl+C / SIGTERM.
     #[command(alias = "run")]
     Up(UpArgs),
-    /// Show the state of a running pool.
+    /// Show the resident process and its pools (without it: the configuration and any `up` state).
     Status {
+        /// Only this repo (`owner/name` or org).
         #[arg(long)]
-        json: bool,
+        repo: Option<String>,
     },
+    /// Show the resident process's log.
+    Logs {
+        /// Only lines that mention this repo (`owner/name` or org).
+        #[arg(long)]
+        repo: Option<String>,
+        /// Keep printing new lines (with --json: one `{"line": ...}` object per line).
+        #[arg(short, long)]
+        follow: bool,
+        /// How many of the newest lines to start with.
+        #[arg(long, default_value_t = 100)]
+        tail: usize,
+    },
+    /// Check the container engine, resident process, tokens, file permissions and images.
+    Doctor,
+    /// Read or change the configuration file.
+    #[command(subcommand)]
+    Config(config_cmd::ConfigCmd),
+    /// Manage the stored GitHub token (OS keyring).
+    #[command(subcommand)]
+    Token(token::TokenCmd),
+    /// Register the resident process to start at logon (per user).
+    #[command(subcommand)]
+    Service(service::ServiceCmd),
+    /// Open the settings window of the running resident process (not available yet).
+    Open,
+    /// Manage the configured repositories (through the resident process when it runs).
+    #[command(subcommand)]
+    Repo(repo::RepoCmd),
 }
 
 #[derive(Args)]
@@ -49,37 +100,158 @@ struct UpArgs {
     /// Build context for --dockerfile (default: the Dockerfile's directory).
     #[arg(long)]
     build_context: Option<PathBuf>,
-    /// Override [container].image.
+    /// Override the repo's `image`.
     #[arg(long)]
     image: Option<String>,
-    /// Override [pool].size.
+    /// Which [[repo]] to run (`owner/name` or org); default: the first enabled one.
+    #[arg(long)]
+    repo: Option<String>,
+    /// Override the repo's `size`.
     #[arg(long)]
     size: Option<usize>,
-    /// Override [container].engine (auto|docker|podman).
+    /// Override `engine` (auto|docker|podman).
     #[arg(long)]
     engine: Option<String>,
 }
 
-#[tokio::main]
-async fn main() {
-    tracing_subscriber::fmt()
-        .with_env_filter(
-            tracing_subscriber::EnvFilter::try_from_default_env().unwrap_or_else(|_| "info".into()),
-        )
-        .with_target(false)
-        .init();
-    if let Err(e) = real_main().await {
-        eprintln!("error: {e:#}");
-        std::process::exit(1);
+fn main() {
+    let logs = logbuf::LogBuffer::new();
+    {
+        use tracing_subscriber::layer::SubscriberExt;
+        use tracing_subscriber::util::SubscriberInitExt;
+        tracing_subscriber::registry()
+            .with(
+                tracing_subscriber::EnvFilter::try_from_default_env()
+                    .unwrap_or_else(|_| "info".into()),
+            )
+            .with(
+                tracing_subscriber::fmt::layer()
+                    .with_target(false)
+                    .with_writer(std::io::stderr),
+            )
+            .with(logbuf::LogLayer(logs.clone()))
+            .init();
+    }
+    let cli = match Cli::try_parse() {
+        Ok(c) => c,
+        Err(e) => {
+            // Help/version print normally; real usage errors honour --json.
+            let json = std::env::args().any(|a| a == "--json");
+            if json && e.use_stderr() {
+                let msg = e.render().to_string();
+                output::print_error(true, &output::CliError::bad_args(msg.trim()));
+                std::process::exit(output::EXIT_BAD_ARGS);
+            }
+            e.exit()
+        }
+    };
+    let json = cli.json;
+    if let Err(e) = real_main(cli, logs) {
+        let e = output::classify(e);
+        output::print_error(json, &e);
+        std::process::exit(e.exit);
     }
 }
 
-async fn real_main() -> Result<()> {
-    let cli = Cli::parse();
+fn real_main(cli: Cli, logs: Arc<logbuf::LogBuffer>) -> Result<()> {
+    let rt = tokio::runtime::Builder::new_multi_thread()
+        .enable_all()
+        .build()?;
+    let legacy_path = cli
+        .config
+        .clone()
+        .unwrap_or_else(|| PathBuf::from("runpool.toml"));
     match cli.cmd {
-        Cmd::Init { force } => init(&cli.config, force),
-        Cmd::Up(args) => up(&cli.config, args).await,
-        Cmd::Status { json } => status(&cli.config, json),
+        Some(Cmd::Init { force }) => init(&legacy_path, force),
+        Some(Cmd::Up(args)) => rt.block_on(up(&legacy_path, args)),
+        Some(Cmd::Status { repo }) => {
+            // `status` has always read ./runpool.toml; the per-user file is the fallback.
+            let path = match cli.config {
+                Some(p) => p,
+                None if legacy_path.exists() => legacy_path,
+                None => user_config_path()?,
+            };
+            let resident = locate_resident();
+            let out = rt.block_on(cmds::status(resident.as_ref(), &path, repo.as_deref()))?;
+            finish(cli.json, out)
+        }
+        Some(Cmd::Logs { repo, follow, tail }) => {
+            let resident = locate_resident();
+            if follow {
+                let client = resident.ok_or_else(cmds::not_running)?;
+                return rt.block_on(follow_logs(&client, repo.as_deref(), tail, cli.json));
+            }
+            let out = rt.block_on(cmds::logs(resident.as_ref(), repo.as_deref(), tail))?;
+            finish(cli.json, out)
+        }
+        Some(Cmd::Doctor) => {
+            let dir = auth::config_dir()?;
+            let runtime = runtime::RuntimeFiles::new(runtime::RuntimeFiles::default_dir()?);
+            let store = tokio::task::block_in_place(|| auth::select_store(&dir));
+            let env = cmds::DoctorEnv {
+                config_path: match cli.config {
+                    Some(p) => p,
+                    None => user_config_path()?,
+                },
+                resident: locate_resident(),
+                engine: cmds::RealEngine,
+                store: store.as_ref(),
+                env_token: std::env::var(auth::ENV_VAR).ok(),
+                config_dir: dir,
+                key_path: runtime.key_path(),
+            };
+            let out = rt.block_on(cmds::doctor(&env));
+            finish(cli.json, out)
+        }
+        Some(Cmd::Config(cmd)) => {
+            let path = match cli.config {
+                Some(p) => p,
+                None => user_config_path()?,
+            };
+            finish(cli.json, config_cmd::run(cmd, &path)?)
+        }
+        Some(Cmd::Token(cmd)) => {
+            let (value, human) = rt.block_on(token::run(cmd))?;
+            output::print_ok(cli.json, &value, &human);
+            Ok(())
+        }
+        Some(Cmd::Service(cmd)) => {
+            let (value, human) = rt.block_on(service::run(cmd, cli.config))?;
+            output::print_ok(cli.json, &value, &human);
+            Ok(())
+        }
+        Some(Cmd::Open) => Err(service::open().into()),
+        Some(Cmd::Repo(cmd)) => {
+            let env = repo::Env::from_env(cli.config)?;
+            let out = rt.block_on(repo::run(cmd, &env))?;
+            repo::emit(cli.json, &out);
+            if out.exit != 0 {
+                std::process::exit(out.exit);
+            }
+            Ok(())
+        }
+        None => {
+            if !cli.headless && cfg!(feature = "gui") {
+                tracing::warn!("tray UI is not implemented yet; running headless");
+            }
+            let opts = resident::Options {
+                config_path: match cli.config {
+                    Some(p) => p,
+                    None => {
+                        config::config_path().context("cannot determine the config directory")?
+                    }
+                },
+                runtime: runtime::RuntimeFiles::new(runtime::RuntimeFiles::default_dir()?),
+                logs,
+            };
+            // The runtime lives on its own thread so the main thread stays free for a tray
+            // event loop (feature `gui`, later); today it just waits.
+            std::thread::Builder::new()
+                .name("runpool-runtime".into())
+                .spawn(move || rt.block_on(resident::run(opts)))?
+                .join()
+                .map_err(|_| anyhow::anyhow!("the resident runtime panicked"))?
+        }
     }
 }
 
@@ -100,41 +272,41 @@ fn init(path: &std::path::Path, force: bool) -> Result<()> {
 
 async fn up(path: &std::path::Path, args: UpArgs) -> Result<()> {
     let mut cfg = config::Config::load(path)?;
+    if let Some(e) = args.engine {
+        cfg.engine = e;
+    }
+    let mut repo = cfg.select(args.repo.as_deref())?.clone();
     if let Some(d) = args.dockerfile {
-        cfg.container.dockerfile = Some(d);
+        repo.dockerfile = Some(d);
     }
     if let Some(c) = args.build_context {
-        cfg.container.build_context = Some(c);
+        repo.build_context = Some(c);
     }
     if let Some(i) = args.image {
-        cfg.container.image = i;
+        repo.image = i;
     }
     if let Some(s) = args.size {
-        cfg.pool.size = s;
+        repo.size = s;
     }
-    if let Some(e) = args.engine {
-        cfg.container.engine = e;
-    }
+    let backoff = cfg.backoff.clone();
+    let state_path = cfg.state_file.clone().context("state_file unset")?;
+    cfg.repos = vec![repo.clone()];
     cfg.validate()?;
 
-    let token = github::read_token(&cfg.github.token_env)?;
-    let gh = github::GitHub::new(&cfg.github.api_url, cfg.github.scope()?, token)?;
-    let engine = engine::Engine::detect(&cfg.container.engine).await?;
+    let token = github::read_token(&repo.token_env)?;
+    let gh = github::GitHub::new(&repo.api_url, repo.scope()?, token)?;
+    let engine = engine::Engine::detect(&cfg.engine).await?;
 
-    let image = match &cfg.container.dockerfile {
-        Some(df) => {
-            engine
-                .build(df, cfg.container.build_context.as_deref())
-                .await?
-        }
-        None => cfg.container.image.clone(),
+    let image = match &repo.dockerfile {
+        Some(df) => engine.build(df, repo.build_context.as_deref()).await?,
+        None => repo.image.clone(),
     };
 
-    let state_path = cfg.state_file.clone().context("state_file unset")?;
-    let st = state::State::new(state_path, cfg.pool.size, engine.bin(), &image);
+    let st = state::State::new(state_path, repo.size, engine.bin(), &image);
     let pool = Arc::new(pool::Pool {
         host: pool::host_name(),
-        cfg,
+        cfg: repo,
+        backoff,
         gh,
         engine,
         image,
@@ -174,49 +346,41 @@ async fn wait_signal() {
     }
 }
 
-fn status(path: &std::path::Path, json: bool) -> Result<()> {
-    let cfg = config::Config::load(path)?;
-    let sp = cfg.state_file.context("state_file unset")?;
-    let st = state::read(&sp)
-        .with_context(|| format!("no state at {} - is `runpool up` running?", sp.display()))?;
-    if json {
-        println!("{}", serde_json::to_string_pretty(&st)?);
-        return Ok(());
-    }
-    let now = state::now_secs();
-    let age = now.saturating_sub(st.updated_at);
-    let alive = age <= state::STALE_SECS;
-    println!(
-        "runpool pid {} | {} | {} | {}",
-        st.pid,
-        st.engine,
-        st.image,
-        if alive {
-            "running".to_string()
-        } else {
-            format!("NOT RUNNING (last update {age}s ago)")
-        }
-    );
-    println!("uptime: {}s", now.saturating_sub(st.started_at));
-    println!(
-        "{:<5} {:<12} {:<7} {:<6} {:<5} runner / last error",
-        "slot", "phase", "for", "jobs", "fails"
-    );
-    for s in &st.slots {
-        let tail = match (&s.last_error, &s.runner_name) {
-            (Some(e), _) => format!("ERR {e}"),
-            (None, Some(n)) => n.clone(),
-            _ => "-".into(),
-        };
-        println!(
-            "{:<5} {:<12} {:<7} {:<6} {:<5} {}",
-            s.slot,
-            s.phase,
-            format!("{}s", now.saturating_sub(s.since)),
-            s.completed_jobs,
-            s.consecutive_failures,
-            tail
-        );
+fn user_config_path() -> Result<PathBuf> {
+    config::config_path().context("cannot determine the config directory")
+}
+
+fn locate_resident() -> Option<daemon_client::DaemonClient> {
+    let dir = runtime::RuntimeFiles::default_dir().ok()?;
+    daemon_client::DaemonClient::locate(&runtime::RuntimeFiles::new(dir)).ok()
+}
+
+/// Print a command's result; a non-zero exit code stands for a report, not an error.
+fn finish(json: bool, out: output::Outcome) -> Result<()> {
+    output::print_ok(json, &out.value, &out.human);
+    if out.exit != 0 {
+        std::process::exit(out.exit);
     }
     Ok(())
+}
+
+async fn follow_logs(
+    client: &daemon_client::DaemonClient,
+    repo: Option<&str>,
+    tail: usize,
+    json: bool,
+) -> Result<()> {
+    client
+        .follow_logs(tail, |line| {
+            if repo.is_some_and(|r| !line.contains(r)) {
+                return;
+            }
+            if json {
+                println!("{}", serde_json::json!({ "line": line }));
+            } else {
+                println!("{line}");
+            }
+        })
+        .await
+        .map_err(|e| anyhow::Error::new(cmds::client_err(e)))
 }
