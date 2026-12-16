@@ -10,6 +10,7 @@ mod github;
 mod logbuf;
 mod output;
 mod pool;
+mod repo;
 mod resident;
 mod runtime;
 mod state;
@@ -80,6 +81,9 @@ enum Cmd {
     /// Manage the stored GitHub token (OS keyring).
     #[command(subcommand)]
     Token(token::TokenCmd),
+    /// Manage the configured repositories (through the resident process when it runs).
+    #[command(subcommand)]
+    Repo(repo::RepoCmd),
 }
 
 #[derive(Args)]
@@ -203,6 +207,15 @@ fn real_main(cli: Cli, logs: Arc<logbuf::LogBuffer>) -> Result<()> {
         Some(Cmd::Token(cmd)) => {
             let (value, human) = rt.block_on(token::run(cmd))?;
             output::print_ok(cli.json, &value, &human);
+            Ok(())
+        }
+        Some(Cmd::Repo(cmd)) => {
+            let env = repo::Env::from_env(cli.config)?;
+            let out = rt.block_on(repo::run(cmd, &env))?;
+            repo::emit(cli.json, &out);
+            if out.exit != 0 {
+                std::process::exit(out.exit);
+            }
             Ok(())
         }
         None => {
