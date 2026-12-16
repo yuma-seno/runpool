@@ -50,8 +50,12 @@ pub async fn run(opts: Options) -> Result<()> {
     let listener = api::bind(SocketAddr::new(IpAddr::V4(Ipv4Addr::LOCALHOST), 0)).await?;
     let port = listener.local_addr()?.port();
 
+    // The keyring backend blocks on its own runtime (zbus); keep it off the
+    // async worker, which would otherwise panic.
+    let dir = auth::config_dir()?;
+    let store = tokio::task::spawn_blocking(move || auth::select_store(&dir)).await?;
     let factory = RealPoolFactory {
-        store: auth::select_store(&auth::config_dir()?),
+        store,
         state_dir: opts.runtime.dir().join("state"),
     };
     let daemon = Daemon::new(factory, opts.config_path.clone(), config, opts.logs);
