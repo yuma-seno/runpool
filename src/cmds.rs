@@ -3,12 +3,13 @@
 
 use crate::auth::{CredentialStore, StoreProvider, TokenProvider};
 use crate::config::{Config, RepoConfig};
-use crate::daemon_client::{ClientError, DaemonClient};
+use crate::daemon_client::{ClientError, DaemonClient, Stopped};
 use crate::output::{CliError, Outcome, EXIT_BAD_ARGS, EXIT_FAILURE};
 use crate::state::{self, StateFile};
 use serde_json::{json, Value};
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
+use std::time::Duration;
 
 pub trait Resident {
     async fn get(&self, path: &str) -> Result<Value, ClientError>;
@@ -69,6 +70,27 @@ pub fn client_err(e: ClientError) -> CliError {
             .hint("the key file is stale: restart the resident process"),
         e => CliError::new("resident", EXIT_FAILURE, e.to_string()),
     }
+}
+
+/// `runpool stop`: drain the resident process like the first Ctrl+C; when it has not exited
+/// after `timeout`, force it like the second.
+pub async fn stop(client: &DaemonClient, timeout: Duration) -> Result<Outcome, CliError> {
+    let shutdown = match client.stop(timeout, true).await {
+        Stopped::Drained => "drained",
+        Stopped::Forced => "forced",
+        Stopped::Alive => {
+            return Err(CliError::new(
+                "stop_failed",
+                EXIT_FAILURE,
+                "the resident process did not exit",
+            )
+            .hint("see `runpool logs`; stop it by its pid (`runpool status`) as a last resort"))
+        }
+    };
+    Ok(Outcome::ok(
+        json!({"ok": true, "shutdown": shutdown}),
+        format!("resident process stopped ({shutdown})"),
+    ))
 }
 
 pub fn not_running() -> CliError {

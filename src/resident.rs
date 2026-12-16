@@ -69,6 +69,7 @@ pub async fn run(opts: Options) -> Result<()> {
 
     tokio::select! {
         _ = crate::wait_signal() => {}
+        _ = daemon.drain_requested() => {}
         r = server => {
             // The listener died; nothing can reach us any more.
             r.context("API task panicked")?.context("API server failed")?;
@@ -80,7 +81,12 @@ pub async fn run(opts: Options) -> Result<()> {
     tokio::pin!(drained);
     tokio::select! {
         _ = &mut drained => {}
-        _ = crate::wait_signal() => {
+        _ = async {
+            tokio::select! {
+                _ = crate::wait_signal() => {}
+                _ = daemon.force_requested() => {}
+            }
+        } => {
             tracing::warn!("forcing stop");
             daemon.signal_all(FORCE).await;
             drained.await;
