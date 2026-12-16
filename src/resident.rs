@@ -1,0 +1,92 @@
+//! The resident process: single instance, owns the pools, serves the localhost API.
+
+use crate::api;
+use crate::config::{Backoff, Config};
+use crate::daemon::{Daemon, RealPoolFactory};
+use crate::daemon_client::DaemonClient;
+use crate::logbuf::LogBuffer;
+use crate::pool::FORCE;
+use crate::runtime::{Endpoint, RuntimeFiles};
+use crate::token::TokenProvider;
+use anyhow::{Context, Result};
+use std::net::{IpAddr, Ipv4Addr, SocketAddr};
+use std::path::PathBuf;
+use std::sync::Arc;
+
+pub struct Options {
+    pub config_path: PathBuf,
+    pub runtime: RuntimeFiles,
+    pub tokens: Arc<dyn TokenProvider>,
+    pub logs: Arc<LogBuffer>,
+}
+
+/// A missing config file means "no repos yet": the API can add them.
+fn load_or_empty(path: &std::path::Path) -> Result<Config> {
+    if path.exists() {
+        return Config::load(path);
+    }
+    Ok(Config {
+        engine: "auto".into(),
+        state_file: None,
+        backoff: Backoff::default(),
+        repos: vec![],
+    })
+}
+
+pub async fn run(opts: Options) -> Result<()> {
+    let Some(_lock) = opts.runtime.acquire_lock()? else {
+        // Another resident process owns the pools: tell it and leave.
+        match DaemonClient::locate(&opts.runtime) {
+            Ok(c) => {
+                let _ = c.activate().await;
+            }
+            Err(e) => tracing::warn!(error = %e, "could not reach the running instance"),
+        }
+        println!("runpool is already running");
+        return Ok(());
+    };
+
+    let config = load_or_empty(&opts.config_path)?;
+    let key = opts.runtime.write_key()?;
+    let listener = api::bind(SocketAddr::new(IpAddr::V4(Ipv4Addr::LOCALHOST), 0)).await?;
+    let port = listener.local_addr()?.port();
+
+    let factory = RealPoolFactory {
+        tokens: opts.tokens,
+        state_dir: opts.runtime.dir().join("state"),
+    };
+    let daemon = Daemon::new(factory, opts.config_path.clone(), config, opts.logs);
+    daemon.start_enabled().await;
+
+    let server = tokio::spawn({
+        let app = api::router(daemon.clone(), key);
+        async move { axum::serve(listener, app).await }
+    });
+    opts.runtime.write_endpoint(&Endpoint {
+        port,
+        pid: std::process::id(),
+    })?;
+    tracing::info!(port, config = %opts.config_path.display(), "runpool is running");
+
+    tokio::select! {
+        _ = crate::wait_signal() => {}
+        r = server => {
+            // The listener died; nothing can reach us any more.
+            r.context("API task panicked")?.context("API server failed")?;
+        }
+    }
+    tracing::info!("shutting down: draining (busy runners finish; Ctrl+C again to force)");
+    // The API stays up while draining so `status` keeps working; it ends with the process.
+    let drained = daemon.shutdown();
+    tokio::pin!(drained);
+    tokio::select! {
+        _ = &mut drained => {}
+        _ = crate::wait_signal() => {
+            tracing::warn!("forcing stop");
+            daemon.signal_all(FORCE).await;
+            drained.await;
+        }
+    }
+    opts.runtime.clear();
+    Ok(())
+}
