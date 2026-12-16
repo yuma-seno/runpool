@@ -305,7 +305,9 @@ pub struct DoctorEnv<'a, R, E> {
     pub store: &'a dyn CredentialStore,
     pub env_token: Option<String>,
     /// Holds `tokens.json` when the file store is in use.
+    #[allow(dead_code)]
     pub config_dir: PathBuf,
+    #[allow(dead_code)]
     pub key_path: PathBuf,
     /// The executable the logon entry launches; `None` when none is registered.
     pub registered_exe: Option<PathBuf>,

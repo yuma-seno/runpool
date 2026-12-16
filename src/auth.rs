@@ -123,10 +123,12 @@ impl CredentialStore for KeyringStore {
 }
 
 /// User-only file store, the headless-Linux fallback.
+#[cfg_attr(not(target_os = "linux"), allow(dead_code))]
 pub struct FileStore {
     path: PathBuf,
 }
 
+#[cfg_attr(not(target_os = "linux"), allow(dead_code))]
 impl FileStore {
     pub fn new(dir: &Path) -> Self {
         Self {
