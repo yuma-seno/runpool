@@ -88,6 +88,9 @@ struct App {
     /// The repository whose token field is open, and what has been typed into it.
     token_for: Option<String>,
     typed_token: String,
+    /// The repository whose Dockerfile field is open, and what has been typed into it.
+    dockerfile_for: Option<String>,
+    typed_dockerfile: String,
     /// The repository of the add that is in flight, for the public-repository question.
     adding: Option<String>,
     public_question: Option<(String, String)>,
@@ -105,6 +108,8 @@ impl App {
             connecting: true,
             token_for: None,
             typed_token: String::new(),
+            dockerfile_for: None,
+            typed_dockerfile: String::new(),
             adding: None,
             public_question: None,
         }
@@ -204,6 +209,30 @@ impl App {
                 ui.label(format!("Token: {}", row.token.text()));
                 if let Some(e) = &row.last_error {
                     ui.colored_label(egui::Color32::LIGHT_RED, format!("Last error: {e}"));
+                }
+                if self.dockerfile_for.as_deref() == Some(row.id.as_str()) {
+                    ui.horizontal(|ui| {
+                        ui.add(
+                            egui::TextEdit::singleline(&mut self.typed_dockerfile)
+                                .hint_text("Dockerfile path (empty: use the image)"),
+                        );
+                        if ui.button("Save Dockerfile").clicked() {
+                            cmds.push(Command::SetDockerfile {
+                                id: row.id.clone(),
+                                dockerfile: std::mem::take(&mut self.typed_dockerfile),
+                            });
+                            self.dockerfile_for = None;
+                        }
+                        if ui.button("Cancel").clicked() {
+                            self.dockerfile_for = None;
+                        }
+                    });
+                } else if ui.button("Change Dockerfile...").clicked() {
+                    self.dockerfile_for = Some(row.id.clone());
+                    self.typed_dockerfile = match &row.source {
+                        Source::Dockerfile(d) => d.clone(),
+                        Source::Image(_) => String::new(),
+                    };
                 }
                 let open = self.token_for.as_deref() == Some(row.id.as_str());
                 if !open {
