@@ -49,6 +49,9 @@ pub struct AddArgs {
     dockerfile: Option<PathBuf>,
     #[arg(long)]
     size: Option<usize>,
+    /// Prefix of runner and container names.
+    #[arg(long)]
+    name_prefix: Option<String>,
     /// Runner label; repeat for several (replaces the default labels).
     #[arg(long = "label", value_name = "L")]
     labels: Vec<String>,
@@ -74,6 +77,9 @@ pub struct SetArgs {
     image: Option<String>,
     #[arg(long)]
     size: Option<usize>,
+    /// Prefix of runner and container names.
+    #[arg(long)]
+    name_prefix: Option<String>,
     /// Runner label; repeat for several (replaces the current labels).
     #[arg(long = "label", value_name = "L")]
     labels: Vec<String>,
@@ -466,6 +472,9 @@ fn new_repo(args: &AddArgs) -> Result<RepoConfig, CliError> {
     if let Some(s) = args.size {
         v["size"] = json!(s);
     }
+    if let Some(p) = &args.name_prefix {
+        v["name_prefix"] = json!(p);
+    }
     if !args.labels.is_empty() {
         v["labels"] = json!(args.labels);
     }
@@ -534,11 +543,12 @@ pub async fn run(cmd: RepoCmd, env: &Env) -> Result<Outcome, CliError> {
         RepoCmd::Set(args) => {
             if args.image.is_none()
                 && args.size.is_none()
+                && args.name_prefix.is_none()
                 && args.labels.is_empty()
                 && args.extra_args.is_empty()
             {
                 return Err(CliError::bad_args(
-                    "nothing to change: give --image, --size, --label or --extra-arg",
+                    "nothing to change: give --image, --size, --name-prefix, --label or --extra-arg",
                 ));
             }
             let before = backend
@@ -551,6 +561,9 @@ pub async fn run(cmd: RepoCmd, env: &Env) -> Result<Outcome, CliError> {
             }
             if let Some(s) = args.size {
                 after.size = s;
+            }
+            if let Some(p) = args.name_prefix {
+                after.name_prefix = p;
             }
             if !args.labels.is_empty() {
                 after.labels = args.labels;
@@ -931,6 +944,8 @@ mod tests {
                 "img:2",
                 "--size",
                 "5",
+                "--name-prefix",
+                "bee",
                 "--label",
                 "l1",
                 "--label",
@@ -943,6 +958,7 @@ mod tests {
         assert_eq!((out.exit, out.value["changed"].clone()), (0, json!(true)));
         let r = &f.saved().repos[0];
         assert_eq!((r.image.as_str(), r.size), ("img:2", 5));
+        assert_eq!(r.name_prefix, "bee");
         assert_eq!(r.labels, ["l1", "l2"]);
         assert_eq!(r.extra_args, ["--cpus=2"]);
         assert_eq!(
