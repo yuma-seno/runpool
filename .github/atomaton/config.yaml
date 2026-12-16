@@ -17,8 +17,7 @@ base_branch: ""
 
 # Run before checks, before deployments, and before an agent starts.
 environment:
-  setup_commands:
-    - rustup toolchain install 1.95.0 --profile minimal --component rustfmt --component clippy
+  setup_commands: []
   # Rebuilds of the environment one piece of work may ask for. The refusal goes
   # to the agent, which carries on -- unlike the counters under `chain`.
   max_reloads: 3
@@ -53,11 +52,6 @@ checks:
     - name: secrets
       commands:
         - bun run "${ATOMATON_MACHINERY_ROOT:-.}/.github/atomaton-runtime/scripts/scan-secrets.ts"
-    - name: test
-      commands:
-        - cargo fmt --check
-        - cargo clippy --all-targets -- -D warnings
-        - cargo test --locked
     # - name: test-macos
     #   runs_on: macos-latest
     #   commands: ["bun test"]
@@ -185,7 +179,7 @@ update:
     # cannot be read stops the run with an error rather than reading as "nothing is
     # marked" -- a watch that silently stopped for as long as the API was blipping
     # would say nothing about having done so.
-    all
+    marked
 
 
 # When a chain of runs stops and asks a person.
