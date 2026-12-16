@@ -1,0 +1,23 @@
+# Licence policy for `cargo deny check licenses` (run by the `deny` check in
+# .github/atomaton/config.yaml). Only licences that some dependency needs are
+# listed; for an `OR` expression one allowed alternative is enough, so
+# 0BSD, LGPL, GPL, etc. do not appear.
+
+[graph]
+all-features = true
+
+[licenses]
+confidence-threshold = 0.8
+allow = [
+    "MIT",
+    "Apache-2.0", # also the bundled Noto Sans font (src/gui/fonts)
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "ISC",
+    "Zlib",
+    "Unicode-3.0",
+    "Unlicense",
+    "BSL-1.0",           # clipboard-win, error-code
+    "MPL-2.0",           # option-ext
+    "CDLA-Permissive-2.0", # webpki-roots
+]

@@ -53,6 +53,10 @@ checks:
     - name: secrets
       commands:
         - bun run "${ATOMATON_MACHINERY_ROOT:-.}/.github/atomaton-runtime/scripts/scan-secrets.ts"
+    - name: deny
+      commands:
+        - mkdir -p /tmp/cargo-deny && curl -sSfL https://github.com/EmbarkStudios/cargo-deny/releases/download/0.22.3/cargo-deny-0.22.3-x86_64-unknown-linux-musl.tar.gz | tar -xz -C /tmp/cargo-deny
+        - '"$(find /tmp/cargo-deny -name cargo-deny -type f | head -1)" check licenses'
     - name: test
       commands:
         - cargo fmt --check
