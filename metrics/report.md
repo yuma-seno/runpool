@@ -10,10 +10,10 @@ A session appears in a dated window only if it recorded when its runs ended. Ses
 
 | window | runs | gave up | median seconds | longest | median round trips | median seconds each |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Last 7 days | 11 | 0% | 41 | 144 | 4 | 9.0 |
-| Last 30 days | 11 | 0% | 41 | 144 | 4 | 9.0 |
-| Last year | 11 | 0% | 41 | 144 | 4 | 9.0 |
-| All time | 11 | 0% | 41 | 144 | 4 | 9.0 |
+| Last 7 days | 12 | 0% | 67 | 144 | 4 | 10.0 |
+| Last 30 days | 12 | 0% | 67 | 144 | 4 | 10.0 |
+| Last year | 12 | 0% | 67 | 144 | 4 | 10.0 |
+| All time | 12 | 0% | 67 | 144 | 4 | 10.0 |
 
 **Gave up** is every ending that is not `completed` — a ceiling reached, a person asking, a provider hanging up, a loop cut short. Each one is a mechanism deciding the run should not continue, which is worth watching whether or not it was right.
 
@@ -21,13 +21,13 @@ What is left over is not the same as work delivered. `completed` is the core say
 
 | ended because | runs |
 | --- | ---: |
-| `completed` | 11 |
+| `completed` | 12 |
 
 ## Last 7 days
 
 7 sessions.
 
-**Ran to an end without a report:** 2 of 7 sessions whose last run the core recorded as `completed` — 28.6%. These are not runs that gave up: nothing stopped them, they simply ended without writing a closing line, so the work is in a saved session and nowhere a person or the next agent reads.
+**Ran to an end without a report:** 1 of 7 sessions whose last run the core recorded as `completed` — 14.3%. These are not runs that gave up: nothing stopped them, they simply ended without writing a closing line, so the work is in a saved session and nowhere a person or the next agent reads.
 
 **1,116,491 tokens** over 5 runs that reported them, **98.5% of it prompt** — what the agents were made to read, not what they wrote. Anything spent on making runs cheaper belongs on that side. No money here, deliberately: of the four providers only one reports a cost, and a price table goes quietly stale and then prints confident wrong numbers.
 
@@ -36,7 +36,7 @@ What is left over is not the same as work delivered. `completed` is the core say
 | | p50 | p90 | p99 | max | total |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | tokens per run | 219,344 | 384,572 | 384,572 | 384,572 | 1,116,491 |
-| messages per session | 21 | 28 | 28 | 28 | 138 |
+| messages per session | 21 | 29 | 29 | 29 | 145 |
 
 | agent | sessions | share |
 | --- | ---: | ---: |
@@ -49,7 +49,7 @@ What is left over is not the same as work delivered. `completed` is the core say
 
 | tool | calls | failed | refused | failure rate |
 | --- | ---: | ---: | ---: | ---: |
-| `bash` | 14 | 1 | 0 | 7.1% |
+| `bash` | 14 | 0 | 0 | 0% |
 | `create_sub_issue` | 6 | 0 | 0 | 0% |
 | `grep` | 5 | 0 | 0 | 0% |
 | `commit_and_push` | 3 | 0 | 0 | 0% |
@@ -59,10 +59,10 @@ What is left over is not the same as work delivered. `completed` is the core say
 | `glob` | 2 | 0 | 0 | 0% |
 | `list` | 2 | 0 | 0 | 0% |
 | `merge_pr` | 2 | 0 | 0 | 0% |
+| `request_close_issue` | 2 | 0 | 0 | 0% |
 | `get_issue` | 1 | 0 | 0 | 0% |
 | `get_pr_diff` | 1 | 0 | 0 | 0% |
 | `launch_sub_agent` | 1 | 0 | 0 | 0% |
-| `request_close_issue` | 1 | 0 | 0 | 0% |
 | `search_issues` | 1 | 0 | 0 | 0% |
 
 What the agents do when they reach for a shell. `search` without a matching `open` is the shape that produced this project's most expensive runs; `edit` against `verify` is the shape that turned out not to occur at all.
@@ -78,7 +78,7 @@ No skill recorded.
 
 7 sessions.
 
-**Ran to an end without a report:** 2 of 7 sessions whose last run the core recorded as `completed` — 28.6%. These are not runs that gave up: nothing stopped them, they simply ended without writing a closing line, so the work is in a saved session and nowhere a person or the next agent reads.
+**Ran to an end without a report:** 1 of 7 sessions whose last run the core recorded as `completed` — 14.3%. These are not runs that gave up: nothing stopped them, they simply ended without writing a closing line, so the work is in a saved session and nowhere a person or the next agent reads.
 
 **1,116,491 tokens** over 5 runs that reported them, **98.5% of it prompt** — what the agents were made to read, not what they wrote. Anything spent on making runs cheaper belongs on that side. No money here, deliberately: of the four providers only one reports a cost, and a price table goes quietly stale and then prints confident wrong numbers.
 
@@ -87,7 +87,7 @@ No skill recorded.
 | | p50 | p90 | p99 | max | total |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | tokens per run | 219,344 | 384,572 | 384,572 | 384,572 | 1,116,491 |
-| messages per session | 21 | 28 | 28 | 28 | 138 |
+| messages per session | 21 | 29 | 29 | 29 | 145 |
 
 | agent | sessions | share |
 | --- | ---: | ---: |
@@ -100,7 +100,7 @@ No skill recorded.
 
 | tool | calls | failed | refused | failure rate |
 | --- | ---: | ---: | ---: | ---: |
-| `bash` | 14 | 1 | 0 | 7.1% |
+| `bash` | 14 | 0 | 0 | 0% |
 | `create_sub_issue` | 6 | 0 | 0 | 0% |
 | `grep` | 5 | 0 | 0 | 0% |
 | `commit_and_push` | 3 | 0 | 0 | 0% |
@@ -110,10 +110,10 @@ No skill recorded.
 | `glob` | 2 | 0 | 0 | 0% |
 | `list` | 2 | 0 | 0 | 0% |
 | `merge_pr` | 2 | 0 | 0 | 0% |
+| `request_close_issue` | 2 | 0 | 0 | 0% |
 | `get_issue` | 1 | 0 | 0 | 0% |
 | `get_pr_diff` | 1 | 0 | 0 | 0% |
 | `launch_sub_agent` | 1 | 0 | 0 | 0% |
-| `request_close_issue` | 1 | 0 | 0 | 0% |
 | `search_issues` | 1 | 0 | 0 | 0% |
 
 What the agents do when they reach for a shell. `search` without a matching `open` is the shape that produced this project's most expensive runs; `edit` against `verify` is the shape that turned out not to occur at all.
@@ -129,7 +129,7 @@ No skill recorded.
 
 7 sessions.
 
-**Ran to an end without a report:** 2 of 7 sessions whose last run the core recorded as `completed` — 28.6%. These are not runs that gave up: nothing stopped them, they simply ended without writing a closing line, so the work is in a saved session and nowhere a person or the next agent reads.
+**Ran to an end without a report:** 1 of 7 sessions whose last run the core recorded as `completed` — 14.3%. These are not runs that gave up: nothing stopped them, they simply ended without writing a closing line, so the work is in a saved session and nowhere a person or the next agent reads.
 
 **1,116,491 tokens** over 5 runs that reported them, **98.5% of it prompt** — what the agents were made to read, not what they wrote. Anything spent on making runs cheaper belongs on that side. No money here, deliberately: of the four providers only one reports a cost, and a price table goes quietly stale and then prints confident wrong numbers.
 
@@ -138,7 +138,7 @@ No skill recorded.
 | | p50 | p90 | p99 | max | total |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | tokens per run | 219,344 | 384,572 | 384,572 | 384,572 | 1,116,491 |
-| messages per session | 21 | 28 | 28 | 28 | 138 |
+| messages per session | 21 | 29 | 29 | 29 | 145 |
 
 | agent | sessions | share |
 | --- | ---: | ---: |
@@ -151,7 +151,7 @@ No skill recorded.
 
 | tool | calls | failed | refused | failure rate |
 | --- | ---: | ---: | ---: | ---: |
-| `bash` | 14 | 1 | 0 | 7.1% |
+| `bash` | 14 | 0 | 0 | 0% |
 | `create_sub_issue` | 6 | 0 | 0 | 0% |
 | `grep` | 5 | 0 | 0 | 0% |
 | `commit_and_push` | 3 | 0 | 0 | 0% |
@@ -161,10 +161,10 @@ No skill recorded.
 | `glob` | 2 | 0 | 0 | 0% |
 | `list` | 2 | 0 | 0 | 0% |
 | `merge_pr` | 2 | 0 | 0 | 0% |
+| `request_close_issue` | 2 | 0 | 0 | 0% |
 | `get_issue` | 1 | 0 | 0 | 0% |
 | `get_pr_diff` | 1 | 0 | 0 | 0% |
 | `launch_sub_agent` | 1 | 0 | 0 | 0% |
-| `request_close_issue` | 1 | 0 | 0 | 0% |
 | `search_issues` | 1 | 0 | 0 | 0% |
 
 What the agents do when they reach for a shell. `search` without a matching `open` is the shape that produced this project's most expensive runs; `edit` against `verify` is the shape that turned out not to occur at all.
@@ -180,7 +180,7 @@ No skill recorded.
 
 7 sessions.
 
-**Ran to an end without a report:** 2 of 7 sessions whose last run the core recorded as `completed` — 28.6%. These are not runs that gave up: nothing stopped them, they simply ended without writing a closing line, so the work is in a saved session and nowhere a person or the next agent reads.
+**Ran to an end without a report:** 1 of 7 sessions whose last run the core recorded as `completed` — 14.3%. These are not runs that gave up: nothing stopped them, they simply ended without writing a closing line, so the work is in a saved session and nowhere a person or the next agent reads.
 
 **1,116,491 tokens** over 5 runs that reported them, **98.5% of it prompt** — what the agents were made to read, not what they wrote. Anything spent on making runs cheaper belongs on that side. No money here, deliberately: of the four providers only one reports a cost, and a price table goes quietly stale and then prints confident wrong numbers.
 
@@ -189,7 +189,7 @@ No skill recorded.
 | | p50 | p90 | p99 | max | total |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | tokens per run | 219,344 | 384,572 | 384,572 | 384,572 | 1,116,491 |
-| messages per session | 21 | 28 | 28 | 28 | 138 |
+| messages per session | 21 | 29 | 29 | 29 | 145 |
 
 | agent | sessions | share |
 | --- | ---: | ---: |
@@ -202,7 +202,7 @@ No skill recorded.
 
 | tool | calls | failed | refused | failure rate |
 | --- | ---: | ---: | ---: | ---: |
-| `bash` | 14 | 1 | 0 | 7.1% |
+| `bash` | 14 | 0 | 0 | 0% |
 | `create_sub_issue` | 6 | 0 | 0 | 0% |
 | `grep` | 5 | 0 | 0 | 0% |
 | `commit_and_push` | 3 | 0 | 0 | 0% |
@@ -212,10 +212,10 @@ No skill recorded.
 | `glob` | 2 | 0 | 0 | 0% |
 | `list` | 2 | 0 | 0 | 0% |
 | `merge_pr` | 2 | 0 | 0 | 0% |
+| `request_close_issue` | 2 | 0 | 0 | 0% |
 | `get_issue` | 1 | 0 | 0 | 0% |
 | `get_pr_diff` | 1 | 0 | 0 | 0% |
 | `launch_sub_agent` | 1 | 0 | 0 | 0% |
-| `request_close_issue` | 1 | 0 | 0 | 0% |
 | `search_issues` | 1 | 0 | 0 | 0% |
 
 What the agents do when they reach for a shell. `search` without a matching `open` is the shape that produced this project's most expensive runs; `edit` against `verify` is the shape that turned out not to occur at all.
