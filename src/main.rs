@@ -11,6 +11,7 @@ mod pool;
 mod repo;
 mod resident;
 mod runtime;
+mod service;
 mod state;
 mod token;
 
@@ -58,6 +59,11 @@ enum Cmd {
     /// Manage the stored GitHub token (OS keyring).
     #[command(subcommand)]
     Token(token::TokenCmd),
+    /// Register the resident process to start at logon (per user).
+    #[command(subcommand)]
+    Service(service::ServiceCmd),
+    /// Open the settings window of the running resident process (not available yet).
+    Open,
     /// Manage the configured repositories (through the resident process when it runs).
     #[command(subcommand)]
     Repo(repo::RepoCmd),
@@ -141,6 +147,12 @@ fn real_main(cli: Cli, logs: Arc<logbuf::LogBuffer>) -> Result<()> {
             output::print_ok(cli.json, &value, &human);
             Ok(())
         }
+        Some(Cmd::Service(cmd)) => {
+            let (value, human) = rt.block_on(service::run(cmd, cli.config))?;
+            output::print_ok(cli.json, &value, &human);
+            Ok(())
+        }
+        Some(Cmd::Open) => Err(service::open().into()),
         Some(Cmd::Repo(cmd)) => {
             let env = repo::Env::from_env(cli.config)?;
             let out = rt.block_on(repo::run(cmd, &env))?;
