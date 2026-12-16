@@ -1,0 +1,2066 @@
+diff --git a/Cargo.lock b/Cargo.lock
+index 82afb58..02bd396 100644
+--- a/Cargo.lock
++++ b/Cargo.lock
+@@ -67,12 +67,76 @@ version = "1.0.105"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "2cb931c189b85683d69a5cfad41d4d418671e1ac413dd209f3f2fc31e3cfd902"
+ 
++[[package]]
++name = "async-trait"
++version = "0.1.92"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "82f6aeea286b8eb4dd3431a1be1b59d290ace00f5bfd8e2a159bc2a05e2c1667"
++dependencies = [
++ "proc-macro2",
++ "quote",
++ "syn 3.0.10",
++]
++
+ [[package]]
+ name = "atomic-waker"
+ version = "1.1.2"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "1505bd5d3d116872e7271a6d4e16d81d0c8570876c8de68093a09ac269d8aac0"
+ 
++[[package]]
++name = "axum"
++version = "0.7.9"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "edca88bc138befd0323b20752846e6587272d3b03b0343c8ea28a6f819e6e71f"
++dependencies = [
++ "async-trait",
++ "axum-core",
++ "bytes",
++ "futures-util",
++ "http",
++ "http-body",
++ "http-body-util",
++ "hyper",
++ "hyper-util",
++ "itoa",
++ "matchit",
++ "memchr",
++ "mime",
++ "percent-encoding",
++ "pin-project-lite",
++ "rustversion",
++ "serde",
++ "serde_json",
++ "serde_path_to_error",
++ "serde_urlencoded",
++ "sync_wrapper",
++ "tokio",
++ "tower",
++ "tower-layer",
++ "tower-service",
++]
++
++[[package]]
++name = "axum-core"
++version = "0.4.5"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "09f2bd6146b97ae3359fa0cc6d6b376d9539582c7b4220f041a33ec24c226199"
++dependencies = [
++ "async-trait",
++ "bytes",
++ "futures-util",
++ "http",
++ "http-body",
++ "http-body-util",
++ "mime",
++ "pin-project-lite",
++ "rustversion",
++ "sync_wrapper",
++ "tower-layer",
++ "tower-service",
++]
++
+ [[package]]
+ name = "base64"
+ version = "0.22.1"
+@@ -254,6 +318,16 @@ dependencies = [
+  "percent-encoding",
+ ]
+ 
++[[package]]
++name = "fs2"
++version = "0.4.3"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "9564fc758e15025b46aa6643b1b77d047d1a56a1aea6e01002ac0c7026876213"
++dependencies = [
++ "libc",
++ "winapi",
++]
++
+ [[package]]
+ name = "futures-channel"
+ version = "0.3.34"
+@@ -269,6 +343,12 @@ version = "0.3.34"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "92d699e522242e69e3003b94ecc1f960f3a5e015aa7c5d7486e65ad01dd94f5e"
+ 
++[[package]]
++name = "futures-sink"
++version = "0.3.34"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "1944426bf7d03f1d14f708785e4b33efd750b36d48a157b836b3efc15ede8e1d"
++
+ [[package]]
+ name = "futures-task"
+ version = "0.3.34"
+@@ -365,6 +445,12 @@ version = "1.10.1"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "6dbf3de79e51f3d586ab4cb9d5c3e2c14aa28ed23d180cf89b4df0454a69cc87"
+ 
++[[package]]
++name = "httpdate"
++version = "1.0.4"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "62d75c6c4b2ce8385bdbe2bd2355b3df6a50f75d42b18d460d05c6e094c025b3"
++
+ [[package]]
+ name = "hyper"
+ version = "1.13.1"
+@@ -377,6 +463,7 @@ dependencies = [
+  "http",
+  "http-body",
+  "httparse",
++ "httpdate",
+  "itoa",
+  "pin-project-lite",
+  "smallvec",
+@@ -616,12 +703,24 @@ dependencies = [
+  "regex-automata",
+ ]
+ 
++[[package]]
++name = "matchit"
++version = "0.7.3"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "0e7465ac9959cc2b1404e8e2367b43684a6d13790fe23056cc8c6c5a6b7bcb94"
++
+ [[package]]
+ name = "memchr"
+ version = "2.8.4"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "4566d79b1fa17cb1520b5ec00f8d8865b2121b8e2e27a6ebbac504f45d86eb36"
+ 
++[[package]]
++name = "mime"
++version = "0.3.18"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "d5848f5a9e8117cf94f2f90faac24a87ff81600ff8628c1e3deaab572e76bfa1"
++
+ [[package]]
+ name = "mio"
+ version = "1.2.6"
+@@ -872,12 +971,16 @@ name = "runpool"
+ version = "0.1.0"
+ dependencies = [
+  "anyhow",
++ "axum",
+  "clap",
+  "dirs",
++ "fs2",
++ "getrandom 0.2.17",
+  "reqwest",
+  "serde",
+  "serde_json",
+  "tokio",
++ "tokio-stream",
+  "toml",
+  "tracing",
+  "tracing-subscriber",
+@@ -979,6 +1082,17 @@ dependencies = [
+  "zmij",
+ ]
+ 
++[[package]]
++name = "serde_path_to_error"
++version = "0.1.20"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "10a9ff822e371bb5403e391ecd83e182e0e77ba7f6fe0160b795797109d1b457"
++dependencies = [
++ "itoa",
++ "serde",
++ "serde_core",
++]
++
+ [[package]]
+ name = "serde_spanned"
+ version = "0.6.9"
+@@ -1209,6 +1323,31 @@ dependencies = [
+  "tokio",
+ ]
+ 
++[[package]]
++name = "tokio-stream"
++version = "0.1.19"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "a3d06f0b082ba57c26b79407372e57cf2a1e28124f78e9479fe80322cf53420b"
++dependencies = [
++ "futures-core",
++ "pin-project-lite",
++ "tokio",
++ "tokio-util",
++]
++
++[[package]]
++name = "tokio-util"
++version = "0.7.20"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "e464cf451ba96ebfc6f9b6542f17ee8b8956e33f1e40d9690624e59d7a7f8a4b"
++dependencies = [
++ "bytes",
++ "futures-core",
++ "futures-sink",
++ "pin-project-lite",
++ "tokio",
++]
++
+ [[package]]
+ name = "toml"
+ version = "0.8.23"
+@@ -1511,6 +1650,28 @@ dependencies = [
+  "rustls-pki-types",
+ ]
+ 
++[[package]]
++name = "winapi"
++version = "0.3.9"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "5c839a674fcd7a98952e593242ea400abe93992746761e38641405d28b00f419"
++dependencies = [
++ "winapi-i686-pc-windows-gnu",
++ "winapi-x86_64-pc-windows-gnu",
++]
++
++[[package]]
++name = "winapi-i686-pc-windows-gnu"
++version = "0.4.0"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "ac3b87c63620426dd9b991e5ce0329eff545bccbbb34f3be09ff6fb6ab51b7b6"
++
++[[package]]
++name = "winapi-x86_64-pc-windows-gnu"
++version = "0.4.0"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "712e227841d057c1ee1cd2fb22fa7e5a5461ae8e48fa2ca79ec42cfc1931183f"
++
+ [[package]]
+ name = "windows-link"
+ version = "0.2.1"
+diff --git a/Cargo.toml b/Cargo.toml
+index eb6f300..06c3a22 100644
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -20,12 +20,20 @@ clap = { version = "4", features = ["derive"] }
+ reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }
+ serde = { version = "1", features = ["derive"] }
+ serde_json = "1"
+-tokio = { version = "1", features = ["rt-multi-thread", "macros", "process", "signal", "time", "sync", "io-util"] }
++tokio = { version = "1", features = ["rt-multi-thread", "net", "macros", "process", "signal", "time", "sync", "io-util"] }
+ toml = "0.8"
+ tracing = "0.1"
+ tracing-subscriber = { version = "0.3", features = ["env-filter"] }
++axum = { version = "0.7", default-features = false, features = ["http1", "json", "tokio", "query"] }
++fs2 = { version = "0.4.3", default-features = false }
++getrandom = { version = "0.2", default-features = false }
++tokio-stream = { version = "0.1.19", features = ["sync"] }
+ 
+ [profile.release]
+ lto = true
+ strip = true
+ codegen-units = 1
++
++[features]
++# GUI/tray code (a later epic) lives behind this; no GUI dependency exists yet.
++gui = []
+diff --git a/src/api.rs b/src/api.rs
+new file mode 100644
+index 0000000..f1474a7
+--- /dev/null
++++ b/src/api.rs
+@@ -0,0 +1,494 @@
++//! The localhost HTTP API (JSON). Every route requires the local key; responses never carry
++//! tokens (nothing here has access to one).
++
++use crate::config::RepoConfig;
++use crate::daemon::{Daemon, DaemonError, PoolFactory};
++use anyhow::{bail, Result};
++use axum::body::Body;
++use axum::extract::{Path, Query, Request, State};
++use axum::http::{header, StatusCode};
++use axum::middleware::{self, Next};
++use axum::response::{IntoResponse, Response};
++use axum::routing::{get, post};
++use axum::{Json, Router};
++use serde::Deserialize;
++use serde_json::{json, Value};
++use std::net::SocketAddr;
++use std::sync::Arc;
++use tokio_stream::wrappers::BroadcastStream;
++use tokio_stream::StreamExt;
++
++struct Api<F: PoolFactory> {
++    daemon: Arc<Daemon<F>>,
++    key: String,
++}
++
++type Shared<F> = State<Arc<Api<F>>>;
++
++/// Bind a listener, refusing anything but a loopback address.
++pub async fn bind(addr: SocketAddr) -> Result<tokio::net::TcpListener> {
++    if !addr.ip().is_loopback() {
++        bail!("refusing to listen on {addr}: the API is for this machine only (127.0.0.1)");
++    }
++    Ok(tokio::net::TcpListener::bind(addr).await?)
++}
++
++pub fn router<F: PoolFactory>(daemon: Arc<Daemon<F>>, key: String) -> Router {
++    let api = Arc::new(Api { daemon, key });
++    Router::new()
++        .route("/v1/health", get(health::<F>))
++        .route("/v1/activate", post(activate::<F>))
++        .route("/v1/repos", get(list::<F>).post(add::<F>))
++        .route(
++            "/v1/repos/*id",
++            get(show::<F>).put(update::<F>).delete(remove::<F>),
++        )
++        .route("/v1/enable", post(enable::<F>))
++        .route("/v1/disable", post(disable::<F>))
++        .route("/v1/reload", post(reload::<F>))
++        .route("/v1/logs", get(logs::<F>))
++        .layer(middleware::from_fn_with_state(api.clone(), auth::<F>))
++        .with_state(api)
++}
++
++fn err(status: StatusCode, code: &str, message: String, hint: &str) -> Response {
++    (
++        status,
++        Json(json!({"error": {"code": code, "message": message, "hint": hint}})),
++    )
++        .into_response()
++}
++
++impl IntoResponse for DaemonError {
++    fn into_response(self) -> Response {
++        match self {
++            DaemonError::NotFound(id) => err(
++                StatusCode::NOT_FOUND,
++                "not_found",
++                format!("no repo {id:?} in the configuration"),
++                "list configured repos with GET /v1/repos",
++            ),
++            DaemonError::Conflict(m) => err(StatusCode::CONFLICT, "conflict", m, ""),
++            DaemonError::Invalid(m) => err(
++                StatusCode::UNPROCESSABLE_ENTITY,
++                "invalid_config",
++                m,
++                "fix the values and retry",
++            ),
++            DaemonError::Internal(m) => err(StatusCode::INTERNAL_SERVER_ERROR, "internal", m, ""),
++        }
++    }
++}
++
++/// Compare without stopping at the first differing byte.
++fn same_key(a: &str, b: &str) -> bool {
++    let (a, b) = (a.as_bytes(), b.as_bytes());
++    let mut diff = a.len() ^ b.len();
++    for (i, x) in a.iter().enumerate() {
++        diff |= (*x ^ b.get(i).copied().unwrap_or(0)) as usize;
++    }
++    diff == 0
++}
++
++async fn auth<F: PoolFactory>(State(api): Shared<F>, req: Request, next: Next) -> Response {
++    let given = req
++        .headers()
++        .get(header::AUTHORIZATION)
++        .and_then(|v| v.to_str().ok())
++        .and_then(|v| v.strip_prefix("Bearer "));
++    match given {
++        Some(k) if same_key(k, &api.key) => next.run(req).await,
++        _ => err(
++            StatusCode::UNAUTHORIZED,
++            "unauthorized",
++            "missing or wrong API key".into(),
++            "send `Authorization: Bearer <contents of the api.key file>`",
++        ),
++    }
++}
++
++/// Extra warnings added by later work (e.g. public-repo warning); empty for now.
++fn warnings() -> Vec<String> {
++    vec![]
++}
++
++async fn health<F: PoolFactory>(State(api): Shared<F>) -> Json<Value> {
++    Json(json!({
++        "ok": true,
++        "version": env!("CARGO_PKG_VERSION"),
++        "pid": std::process::id(),
++        "uptime_secs": api.daemon.uptime_secs(),
++        "warnings": warnings(),
++    }))
++}
++
++/// A second `runpool` start tells the first one; a GUI build will use this to focus its window.
++async fn activate<F: PoolFactory>() -> Json<Value> {
++    tracing::info!("another runpool start was redirected to this process");
++    Json(json!({"ok": true}))
++}
++
++async fn list<F: PoolFactory>(State(api): Shared<F>) -> Json<Value> {
++    Json(json!({"repos": api.daemon.repos().await, "warnings": warnings()}))
++}
++
++async fn show<F: PoolFactory>(
++    State(api): Shared<F>,
++    Path(id): Path<String>,
++) -> Result<Json<Value>, DaemonError> {
++    let (status, config) = api.daemon.repo(&id).await?;
++    Ok(Json(
++        json!({"repo": status, "config": config, "warnings": warnings()}),
++    ))
++}
++
++fn changed(mut r: crate::daemon::ChangeResult) -> Json<Value> {
++    r.warnings.extend(warnings());
++    Json(serde_json::to_value(r).unwrap_or(Value::Null))
++}
++
++async fn add<F: PoolFactory>(
++    State(api): Shared<F>,
++    Json(repo): Json<RepoConfig>,
++) -> Result<Json<Value>, DaemonError> {
++    Ok(changed(api.daemon.add(repo).await?))
++}
++
++async fn update<F: PoolFactory>(
++    State(api): Shared<F>,
++    Path(id): Path<String>,
++    Json(repo): Json<RepoConfig>,
++) -> Result<Json<Value>, DaemonError> {
++    Ok(changed(api.daemon.update(&id, repo).await?))
++}
++
++async fn remove<F: PoolFactory>(
++    State(api): Shared<F>,
++    Path(id): Path<String>,
++) -> Result<Json<Value>, DaemonError> {
++    Ok(changed(api.daemon.remove(&id).await?))
++}
++
++#[derive(Deserialize)]
++struct Toggle {
++    id: String,
++    #[serde(default)]
++    now: bool,
++}
++
++async fn enable<F: PoolFactory>(
++    State(api): Shared<F>,
++    Json(t): Json<Toggle>,
++) -> Result<Json<Value>, DaemonError> {
++    Ok(changed(api.daemon.set_enabled(&t.id, true, t.now).await?))
++}
++
++async fn disable<F: PoolFactory>(
++    State(api): Shared<F>,
++    Json(t): Json<Toggle>,
++) -> Result<Json<Value>, DaemonError> {
++    Ok(changed(api.daemon.set_enabled(&t.id, false, t.now).await?))
++}
++
++async fn reload<F: PoolFactory>(State(api): Shared<F>) -> Result<Json<Value>, DaemonError> {
++    let mut w = api.daemon.reload().await?;
++    w.extend(warnings());
++    Ok(Json(json!({"ok": true, "warnings": w})))
++}
++
++#[derive(Deserialize)]
++struct LogQuery {
++    tail: Option<usize>,
++    #[serde(default)]
++    follow: bool,
++}
++
++/// `?tail=N` returns `{"lines": [...]}`; adding `follow=true` streams the tail and then each
++/// new line as plain text until the client disconnects.
++async fn logs<F: PoolFactory>(State(api): Shared<F>, Query(q): Query<LogQuery>) -> Response {
++    let n = q.tail.unwrap_or(100);
++    if !q.follow {
++        return Json(json!({"lines": api.daemon.logs.tail(n)})).into_response();
++    }
++    let (tail, rx) = api.daemon.logs.tail_and_subscribe(n);
++    let head = tokio_stream::iter(tail);
++    let live = BroadcastStream::new(rx).filter_map(|l| l.ok());
++    let body = Body::from_stream(
++        head.chain(live)
++            .map(|l| Ok::<_, std::convert::Infallible>(format!("{l}\n"))),
++    );
++    ([(header::CONTENT_TYPE, "text/plain; charset=utf-8")], body).into_response()
++}
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++    use crate::config::Config;
++    use crate::daemon::testing::FakeFactory;
++    use crate::daemon_client::{ClientError, DaemonClient};
++    use crate::logbuf::LogBuffer;
++    use crate::runtime::scratch_dir;
++    use std::path::PathBuf;
++    use std::time::Duration;
++
++    const KEY: &str = "test-key";
++
++    struct Fixture {
++        fake: Arc<FakeFactory>,
++        daemon: Arc<Daemon<Arc<FakeFactory>>>,
++        client: DaemonClient,
++        config_path: PathBuf,
++        port: u16,
++    }
++
++    async fn fixture(name: &str) -> Fixture {
++        let dir = scratch_dir(name);
++        std::fs::create_dir_all(&dir).unwrap();
++        let config_path = dir.join("config.toml");
++        let config = Config::parse("[[repo]]\nrepo = \"a/b\"\nsize = 2\n").unwrap();
++        let fake = Arc::new(FakeFactory::default());
++        let daemon = Daemon::new(fake.clone(), config_path.clone(), config, LogBuffer::new());
++        daemon.start_enabled().await;
++        let listener = bind("127.0.0.1:0".parse().unwrap()).await.unwrap();
++        let port = listener.local_addr().unwrap().port();
++        let app = router(daemon.clone(), KEY.into());
++        tokio::spawn(async move { axum::serve(listener, app).await });
++        Fixture {
++            fake,
++            daemon,
++            client: DaemonClient::new(port, KEY.into()).unwrap(),
++            config_path,
++            port,
++        }
++    }
++
++    async fn eventually(what: &str, mut ok: impl FnMut() -> bool) {
++        for _ in 0..200 {
++            if ok() {
++                return;
++            }
++            tokio::time::sleep(Duration::from_millis(10)).await;
++        }
++        panic!("timed out waiting for: {what}");
++    }
++
++    fn started(f: &Fixture) -> Vec<String> {
++        let mut v: Vec<String> = f
++            .fake
++            .started
++            .lock()
++            .unwrap()
++            .iter()
++            .map(|r| format!("{}:{}", r.display_name(), r.size))
++            .collect();
++        v.sort();
++        v
++    }
++
++    #[tokio::test]
++    async fn missing_or_wrong_key_is_401() {
++        let f = fixture("api-401").await;
++        let url = format!("http://127.0.0.1:{}/v1/health", f.port);
++        let http = reqwest::Client::builder().no_proxy().build().unwrap();
++        assert_eq!(http.get(&url).send().await.unwrap().status(), 401);
++        let wrong = http.get(&url).bearer_auth("nope").send().await.unwrap();
++        assert_eq!(wrong.status(), 401);
++        let body: Value = wrong.json().await.unwrap();
++        assert_eq!(body["error"]["code"], "unauthorized");
++        let ok = http.get(&url).bearer_auth(KEY).send().await.unwrap();
++        assert_eq!(ok.status(), 200);
++        let bad = DaemonClient::new(f.port, "nope".into()).unwrap();
++        assert!(matches!(bad.health().await, Err(ClientError::Unauthorized)));
++    }
++
++    #[tokio::test]
++    async fn refuses_non_loopback_bind() {
++        for a in ["0.0.0.0:0", "[::]:0", "192.168.1.5:0"] {
++            assert!(bind(a.parse().unwrap()).await.is_err(), "{a}");
++        }
++        assert!(bind("[::1]:0".parse().unwrap()).await.is_ok() || cfg!(not(unix)));
++    }
++
++    #[tokio::test]
++    async fn adding_and_removing_a_repo_changes_the_running_pools() {
++        let f = fixture("api-add-rm").await;
++        assert_eq!(started(&f), ["a/b:2"]);
++
++        let r = f
++            .client
++            .post("/v1/repos", &json!({"repo": "c/d", "size": 3}))
++            .await
++            .unwrap();
++        assert_eq!(r["changed"], true);
++        assert!(r["warnings"].is_array());
++        assert_eq!(started(&f), ["a/b:2", "c/d:3"]);
++        let saved = Config::load(&f.config_path).unwrap();
++        assert_eq!(saved.repos.len(), 2);
++
++        let list = f.client.get("/v1/repos").await.unwrap();
++        let states: Vec<_> = list["repos"]
++            .as_array()
++            .unwrap()
++            .iter()
++            .map(|r| (r["id"].as_str().unwrap(), r["state"].as_str().unwrap()))
++            .collect();
++        assert_eq!(states, [("a/b", "running"), ("c/d", "running")]);
++        assert_eq!(list["repos"][1]["slots"].as_array().unwrap().len(), 3);
++
++        let dup = f.client.post("/v1/repos", &json!({"repo": "c/d"})).await;
++        assert!(matches!(dup, Err(ClientError::Api { status: 409, .. })));
++        let bad = f
++            .client
++            .post("/v1/repos", &json!({"repo": "nonsense"}))
++            .await;
++        assert!(matches!(bad, Err(ClientError::Api { status: 422, .. })));
++
++        let r = f
++            .client
++            .request(reqwest::Method::DELETE, "/v1/repos/a/b", None)
++            .await
++            .unwrap();
++        assert_eq!(r["changed"], true);
++        eventually("a/b drained", || {
++            f.fake.stopped.lock().unwrap().contains(&"a/b".to_string())
++        })
++        .await;
++        assert_eq!(Config::load(&f.config_path).unwrap().repos.len(), 1);
++        let missing = f
++            .client
++            .request(reqwest::Method::DELETE, "/v1/repos/a/b", None)
++            .await;
++        assert!(matches!(missing, Err(ClientError::Api { status: 404, .. })));
++    }
++
++    #[tokio::test]
++    async fn updating_a_repo_restarts_its_pool_with_the_new_settings() {
++        let f = fixture("api-update").await;
++        let show = f.client.get("/v1/repos/a/b").await.unwrap();
++        let mut cfg = show["config"].clone();
++        cfg["size"] = json!(5);
++        let r = f
++            .client
++            .request(reqwest::Method::PUT, "/v1/repos/a/b", Some(&cfg))
++            .await
++            .unwrap();
++        assert_eq!(r["changed"], true);
++        eventually("restarted with size 5", || {
++            started(&f) == ["a/b:2", "a/b:5"]
++        })
++        .await;
++        assert_eq!(f.fake.stopped.lock().unwrap().as_slice(), ["a/b"]);
++
++        let same = f
++            .client
++            .request(reqwest::Method::PUT, "/v1/repos/a/b", Some(&cfg))
++            .await
++            .unwrap();
++        assert_eq!(same["changed"], false);
++        cfg["repo"] = json!("x/y");
++        let rename = f
++            .client
++            .request(reqwest::Method::PUT, "/v1/repos/a/b", Some(&cfg))
++            .await;
++        assert!(matches!(rename, Err(ClientError::Api { status: 422, .. })));
++    }
++
++    #[tokio::test]
++    async fn disable_now_drains_and_enable_now_starts_again() {
++        let f = fixture("api-toggle").await;
++        // Without `now` the change is saved but the pool keeps running.
++        let r = f
++            .client
++            .post("/v1/disable", &json!({"id": "a/b"}))
++            .await
++            .unwrap();
++        assert_eq!(
++            (r["changed"].as_bool(), r["applied"].as_bool()),
++            (Some(true), Some(false))
++        );
++        assert!(f.fake.stopped.lock().unwrap().is_empty());
++        assert!(!Config::load(&f.config_path).unwrap().repos[0].enabled);
++
++        let r = f
++            .client
++            .post("/v1/disable", &json!({"id": "a/b", "now": true}))
++            .await
++            .unwrap();
++        assert_eq!(r["applied"], true);
++        eventually("drained", || !f.fake.stopped.lock().unwrap().is_empty()).await;
++        let list = f.client.get("/v1/repos").await.unwrap();
++        assert!(["draining", "disabled"].contains(&list["repos"][0]["state"].as_str().unwrap()));
++
++        f.client
++            .post("/v1/enable", &json!({"id": "a/b", "now": true}))
++            .await
++            .unwrap();
++        eventually("started again", || started(&f).len() == 2).await;
++    }
++
++    #[tokio::test]
++    async fn a_pool_that_fails_to_start_is_reported_not_fatal() {
++        let f = fixture("api-fail").await;
++        *f.fake.fail_for.lock().unwrap() = Some("c/d".into());
++        let r = f
++            .client
++            .post("/v1/repos", &json!({"repo": "c/d"}))
++            .await
++            .unwrap();
++        assert!(r["warnings"][0].as_str().unwrap().contains("no token"));
++        let list = f.client.get("/v1/repos").await.unwrap();
++        assert_eq!(list["repos"][1]["state"], "failed");
++        assert_eq!(list["repos"][1]["error"], "no token");
++    }
++
++    #[tokio::test]
++    async fn reload_applies_the_file_and_shutdown_drains_everything() {
++        let f = fixture("api-reload").await;
++        std::fs::write(
++            &f.config_path,
++            "[[repo]]\nrepo = \"a/b\"\nsize = 2\n[[repo]]\norg = \"acme\"\n",
++        )
++        .unwrap();
++        f.client.post("/v1/reload", &Value::Null).await.unwrap();
++        assert_eq!(started(&f), ["a/b:2", "acme:4"]);
++
++        std::fs::write(&f.config_path, "nonsense = 1").unwrap();
++        let bad = f.client.post("/v1/reload", &Value::Null).await;
++        assert!(matches!(bad, Err(ClientError::Api { status: 422, .. })));
++
++        f.daemon.shutdown().await;
++        assert_eq!(f.fake.stopped.lock().unwrap().len(), 2);
++    }
++
++    #[tokio::test]
++    async fn health_and_logs_never_contain_the_key() {
++        let f = fixture("api-logs").await;
++        f.daemon.logs.push("hello from the pool".into());
++        let h = f.client.health().await.unwrap();
++        assert_eq!(h["ok"], true);
++        assert!(h["warnings"].is_array());
++        let l = f.client.get("/v1/logs?tail=5").await.unwrap();
++        assert_eq!(l["lines"][0], "hello from the pool");
++        let all = format!("{h}{l}{}", f.client.get("/v1/repos").await.unwrap());
++        assert!(!all.contains(KEY));
++    }
++
++    #[tokio::test]
++    async fn follow_streams_new_lines() {
++        let f = fixture("api-follow").await;
++        f.daemon.logs.push("old".into());
++        let http = reqwest::Client::builder().no_proxy().build().unwrap();
++        let mut resp = http
++            .get(format!(
++                "http://127.0.0.1:{}/v1/logs?tail=1&follow=true",
++                f.port
++            ))
++            .bearer_auth(KEY)
++            .send()
++            .await
++            .unwrap();
++        assert_eq!(resp.chunk().await.unwrap().unwrap(), "old\n");
++        f.daemon.logs.push("new".into());
++        assert_eq!(resp.chunk().await.unwrap().unwrap(), "new\n");
++    }
++}
+diff --git a/src/config.rs b/src/config.rs
+index f8e0e93..abbca7e 100644
+--- a/src/config.rs
++++ b/src/config.rs
+@@ -263,8 +263,6 @@ impl Default for Backoff {
+ 
+ /// `<user config dir>/runpool/config.toml`: `%APPDATA%\runpool`,
+ /// `~/Library/Application Support/runpool` or `~/.config/runpool`.
+-// Used by the daemon and `config` subcommands that build on this.
+-#[allow(dead_code)]
+ pub fn config_path() -> Option<PathBuf> {
+     dirs::config_dir().map(|d| d.join("runpool").join("config.toml"))
+ }
+@@ -357,7 +355,6 @@ impl Config {
+ 
+     /// Write the configuration atomically: temp file in the same directory, then rename.
+     // Used by the GUI/daemon that edits the file.
+-    #[allow(dead_code)]
+     pub fn save(&self, path: &Path) -> Result<()> {
+         self.validate()?;
+         let text = toml::to_string_pretty(self).context("cannot serialize configuration")?;
+diff --git a/src/daemon.rs b/src/daemon.rs
+new file mode 100644
+index 0000000..1695dc0
+--- /dev/null
++++ b/src/daemon.rs
+@@ -0,0 +1,550 @@
++//! The resident process's core: one pool per enabled `[[repo]]`, kept in line with the
++//! configuration. Starting a pool goes through [`PoolFactory`], so tests use a fake instead of
++//! Docker and GitHub.
++
++use crate::config::{Backoff, Config, RepoConfig};
++use crate::logbuf::LogBuffer;
++use crate::pool::{self, DRAIN, RUN};
++use crate::state::SlotInfo;
++use crate::token::TokenProvider;
++use anyhow::Result;
++use serde::Serialize;
++use std::collections::HashMap;
++use std::future::Future;
++use std::path::PathBuf;
++use std::sync::atomic::{AtomicBool, Ordering};
++use std::sync::Arc;
++use std::time::Instant;
++use tokio::sync::{watch, Mutex};
++
++/// Settings shared by every pool.
++#[derive(Clone)]
++pub struct Globals {
++    pub engine: String,
++    pub backoff: Backoff,
++}
++
++/// A started pool: a shutdown level to send it and a way to see when it has finished.
++pub struct PoolHandle {
++    level: watch::Sender<u8>,
++    done: watch::Receiver<bool>,
++    slots: Box<dyn Fn() -> Vec<SlotInfo> + Send + Sync>,
++}
++
++impl PoolHandle {
++    /// Run `run(level_rx)` as a task; the pool is finished when it returns.
++    pub fn spawn<Fut>(
++        run: impl FnOnce(watch::Receiver<u8>) -> Fut,
++        slots: impl Fn() -> Vec<SlotInfo> + Send + Sync + 'static,
++    ) -> Arc<Self>
++    where
++        Fut: Future<Output = ()> + Send + 'static,
++    {
++        let (level, rx) = watch::channel(RUN);
++        let (done_tx, done) = watch::channel(false);
++        let fut = run(rx);
++        tokio::spawn(async move {
++            fut.await;
++            let _ = done_tx.send(true);
++        });
++        Arc::new(Self {
++            level,
++            done,
++            slots: Box::new(slots),
++        })
++    }
++
++    pub fn signal(&self, level: u8) {
++        self.level.send_if_modified(|l| {
++            let up = level > *l;
++            if up {
++                *l = level;
++            }
++            up
++        });
++    }
++
++    pub async fn wait(&self) {
++        let _ = self.done.clone().wait_for(|d| *d).await;
++    }
++
++    pub fn finished(&self) -> bool {
++        *self.done.borrow()
++    }
++
++    pub fn slots(&self) -> Vec<SlotInfo> {
++        (self.slots)()
++    }
++}
++
++pub trait PoolFactory: Send + Sync + 'static {
++    fn start(
++        &self,
++        repo: &RepoConfig,
++        globals: &Globals,
++    ) -> impl Future<Output = Result<Arc<PoolHandle>>> + Send;
++}
++
++/// Starts real pools: token from the [`TokenProvider`], the container engine, the GitHub API.
++pub struct RealPoolFactory {
++    pub tokens: Arc<dyn TokenProvider>,
++    pub state_dir: PathBuf,
++}
++
++impl PoolFactory for RealPoolFactory {
++    async fn start(&self, repo: &RepoConfig, globals: &Globals) -> Result<Arc<PoolHandle>> {
++        let token = self.tokens.token(repo)?;
++        let gh = crate::github::GitHub::new(&repo.api_url, repo.scope()?, token)?;
++        let engine = crate::engine::Engine::detect(&globals.engine).await?;
++        let image = match &repo.dockerfile {
++            Some(df) => engine.build(df, repo.build_context.as_deref()).await?,
++            None => repo.image.clone(),
++        };
++        std::fs::create_dir_all(&self.state_dir)?;
++        let state_path = self.state_dir.join(format!(
++            "{}.state.json",
++            pool::sanitize(&repo.display_name())
++        ));
++        let state = crate::state::State::new(state_path, repo.size, engine.bin(), &image);
++        let pool = Arc::new(pool::Pool {
++            host: pool::host_name(),
++            cfg: repo.clone(),
++            backoff: globals.backoff.clone(),
++            gh,
++            engine,
++            image,
++            state,
++        });
++        let for_slots = pool.clone();
++        Ok(PoolHandle::spawn(
++            move |rx| async move {
++                if let Err(e) = pool.run(rx).await {
++                    tracing::error!(error = %e, "pool failed");
++                }
++            },
++            move || for_slots.state.slots(),
++        ))
++    }
++}
++
++#[derive(Debug)]
++pub enum DaemonError {
++    NotFound(String),
++    Conflict(String),
++    Invalid(String),
++    Internal(String),
++}
++
++struct Entry {
++    handle: Arc<PoolHandle>,
++    /// The configuration the pool was started with; a different one means a restart.
++    spec: RepoConfig,
++}
++
++struct Inner {
++    config: Config,
++    pools: HashMap<String, Entry>,
++    /// Pools told to stop that are still finishing their busy runners.
++    draining: HashMap<String, Arc<PoolHandle>>,
++    /// Why an enabled repo has no pool.
++    failed: HashMap<String, String>,
++}
++
++#[derive(Debug, Serialize)]
++pub struct RepoStatus {
++    pub id: String,
++    pub kind: &'static str,
++    pub enabled: bool,
++    pub size: usize,
++    pub image: String,
++    pub labels: Vec<String>,
++    /// running | draining | disabled | failed | stopped
++    pub state: &'static str,
++    pub error: Option<String>,
++    pub slots: Vec<SlotInfo>,
++}
++
++#[derive(Debug, Serialize)]
++pub struct ChangeResult {
++    pub id: String,
++    pub changed: bool,
++    /// False when the change is only saved (take effect on reload/restart, or with `now`).
++    pub applied: bool,
++    pub warnings: Vec<String>,
++}
++
++pub struct Daemon<F: PoolFactory> {
++    factory: F,
++    config_path: PathBuf,
++    inner: Mutex<Inner>,
++    started: Instant,
++    shutting_down: AtomicBool,
++    pub logs: Arc<LogBuffer>,
++}
++
++fn find<'a>(cfg: &'a Config, id: &str) -> Option<&'a RepoConfig> {
++    cfg.repos.iter().find(|r| r.display_name() == id)
++}
++
++impl<F: PoolFactory> Daemon<F> {
++    pub fn new(
++        factory: F,
++        config_path: PathBuf,
++        config: Config,
++        logs: Arc<LogBuffer>,
++    ) -> Arc<Self> {
++        Arc::new(Self {
++            factory,
++            config_path,
++            inner: Mutex::new(Inner {
++                config,
++                pools: HashMap::new(),
++                draining: HashMap::new(),
++                failed: HashMap::new(),
++            }),
++            started: Instant::now(),
++            shutting_down: AtomicBool::new(false),
++            logs,
++        })
++    }
++
++    pub fn uptime_secs(&self) -> u64 {
++        self.started.elapsed().as_secs()
++    }
++
++    /// Start a pool for every enabled repo; failures are recorded per repo, not fatal.
++    pub async fn start_enabled(self: &Arc<Self>) {
++        let mut g = self.inner.lock().await;
++        let ids: Vec<String> = g.config.repos.iter().map(|r| r.display_name()).collect();
++        for id in ids {
++            self.reconcile(&mut g, &id).await;
++        }
++    }
++
++    fn persist(&self, cfg: &Config) -> Result<(), DaemonError> {
++        cfg.save(&self.config_path)
++            .map_err(|e| DaemonError::Internal(format!("{e:#}")))
++    }
++
++    /// Make the running pool for `id` match the configuration: start it, restart it when its
++    /// settings changed, or drain it when the repo is disabled or gone. A pool that is still
++    /// draining is reconciled again once it has finished.
++    async fn reconcile(self: &Arc<Self>, g: &mut Inner, id: &str) -> Option<String> {
++        if self.shutting_down.load(Ordering::SeqCst) {
++            return None;
++        }
++        let want = find(&g.config, id).filter(|r| r.enabled).cloned();
++        match (want, g.pools.get(id)) {
++            (Some(w), Some(e)) if e.spec != w => self.drain(g, id),
++            (None, Some(_)) => self.drain(g, id),
++            (Some(w), None) if !g.draining.contains_key(id) => {
++                let globals = Globals {
++                    engine: g.config.engine.clone(),
++                    backoff: g.config.backoff.clone(),
++                };
++                match self.factory.start(&w, &globals).await {
++                    Ok(handle) => {
++                        g.failed.remove(id);
++                        g.pools.insert(id.to_string(), Entry { handle, spec: w });
++                    }
++                    Err(e) => {
++                        let msg = format!("{e:#}");
++                        tracing::warn!(repo = id, error = %msg, "pool did not start");
++                        g.failed.insert(id.to_string(), msg.clone());
++                        return Some(format!("{id}: pool did not start: {msg}"));
++                    }
++                }
++            }
++            (None, None) => {
++                g.failed.remove(id);
++            }
++            _ => {}
++        }
++        None
++    }
++
++    fn drain(self: &Arc<Self>, g: &mut Inner, id: &str) {
++        let Some(entry) = g.pools.remove(id) else {
++            return;
++        };
++        let handle = entry.handle;
++        handle.signal(DRAIN);
++        g.draining.insert(id.to_string(), handle.clone());
++        let me = self.clone();
++        let id = id.to_string();
++        tokio::spawn(async move {
++            handle.wait().await;
++            let mut g = me.inner.lock().await;
++            g.draining.remove(&id);
++            me.reconcile(&mut g, &id).await;
++        });
++    }
++
++    pub async fn repos(&self) -> Vec<RepoStatus> {
++        let g = self.inner.lock().await;
++        let mut out: Vec<RepoStatus> = g.config.repos.iter().map(|r| status_of(&g, r)).collect();
++        // Removed repos whose busy runners are still finishing.
++        for (id, h) in &g.draining {
++            if find(&g.config, id).is_none() {
++                out.push(RepoStatus {
++                    id: id.clone(),
++                    kind: if id.contains('/') { "repo" } else { "org" },
++                    enabled: false,
++                    size: 0,
++                    image: String::new(),
++                    labels: vec![],
++                    state: "draining",
++                    error: None,
++                    slots: h.slots(),
++                });
++            }
++        }
++        out
++    }
++
++    pub async fn repo(&self, id: &str) -> Result<(RepoStatus, RepoConfig), DaemonError> {
++        let g = self.inner.lock().await;
++        let r = find(&g.config, id).ok_or_else(|| DaemonError::NotFound(id.into()))?;
++        Ok((status_of(&g, r), r.clone()))
++    }
++
++    pub async fn add(self: &Arc<Self>, repo: RepoConfig) -> Result<ChangeResult, DaemonError> {
++        let id = repo.display_name();
++        let mut g = self.inner.lock().await;
++        if find(&g.config, &id).is_some() {
++            return Err(DaemonError::Conflict(format!("{id} is already configured")));
++        }
++        if g.draining.contains_key(&id) {
++            return Err(DaemonError::Conflict(format!(
++                "{id} is still draining; add it again when its runners have finished"
++            )));
++        }
++        let mut next = g.config.clone();
++        next.repos.push(repo);
++        next.validate()
++            .map_err(|e| DaemonError::Invalid(format!("{e:#}")))?;
++        self.persist(&next)?;
++        g.config = next;
++        let warnings = self.reconcile(&mut g, &id).await.into_iter().collect();
++        Ok(ChangeResult {
++            id,
++            changed: true,
++            applied: true,
++            warnings,
++        })
++    }
++
++    pub async fn remove(self: &Arc<Self>, id: &str) -> Result<ChangeResult, DaemonError> {
++        let mut g = self.inner.lock().await;
++        let mut next = g.config.clone();
++        let before = next.repos.len();
++        next.repos.retain(|r| r.display_name() != id);
++        if next.repos.len() == before {
++            return Err(DaemonError::NotFound(id.into()));
++        }
++        self.persist(&next)?;
++        g.config = next;
++        self.reconcile(&mut g, id).await;
++        Ok(ChangeResult {
++            id: id.into(),
++            changed: true,
++            applied: true,
++            warnings: vec![],
++        })
++    }
++
++    /// Replace the settings of a configured repo; its pool restarts if they affect it.
++    pub async fn update(
++        self: &Arc<Self>,
++        id: &str,
++        repo: RepoConfig,
++    ) -> Result<ChangeResult, DaemonError> {
++        if repo.display_name() != id {
++            return Err(DaemonError::Invalid(
++                "the repo/org of an entry cannot change; remove it and add the new one".into(),
++            ));
++        }
++        let mut g = self.inner.lock().await;
++        let idx = g
++            .config
++            .repos
++            .iter()
++            .position(|r| r.display_name() == id)
++            .ok_or_else(|| DaemonError::NotFound(id.into()))?;
++        if g.config.repos[idx] == repo {
++            return Ok(ChangeResult {
++                id: id.into(),
++                changed: false,
++                applied: true,
++                warnings: vec![],
++            });
++        }
++        let mut next = g.config.clone();
++        next.repos[idx] = repo;
++        next.validate()
++            .map_err(|e| DaemonError::Invalid(format!("{e:#}")))?;
++        self.persist(&next)?;
++        g.config = next;
++        let warnings = self.reconcile(&mut g, id).await.into_iter().collect();
++        Ok(ChangeResult {
++            id: id.into(),
++            changed: true,
++            applied: true,
++            warnings,
++        })
++    }
++
++    /// Flip `enabled`. Without `now` the change is only saved; with it the pool is started
++    /// or drained immediately.
++    pub async fn set_enabled(
++        self: &Arc<Self>,
++        id: &str,
++        enabled: bool,
++        now: bool,
++    ) -> Result<ChangeResult, DaemonError> {
++        let mut g = self.inner.lock().await;
++        let idx = g
++            .config
++            .repos
++            .iter()
++            .position(|r| r.display_name() == id)
++            .ok_or_else(|| DaemonError::NotFound(id.into()))?;
++        let changed = g.config.repos[idx].enabled != enabled;
++        if changed {
++            let mut next = g.config.clone();
++            next.repos[idx].enabled = enabled;
++            self.persist(&next)?;
++            g.config = next;
++        }
++        let mut warnings = vec![];
++        if now {
++            warnings.extend(self.reconcile(&mut g, id).await);
++        }
++        Ok(ChangeResult {
++            id: id.into(),
++            changed,
++            applied: now || !changed,
++            warnings,
++        })
++    }
++
++    /// Re-read the configuration file and apply the difference to the running pools.
++    pub async fn reload(self: &Arc<Self>) -> Result<Vec<String>, DaemonError> {
++        let cfg =
++            Config::load(&self.config_path).map_err(|e| DaemonError::Invalid(format!("{e:#}")))?;
++        let mut g = self.inner.lock().await;
++        g.config = cfg;
++        let mut ids: Vec<String> = g.config.repos.iter().map(|r| r.display_name()).collect();
++        ids.extend(g.pools.keys().cloned());
++        ids.sort();
++        ids.dedup();
++        let mut warnings = vec![];
++        for id in ids {
++            warnings.extend(self.reconcile(&mut g, &id).await);
++        }
++        Ok(warnings)
++    }
++
++    /// Raise every pool (running or draining) to `level`.
++    pub async fn signal_all(&self, level: u8) {
++        let g = self.inner.lock().await;
++        for h in g
++            .pools
++            .values()
++            .map(|e| &e.handle)
++            .chain(g.draining.values())
++        {
++            h.signal(level);
++        }
++    }
++
++    /// Drain every pool and wait until all of them have finished.
++    pub async fn shutdown(&self) {
++        self.shutting_down.store(true, Ordering::SeqCst);
++        self.signal_all(DRAIN).await;
++        let handles: Vec<Arc<PoolHandle>> = {
++            let g = self.inner.lock().await;
++            g.pools
++                .values()
++                .map(|e| e.handle.clone())
++                .chain(g.draining.values().cloned())
++                .collect()
++        };
++        for h in handles {
++            h.wait().await;
++        }
++    }
++}
++
++fn status_of(g: &Inner, r: &RepoConfig) -> RepoStatus {
++    let id = r.display_name();
++    let pool = g.pools.get(&id);
++    let draining = g.draining.get(&id);
++    let (state, error) = match (pool, draining, g.failed.get(&id)) {
++        (Some(e), _, _) if !e.handle.finished() => ("running", None),
++        (_, Some(_), _) => ("draining", None),
++        (_, _, Some(err)) => ("failed", Some(err.clone())),
++        _ if !r.enabled => ("disabled", None),
++        _ => ("stopped", None),
++    };
++    RepoStatus {
++        kind: if r.org.is_some() { "org" } else { "repo" },
++        enabled: r.enabled,
++        size: r.size,
++        image: r.image.clone(),
++        labels: r.labels.clone(),
++        state,
++        error,
++        slots: pool
++            .map(|e| e.handle.slots())
++            .or_else(|| draining.map(|h| h.slots()))
++            .unwrap_or_default(),
++        id,
++    }
++}
++
++#[cfg(test)]
++pub mod testing {
++    use super::*;
++    use std::sync::Mutex as StdMutex;
++
++    /// Records which repos were started and which pools were told to stop.
++    #[derive(Default)]
++    pub struct FakeFactory {
++        pub started: StdMutex<Vec<RepoConfig>>,
++        pub stopped: Arc<StdMutex<Vec<String>>>,
++        pub fail_for: StdMutex<Option<String>>,
++    }
++
++    impl PoolFactory for Arc<FakeFactory> {
++        async fn start(&self, repo: &RepoConfig, _g: &Globals) -> Result<Arc<PoolHandle>> {
++            if self.fail_for.lock().unwrap().as_deref() == Some(&repo.display_name()) {
++                anyhow::bail!("no token");
++            }
++            self.started.lock().unwrap().push(repo.clone());
++            let stopped = self.stopped.clone();
++            let name = repo.display_name();
++            let size = repo.size;
++            Ok(PoolHandle::spawn(
++                move |mut rx| async move {
++                    let _ = rx.wait_for(|l| *l >= DRAIN).await;
++                    stopped.lock().unwrap().push(name);
++                },
++                move || {
++                    (0..size)
++                        .map(|slot| SlotInfo {
++                            slot,
++                            phase: "idle".into(),
++                            runner_name: None,
++                            runner_id: None,
++                            since: 0,
++                            consecutive_failures: 0,
++                            completed_jobs: 0,
++                            last_error: None,
++                        })
++                        .collect()
++                },
++            ))
++        }
++    }
++}
+diff --git a/src/daemon_client.rs b/src/daemon_client.rs
+new file mode 100644
+index 0000000..f32f6f1
+--- /dev/null
++++ b/src/daemon_client.rs
+@@ -0,0 +1,153 @@
++//! Calls the resident process's API. CLI commands use this and fall back to editing the
++//! config file when it reports [`ClientError::NotRunning`].
++
++// The CLI subcommands that call this are separate issues; the resident start-up uses it today.
++#![allow(dead_code)]
++
++use crate::runtime::RuntimeFiles;
++use serde_json::Value;
++use std::fmt;
++
++#[derive(Debug)]
++pub enum ClientError {
++    /// No key/port file, or nothing is listening where the file says.
++    NotRunning,
++    /// The daemon answered 401: the key file is stale or not ours.
++    Unauthorized,
++    /// The daemon answered with an error body (`{"error": {...}}`).
++    Api {
++        status: u16,
++        code: String,
++        message: String,
++    },
++    Other(String),
++}
++
++impl fmt::Display for ClientError {
++    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
++        match self {
++            Self::NotRunning => write!(f, "the runpool resident process is not running"),
++            Self::Unauthorized => write!(f, "the runpool resident process rejected the API key"),
++            Self::Api {
++                status,
++                code,
++                message,
++            } => write!(f, "{message} ({code}, HTTP {status})"),
++            Self::Other(m) => write!(f, "{m}"),
++        }
++    }
++}
++
++impl std::error::Error for ClientError {}
++
++pub struct DaemonClient {
++    base: String,
++    key: String,
++    http: reqwest::Client,
++}
++
++impl DaemonClient {
++    pub fn new(port: u16, key: String) -> Result<Self, ClientError> {
++        let http = reqwest::Client::builder()
++            .no_proxy()
++            .build()
++            .map_err(|e| ClientError::Other(e.to_string()))?;
++        Ok(Self {
++            base: format!("http://127.0.0.1:{port}"),
++            key,
++            http,
++        })
++    }
++
++    /// Read the endpoint and key files; `NotRunning` when either is missing.
++    pub fn locate(files: &RuntimeFiles) -> Result<Self, ClientError> {
++        let ep = files.read_endpoint().map_err(|_| ClientError::NotRunning)?;
++        let key = files.read_key().map_err(|_| ClientError::NotRunning)?;
++        Self::new(ep.port, key)
++    }
++
++    pub async fn request(
++        &self,
++        method: reqwest::Method,
++        path: &str,
++        body: Option<&Value>,
++    ) -> Result<Value, ClientError> {
++        let mut req = self
++            .http
++            .request(method, format!("{}{path}", self.base))
++            .bearer_auth(&self.key);
++        if let Some(b) = body {
++            req = req.json(b);
++        }
++        let resp = req.send().await.map_err(|e| {
++            if e.is_connect() {
++                // The files outlived a crashed process.
++                ClientError::NotRunning
++            } else {
++                ClientError::Other(e.to_string())
++            }
++        })?;
++        let status = resp.status();
++        let v: Value = resp.json().await.unwrap_or(Value::Null);
++        if status.is_success() {
++            return Ok(v);
++        }
++        if status == reqwest::StatusCode::UNAUTHORIZED {
++            return Err(ClientError::Unauthorized);
++        }
++        let e = &v["error"];
++        Err(ClientError::Api {
++            status: status.as_u16(),
++            code: e["code"].as_str().unwrap_or("unknown").into(),
++            message: e["message"].as_str().unwrap_or("request failed").into(),
++        })
++    }
++
++    pub async fn get(&self, path: &str) -> Result<Value, ClientError> {
++        self.request(reqwest::Method::GET, path, None).await
++    }
++
++    pub async fn post(&self, path: &str, body: &Value) -> Result<Value, ClientError> {
++        self.request(reqwest::Method::POST, path, Some(body)).await
++    }
++
++    pub async fn health(&self) -> Result<Value, ClientError> {
++        self.get("/v1/health").await
++    }
++
++    /// Ask the running process to show itself (a second start does this, then exits).
++    pub async fn activate(&self) -> Result<Value, ClientError> {
++        self.post("/v1/activate", &Value::Null).await
++    }
++}
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++    use crate::runtime::scratch_dir;
++
++    #[tokio::test]
++    async fn not_running_without_files() {
++        let files = RuntimeFiles::new(scratch_dir("client-none"));
++        assert!(matches!(
++            DaemonClient::locate(&files),
++            Err(ClientError::NotRunning)
++        ));
++    }
++
++    #[tokio::test]
++    async fn not_running_when_files_are_stale() {
++        let files = RuntimeFiles::new(scratch_dir("client-stale"));
++        // Grab a free port, then close it so nothing listens there.
++        let port = {
++            let l = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
++            l.local_addr().unwrap().port()
++        };
++        files
++            .write_endpoint(&crate::runtime::Endpoint { port, pid: 1 })
++            .unwrap();
++        files.write_key().unwrap();
++        let c = DaemonClient::locate(&files).unwrap();
++        assert!(matches!(c.health().await, Err(ClientError::NotRunning)));
++    }
++}
+diff --git a/src/logbuf.rs b/src/logbuf.rs
+new file mode 100644
+index 0000000..3bcc985
+--- /dev/null
++++ b/src/logbuf.rs
+@@ -0,0 +1,103 @@
++//! In-memory tail of the process's own log, served by the API's `logs` endpoint.
++
++use std::collections::VecDeque;
++use std::fmt::Write as _;
++use std::sync::{Arc, Mutex};
++use tokio::sync::broadcast;
++use tracing::field::{Field, Visit};
++use tracing::{Event, Subscriber};
++use tracing_subscriber::layer::Context;
++use tracing_subscriber::Layer;
++
++const CAPACITY: usize = 2000;
++
++pub struct LogBuffer {
++    lines: Mutex<VecDeque<String>>,
++    tx: broadcast::Sender<String>,
++}
++
++impl LogBuffer {
++    pub fn new() -> Arc<Self> {
++        Arc::new(Self {
++            lines: Mutex::new(VecDeque::new()),
++            tx: broadcast::channel(256).0,
++        })
++    }
++
++    pub fn push(&self, line: String) {
++        let mut g = self.lines.lock().unwrap();
++        if g.len() == CAPACITY {
++            g.pop_front();
++        }
++        g.push_back(line.clone());
++        // Sent under the lock so `tail_and_subscribe` cannot miss or repeat a line.
++        let _ = self.tx.send(line);
++    }
++
++    pub fn tail(&self, n: usize) -> Vec<String> {
++        let g = self.lines.lock().unwrap();
++        g.iter().skip(g.len().saturating_sub(n)).cloned().collect()
++    }
++
++    /// The last `n` lines plus a receiver for everything logged after them.
++    pub fn tail_and_subscribe(&self, n: usize) -> (Vec<String>, broadcast::Receiver<String>) {
++        let g = self.lines.lock().unwrap();
++        let rx = self.tx.subscribe();
++        let tail = g.iter().skip(g.len().saturating_sub(n)).cloned().collect();
++        (tail, rx)
++    }
++}
++
++/// Tracing layer feeding a [`LogBuffer`].
++pub struct LogLayer(pub Arc<LogBuffer>);
++
++struct Fields(String);
++
++impl Visit for Fields {
++    fn record_debug(&mut self, f: &Field, v: &dyn std::fmt::Debug) {
++        if f.name() == "message" {
++            let _ = write!(self.0, "{v:?}");
++        } else {
++            let _ = write!(self.0, " {}={v:?}", f.name());
++        }
++    }
++}
++
++impl<S: Subscriber> Layer<S> for LogLayer {
++    fn on_event(&self, event: &Event<'_>, _ctx: Context<'_, S>) {
++        let mut f = Fields(String::new());
++        event.record(&mut f);
++        let ts = crate::state::now_secs();
++        self.0
++            .push(format!("{ts} {:<5} {}", event.metadata().level(), f.0));
++    }
++}
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++    use tracing_subscriber::layer::SubscriberExt;
++
++    #[test]
++    fn keeps_only_the_newest_lines() {
++        let b = LogBuffer::new();
++        for i in 0..CAPACITY + 5 {
++            b.push(format!("l{i}"));
++        }
++        let t = b.tail(3);
++        assert_eq!(t, vec!["l2002", "l2003", "l2004"]);
++        assert_eq!(b.tail(usize::MAX).len(), CAPACITY);
++    }
++
++    #[test]
++    fn layer_captures_events_with_fields() {
++        let b = LogBuffer::new();
++        let sub = tracing_subscriber::registry().with(LogLayer(b.clone()));
++        tracing::subscriber::with_default(sub, || {
++            tracing::warn!(slot = 3, "slot failed");
++        });
++        let line = &b.tail(1)[0];
++        assert!(line.contains("WARN"), "{line}");
++        assert!(line.contains("slot failed slot=3"), "{line}");
++    }
++}
+diff --git a/src/main.rs b/src/main.rs
+index 913ada3..6951fc6 100644
+--- a/src/main.rs
++++ b/src/main.rs
+@@ -1,8 +1,15 @@
++mod api;
+ mod config;
++mod daemon;
++mod daemon_client;
+ mod engine;
+ mod github;
++mod logbuf;
+ mod pool;
++mod resident;
++mod runtime;
+ mod state;
++mod token;
+ 
+ use anyhow::{bail, Context, Result};
+ use clap::{Args, Parser, Subcommand};
+@@ -17,11 +24,17 @@ use tokio::sync::watch;
+     about = "Resident pool of ephemeral GitHub Actions self-hosted runners (Docker/Podman, JIT config)"
+ )]
+ struct Cli {
+-    /// Path to the TOML configuration.
+-    #[arg(short, long, global = true, default_value = "runpool.toml")]
+-    config: PathBuf,
++    /// Path to the TOML configuration (default: `runpool.toml` for `init`/`up`/`status`, the
++    /// per-user `config.toml` for the resident process).
++    #[arg(short, long, global = true)]
++    config: Option<PathBuf>,
++    /// Run the resident process without a tray icon (always the case in builds without the
++    /// `gui` feature).
++    #[arg(long)]
++    headless: bool,
++    /// Without a subcommand `runpool` starts the resident process.
+     #[command(subcommand)]
+-    cmd: Cmd,
++    cmd: Option<Cmd>,
+ }
+ 
+ #[derive(Subcommand)]
+@@ -63,26 +76,63 @@ struct UpArgs {
+     engine: Option<String>,
+ }
+ 
+-#[tokio::main]
+-async fn main() {
+-    tracing_subscriber::fmt()
+-        .with_env_filter(
+-            tracing_subscriber::EnvFilter::try_from_default_env().unwrap_or_else(|_| "info".into()),
+-        )
+-        .with_target(false)
+-        .init();
+-    if let Err(e) = real_main().await {
++fn main() {
++    let cli = Cli::parse();
++    let logs = logbuf::LogBuffer::new();
++    {
++        use tracing_subscriber::layer::SubscriberExt;
++        use tracing_subscriber::util::SubscriberInitExt;
++        tracing_subscriber::registry()
++            .with(
++                tracing_subscriber::EnvFilter::try_from_default_env()
++                    .unwrap_or_else(|_| "info".into()),
++            )
++            .with(tracing_subscriber::fmt::layer().with_target(false))
++            .with(logbuf::LogLayer(logs.clone()))
++            .init();
++    }
++    if let Err(e) = real_main(cli, logs) {
+         eprintln!("error: {e:#}");
+         std::process::exit(1);
+     }
+ }
+ 
+-async fn real_main() -> Result<()> {
+-    let cli = Cli::parse();
++fn real_main(cli: Cli, logs: Arc<logbuf::LogBuffer>) -> Result<()> {
++    let rt = tokio::runtime::Builder::new_multi_thread()
++        .enable_all()
++        .build()?;
++    let legacy_path = || {
++        cli.config
++            .clone()
++            .unwrap_or_else(|| PathBuf::from("runpool.toml"))
++    };
+     match cli.cmd {
+-        Cmd::Init { force } => init(&cli.config, force),
+-        Cmd::Up(args) => up(&cli.config, args).await,
+-        Cmd::Status { json } => status(&cli.config, json),
++        Some(Cmd::Init { force }) => init(&legacy_path(), force),
++        Some(Cmd::Up(args)) => rt.block_on(up(&legacy_path(), args)),
++        Some(Cmd::Status { json }) => status(&legacy_path(), json),
++        None => {
++            if !cli.headless && cfg!(feature = "gui") {
++                tracing::warn!("tray UI is not implemented yet; running headless");
++            }
++            let opts = resident::Options {
++                config_path: match cli.config.clone() {
++                    Some(p) => p,
++                    None => {
++                        config::config_path().context("cannot determine the config directory")?
++                    }
++                },
++                runtime: runtime::RuntimeFiles::new(runtime::RuntimeFiles::default_dir()?),
++                tokens: Arc::new(token::EnvTokenProvider),
++                logs,
++            };
++            // The runtime lives on its own thread so the main thread stays free for a tray
++            // event loop (feature `gui`, later); today it just waits.
++            std::thread::Builder::new()
++                .name("runpool-runtime".into())
++                .spawn(move || rt.block_on(resident::run(opts)))?
++                .join()
++                .map_err(|_| anyhow::anyhow!("the resident runtime panicked"))?
++        }
+     }
+ }
+ 
+diff --git a/src/resident.rs b/src/resident.rs
+new file mode 100644
+index 0000000..bd5ba8d
+--- /dev/null
++++ b/src/resident.rs
+@@ -0,0 +1,92 @@
++//! The resident process: single instance, owns the pools, serves the localhost API.
++
++use crate::api;
++use crate::config::{Backoff, Config};
++use crate::daemon::{Daemon, RealPoolFactory};
++use crate::daemon_client::DaemonClient;
++use crate::logbuf::LogBuffer;
++use crate::pool::FORCE;
++use crate::runtime::{Endpoint, RuntimeFiles};
++use crate::token::TokenProvider;
++use anyhow::{Context, Result};
++use std::net::{IpAddr, Ipv4Addr, SocketAddr};
++use std::path::PathBuf;
++use std::sync::Arc;
++
++pub struct Options {
++    pub config_path: PathBuf,
++    pub runtime: RuntimeFiles,
++    pub tokens: Arc<dyn TokenProvider>,
++    pub logs: Arc<LogBuffer>,
++}
++
++/// A missing config file means "no repos yet": the API can add them.
++fn load_or_empty(path: &std::path::Path) -> Result<Config> {
++    if path.exists() {
++        return Config::load(path);
++    }
++    Ok(Config {
++        engine: "auto".into(),
++        state_file: None,
++        backoff: Backoff::default(),
++        repos: vec![],
++    })
++}
++
++pub async fn run(opts: Options) -> Result<()> {
++    let Some(_lock) = opts.runtime.acquire_lock()? else {
++        // Another resident process owns the pools: tell it and leave.
++        match DaemonClient::locate(&opts.runtime) {
++            Ok(c) => {
++                let _ = c.activate().await;
++            }
++            Err(e) => tracing::warn!(error = %e, "could not reach the running instance"),
++        }
++        println!("runpool is already running");
++        return Ok(());
++    };
++
++    let config = load_or_empty(&opts.config_path)?;
++    let key = opts.runtime.write_key()?;
++    let listener = api::bind(SocketAddr::new(IpAddr::V4(Ipv4Addr::LOCALHOST), 0)).await?;
++    let port = listener.local_addr()?.port();
++
++    let factory = RealPoolFactory {
++        tokens: opts.tokens,
++        state_dir: opts.runtime.dir().join("state"),
++    };
++    let daemon = Daemon::new(factory, opts.config_path.clone(), config, opts.logs);
++    daemon.start_enabled().await;
++
++    let server = tokio::spawn({
++        let app = api::router(daemon.clone(), key);
++        async move { axum::serve(listener, app).await }
++    });
++    opts.runtime.write_endpoint(&Endpoint {
++        port,
++        pid: std::process::id(),
++    })?;
++    tracing::info!(port, config = %opts.config_path.display(), "runpool is running");
++
++    tokio::select! {
++        _ = crate::wait_signal() => {}
++        r = server => {
++            // The listener died; nothing can reach us any more.
++            r.context("API task panicked")?.context("API server failed")?;
++        }
++    }
++    tracing::info!("shutting down: draining (busy runners finish; Ctrl+C again to force)");
++    // The API stays up while draining so `status` keeps working; it ends with the process.
++    let drained = daemon.shutdown();
++    tokio::pin!(drained);
++    tokio::select! {
++        _ = &mut drained => {}
++        _ = crate::wait_signal() => {
++            tracing::warn!("forcing stop");
++            daemon.signal_all(FORCE).await;
++            drained.await;
++        }
++    }
++    opts.runtime.clear();
++    Ok(())
++}
+diff --git a/src/runtime.rs b/src/runtime.rs
+new file mode 100644
+index 0000000..8f1b4ce
+--- /dev/null
++++ b/src/runtime.rs
+@@ -0,0 +1,179 @@
++//! Files the resident process leaves for its clients: the API key, the port it listens on and
++//! the single-instance lock. They live in one per-user directory, never in the config dir.
++
++use anyhow::{Context, Result};
++use fs2::FileExt;
++use serde::{Deserialize, Serialize};
++use std::fs::File;
++use std::path::{Path, PathBuf};
++
++#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
++pub struct Endpoint {
++    pub port: u16,
++    pub pid: u32,
++}
++
++#[derive(Debug, Clone)]
++pub struct RuntimeFiles {
++    dir: PathBuf,
++}
++
++/// Holds the single-instance lock for as long as it lives (the OS releases it on exit or crash).
++pub struct InstanceLock {
++    _file: File,
++}
++
++impl RuntimeFiles {
++    pub fn new(dir: PathBuf) -> Self {
++        Self { dir }
++    }
++
++    /// `<user local data dir>/runpool`.
++    pub fn default_dir() -> Result<PathBuf> {
++        dirs::data_local_dir()
++            .map(|d| d.join("runpool"))
++            .context("cannot determine the user data directory")
++    }
++
++    pub fn dir(&self) -> &Path {
++        &self.dir
++    }
++    pub fn key_path(&self) -> PathBuf {
++        self.dir.join("api.key")
++    }
++    pub fn endpoint_path(&self) -> PathBuf {
++        self.dir.join("api.json")
++    }
++    fn lock_path(&self) -> PathBuf {
++        self.dir.join("runpool.lock")
++    }
++
++    fn ensure_dir(&self) -> Result<()> {
++        std::fs::create_dir_all(&self.dir)
++            .with_context(|| format!("cannot create {}", self.dir.display()))?;
++        #[cfg(unix)]
++        {
++            use std::os::unix::fs::PermissionsExt;
++            std::fs::set_permissions(&self.dir, std::fs::Permissions::from_mode(0o700))?;
++        }
++        Ok(())
++    }
++
++    /// `Ok(None)` when another resident process already holds the lock.
++    pub fn acquire_lock(&self) -> Result<Option<InstanceLock>> {
++        self.ensure_dir()?;
++        let file = File::options()
++            .create(true)
++            .truncate(false)
++            .write(true)
++            .open(self.lock_path())
++            .context("cannot open the lock file")?;
++        match file.try_lock_exclusive() {
++            Ok(()) => Ok(Some(InstanceLock { _file: file })),
++            Err(e) if e.kind() == fs2::lock_contended_error().kind() => Ok(None),
++            Err(e) => Err(e).context("cannot lock the lock file"),
++        }
++    }
++
++    /// Generate a fresh key and write it readable by the current user only.
++    pub fn write_key(&self) -> Result<String> {
++        self.ensure_dir()?;
++        let mut raw = [0u8; 32];
++        getrandom::getrandom(&mut raw).map_err(|e| anyhow::anyhow!("no randomness: {e}"))?;
++        let key: String = raw.iter().map(|b| format!("{b:02x}")).collect();
++        let path = self.key_path();
++        // Remove first: an existing file would keep its old (possibly wider) mode.
++        let _ = std::fs::remove_file(&path);
++        let mut opts = File::options();
++        opts.write(true).create_new(true);
++        #[cfg(unix)]
++        {
++            use std::os::unix::fs::OpenOptionsExt;
++            opts.mode(0o600);
++        }
++        // On Windows the file inherits the ACL of the per-user data directory.
++        std::io::Write::write_all(&mut opts.open(&path)?, key.as_bytes())
++            .with_context(|| format!("cannot write {}", path.display()))?;
++        Ok(key)
++    }
++
++    pub fn read_key(&self) -> Result<String> {
++        Ok(std::fs::read_to_string(self.key_path())?.trim().to_string())
++    }
++
++    pub fn write_endpoint(&self, ep: &Endpoint) -> Result<()> {
++        self.ensure_dir()?;
++        std::fs::write(self.endpoint_path(), serde_json::to_vec(ep)?)
++            .context("cannot write the endpoint file")
++    }
++
++    pub fn read_endpoint(&self) -> Result<Endpoint> {
++        Ok(serde_json::from_slice(&std::fs::read(
++            self.endpoint_path(),
++        )?)?)
++    }
++
++    /// Called on shutdown so a client does not mistake a stale file for a live process.
++    pub fn clear(&self) {
++        let _ = std::fs::remove_file(self.endpoint_path());
++        let _ = std::fs::remove_file(self.key_path());
++    }
++}
++
++#[cfg(test)]
++pub fn scratch_dir(name: &str) -> PathBuf {
++    let d = std::env::temp_dir().join(format!("runpool-{name}-{}", std::process::id()));
++    let _ = std::fs::remove_dir_all(&d);
++    d
++}
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++
++    #[cfg(unix)]
++    #[test]
++    fn key_file_is_user_only() {
++        use std::os::unix::fs::PermissionsExt;
++        let f = RuntimeFiles::new(scratch_dir("key-perms"));
++        let key = f.write_key().unwrap();
++        assert_eq!(key.len(), 64);
++        let mode = std::fs::metadata(f.key_path())
++            .unwrap()
++            .permissions()
++            .mode();
++        assert_eq!(mode & 0o777, 0o600);
++        assert_eq!(f.read_key().unwrap(), key);
++        // Rewriting never leaves a wider mode behind.
++        std::fs::set_permissions(f.key_path(), std::fs::Permissions::from_mode(0o644)).unwrap();
++        let key2 = f.write_key().unwrap();
++        assert_ne!(key, key2);
++        let mode = std::fs::metadata(f.key_path())
++            .unwrap()
++            .permissions()
++            .mode();
++        assert_eq!(mode & 0o777, 0o600);
++    }
++
++    #[test]
++    fn second_instance_cannot_take_the_lock() {
++        let f = RuntimeFiles::new(scratch_dir("lock"));
++        let first = f.acquire_lock().unwrap();
++        assert!(first.is_some());
++        assert!(f.acquire_lock().unwrap().is_none());
++        drop(first);
++        assert!(f.acquire_lock().unwrap().is_some());
++    }
++
++    #[test]
++    fn endpoint_round_trips_and_clear_removes_it() {
++        let f = RuntimeFiles::new(scratch_dir("endpoint"));
++        let ep = Endpoint { port: 4242, pid: 7 };
++        f.write_endpoint(&ep).unwrap();
++        assert_eq!(f.read_endpoint().unwrap(), ep);
++        f.write_key().unwrap();
++        f.clear();
++        assert!(f.read_endpoint().is_err());
++        assert!(f.read_key().is_err());
++    }
++}
+diff --git a/src/state.rs b/src/state.rs
+index 3a9eef5..8b2d0d8 100644
+--- a/src/state.rs
++++ b/src/state.rs
+@@ -82,6 +82,10 @@ impl State {
+         self.flush();
+     }
+ 
++    pub fn slots(&self) -> Vec<SlotInfo> {
++        self.inner.lock().unwrap().slots.clone()
++    }
++
+     pub fn flush(&self) {
+         let snapshot = {
+             let mut g = self.inner.lock().unwrap();
+diff --git a/src/token.rs b/src/token.rs
+new file mode 100644
+index 0000000..9620a20
+--- /dev/null
++++ b/src/token.rs
+@@ -0,0 +1,18 @@
++//! Where a repository's GitHub token comes from. Values are only ever handed to the GitHub
++//! client; nothing here logs or serializes them.
++
++use crate::config::RepoConfig;
++use anyhow::Result;
++
++pub trait TokenProvider: Send + Sync {
++    fn token(&self, repo: &RepoConfig) -> Result<String>;
++}
++
++/// Reads the environment variable named by the repo's `token_env`.
++pub struct EnvTokenProvider;
++
++impl TokenProvider for EnvTokenProvider {
++    fn token(&self, repo: &RepoConfig) -> Result<String> {
++        crate::github::read_token(&repo.token_env)
++    }
++}
