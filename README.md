@@ -9,10 +9,36 @@ Every runner takes exactly one job, then its container is thrown away (`--rm`) a
 - **Clean shutdown:** Ctrl+C / SIGTERM stops idle runners, lets busy ones finish; a second Ctrl+C forces. Leftover registrations/containers from a crashed run are cleaned on start.
 - **Bring your own image**, or point at a Dockerfile and runpool builds it before starting.
 
+## Install
+
+Download the archive for your platform from [Releases](https://github.com/yuma-seno/runpool/releases) (no Rust toolchain needed):
+
+| Platform | Asset |
+|---|---|
+| Windows x64 | `runpool-vX.Y.Z-x86_64-pc-windows-msvc.zip` |
+| Linux x64 (static) | `runpool-vX.Y.Z-x86_64-unknown-linux-musl.tar.gz` |
+| Linux arm64 (static) | `runpool-vX.Y.Z-aarch64-unknown-linux-musl.tar.gz` |
+| macOS Apple Silicon | `runpool-vX.Y.Z-aarch64-apple-darwin.tar.gz` |
+| macOS Intel | `runpool-vX.Y.Z-x86_64-apple-darwin.tar.gz` |
+
+```sh
+# Linux / macOS (example: Linux x64)
+V=v0.1.0; T=x86_64-unknown-linux-musl
+curl -fLO https://github.com/yuma-seno/runpool/releases/download/$V/runpool-$V-$T.tar.gz
+curl -fL https://github.com/yuma-seno/runpool/releases/download/$V/SHA256SUMS | grep $T | sha256sum -c -   # macOS: shasum -a 256 -c -
+tar xzf runpool-$V-$T.tar.gz && sudo install runpool-$V-$T/runpool /usr/local/bin/
+```
+
+```powershell
+# Windows: unzip, then put runpool.exe on your PATH
+Expand-Archive runpool-v0.1.0-x86_64-pc-windows-msvc.zip -DestinationPath .
+```
+
+Or build from source: `cargo install --git https://github.com/yuma-seno/runpool`.
+
 ## Quick start
 
 ```sh
-cargo install --git https://github.com/yuma-seno/runpool   # or build from source
 runpool init                       # writes runpool.toml
 $EDITOR runpool.toml               # set github.repo (or org)
 export GITHUB_TOKEN=github_pat_... # Fine-grained PAT, see below
@@ -69,5 +95,7 @@ The JIT config is exposed to the container as `$ACTIONS_RUNNER_INPUT_JITCONFIG` 
 ```sh
 cargo test && cargo clippy --all-targets -- -D warnings && cargo fmt --check
 ```
+
+This repository uses [Atomaton](https://github.com/yuma-seno/atomaton-template): open an issue whose first line is `/atomaton` to hand work to the agents (see `.github/atomaton/README.md`). Releases are cut by pushing a `vX.Y.Z` tag (see `.github/workflows/release.yml`).
 
 MIT licensed.

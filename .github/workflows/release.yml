@@ -1,0 +1,136 @@
+# Release: push a tag `vX.Y.Z` (must equal Cargo.toml's version) and the binaries are
+# built on each platform and published to GitHub Releases.
+#
+#   git tag v0.1.0 && git push origin v0.1.0
+#
+# Re-run for an existing tag with: Actions -> release -> Run workflow (tag = v0.1.0).
+# Assets: runpool-<tag>-<target>.tar.gz|zip  and  SHA256SUMS
+name: release
+
+on:
+  push:
+    tags: ["v[0-9]+.[0-9]+.[0-9]+*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Existing tag to (re)build and publish, e.g. v0.1.0"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ inputs.tag || github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    name: Verify tag and tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs:
+      tag: ${{ steps.tag.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.tag || github.ref }}
+      - name: Tag matches Cargo.toml
+        id: tag
+        env:
+          TAG: ${{ inputs.tag || github.ref_name }}
+        run: |
+          set -euo pipefail
+          VERSION=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -n1)
+          if [ "$TAG" != "v$VERSION" ]; then
+            echo "::error::tag $TAG does not match Cargo.toml version $VERSION"
+            exit 1
+          fi
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+      - run: rustup show
+      - run: cargo fmt --check
+      - run: cargo clippy --all-targets -- -D warnings
+      - run: cargo test
+
+  build:
+    name: Build ${{ matrix.target }}
+    needs: verify
+    timeout-minutes: 30
+    strategy:
+      fail-fast: true
+      matrix:
+        include:
+          - { target: x86_64-pc-windows-msvc,   os: windows-latest,  ext: zip }
+          - { target: x86_64-unknown-linux-musl, os: ubuntu-latest,   ext: tar.gz, musl: true }
+          - { target: aarch64-unknown-linux-musl, os: ubuntu-24.04-arm, ext: tar.gz, musl: true }
+          - { target: aarch64-apple-darwin,     os: macos-14,        ext: tar.gz }
+          - { target: x86_64-apple-darwin,      os: macos-14,        ext: tar.gz }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.tag || github.ref }}
+      - name: Install musl tools
+        if: matrix.musl
+        run: sudo apt-get update && sudo apt-get install -y musl-tools
+      - name: Add target
+        run: |
+          rustup show
+          rustup target add ${{ matrix.target }}
+      - name: Build
+        run: cargo build --release --locked --target ${{ matrix.target }}
+      - name: Package
+        shell: bash
+        env:
+          TAG: ${{ needs.verify.outputs.tag }}
+          TARGET: ${{ matrix.target }}
+          EXT: ${{ matrix.ext }}
+        run: |
+          set -euo pipefail
+          NAME="runpool-${TAG}-${TARGET}"
+          mkdir -p "dist/$NAME"
+          BIN=runpool
+          [ "$EXT" = zip ] && BIN=runpool.exe
+          cp "target/${TARGET}/release/${BIN}" "dist/${NAME}/"
+          cp README.md LICENSE "dist/${NAME}/"
+          cp -r examples "dist/${NAME}/examples"
+          cd dist
+          if [ "$EXT" = zip ]; then 7z a "${NAME}.zip" "${NAME}" >/dev/null; else tar czf "${NAME}.tar.gz" "${NAME}"; fi
+          rm -rf "${NAME}"
+          ls -l
+      - uses: actions/upload-artifact@v4
+        with:
+          name: runpool-${{ matrix.target }}
+          path: dist/runpool-*
+          if-no-files-found: error
+
+  publish:
+    name: Publish GitHub Release
+    needs: [verify, build]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          pattern: runpool-*
+          merge-multiple: true
+      - name: Checksums
+        working-directory: dist
+        run: sha256sum runpool-* > SHA256SUMS && cat SHA256SUMS
+      - name: Create or update the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.verify.outputs.tag }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          if gh release view "$TAG" --repo "$REPO" >/dev/null 2>&1; then
+            gh release upload "$TAG" dist/* --clobber --repo "$REPO"
+          else
+            PRE=""
+            case "$TAG" in *-*) PRE="--prerelease";; esac
+            gh release create "$TAG" dist/* --repo "$REPO" --title "$TAG" --generate-notes --verify-tag $PRE
+          fi
