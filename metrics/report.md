@@ -10,10 +10,10 @@ A session appears in a dated window only if it recorded when its runs ended. Ses
 
 | window | runs | gave up | median seconds | longest | median round trips | median seconds each |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Last 7 days | 36 | 0% | 37 | 450 | 7 | 7.1 |
-| Last 30 days | 36 | 0% | 37 | 450 | 7 | 7.1 |
-| Last year | 36 | 0% | 37 | 450 | 7 | 7.1 |
-| All time | 36 | 0% | 37 | 450 | 7 | 7.1 |
+| Last 7 days | 37 | 0% | 35 | 450 | 7 | 6.8 |
+| Last 30 days | 37 | 0% | 35 | 450 | 7 | 6.8 |
+| Last year | 37 | 0% | 35 | 450 | 7 | 6.8 |
+| All time | 37 | 0% | 35 | 450 | 7 | 6.8 |
 
 **Gave up** is every ending that is not `completed` — a ceiling reached, a person asking, a provider hanging up, a loop cut short. Each one is a mechanism deciding the run should not continue, which is worth watching whether or not it was right.
 
@@ -21,7 +21,7 @@ What is left over is not the same as work delivered. `completed` is the core say
 
 | ended because | runs |
 | --- | ---: |
-| `completed` | 36 |
+| `completed` | 37 |
 
 ## Last 7 days
 
@@ -36,7 +36,7 @@ What is left over is not the same as work delivered. `completed` is the core say
 | | p50 | p90 | p99 | max | total |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | tokens per run | 298,280 | 1,126,766 | 1,992,511 | 1,992,511 | 7,859,950 |
-| messages per session | 29 | 101 | 112 | 112 | 679 |
+| messages per session | 29 | 101 | 112 | 112 | 689 |
 
 | agent | sessions | share |
 | --- | ---: | ---: |
@@ -54,18 +54,18 @@ What is left over is not the same as work delivered. `completed` is the core say
 | `grep` | 16 | 0 | 0 | 0% |
 | `check_merge_readiness` | 12 | 0 | 0 | 0% |
 | `commit_and_push` | 12 | 1 | 0 | 8.3% |
+| `create_pr` | 11 | 3 | 0 | 27.3% |
 | `write` | 11 | 0 | 0 | 0% |
-| `create_pr` | 9 | 2 | 0 | 22.2% |
-| `get_issue` | 8 | 0 | 0 | 0% |
+| `get_issue` | 9 | 0 | 0 | 0% |
 | `merge_base_into_branch` | 7 | 2 | 0 | 28.6% |
 | `merge_pr` | 7 | 0 | 0 | 0% |
 | `request_close_issue` | 7 | 0 | 0 | 0% |
 | `create_sub_issue` | 6 | 0 | 0 | 0% |
 | `get_pr_diff` | 6 | 0 | 0 | 0% |
 | `get_branch` | 5 | 0 | 0 | 0% |
-| `launch_sub_agent` | 3 | 0 | 0 | 0% |
+| `launch_sub_agent` | 3 | 2 | 0 | 66.7% |
 | `edit` | 2 | 0 | 0 | 0% |
-| `glob` | 2 | 0 | 0 | 0% |
+| `glob` | 2 | 1 | 0 | 50% |
 | `list` | 2 | 0 | 0 | 0% |
 | `list_prs` | 2 | 0 | 0 | 0% |
 | `get_pr` | 1 | 0 | 0 | 0% |
@@ -97,7 +97,7 @@ No skill recorded.
 | | p50 | p90 | p99 | max | total |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | tokens per run | 298,280 | 1,126,766 | 1,992,511 | 1,992,511 | 7,859,950 |
-| messages per session | 29 | 101 | 112 | 112 | 679 |
+| messages per session | 29 | 101 | 112 | 112 | 689 |
 
 | agent | sessions | share |
 | --- | ---: | ---: |
@@ -115,18 +115,18 @@ No skill recorded.
 | `grep` | 16 | 0 | 0 | 0% |
 | `check_merge_readiness` | 12 | 0 | 0 | 0% |
 | `commit_and_push` | 12 | 1 | 0 | 8.3% |
+| `create_pr` | 11 | 3 | 0 | 27.3% |
 | `write` | 11 | 0 | 0 | 0% |
-| `create_pr` | 9 | 2 | 0 | 22.2% |
-| `get_issue` | 8 | 0 | 0 | 0% |
+| `get_issue` | 9 | 0 | 0 | 0% |
 | `merge_base_into_branch` | 7 | 2 | 0 | 28.6% |
 | `merge_pr` | 7 | 0 | 0 | 0% |
 | `request_close_issue` | 7 | 0 | 0 | 0% |
 | `create_sub_issue` | 6 | 0 | 0 | 0% |
 | `get_pr_diff` | 6 | 0 | 0 | 0% |
 | `get_branch` | 5 | 0 | 0 | 0% |
-| `launch_sub_agent` | 3 | 0 | 0 | 0% |
+| `launch_sub_agent` | 3 | 2 | 0 | 66.7% |
 | `edit` | 2 | 0 | 0 | 0% |
-| `glob` | 2 | 0 | 0 | 0% |
+| `glob` | 2 | 1 | 0 | 50% |
 | `list` | 2 | 0 | 0 | 0% |
 | `list_prs` | 2 | 0 | 0 | 0% |
 | `get_pr` | 1 | 0 | 0 | 0% |
@@ -158,7 +158,7 @@ No skill recorded.
 | | p50 | p90 | p99 | max | total |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | tokens per run | 298,280 | 1,126,766 | 1,992,511 | 1,992,511 | 7,859,950 |
-| messages per session | 29 | 101 | 112 | 112 | 679 |
+| messages per session | 29 | 101 | 112 | 112 | 689 |
 
 | agent | sessions | share |
 | --- | ---: | ---: |
@@ -176,18 +176,18 @@ No skill recorded.
 | `grep` | 16 | 0 | 0 | 0% |
 | `check_merge_readiness` | 12 | 0 | 0 | 0% |
 | `commit_and_push` | 12 | 1 | 0 | 8.3% |
+| `create_pr` | 11 | 3 | 0 | 27.3% |
 | `write` | 11 | 0 | 0 | 0% |
-| `create_pr` | 9 | 2 | 0 | 22.2% |
-| `get_issue` | 8 | 0 | 0 | 0% |
+| `get_issue` | 9 | 0 | 0 | 0% |
 | `merge_base_into_branch` | 7 | 2 | 0 | 28.6% |
 | `merge_pr` | 7 | 0 | 0 | 0% |
 | `request_close_issue` | 7 | 0 | 0 | 0% |
 | `create_sub_issue` | 6 | 0 | 0 | 0% |
 | `get_pr_diff` | 6 | 0 | 0 | 0% |
 | `get_branch` | 5 | 0 | 0 | 0% |
-| `launch_sub_agent` | 3 | 0 | 0 | 0% |
+| `launch_sub_agent` | 3 | 2 | 0 | 66.7% |
 | `edit` | 2 | 0 | 0 | 0% |
-| `glob` | 2 | 0 | 0 | 0% |
+| `glob` | 2 | 1 | 0 | 50% |
 | `list` | 2 | 0 | 0 | 0% |
 | `list_prs` | 2 | 0 | 0 | 0% |
 | `get_pr` | 1 | 0 | 0 | 0% |
@@ -219,7 +219,7 @@ No skill recorded.
 | | p50 | p90 | p99 | max | total |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | tokens per run | 298,280 | 1,126,766 | 1,992,511 | 1,992,511 | 7,859,950 |
-| messages per session | 29 | 101 | 112 | 112 | 679 |
+| messages per session | 29 | 101 | 112 | 112 | 689 |
 
 | agent | sessions | share |
 | --- | ---: | ---: |
@@ -237,18 +237,18 @@ No skill recorded.
 | `grep` | 16 | 0 | 0 | 0% |
 | `check_merge_readiness` | 12 | 0 | 0 | 0% |
 | `commit_and_push` | 12 | 1 | 0 | 8.3% |
+| `create_pr` | 11 | 3 | 0 | 27.3% |
 | `write` | 11 | 0 | 0 | 0% |
-| `create_pr` | 9 | 2 | 0 | 22.2% |
-| `get_issue` | 8 | 0 | 0 | 0% |
+| `get_issue` | 9 | 0 | 0 | 0% |
 | `merge_base_into_branch` | 7 | 2 | 0 | 28.6% |
 | `merge_pr` | 7 | 0 | 0 | 0% |
 | `request_close_issue` | 7 | 0 | 0 | 0% |
 | `create_sub_issue` | 6 | 0 | 0 | 0% |
 | `get_pr_diff` | 6 | 0 | 0 | 0% |
 | `get_branch` | 5 | 0 | 0 | 0% |
-| `launch_sub_agent` | 3 | 0 | 0 | 0% |
+| `launch_sub_agent` | 3 | 2 | 0 | 66.7% |
 | `edit` | 2 | 0 | 0 | 0% |
-| `glob` | 2 | 0 | 0 | 0% |
+| `glob` | 2 | 1 | 0 | 50% |
 | `list` | 2 | 0 | 0 | 0% |
 | `list_prs` | 2 | 0 | 0 | 0% |
 | `get_pr` | 1 | 0 | 0 | 0% |
