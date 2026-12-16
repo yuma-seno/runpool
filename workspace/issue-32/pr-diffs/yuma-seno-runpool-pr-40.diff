@@ -1,0 +1,3295 @@
+diff --git a/Cargo.lock b/Cargo.lock
+index 04c6536..48a1c0a 100644
+--- a/Cargo.lock
++++ b/Cargo.lock
+@@ -2,6 +2,28 @@
+ # It is not intended for manual editing.
+ version = 4
+ 
++[[package]]
++name = "ab_glyph"
++version = "0.2.33"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "b197ad61b81eb8cd7e6feaab2e6c3bbca6c3a6f0ab37555c193658a7ff2bffe9"
++dependencies = [
++ "ab_glyph_rasterizer",
++ "owned_ttf_parser",
++]
++
++[[package]]
++name = "ab_glyph_rasterizer"
++version = "0.1.10"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "366ffbaa4442f4684d91e2cd7c5ea7c4ed8add41959a31447066e279e432b618"
++
++[[package]]
++name = "adler2"
++version = "2.0.1"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "320119579fcad9c21884f5c4861d16174d0e06250625266f50fe6898340abefa"
++
+ [[package]]
+ name = "aes"
+ version = "0.8.4"
+@@ -13,6 +35,20 @@ dependencies = [
+  "cpufeatures 0.2.17",
+ ]
+ 
++[[package]]
++name = "ahash"
++version = "0.8.17"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "ee2b2e91eb5db869ce567ad25f44ac14e1e3d1017d9866214b4314c108909860"
++dependencies = [
++ "cfg-if",
++ "getrandom 0.4.4",
++ "once_cell",
++ "serde",
++ "version_check",
++ "zerocopy",
++]
++
+ [[package]]
+ name = "aho-corasick"
+ version = "1.1.5"
+@@ -22,6 +58,40 @@ dependencies = [
+  "memchr",
+ ]
+ 
++[[package]]
++name = "android-activity"
++version = "0.6.1"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "0f2a1bb052857d5dd49572219344a7332b31b76405648eabac5bc68978251bcd"
++dependencies = [
++ "android-properties",
++ "bitflags 2.13.2",
++ "cc",
++ "jni",
++ "libc",
++ "log",
++ "ndk",
++ "ndk-context",
++ "ndk-sys",
++ "num_enum",
++ "thiserror 2.0.21",
++]
++
++[[package]]
++name = "android-properties"
++version = "0.2.2"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "fc7eb209b1518d6bb87b283c20095f5228ecda460da70b44f0802523dea6da04"
++
++[[package]]
++name = "android_system_properties"
++version = "0.1.7"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "204ddd8b860c1ff4b89d3cef1d23180caa4d0c34d34c9c2b009bc441ffb94d0f"
++dependencies = [
++ "libc",
++]
++
+ [[package]]
+ name = "anstream"
+ version = "1.0.1"
+@@ -78,6 +148,33 @@ version = "1.0.105"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "2cb931c189b85683d69a5cfad41d4d418671e1ac413dd209f3f2fc31e3cfd902"
+ 
++[[package]]
++name = "arc-swap"
++version = "1.9.5"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "84a22b5d51209f6de83d37a0b33d320acb8da88823e42a94c075140708f032a5"
++dependencies = [
++ "rustversion",
++]
++
++[[package]]
++name = "arrayref"
++version = "0.3.9"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "76a2e8124351fda1ef8aaaa3bbd7ebbcb486bbcd4225aca0aa0d84bb2db8fecb"
++
++[[package]]
++name = "arrayvec"
++version = "0.7.9"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "47a64a0fd06e123e9e3cf3ad01432af17dcab8185e8023edcf184fe696f9675d"
++
++[[package]]
++name = "as-raw-xcb-connection"
++version = "1.0.1"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "175571dd1d178ced59193a6fc02dde1b972eb0bc56c892cde9beeceac5bf0f6b"
++
+ [[package]]
+ name = "async-broadcast"
+ version = "0.7.2"
+@@ -140,7 +237,7 @@ dependencies = [
+  "futures-lite",
+  "parking",
+  "polling",
+- "rustix",
++ "rustix 1.1.6",
+  "slab",
+  "windows-sys 0.61.2",
+ ]
+@@ -171,7 +268,7 @@ dependencies = [
+  "cfg-if",
+  "event-listener",
+  "futures-lite",
+- "rustix",
++ "rustix 1.1.6",
+ ]
+ 
+ [[package]]
+@@ -197,7 +294,7 @@ dependencies = [
+  "cfg-if",
+  "futures-core",
+  "futures-io",
+- "rustix",
++ "rustix 1.1.6",
+  "signal-hook-registry",
+  "slab",
+  "windows-sys 0.101.0",
+@@ -297,6 +394,12 @@ version = "0.23.1"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "ac07cdecf99051d9a5238b80f35af32cdeba5b336e55d957b318b50137e18da5"
+ 
++[[package]]
++name = "bitflags"
++version = "1.3.2"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "bef38d45163c2f1dde094a7dfd33ccf595c92905c8f8f4fdc18d06fb1037718a"
++
+ [[package]]
+ name = "bitflags"
+ version = "2.13.2"
+@@ -321,6 +424,24 @@ dependencies = [
+  "generic-array",
+ ]
+ 
++[[package]]
++name = "block2"
++version = "0.5.1"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "2c132eebf10f5cad5289222520a4a058514204aed6d791f1cf4fe8088b82d15f"
++dependencies = [
++ "objc2 0.5.3",
++]
++
++[[package]]
++name = "block2"
++version = "0.6.2"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "cdeb9d870516001442e364c5220d3574d2da8dc765554b4a617230d33fa58ef5"
++dependencies = [
++ "objc2 0.6.5",
++]
++
+ [[package]]
+ name = "blocking"
+ version = "1.7.0"
+@@ -340,6 +461,12 @@ version = "3.20.4"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "87a0cf66fd1eb2fb7b822cb78370d82303750809bc6ba855f3f58e517d3238db"
+ 
++[[package]]
++name = "bytemuck"
++version = "1.25.2"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "95832e849adfb21180ccb6826a99da14e5d266ae5c2e668e1602cf234f153797"
++
+ [[package]]
+ name = "byteorder"
+ version = "1.5.1"
+@@ -352,6 +479,32 @@ version = "1.12.2"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "776dfebd015e2d8732c684a2c71003674ccb49457b539b9e82151ba38e96dd7c"
+ 
++[[package]]
++name = "calloop"
++version = "0.13.0"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "b99da2f8558ca23c71f4fd15dc57c906239752dd27ff3c00a1d56b685b7cbfec"
++dependencies = [
++ "bitflags 2.13.2",
++ "log",
++ "polling",
++ "rustix 0.38.44",
++ "slab",
++ "thiserror 1.0.69",
++]
++
++[[package]]
++name = "calloop-wayland-source"
++version = "0.3.0"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "95a66a987056935f7efce4ab5668920b5d0dac4a7c99991a67395f13702ddd20"
++dependencies = [
++ "calloop",
++ "rustix 0.38.44",
++ "wayland-backend",
++ "wayland-client",
++]
++
+ [[package]]
+ name = "cbc"
+ version = "0.1.2"
+@@ -368,6 +521,8 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "e2c83b047f9bcb5587644e37662f4d130495e397921920a78a9f7508bb9f9fc9"
+ dependencies = [
+  "find-msvc-tools",
++ "jobserver",
++ "libc",
+  "shlex",
+ ]
+ 
+@@ -485,6 +640,30 @@ version = "0.8.7"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "773648b94d0e5d620f64f280777445740e61fe701025087ec8b57f45c791888b"
+ 
++[[package]]
++name = "core-graphics"
++version = "0.23.2"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "c07782be35f9e1140080c6b96f0d44b739e2278479f64e02fdab4e32dfd8b081"
++dependencies = [
++ "bitflags 1.3.2",
++ "core-foundation 0.9.4",
++ "core-graphics-types",
++ "foreign-types",
++ "libc",
++]
++
++[[package]]
++name = "core-graphics-types"
++version = "0.1.3"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "45390e6114f68f718cc7a830514a96f903cccd70d02a8f6d9f643ac4ba45afaf"
++dependencies = [
++ "bitflags 1.3.2",
++ "core-foundation 0.9.4",
++ "libc",
++]
++
+ [[package]]
+ name = "cpufeatures"
+ version = "0.2.17"
+@@ -503,6 +682,33 @@ dependencies = [
+  "libc",
+ ]
+ 
++[[package]]
++name = "crc32fast"
++version = "1.5.6"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "fd9ae8fcb3ea71b0b26338b4ffb13006bb175de8fd07921089a906ce7e5e6945"
++dependencies = [
++ "cfg-if",
++]
++
++[[package]]
++name = "crossbeam-channel"
++version = "0.5.17"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "98b0cc327b5bc766e7fda9c9260cc0fa81b43a8e240440422dff70788e3f9ef1"
++dependencies = [
++ "crossbeam-utils",
++]
++
++[[package]]
++name = "crossbeam-queue"
++version = "0.3.14"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "03e8bd762f7479489c70ed6c768ddca99d7296857de437a68dcb2a94365b3fae"
++dependencies = [
++ "crossbeam-utils",
++]
++
+ [[package]]
+ name = "crossbeam-utils"
+ version = "0.8.23"
+@@ -519,6 +725,12 @@ dependencies = [
+  "typenum",
+ ]
+ 
++[[package]]
++name = "cursor-icon"
++version = "1.2.0"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "f27ae1dd37df86211c42e150270f82743308803d90a6f6e6651cd730d5e1732f"
++
+ [[package]]
+ name = "dbus"
+ version = "0.9.12"
+@@ -581,6 +793,22 @@ dependencies = [
+  "windows-sys 0.48.0",
+ ]
+ 
++[[package]]
++name = "dispatch"
++version = "0.2.0"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "bd0c93bb4b0c6d9b77f4435b0ae98c24d17f1c45b2ff844c6151a07256ca923b"
++
++[[package]]
++name = "dispatch2"
++version = "0.3.1"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "1e0e367e4e7da84520dedcac1901e4da967309406d1e51017ae1abfb97adbd38"
++dependencies = [
++ "bitflags 2.13.2",
++ "objc2 0.6.5",
++]
++
+ [[package]]
+ name = "displaydoc"
+ version = "0.2.7"
+@@ -592,6 +820,27 @@ dependencies = [
+  "syn 3.0.10",
+ ]
+ 
++[[package]]
++name = "dlib"
++version = "0.5.3"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "ab8ecd87370524b461f8557c119c405552c396ed91fc0a8eec68679eab26f94a"
++dependencies = [
++ "libloading",
++]
++
++[[package]]
++name = "downcast-rs"
++version = "1.2.1"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "75b325c5dbd37f80359721ad39aca5a29fb04c89279657cffdda8736d0c0b9d2"
++
++[[package]]
++name = "dpi"
++version = "0.1.2"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "d8b14ccef22fc6f5a8f4d7d768562a182c04ce9a3b3157b91390b52ddfdf1a76"
++
+ [[package]]
+ name = "endi"
+ version = "1.1.1"
+@@ -661,12 +910,59 @@ version = "2.5.0"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "da7c62ceae207dd37ea5b845da6a0696c799f85e97da1ab5b7910be3c1c80223"
+ 
++[[package]]
++name = "fdeflate"
++version = "0.3.7"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "1e6853b52649d4ac5c0bd02320cddc5ba956bdb407c4b75a2c6b75bf51500f8c"
++dependencies = [
++ "simd-adler32",
++]
++
+ [[package]]
+ name = "find-msvc-tools"
+ version = "0.1.18"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "4bdf85a5bc8b49a7a104626cda0d7687a65acf630529b5486b88f92a0d1160c1"
+ 
++[[package]]
++name = "flate2"
++version = "1.1.11"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "626d4928326b646e70f65ed36fc7cf9f206bdb68a0019ee7c6b4709da4e084c4"
++dependencies = [
++ "crc32fast",
++ "miniz_oxide 0.9.1",
++ "zlib-rs",
++]
++
++[[package]]
++name = "foreign-types"
++version = "0.5.0"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "d737d9aa519fb7b749cbc3b962edcf310a8dd1f4b67c91c4f83975dbdd17d965"
++dependencies = [
++ "foreign-types-macros",
++ "foreign-types-shared",
++]
++
++[[package]]
++name = "foreign-types-macros"
++version = "0.2.4"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "ea5190182e6915eb873ddbc16e23b711b6eb1f9c00a0d0a3a91b5f6228475225"
++dependencies = [
++ "proc-macro2",
++ "quote",
++ "syn 3.0.10",
++]
++
++[[package]]
++name = "foreign-types-shared"
++version = "0.3.1"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "aa9a19cbb55df58761df49b23516a86d432839add4af60fc256da840f66ed35b"
++
+ [[package]]
+ name = "form_urlencoded"
+ version = "1.2.3"
+@@ -769,6 +1065,16 @@ dependencies = [
+  "version_check",
+ ]
+ 
++[[package]]
++name = "gethostname"
++version = "1.1.0"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "1bd49230192a3797a9a4d6abe9b3eed6f7fa4c8a8a4947977c6f80025f92cbd8"
++dependencies = [
++ "rustix 1.1.6",
++ "windows-link 0.2.1",
++]
++
+ [[package]]
+ name = "getrandom"
+ version = "0.2.17"
+@@ -1086,6 +1392,73 @@ version = "1.0.19"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "3bd1574e617a9a6c1f8f8181bd7e841e1f20e4277607ef28945765188d6284d4"
+ 
++[[package]]
++name = "jni"
++version = "0.22.5"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "4248e6ad2d64f22d2571c2797765524dd5b54edb4fa77179bdee2130d85baf34"
++dependencies = [
++ "android_system_properties",
++ "cfg-if",
++ "jni-macros",
++ "jni-sys 0.4.1",
++ "log",
++ "simd_cesu8",
++ "thiserror 2.0.21",
++ "windows-link 0.100.0",
++]
++
++[[package]]
++name = "jni-macros"
++version = "0.22.5"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "672258ce91341391d5c8d2cea722d54890592df5f63c388d8316d01814fb38f9"
++dependencies = [
++ "proc-macro2",
++ "quote",
++ "rustc_version",
++ "simd_cesu8",
++ "syn 3.0.10",
++]
++
++[[package]]
++name = "jni-sys"
++version = "0.3.1"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "41a652e1f9b6e0275df1f15b32661cf0d4b78d4d87ddec5e0c3c20f097433258"
++dependencies = [
++ "jni-sys 0.4.1",
++]
++
++[[package]]
++name = "jni-sys"
++version = "0.4.1"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "c6377a88cb3910bee9b0fa88d4f42e1d2da8e79915598f65fb0c7ee14c878af2"
++dependencies = [
++ "jni-sys-macros",
++]
++
++[[package]]
++name = "jni-sys-macros"
++version = "0.4.1"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "38c0b942f458fe50cdac086d2f946512305e5631e720728f2a61aabcd47a6264"
++dependencies = [
++ "quote",
++ "syn 2.0.119",
++]
++
++[[package]]
++name = "jobserver"
++version = "0.1.36"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "a1cd2b3c7d559deea925c21c9ec750b70fccb124d77d9d66bdaad54796a61be2"
++dependencies = [
++ "getrandom 0.4.4",
++ "libc",
++]
++
+ [[package]]
+ name = "js-sys"
+ version = "0.3.107"
+@@ -1097,6 +1470,16 @@ dependencies = [
+  "wasm-bindgen",
+ ]
+ 
++[[package]]
++name = "keyboard-types"
++version = "0.8.3"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "0fbe853b403ae61a04233030ae8a79d94975281ed9770a1f9e246732b534b28d"
++dependencies = [
++ "bitflags 2.13.2",
++ "serde",
++]
++
+ [[package]]
+ name = "keyring"
+ version = "3.6.3"
+@@ -1110,10 +1493,30 @@ dependencies = [
+  "security-framework 2.11.1",
+  "security-framework 3.7.0",
+  "windows-sys 0.60.2",
+- "zbus",
++ "zbus 4.4.0",
+  "zeroize",
+ ]
+ 
++[[package]]
++name = "ksni"
++version = "0.3.9"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "5a8d7f1e0780c380123b30566c46f273a42612eb54b607724ed99a6f7dedb332"
++dependencies = [
++ "arc-swap",
++ "async-executor",
++ "async-io",
++ "async-lock",
++ "crossbeam-queue",
++ "futures-channel",
++ "futures-lite",
++ "futures-util",
++ "pastey",
++ "serde",
++ "task-local",
++ "zbus 5.19.0",
++]
++
+ [[package]]
+ name = "lazy_static"
+ version = "1.5.1"
+@@ -1136,14 +1539,33 @@ dependencies = [
+ ]
+ 
+ [[package]]
+-name = "libredox"
+-version = "0.1.25"
++name = "libloading"
++version = "0.8.9"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "61ff90caf6077a803a240f62fdbe88645a890bbca49ef8174c3cb0404362171d"
++checksum = "d7c4b02199fee7c5d21a5ae7d8cfa79a6ef5bb2fc834d6e9058e89c825efdc55"
+ dependencies = [
+- "libc",
++ "cfg-if",
++ "windows-link 0.2.1",
+ ]
+ 
++[[package]]
++name = "libredox"
++version = "0.1.25"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "61ff90caf6077a803a240f62fdbe88645a890bbca49ef8174c3cb0404362171d"
++dependencies = [
++ "bitflags 2.13.2",
++ "libc",
++ "plain",
++ "redox_syscall 0.9.5",
++]
++
++[[package]]
++name = "linux-raw-sys"
++version = "0.4.15"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "d26c52dbd32dccf2d10cac7725f8eae5296885fb5703b261f7d0a0739ec807ab"
++
+ [[package]]
+ name = "linux-raw-sys"
+ version = "0.12.1"
+@@ -1189,6 +1611,15 @@ version = "2.8.4"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "4566d79b1fa17cb1520b5ec00f8d8865b2121b8e2e27a6ebbac504f45d86eb36"
+ 
++[[package]]
++name = "memmap2"
++version = "0.9.12"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "6b0ca1155a9ecc25aa12e8313a119f32edf0255fea2f44839c4ac0a12b2ac157"
++dependencies = [
++ "libc",
++]
++
+ [[package]]
+ name = "memoffset"
+ version = "0.9.1"
+@@ -1204,6 +1635,26 @@ version = "0.3.18"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "d5848f5a9e8117cf94f2f90faac24a87ff81600ff8628c1e3deaab572e76bfa1"
+ 
++[[package]]
++name = "miniz_oxide"
++version = "0.8.9"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "1fa76a2c86f704bdb222d66965fb3d63269ce38518b83cb0575fca855ebb6316"
++dependencies = [
++ "adler2",
++ "simd-adler32",
++]
++
++[[package]]
++name = "miniz_oxide"
++version = "0.9.1"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "b63fbc4a50860e98e7b2aa7804ded1db5cbc3aff9193adaff57a6931bf7c4b4c"
++dependencies = [
++ "adler2",
++ "simd-adler32",
++]
++
+ [[package]]
+ name = "mio"
+ version = "1.2.6"
+@@ -1215,13 +1666,63 @@ dependencies = [
+  "windows-sys 0.61.2",
+ ]
+ 
++[[package]]
++name = "muda"
++version = "0.22.2"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "3e7609cfd65ff44fcff6158e8213370778297a978c1bc0633be63a79b8900a73"
++dependencies = [
++ "block2 0.6.2",
++ "crossbeam-channel",
++ "dpi",
++ "keyboard-types",
++ "objc2 0.6.5",
++ "objc2-app-kit 0.3.2",
++ "objc2-core-foundation",
++ "objc2-foundation 0.3.2",
++ "objc2-ui-kit 0.3.2",
++ "png",
++ "thiserror 2.0.21",
++ "windows-sys 0.61.2",
++]
++
++[[package]]
++name = "ndk"
++version = "0.9.0"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "c3f42e7bbe13d351b6bead8286a43aac9534b82bd3cc43e47037f012ebfd62d4"
++dependencies = [
++ "bitflags 2.13.2",
++ "jni-sys 0.3.1",
++ "log",
++ "ndk-sys",
++ "num_enum",
++ "raw-window-handle",
++ "thiserror 1.0.69",
++]
++
++[[package]]
++name = "ndk-context"
++version = "0.1.1"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "27b02d87554356db9e9a873add8782d4ea6e3e58ea071a9adb9a2e8ddb884a8b"
++
++[[package]]
++name = "ndk-sys"
++version = "0.6.0+11769913"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "ee6cda3051665f1fb8d9e08fc35c96d5a244fb1be711a03b71118828afc9a873"
++dependencies = [
++ "jni-sys 0.3.1",
++]
++
+ [[package]]
+ name = "nix"
+ version = "0.29.0"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "71e2746dc3a24dd78b3cfcb7be93368c6de9963d30f43a6a73998a9cf4b17b46"
+ dependencies = [
+- "bitflags",
++ "bitflags 2.13.2",
+  "cfg-if",
+  "cfg_aliases",
+  "libc",
+@@ -1309,6 +1810,298 @@ dependencies = [
+  "autocfg",
+ ]
+ 
++[[package]]
++name = "num_enum"
++version = "0.7.6"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "5d0bca838442ec211fa11de3a8b0e0e8f3a4522575b5c4c06ed722e005036f26"
++dependencies = [
++ "num_enum_derive",
++ "rustversion",
++]
++
++[[package]]
++name = "num_enum_derive"
++version = "0.7.6"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "680998035259dcfcafe653688bf2aa6d3e2dc05e98be6ab46afb089dc84f1df8"
++dependencies = [
++ "proc-macro-crate",
++ "proc-macro2",
++ "quote",
++ "syn 2.0.119",
++]
++
++[[package]]
++name = "objc-sys"
++version = "0.3.5"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "cdb91bdd390c7ce1a8607f35f3ca7151b65afc0ff5ff3b34fa350f7d7c7e4310"
++
++[[package]]
++name = "objc2"
++version = "0.5.3"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "19d5490aaf8f1d7cf7688dfa9b0ce07900e168852c45cd2c03f534dfd27cfd0b"
++dependencies = [
++ "objc-sys",
++ "objc2-encode",
++]
++
++[[package]]
++name = "objc2"
++version = "0.6.5"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "08849bbd4767dfae9457696856ae1c84fe4e0281bbe4a7abff2d0e06fb7981f8"
++dependencies = [
++ "objc2-encode",
++]
++
++[[package]]
++name = "objc2-app-kit"
++version = "0.2.2"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "e4e89ad9e3d7d297152b17d39ed92cd50ca8063a89a9fa569046d41568891eff"
++dependencies = [
++ "bitflags 2.13.2",
++ "block2 0.5.1",
++ "libc",
++ "objc2 0.5.3",
++ "objc2-core-data",
++ "objc2-core-image",
++ "objc2-foundation 0.2.2",
++ "objc2-quartz-core",
++]
++
++[[package]]
++name = "objc2-app-kit"
++version = "0.3.2"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "d49e936b501e5c5bf01fda3a9452ff86dc3ea98ad5f283e1455153142d97518c"
++dependencies = [
++ "bitflags 2.13.2",
++ "objc2 0.6.5",
++ "objc2-core-foundation",
++ "objc2-foundation 0.3.2",
++]
++
++[[package]]
++name = "objc2-cloud-kit"
++version = "0.2.2"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "74dd3b56391c7a0596a295029734d3c1c5e7e510a4cb30245f8221ccea96b009"
++dependencies = [
++ "bitflags 2.13.2",
++ "block2 0.5.1",
++ "objc2 0.5.3",
++ "objc2-core-location",
++ "objc2-foundation 0.2.2",
++]
++
++[[package]]
++name = "objc2-contacts"
++version = "0.2.2"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "a5ff520e9c33812fd374d8deecef01d4a840e7b41862d849513de77e44aa4889"
++dependencies = [
++ "block2 0.5.1",
++ "objc2 0.5.3",
++ "objc2-foundation 0.2.2",
++]
++
++[[package]]
++name = "objc2-core-data"
++version = "0.2.2"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "617fbf49e071c178c0b24c080767db52958f716d9eabdf0890523aeae54773ef"
++dependencies = [
++ "bitflags 2.13.2",
++ "block2 0.5.1",
++ "objc2 0.5.3",
++ "objc2-foundation 0.2.2",
++]
++
++[[package]]
++name = "objc2-core-foundation"
++version = "0.3.2"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "2a180dd8642fa45cdb7dd721cd4c11b1cadd4929ce112ebd8b9f5803cc79d536"
++dependencies = [
++ "bitflags 2.13.2",
++ "dispatch2",
++ "objc2 0.6.5",
++]
++
++[[package]]
++name = "objc2-core-graphics"
++version = "0.3.2"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "e022c9d066895efa1345f8e33e584b9f958da2fd4cd116792e15e07e4720a807"
++dependencies = [
++ "bitflags 2.13.2",
++ "objc2-core-foundation",
++]
++
++[[package]]
++name = "objc2-core-image"
++version = "0.2.2"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "55260963a527c99f1819c4f8e3b47fe04f9650694ef348ffd2227e8196d34c80"
++dependencies = [
++ "block2 0.5.1",
++ "objc2 0.5.3",
++ "objc2-foundation 0.2.2",
++ "objc2-metal",
++]
++
++[[package]]
++name = "objc2-core-location"
++version = "0.2.2"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "000cfee34e683244f284252ee206a27953279d370e309649dc3ee317b37e5781"
++dependencies = [
++ "block2 0.5.1",
++ "objc2 0.5.3",
++ "objc2-contacts",
++ "objc2-foundation 0.2.2",
++]
++
++[[package]]
++name = "objc2-encode"
++version = "4.1.0"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "ef25abbcd74fb2609453eb695bd2f860d389e457f67dc17cafc8b8cbc89d0c33"
++
++[[package]]
++name = "objc2-foundation"
++version = "0.2.2"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "0ee638a5da3799329310ad4cfa62fbf045d5f56e3ef5ba4149e7452dcf89d5a8"
++dependencies = [
++ "bitflags 2.13.2",
++ "block2 0.5.1",
++ "dispatch",
++ "libc",
++ "objc2 0.5.3",
++]
++
++[[package]]
++name = "objc2-foundation"
++version = "0.3.2"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "e3e0adef53c21f888deb4fa59fc59f7eb17404926ee8a6f59f5df0fd7f9f3272"
++dependencies = [
++ "bitflags 2.13.2",
++ "block2 0.6.2",
++ "objc2 0.6.5",
++ "objc2-core-foundation",
++]
++
++[[package]]
++name = "objc2-link-presentation"
++version = "0.2.2"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "a1a1ae721c5e35be65f01a03b6d2ac13a54cb4fa70d8a5da293d7b0020261398"
++dependencies = [
++ "block2 0.5.1",
++ "objc2 0.5.3",
++ "objc2-app-kit 0.2.2",
++ "objc2-foundation 0.2.2",
++]
++
++[[package]]
++name = "objc2-metal"
++version = "0.2.2"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "dd0cba1276f6023976a406a14ffa85e1fdd19df6b0f737b063b95f6c8c7aadd6"
++dependencies = [
++ "bitflags 2.13.2",
++ "block2 0.5.1",
++ "objc2 0.5.3",
++ "objc2-foundation 0.2.2",
++]
++
++[[package]]
++name = "objc2-quartz-core"
++version = "0.2.2"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "e42bee7bff906b14b167da2bac5efe6b6a07e6f7c0a21a7308d40c960242dc7a"
++dependencies = [
++ "bitflags 2.13.2",
++ "block2 0.5.1",
++ "objc2 0.5.3",
++ "objc2-foundation 0.2.2",
++ "objc2-metal",
++]
++
++[[package]]
++name = "objc2-symbols"
++version = "0.2.2"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "0a684efe3dec1b305badae1a28f6555f6ddd3bb2c2267896782858d5a78404dc"
++dependencies = [
++ "objc2 0.5.3",
++ "objc2-foundation 0.2.2",
++]
++
++[[package]]
++name = "objc2-ui-kit"
++version = "0.2.2"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "b8bb46798b20cd6b91cbd113524c490f1686f4c4e8f49502431415f3512e2b6f"
++dependencies = [
++ "bitflags 2.13.2",
++ "block2 0.5.1",
++ "objc2 0.5.3",
++ "objc2-cloud-kit",
++ "objc2-core-data",
++ "objc2-core-image",
++ "objc2-core-location",
++ "objc2-foundation 0.2.2",
++ "objc2-link-presentation",
++ "objc2-quartz-core",
++ "objc2-symbols",
++ "objc2-uniform-type-identifiers",
++ "objc2-user-notifications",
++]
++
++[[package]]
++name = "objc2-ui-kit"
++version = "0.3.2"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "d87d638e33c06f577498cbcc50491496a3ed4246998a7fbba7ccb98b1e7eab22"
++dependencies = [
++ "bitflags 2.13.2",
++ "block2 0.6.2",
++ "objc2 0.6.5",
++ "objc2-core-foundation",
++ "objc2-foundation 0.3.2",
++]
++
++[[package]]
++name = "objc2-uniform-type-identifiers"
++version = "0.2.2"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "44fa5f9748dbfe1ca6c0b79ad20725a11eca7c2218bceb4b005cb1be26273bfe"
++dependencies = [
++ "block2 0.5.1",
++ "objc2 0.5.3",
++ "objc2-foundation 0.2.2",
++]
++
++[[package]]
++name = "objc2-user-notifications"
++version = "0.2.2"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "76cfcbf642358e8689af64cee815d139339f3ed8ad05103ed5eaf73db8d84cb3"
++dependencies = [
++ "bitflags 2.13.2",
++ "block2 0.5.1",
++ "objc2 0.5.3",
++ "objc2-core-location",
++ "objc2-foundation 0.2.2",
++]
++
+ [[package]]
+ name = "once_cell"
+ version = "1.21.4"
+@@ -1327,6 +2120,16 @@ version = "0.2.0"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "04744f49eae99ab78e0d5c0b603ab218f515ea8cfe5a456d7629ad883a3b6e7d"
+ 
++[[package]]
++name = "orbclient"
++version = "0.3.55"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "5df339f526ea9a60e371768d50efc2f2508c7203290731565d1f7a6f71d21747"
++dependencies = [
++ "libc",
++ "libredox",
++]
++
+ [[package]]
+ name = "ordered-stream"
+ version = "0.2.0"
+@@ -1337,18 +2140,53 @@ dependencies = [
+  "pin-project-lite",
+ ]
+ 
++[[package]]
++name = "owned_ttf_parser"
++version = "0.25.3"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "9940e65afd456f5d960fb31337ddc19f3ab0d29683527145bde9b68d6a1cf17f"
++dependencies = [
++ "ttf-parser",
++]
++
+ [[package]]
+ name = "parking"
+ version = "2.2.1"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "f38d5652c16fde515bb1ecef450ab0f6a219d619a7274976324d5e377f7dceba"
+ 
++[[package]]
++name = "pastey"
++version = "0.2.3"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "2ee67f1008b1ba2321834326597b8e186293b049a023cdef258527550b9935b4"
++
+ [[package]]
+ name = "percent-encoding"
+ version = "2.3.2"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "9b4f627cb1b25917193a259e49bdad08f671f8d9708acfd5fe0a8c1455d87220"
+ 
++[[package]]
++name = "pin-project"
++version = "1.2.0"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "a6c2123f4708bbd422630a6dae7c03f678b1ce1f1c99e4c4b3beac69c8174cc9"
++dependencies = [
++ "pin-project-internal",
++]
++
++[[package]]
++name = "pin-project-internal"
++version = "1.2.0"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "358938fd6df944c1e44bb328b60fb275f13c804aac47ba26a1165d45a3f87756"
++dependencies = [
++ "proc-macro2",
++ "quote",
++ "syn 3.0.10",
++]
++
+ [[package]]
+ name = "pin-project-lite"
+ version = "0.2.19"
+@@ -1372,6 +2210,25 @@ version = "0.3.34"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "f6b464fbc74e149a392436b17d523f769e057cb6877f6a5c4618bc6f11800548"
+ 
++[[package]]
++name = "plain"
++version = "0.2.3"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "b4596b6d070b27117e987119b4dac604f3c58cfb0b191112e24771b2faeac1a6"
++
++[[package]]
++name = "png"
++version = "0.18.1"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "60769b8b31b2a9f263dae2776c37b1b28ae246943cf719eb6946a1db05128a61"
++dependencies = [
++ "bitflags 2.13.2",
++ "crc32fast",
++ "fdeflate",
++ "flate2",
++ "miniz_oxide 0.8.9",
++]
++
+ [[package]]
+ name = "polling"
+ version = "3.12.0"
+@@ -1382,7 +2239,7 @@ dependencies = [
+  "concurrent-queue",
+  "hermit-abi",
+  "pin-project-lite",
+- "rustix",
++ "rustix 1.1.6",
+  "windows-sys 0.101.0",
+ ]
+ 
+@@ -1422,6 +2279,15 @@ dependencies = [
+  "unicode-ident",
+ ]
+ 
++[[package]]
++name = "quick-xml"
++version = "0.41.0"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "e660451e55124f798a69a5af3f49ccfbefbd41910eefd25caf2393e1f3473ec1"
++dependencies = [
++ "memchr",
++]
++
+ [[package]]
+ name = "quinn"
+ version = "0.11.12"
+@@ -1549,6 +2415,30 @@ dependencies = [
+  "rand_core 0.10.1",
+ ]
+ 
++[[package]]
++name = "raw-window-handle"
++version = "0.6.2"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "20675572f6f24e9e76ef639bc5552774ed45f1c30e2951e1e99c59888861c539"
++
++[[package]]
++name = "redox_syscall"
++version = "0.4.1"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "4722d768eff46b75989dd134e5c353f0d6296e5aaa3132e776cbdb56be7731aa"
++dependencies = [
++ "bitflags 1.3.2",
++]
++
++[[package]]
++name = "redox_syscall"
++version = "0.9.5"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "580c875845b41ecb1564ad1ae4703044cef774145e3d7a94dc2b3fa7c97868fd"
++dependencies = [
++ "bitflags 2.13.2",
++]
++
+ [[package]]
+ name = "redox_users"
+ version = "0.4.6"
+@@ -1640,6 +2530,7 @@ dependencies = [
+  "fs2",
+  "getrandom 0.2.17",
+  "keyring",
++ "muda",
+  "reqwest",
+  "serde",
+  "serde_json",
+@@ -1649,6 +2540,8 @@ dependencies = [
+  "toml",
+  "tracing",
+  "tracing-subscriber",
++ "tray-icon",
++ "winit",
+ ]
+ 
+ [[package]]
+@@ -1657,16 +2550,38 @@ version = "2.1.5"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "2af34bff64b5830c0d8e220b4e63492bc310b6abc7a97cd7dd4e28899b98ffbf"
+ 
++[[package]]
++name = "rustc_version"
++version = "0.4.1"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "cfcb3a22ef46e85b45de6ee7e79d063319ebb6594faafcf1c225ea92ab6e9b92"
++dependencies = [
++ "semver",
++]
++
++[[package]]
++name = "rustix"
++version = "0.38.44"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "fdb5bc1ae2baa591800df16c9ca78619bf65c0488b41b96ccec5d11220d8c154"
++dependencies = [
++ "bitflags 2.13.2",
++ "errno",
++ "libc",
++ "linux-raw-sys 0.4.15",
++ "windows-sys 0.59.0",
++]
++
+ [[package]]
+ name = "rustix"
+ version = "1.1.6"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "e5e76742e5294153d4dde1207dbec5bdd81eef6fabdc0d2118babadabfd858aa"
+ dependencies = [
+- "bitflags",
++ "bitflags 2.13.2",
+  "errno",
+  "libc",
+- "linux-raw-sys",
++ "linux-raw-sys 0.12.1",
+  "windows-sys 0.61.2",
+ ]
+ 
+@@ -1717,6 +2632,25 @@ version = "1.0.23"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "9774ba4a74de5f7b1c1451ed6cd5285a32eddb5cccb8cc655a4e50009e06477f"
+ 
++[[package]]
++name = "scoped-tls"
++version = "1.0.1"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "e1cf6437eb19a8f4a6cc0f7dca544973b0b78843adbfeb3683d1a94a0024a294"
++
++[[package]]
++name = "sctk-adwaita"
++version = "0.10.1"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "b6277f0217056f77f1d8f49f2950ac6c278c0d607c45f5ee99328d792ede24ec"
++dependencies = [
++ "ab_glyph",
++ "log",
++ "memmap2",
++ "smithay-client-toolkit",
++ "tiny-skia",
++]
++
+ [[package]]
+ name = "secret-service"
+ version = "4.0.0"
+@@ -1733,7 +2667,7 @@ dependencies = [
+  "rand 0.8.8",
+  "serde",
+  "sha2",
+- "zbus",
++ "zbus 4.4.0",
+ ]
+ 
+ [[package]]
+@@ -1742,7 +2676,7 @@ version = "2.11.1"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "897b2245f0b511c87893af39b033e5ca9cce68824c4d7e7630b5a1d339658d02"
+ dependencies = [
+- "bitflags",
++ "bitflags 2.13.2",
+  "core-foundation 0.9.4",
+  "core-foundation-sys",
+  "libc",
+@@ -1755,7 +2689,7 @@ version = "3.7.0"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "b7f4bc775c73d9a02cde8bf7b2ec4c9d12743edf609006c7facc23998404cd1d"
+ dependencies = [
+- "bitflags",
++ "bitflags 2.13.2",
+  "core-foundation 0.10.1",
+  "core-foundation-sys",
+  "libc",
+@@ -1772,6 +2706,12 @@ dependencies = [
+  "libc",
+ ]
+ 
++[[package]]
++name = "semver"
++version = "1.0.28"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "8a7852d02fc848982e0c167ef163aaff9cd91dc640ba85e263cb1ce46fae51cd"
++
+ [[package]]
+ name = "serde"
+ version = "1.0.230"
+@@ -1905,6 +2845,27 @@ dependencies = [
+  "libc",
+ ]
+ 
++[[package]]
++name = "simd-adler32"
++version = "0.3.10"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "3a219298ac11a56ea9a6d2120044824d6f01aeb034955e7af7bc16858527deea"
++
++[[package]]
++name = "simd_cesu8"
++version = "1.2.1"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "51d61a816cde498a2e06c57cadc42c3f2f149eadcaf9e18ab388d4190d683873"
++dependencies = [
++ "simdutf8",
++]
++
++[[package]]
++name = "simdutf8"
++version = "0.1.5"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "e3a9fe34e3e7a50316060351f37187a3f546bce95496156754b601a5fa71b76e"
++
+ [[package]]
+ name = "slab"
+ version = "0.4.12"
+@@ -1917,6 +2878,40 @@ version = "1.16.6"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "3244542535d5de959d90ec55d1b5ff0fd2bb7b1310223907d5f11932847f7b59"
+ 
++[[package]]
++name = "smithay-client-toolkit"
++version = "0.19.2"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "3457dea1f0eb631b4034d61d4d8c32074caa6cd1ab2d59f2327bd8461e2c0016"
++dependencies = [
++ "bitflags 2.13.2",
++ "calloop",
++ "calloop-wayland-source",
++ "cursor-icon",
++ "libc",
++ "log",
++ "memmap2",
++ "rustix 0.38.44",
++ "thiserror 1.0.69",
++ "wayland-backend",
++ "wayland-client",
++ "wayland-csd-frame",
++ "wayland-cursor",
++ "wayland-protocols",
++ "wayland-protocols-wlr",
++ "wayland-scanner",
++ "xkeysym",
++]
++
++[[package]]
++name = "smol_str"
++version = "0.2.2"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "dd538fb6910ac1099850255cf94a94df6551fbdd602454387d0adb2d1ca6dead"
++dependencies = [
++ "serde",
++]
++
+ [[package]]
+ name = "socket2"
+ version = "0.6.7"
+@@ -1939,6 +2934,12 @@ version = "1.1.0"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "a2eb9349b6444b326872e140eb1cf5e7c522154d69e7a0ffb0fb81c06b37543f"
+ 
++[[package]]
++name = "strict-num"
++version = "0.1.1"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "6637bab7722d379c8b41ba849228d680cc12d0a45ba1fa2b48f2a30577a06731"
++
+ [[package]]
+ name = "strsim"
+ version = "0.11.1"
+@@ -1993,6 +2994,15 @@ dependencies = [
+  "syn 3.0.10",
+ ]
+ 
++[[package]]
++name = "task-local"
++version = "0.1.1"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "2972044a9e5e448a506a7ff6f0d03b566d8ef4cd6918a58fc59835a0f8666626"
++dependencies = [
++ "pin-project-lite",
++]
++
+ [[package]]
+ name = "tempfile"
+ version = "3.27.0"
+@@ -2002,7 +3012,7 @@ dependencies = [
+  "fastrand",
+  "getrandom 0.4.4",
+  "once_cell",
+- "rustix",
++ "rustix 1.1.6",
+  "windows-sys 0.61.2",
+ ]
+ 
+@@ -2055,6 +3065,31 @@ dependencies = [
+  "cfg-if",
+ ]
+ 
++[[package]]
++name = "tiny-skia"
++version = "0.11.4"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "83d13394d44dae3207b52a326c0c85a8bf87f1541f23b0d143811088497b09ab"
++dependencies = [
++ "arrayref",
++ "arrayvec",
++ "bytemuck",
++ "cfg-if",
++ "log",
++ "tiny-skia-path",
++]
++
++[[package]]
++name = "tiny-skia-path"
++version = "0.11.4"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "9c9e7fc0c2e86a30b117d0462aa261b72b7a99b7ebd7deb3a14ceda95c5bdc93"
++dependencies = [
++ "arrayref",
++ "bytemuck",
++ "strict-num",
++]
++
+ [[package]]
+ name = "tinystr"
+ version = "0.8.5"
+@@ -2226,7 +3261,7 @@ version = "0.6.11"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "4cfcf7e2740e6fc6d4d688b4ef00650406bb94adf4731e43c096c3a19fe40840"
+ dependencies = [
+- "bitflags",
++ "bitflags 2.13.2",
+  "bytes",
+  "futures-util",
+  "http",
+@@ -2310,12 +3345,37 @@ dependencies = [
+  "tracing-log",
+ ]
+ 
++[[package]]
++name = "tray-icon"
++version = "0.28.0"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "0c4ea5f492c12baa44222dfec8412992f5f5ddec759282c5d270e52ab0211ebd"
++dependencies = [
++ "crossbeam-channel",
++ "ksni",
++ "muda",
++ "objc2 0.6.5",
++ "objc2-app-kit 0.3.2",
++ "objc2-core-foundation",
++ "objc2-core-graphics",
++ "objc2-foundation 0.3.2",
++ "png",
++ "thiserror 2.0.21",
++ "windows-sys 0.61.2",
++]
++
+ [[package]]
+ name = "try-lock"
+ version = "0.2.5"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "e421abadd41a4225275504ea4d6566923418b7f05506fbc9c0fe86ba7396114b"
+ 
++[[package]]
++name = "ttf-parser"
++version = "0.25.1"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "d2df906b07856748fa3f6e0ad0cbaa047052d4a7dd609e231c4f72cee8c36f31"
++
+ [[package]]
+ name = "typenum"
+ version = "1.20.1"
+@@ -2339,6 +3399,12 @@ version = "1.0.27"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "a2c754d6c33795a1c324727428e5a7dedb5b06195f9890bdbcba760d3e246563"
+ 
++[[package]]
++name = "unicode-segmentation"
++version = "1.14.0"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "8d309bcbf7a8c8c9b320728bfe9b8c49c0f177e26fd5bff47528db4cb7df8ddc"
++
+ [[package]]
+ name = "untrusted"
+ version = "0.9.0"
+@@ -2378,6 +3444,17 @@ version = "1.0.0"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "3a3b425286980a367278453f3b6d28cdcb134b574e5a35824a6ff5eebad50bb6"
+ 
++[[package]]
++name = "uuid"
++version = "1.29.3"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "3c14b15dffa2f4bd712103e857140aa04a4f2ff6e955c77d7eb8e53ee02a3b64"
++dependencies = [
++ "js-sys",
++ "serde_core",
++ "wasm-bindgen",
++]
++
+ [[package]]
+ name = "valuable"
+ version = "0.1.1"
+@@ -2460,6 +3537,115 @@ dependencies = [
+  "unicode-ident",
+ ]
+ 
++[[package]]
++name = "wayland-backend"
++version = "0.3.17"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "38a91b4eaddff87b1cd1074985e3713da4af2c49742d1b356b2c01670a67a078"
++dependencies = [
++ "cc",
++ "downcast-rs",
++ "rustix 1.1.6",
++ "scoped-tls",
++ "smallvec",
++ "wayland-sys",
++]
++
++[[package]]
++name = "wayland-client"
++version = "0.31.15"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "e3c36a0f861ad76d0901f2800b46321410d9f73f2ea88aac0650d86c32688073"
++dependencies = [
++ "bitflags 2.13.2",
++ "rustix 1.1.6",
++ "wayland-backend",
++ "wayland-scanner",
++]
++
++[[package]]
++name = "wayland-csd-frame"
++version = "0.3.0"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "625c5029dbd43d25e6aa9615e88b829a5cad13b2819c4ae129fdbb7c31ab4c7e"
++dependencies = [
++ "bitflags 2.13.2",
++ "cursor-icon",
++ "wayland-backend",
++]
++
++[[package]]
++name = "wayland-cursor"
++version = "0.31.14"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "4a52d18780be9b1314328a3de5f930b73d2200112e3849ca6cb11822793fb34d"
++dependencies = [
++ "rustix 1.1.6",
++ "wayland-client",
++ "xcursor",
++]
++
++[[package]]
++name = "wayland-protocols"
++version = "0.32.13"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "23d0c813de3daa2ed6520af85a3bd49b0e722a3078506899aa9686fea58dc4b6"
++dependencies = [
++ "bitflags 2.13.2",
++ "wayland-backend",
++ "wayland-client",
++ "wayland-scanner",
++]
++
++[[package]]
++name = "wayland-protocols-plasma"
++version = "0.3.12"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "2b6d8cf1eb2c1c31ed1f5643c88a6e53538129d4af80030c8cabd1f9fa884d91"
++dependencies = [
++ "bitflags 2.13.2",
++ "wayland-backend",
++ "wayland-client",
++ "wayland-protocols",
++ "wayland-scanner",
++]
++
++[[package]]
++name = "wayland-protocols-wlr"
++version = "0.3.12"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "eb04e52f7836d7c7976c78ca0250d61e33873c34156a2a1fc9474828ec268234"
++dependencies = [
++ "bitflags 2.13.2",
++ "wayland-backend",
++ "wayland-client",
++ "wayland-protocols",
++ "wayland-scanner",
++]
++
++[[package]]
++name = "wayland-scanner"
++version = "0.31.11"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "338e30461b3a2b67d70eb30a6d89f8e0c93a833e07d2ae89085cd070c4a00ac0"
++dependencies = [
++ "proc-macro2",
++ "quick-xml",
++ "quote",
++]
++
++[[package]]
++name = "wayland-sys"
++version = "0.31.11"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "d8eab23fefc9e41f8e841df4a9c707e8a8c4ed26e944ef69297184de2785e3be"
++dependencies = [
++ "dlib",
++ "log",
++ "once_cell",
++ "pkg-config",
++]
++
+ [[package]]
+ name = "web-sys"
+ version = "0.3.107"
+@@ -2517,6 +3703,12 @@ version = "0.2.1"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "f0805222e57f7521d6a62e36fa9163bc891acd422f971defe97d64e70d0a4fe5"
+ 
++[[package]]
++name = "windows-link"
++version = "0.100.0"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "9b39de7c7fe78858b0144c50c3fc000bab3be17d5e9b85b1053871693c7f7415"
++
+ [[package]]
+ name = "windows-link"
+ version = "0.101.0"
+@@ -2763,6 +3955,58 @@ version = "0.53.1"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "d6bbff5f0aada427a1e5a6da5f1f98158182f26556f345ac9e04d36d0ebed650"
+ 
++[[package]]
++name = "winit"
++version = "0.30.13"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "a6755fa58a9f8350bd1e472d4c3fcc25f824ec358933bba33306d0b63df5978d"
++dependencies = [
++ "ahash",
++ "android-activity",
++ "atomic-waker",
++ "bitflags 2.13.2",
++ "block2 0.5.1",
++ "bytemuck",
++ "calloop",
++ "cfg_aliases",
++ "concurrent-queue",
++ "core-foundation 0.9.4",
++ "core-graphics",
++ "cursor-icon",
++ "dpi",
++ "js-sys",
++ "libc",
++ "memmap2",
++ "ndk",
++ "objc2 0.5.3",
++ "objc2-app-kit 0.2.2",
++ "objc2-foundation 0.2.2",
++ "objc2-ui-kit 0.2.2",
++ "orbclient",
++ "percent-encoding",
++ "pin-project",
++ "raw-window-handle",
++ "redox_syscall 0.4.1",
++ "rustix 0.38.44",
++ "sctk-adwaita",
++ "smithay-client-toolkit",
++ "smol_str",
++ "tracing",
++ "unicode-segmentation",
++ "wasm-bindgen",
++ "wasm-bindgen-futures",
++ "wayland-backend",
++ "wayland-client",
++ "wayland-protocols",
++ "wayland-protocols-plasma",
++ "web-sys",
++ "web-time",
++ "windows-sys 0.52.0",
++ "x11-dl",
++ "x11rb",
++ "xkbcommon-dl",
++]
++
+ [[package]]
+ name = "winnow"
+ version = "0.7.15"
+@@ -2787,6 +4031,44 @@ version = "0.6.4"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "3ad82d2a33cdc9674dc7465672f271e096168fcdbe0f799d9e6db8c5892679dc"
+ 
++[[package]]
++name = "x11-dl"
++version = "2.21.0"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "38735924fedd5314a6e548792904ed8c6de6636285cb9fec04d5b1db85c1516f"
++dependencies = [
++ "libc",
++ "once_cell",
++ "pkg-config",
++]
++
++[[package]]
++name = "x11rb"
++version = "0.13.2"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "9993aa5be5a26815fe2c3eacfc1fde061fc1a1f094bf1ad2a18bf9c495dd7414"
++dependencies = [
++ "as-raw-xcb-connection",
++ "gethostname",
++ "libc",
++ "libloading",
++ "once_cell",
++ "rustix 1.1.6",
++ "x11rb-protocol",
++]
++
++[[package]]
++name = "x11rb-protocol"
++version = "0.13.2"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "ea6fc2961e4ef194dcbfe56bb845534d0dc8098940c7e5c012a258bfec6701bd"
++
++[[package]]
++name = "xcursor"
++version = "0.3.12"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "083a6e8d274c0502e7dc9b37f9bc26fdaf666efc9002c38815ea50d19a179aac"
++
+ [[package]]
+ name = "xdg-home"
+ version = "1.3.0"
+@@ -2797,6 +4079,25 @@ dependencies = [
+  "windows-sys 0.59.0",
+ ]
+ 
++[[package]]
++name = "xkbcommon-dl"
++version = "0.4.2"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "d039de8032a9a8856a6be89cea3e5d12fdd82306ab7c94d74e6deab2460651c5"
++dependencies = [
++ "bitflags 2.13.2",
++ "dlib",
++ "log",
++ "once_cell",
++ "xkeysym",
++]
++
++[[package]]
++name = "xkeysym"
++version = "0.2.1"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "b9cc00251562a284751c9973bace760d86c0276c471b4be569fe6b068ee97a56"
++
+ [[package]]
+ name = "yoke"
+ version = "0.8.4"
+@@ -2854,9 +4155,44 @@ dependencies = [
+  "uds_windows",
+  "windows-sys 0.52.0",
+  "xdg-home",
+- "zbus_macros",
+- "zbus_names",
+- "zvariant",
++ "zbus_macros 4.4.0",
++ "zbus_names 3.0.0",
++ "zvariant 4.2.0",
++]
++
++[[package]]
++name = "zbus"
++version = "5.19.0"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "5db4be7c075cb421e4b7ee645541604239bd243ba7c357511f4ff3a74b555907"
++dependencies = [
++ "async-broadcast",
++ "async-executor",
++ "async-io",
++ "async-lock",
++ "async-process",
++ "async-recursion",
++ "async-task",
++ "async-trait",
++ "blocking",
++ "enumflags2",
++ "event-listener",
++ "futures-core",
++ "futures-lite",
++ "hex",
++ "libc",
++ "ordered-stream",
++ "rustix 1.1.6",
++ "serde",
++ "serde_repr",
++ "tracing",
++ "uds_windows",
++ "uuid",
++ "windows-sys 0.61.2",
++ "winnow 1.0.5",
++ "zbus_macros 5.19.0",
++ "zbus_names 4.3.5",
++ "zvariant 5.15.1",
+ ]
+ 
+ [[package]]
+@@ -2869,7 +4205,22 @@ dependencies = [
+  "proc-macro2",
+  "quote",
+  "syn 2.0.119",
+- "zvariant_utils",
++ "zvariant_utils 2.1.0",
++]
++
++[[package]]
++name = "zbus_macros"
++version = "5.19.0"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "2990635d09ade6df1868f72f8cac69a876a90981e8bd3c40b1be413f8dc88f40"
++dependencies = [
++ "proc-macro-crate",
++ "proc-macro2",
++ "quote",
++ "syn 3.0.10",
++ "zbus_names 4.3.5",
++ "zvariant 5.15.1",
++ "zvariant_utils 4.2.0",
+ ]
+ 
+ [[package]]
+@@ -2880,7 +4231,27 @@ checksum = "4b9b1fef7d021261cc16cba64c351d291b715febe0fa10dc3a443ac5a5022e6c"
+ dependencies = [
+  "serde",
+  "static_assertions",
+- "zvariant",
++ "zvariant 4.2.0",
++]
++
++[[package]]
++name = "zbus_names"
++version = "4.3.5"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "812a12be4ead7a59e18ea8f047d08add0066b73bc62fc1467066a2472ae088dd"
++dependencies = [
++ "serde",
++ "winnow 1.0.5",
++ "zvariant 5.15.1",
++]
++
++[[package]]
++name = "zcheapstr"
++version = "1.4.0"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "2da34e7164b75d803c3197b86e6cf61b874106fbd472c5082575a8bc5fbd0907"
++dependencies = [
++ "serde",
+ ]
+ 
+ [[package]]
+@@ -2977,6 +4348,12 @@ dependencies = [
+  "syn 3.0.10",
+ ]
+ 
++[[package]]
++name = "zlib-rs"
++version = "0.6.10"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "7e4ed0bf7436019eef56a2c8f4a7a7b420b63852ef94040b93a82877682feb14"
++
+ [[package]]
+ name = "zmij"
+ version = "1.0.23"
+@@ -2993,7 +4370,22 @@ dependencies = [
+  "enumflags2",
+  "serde",
+  "static_assertions",
+- "zvariant_derive",
++ "zvariant_derive 4.2.0",
++]
++
++[[package]]
++name = "zvariant"
++version = "5.15.1"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "80bf6d6cd6a4b601acb64cfb8284cdc643fcfa75ef26ae3c46ec8aa4e8a1fbb7"
++dependencies = [
++ "endi",
++ "enumflags2",
++ "serde",
++ "winnow 1.0.5",
++ "zcheapstr",
++ "zvariant_derive 5.15.1",
++ "zvariant_utils 4.2.0",
+ ]
+ 
+ [[package]]
+@@ -3006,7 +4398,20 @@ dependencies = [
+  "proc-macro2",
+  "quote",
+  "syn 2.0.119",
+- "zvariant_utils",
++ "zvariant_utils 2.1.0",
++]
++
++[[package]]
++name = "zvariant_derive"
++version = "5.15.1"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "ef2672456ba1cb54b5eaec136e63135b3c7495fb938e53b28a62e633496d486d"
++dependencies = [
++ "proc-macro-crate",
++ "proc-macro2",
++ "quote",
++ "syn 3.0.10",
++ "zvariant_utils 4.2.0",
+ ]
+ 
+ [[package]]
+@@ -3019,3 +4424,16 @@ dependencies = [
+  "quote",
+  "syn 2.0.119",
+ ]
++
++[[package]]
++name = "zvariant_utils"
++version = "4.2.0"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "bad0294361a320b694a328460dc73add56c306150f5cb6bfafc44446120008a3"
++dependencies = [
++ "proc-macro2",
++ "quote",
++ "serde",
++ "syn 3.0.10",
++ "winnow 1.0.5",
++]
+diff --git a/Cargo.toml b/Cargo.toml
+index 9b57e38..cd82477 100644
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -29,6 +29,11 @@ axum = { version = "0.7", default-features = false, features = ["http1", "json",
+ fs2 = { version = "0.4.3", default-features = false }
+ getrandom = { version = "0.2", default-features = false }
+ tokio-stream = { version = "0.1.19", features = ["sync"] }
++# Linux uses the StatusNotifierItem (ksni, pure Rust over D-Bus) backend, not GTK: no system
++# libraries are needed to build or run.
++tray-icon = { version = "0.28.0", default-features = false, features = ["ksni"], optional = true }
++muda = { version = "0.22.2", default-features = false, optional = true }
++winit = { version = "0.30.13", optional = true }
+ 
+ [profile.release]
+ lto = true
+@@ -36,8 +41,9 @@ strip = true
+ codegen-units = 1
+ 
+ [features]
+-# GUI/tray code (a later epic) lives behind this; no GUI dependency exists yet.
+-gui = []
++# Tray icon in the resident process (src/gui/). Off by default: the default build and its
++# dependency tree do not change.
++gui = ["dep:tray-icon", "dep:muda", "dep:winit"]
+ 
+ [dev-dependencies]
+ tempfile = "3.27.0"
+diff --git a/README.md b/README.md
+index 918433b..5449808 100644
+--- a/README.md
++++ b/README.md
+@@ -102,6 +102,14 @@ Manual check on a real Windows machine (automated tests cannot sign out):
+ 3. `runpool service status`: `running`; `runpool doctor`: `service_exe` and `resident` are `ok`.
+ 4. `runpool service uninstall` when done.
+ 
++### Tray icon (`gui` build)
++
++`cargo build --release --features gui` adds a tray icon to the resident process (`runpool` without a subcommand; `--headless` turns it off). The default build has no GUI code or dependencies. The icon is green (running), yellow (a repo failing or draining, or quitting), grey (paused, or nothing enabled) or red (every enabled repo failed). The menu has a status line, a check item per repo (applied at once), Pause all / Resume all (drains every pool without editing the config), Open settings (runs `runpool __settings` as a child process; a second window is not opened while one is running; not implemented yet), Open log file (`<data dir>/runpool/runpool.log`) and Quit (drains, then exits).
++
++On Linux the tray is a StatusNotifierItem over D-Bus (no GTK needed). Without a tray host (GNOME without the AppIndicator extension) or without a graphical session the process runs headless, and `runpool doctor` shows a failing `tray` check saying why.
++
++**Windows console.** The executable stays a console program, so the CLI, pipes and exit codes work. A `gui` resident process that is the only process on its console (started from Explorer or the logon task) detaches from it with `FreeConsole()`; started from a shell it keeps the console, runs in the foreground and Ctrl+C drains. Subcommands never detach. At logon the console window of the Task Scheduler entry can still flash briefly before the process detaches. To avoid the flash, point the task's action at a launcher that starts the console program hidden, for example `wscript.exe launch.vbs` with `CreateObject("WScript.Shell").Run """C:\path\to\runpool.exe""", 0, False` in `launch.vbs` (a manual edit in Task Scheduler; `runpool service install` does not do it). Not "Run whether user is logged on or not": that task has no desktop, so no tray. These options have not been tried on a real machine.
++
+ ## Notes & limits
+ 
+ - One runpool instance per host. Startup cleanup only removes the containers (label `runpool.pool`) and offline registrations of its own pool.
+diff --git a/src/cmds.rs b/src/cmds.rs
+index f392e6f..1285bb0 100644
+--- a/src/cmds.rs
++++ b/src/cmds.rs
+@@ -313,6 +313,9 @@ pub struct DoctorEnv<'a, R, E> {
+     pub registered_exe: Option<PathBuf>,
+     /// The binary running this `doctor`.
+     pub running_exe: Option<PathBuf>,
++    /// What the resident process wrote about its tray (`tray: …` or `headless: <reason>`);
++    /// `None` when it has none (not running, no `gui` build, or `--headless`).
++    pub tray_note: Option<String>,
+ }
+ 
+ fn check(name: &str, ok: bool, detail: impl Into<String>, hint: impl Into<String>) -> Value {
+@@ -398,6 +401,20 @@ pub async fn doctor<R: Resident, E: EngineProbe>(env: &DoctorEnv<'_, R, E>) -> O
+         },
+     });
+ 
++    if let (Some(_), Some(note)) = (&env.resident, &env.tray_note) {
++        let note = note.trim();
++        match note.strip_prefix("headless: ") {
++            Some(reason) => checks.push(check(
++                "tray",
++                false,
++                format!("no tray icon, running headless: {reason}"),
++                "install a tray host (GNOME: the AppIndicator extension) and restart runpool; \
++                 everything still works through the CLI",
++            )),
++            None => checks.push(check("tray", true, note, "")),
++        }
++    }
++
+     let provider = StoreProvider {
+         store: env.store,
+         env_token: env.env_token.clone(),
+@@ -703,6 +720,7 @@ mod tests {
+             key_path: dir.join("api.key"),
+             registered_exe: None,
+             running_exe: None,
++            tray_note: None,
+         }
+     }
+ 
+@@ -732,6 +750,31 @@ mod tests {
+         assert!(!o.value.to_string().contains("secret-value"));
+     }
+ 
++    #[tokio::test]
++    async fn doctor_says_when_the_resident_process_has_no_tray() {
++        let (d, p) = tmp_cfg(CFG);
++        let store = MemoryStore::default();
++        store
++            .set(&crate::auth::key_for(None), "secret-value")
++            .unwrap();
++        let mut e = env(&store, d.path(), p, true, good_engine());
++        e.tray_note = Some("headless: no tray host on the session bus\n".into());
++        let o = doctor(&e).await;
++        let tray = o.value["checks"]
++            .as_array()
++            .unwrap()
++            .iter()
++            .find(|c| c["name"] == "tray")
++            .expect("a tray check");
++        assert_eq!(tray["ok"], false);
++        assert!(tray["detail"].as_str().unwrap().contains("no tray host"));
++        assert_eq!(o.exit, 1);
++
++        e.tray_note = Some("tray: shown".into());
++        let o = doctor(&e).await;
++        assert_eq!(o.exit, 0, "{}", o.human);
++    }
++
+     #[tokio::test]
+     async fn doctor_reports_every_failure_and_exits_1() {
+         let (d, p) = tmp_cfg(CFG);
+diff --git a/src/daemon.rs b/src/daemon.rs
+index 110684b..9a7c773 100644
+--- a/src/daemon.rs
++++ b/src/daemon.rs
+@@ -169,6 +169,8 @@ struct Inner {
+     failed: HashMap<String, String>,
+     /// Repos whose pool is being started right now (the lock is not held meanwhile).
+     starting: HashSet<String>,
++    /// "Pause all": every pool is drained, the configuration is left as it is.
++    paused: bool,
+ }
+ 
+ #[derive(Debug, Serialize)]
+@@ -227,6 +229,7 @@ impl<F: PoolFactory> Daemon<F> {
+                 draining: HashMap::new(),
+                 failed: HashMap::new(),
+                 starting: HashSet::new(),
++                paused: false,
+             }),
+             started: Instant::now(),
+             shutting_down: AtomicBool::new(false),
+@@ -262,7 +265,9 @@ impl<F: PoolFactory> Daemon<F> {
+         if self.shutting_down.load(Ordering::SeqCst) {
+             return None;
+         }
+-        let want = find(&g.config, id).filter(|r| r.enabled).cloned();
++        let want = find(&g.config, id)
++            .filter(|r| r.enabled && !g.paused)
++            .cloned();
+         match (want, g.pools.get(id)) {
+             (Some(w), Some(e)) if e.spec != w => self.drain(g, id),
+             (None, Some(_)) => self.drain(g, id),
+@@ -488,6 +493,35 @@ impl<F: PoolFactory> Daemon<F> {
+         })
+     }
+ 
++    // Used by the tray (feature `gui`); the CLI/API do not need them.
++    #[cfg_attr(not(feature = "gui"), allow(dead_code))]
++    pub fn is_shutting_down(&self) -> bool {
++        self.shutting_down.load(Ordering::SeqCst)
++    }
++
++    #[cfg_attr(not(feature = "gui"), allow(dead_code))]
++    pub async fn is_paused(&self) -> bool {
++        self.inner.lock().await.paused
++    }
++
++    /// Drain every pool (`true`) or start the enabled repos again (`false`) without touching
++    /// the configuration file.
++    #[cfg_attr(not(feature = "gui"), allow(dead_code))]
++    pub async fn set_paused(self: &Arc<Self>, paused: bool) {
++        let ids: Vec<String> = {
++            let mut g = self.inner.lock().await;
++            g.paused = paused;
++            let mut ids: Vec<String> = g.config.repos.iter().map(|r| r.display_name()).collect();
++            ids.extend(g.pools.keys().cloned());
++            ids.sort();
++            ids.dedup();
++            ids
++        };
++        for id in ids {
++            self.reconcile(&id).await;
++        }
++    }
++
+     /// Re-read the configuration file and apply the difference to the running pools.
+     pub async fn reload(self: &Arc<Self>) -> Result<Vec<String>, DaemonError> {
+         let cfg =
+@@ -586,6 +620,39 @@ fn status_of(g: &Inner, r: &RepoConfig) -> RepoStatus {
+     }
+ }
+ 
++#[cfg(test)]
++mod tests {
++    use super::testing::FakeFactory;
++    use super::*;
++
++    #[tokio::test]
++    async fn pause_drains_every_pool_and_resume_starts_them_again() {
++        let fake = Arc::new(FakeFactory::default());
++        let config = Config::parse("[[repo]]\nrepo = \"a/b\"\n").unwrap();
++        let daemon = Daemon::new(
++            fake.clone(),
++            std::env::temp_dir().join("runpool-pause-test.toml"),
++            config,
++            LogBuffer::new(),
++        );
++        daemon.start_enabled().await;
++        assert_eq!(fake.started.lock().unwrap().len(), 1);
++
++        daemon.set_paused(true).await;
++        assert!(daemon.is_paused().await);
++        while daemon.repos().await[0].state == "draining"
++            || daemon.repos().await[0].state == "running"
++        {
++            tokio::time::sleep(std::time::Duration::from_millis(10)).await;
++        }
++        assert_eq!(*fake.stopped.lock().unwrap(), vec!["a/b".to_string()]);
++
++        daemon.set_paused(false).await;
++        assert!(!daemon.is_paused().await);
++        assert_eq!(fake.started.lock().unwrap().len(), 2);
++    }
++}
++
+ #[cfg(test)]
+ pub mod testing {
+     use super::*;
+diff --git a/src/gui/app.rs b/src/gui/app.rs
+new file mode 100644
+index 0000000..3feff6a
+--- /dev/null
++++ b/src/gui/app.rs
+@@ -0,0 +1,187 @@
++//! The tray on the main thread: builds the icon and menu from the model and turns clicks
++//! into actions.
++
++use super::model::{self, Action, IconState, Item, TrayState};
++use super::{host, icon, write_note, UiEvent};
++use muda::{CheckMenuItem, Menu, MenuItem, PredefinedMenuItem};
++use std::path::PathBuf;
++use std::process::{Child, Command};
++use std::time::{Duration, Instant};
++use tokio::sync::{mpsc, watch};
++use tray_icon::{Icon, TrayIcon, TrayIconBuilder};
++use winit::application::ApplicationHandler;
++use winit::event::{StartCause, WindowEvent};
++use winit::event_loop::{ActiveEventLoop, ControlFlow};
++use winit::window::WindowId;
++
++/// How often the settings child is checked: a closed window must enable the menu item again.
++const TICK: Duration = Duration::from_secs(1);
++
++pub struct App {
++    state: watch::Receiver<TrayState>,
++    actions: mpsc::UnboundedSender<Action>,
++    runtime_dir: PathBuf,
++    log_path: PathBuf,
++    tray: Option<TrayIcon>,
++    /// What the tray currently shows, so an unchanged state touches nothing.
++    shown: Option<(IconState, Vec<Item>)>,
++    settings: Option<Child>,
++}
++
++impl App {
++    pub fn new(
++        state: watch::Receiver<TrayState>,
++        actions: mpsc::UnboundedSender<Action>,
++        runtime_dir: PathBuf,
++        log_path: PathBuf,
++    ) -> Self {
++        Self {
++            state,
++            actions,
++            runtime_dir,
++            log_path,
++            tray: None,
++            shown: None,
++            settings: None,
++        }
++    }
++
++    fn settings_open(&mut self) -> bool {
++        if let Some(child) = &mut self.settings {
++            if matches!(child.try_wait(), Ok(None)) {
++                return true;
++            }
++            self.settings = None;
++        }
++        false
++    }
++
++    fn open_settings(&mut self) {
++        if self.settings_open() {
++            return;
++        }
++        let spawned =
++            std::env::current_exe().and_then(|exe| Command::new(exe).arg("__settings").spawn());
++        match spawned {
++            Ok(child) => self.settings = Some(child),
++            Err(e) => tracing::warn!(error = %e, "could not open the settings window"),
++        }
++    }
++
++    fn create_tray(&mut self) -> Result<(), String> {
++        let state = self.state.borrow().clone();
++        let (icon_state, items) = (model::icon_state(&state), model::menu(&state, false));
++        let tray = TrayIconBuilder::new()
++            .with_icon(to_icon(icon_state)?)
++            .with_tooltip(format!("runpool: {}", model::status_line(&state)))
++            .with_menu(Box::new(build_menu(&items)?))
++            .build()
++            .map_err(|e| e.to_string())?;
++        self.tray = Some(tray);
++        self.shown = Some((icon_state, items));
++        Ok(())
++    }
++
++    /// Bring the icon, tooltip and menu in line with the model.
++    fn refresh(&mut self) {
++        let settings_open = self.settings_open();
++        let Some(tray) = &self.tray else { return };
++        let state = self.state.borrow().clone();
++        let next = (
++            model::icon_state(&state),
++            model::menu(&state, settings_open),
++        );
++        if self.shown.as_ref() == Some(&next) {
++            return;
++        }
++        if self.shown.as_ref().map(|s| s.0) != Some(next.0) {
++            match to_icon(next.0) {
++                Ok(i) => {
++                    let _ = tray.set_icon(Some(i));
++                }
++                Err(e) => tracing::warn!(error = %e, "could not draw the tray icon"),
++            }
++        }
++        match build_menu(&next.1) {
++            Ok(menu) => tray.set_menu(Some(Box::new(menu))),
++            Err(e) => tracing::warn!(error = %e, "could not build the tray menu"),
++        }
++        let _ = tray.set_tooltip(Some(format!("runpool: {}", model::status_line(&state))));
++        self.shown = Some(next);
++    }
++
++    fn click(&mut self, id: &str) {
++        match model::parse_id(id) {
++            Some(Action::OpenSettings) => self.open_settings(),
++            Some(Action::OpenLog) => {
++                if let Err(e) = host::open_path(&self.log_path) {
++                    tracing::warn!(error = %e, "could not open the log file");
++                }
++            }
++            Some(action) => {
++                let _ = self.actions.send(action);
++            }
++            None => {}
++        }
++        self.refresh();
++    }
++}
++
++fn to_icon(state: IconState) -> Result<Icon, String> {
++    Icon::from_rgba(icon::render(state), icon::SIZE, icon::SIZE).map_err(|e| e.to_string())
++}
++
++fn build_menu(items: &[Item]) -> Result<Menu, String> {
++    let menu = Menu::new();
++    for item in items {
++        let appended = match item {
++            Item::Label(text) => menu.append(&MenuItem::with_id("label", text, false, None)),
++            Item::Separator => menu.append(&PredefinedMenuItem::separator()),
++            Item::Check { id, text, checked } => menu.append(&CheckMenuItem::with_id(
++                id.as_str(),
++                text,
++                true,
++                *checked,
++                None,
++            )),
++            Item::Button { id, text, enabled } => {
++                menu.append(&MenuItem::with_id(id.as_str(), text, *enabled, None))
++            }
++        };
++        appended.map_err(|e| e.to_string())?;
++    }
++    Ok(menu)
++}
++
++impl ApplicationHandler<UiEvent> for App {
++    fn resumed(&mut self, _: &ActiveEventLoop) {}
++
++    fn window_event(&mut self, _: &ActiveEventLoop, _: WindowId, _: WindowEvent) {}
++
++    fn new_events(&mut self, _: &ActiveEventLoop, cause: StartCause) {
++        if matches!(cause, StartCause::ResumeTimeReached { .. }) {
++            self.refresh();
++        }
++    }
++
++    fn about_to_wait(&mut self, event_loop: &ActiveEventLoop) {
++        event_loop.set_control_flow(ControlFlow::WaitUntil(Instant::now() + TICK));
++    }
++
++    fn user_event(&mut self, event_loop: &ActiveEventLoop, event: UiEvent) {
++        match event {
++            UiEvent::Ready => match self.create_tray() {
++                Ok(()) => write_note(&self.runtime_dir, "tray: shown"),
++                Err(e) => {
++                    tracing::warn!(error = %e, "no tray: running headless");
++                    write_note(&self.runtime_dir, &format!("headless: {e}"));
++                    // Ending the loop leaves the resident process running without a tray.
++                    event_loop.exit();
++                }
++            },
++            UiEvent::State => self.refresh(),
++            UiEvent::Menu(id) => self.click(&id),
++            UiEvent::Exit => event_loop.exit(),
++        }
++    }
++}
+diff --git a/src/gui/console.rs b/src/gui/console.rs
+new file mode 100644
+index 0000000..f4724b2
+--- /dev/null
++++ b/src/gui/console.rs
+@@ -0,0 +1,24 @@
++//! Windows: runpool is a console-subsystem program so the CLI, pipes and exit codes work. A
++//! resident process that Explorer or the logon task started would show an empty console
++//! window for as long as it runs; it detaches from that console. One started from a shell
++//! shares the console with the shell and keeps it (and runs in the foreground).
++
++/// Free the console when this process is its only user. Returns whether it did.
++#[cfg(windows)]
++pub fn detach_if_alone() -> bool {
++    #[link(name = "kernel32")]
++    extern "system" {
++        fn GetConsoleProcessList(process_list: *mut u32, process_count: u32) -> u32;
++        fn FreeConsole() -> i32;
++    }
++    let mut list = [0u32; 2];
++    // Returns how many processes are attached (more than the buffer holds is fine: we only
++    // care whether it is exactly one), or 0 when there is no console at all.
++    let attached = unsafe { GetConsoleProcessList(list.as_mut_ptr(), list.len() as u32) };
++    attached == 1 && unsafe { FreeConsole() } != 0
++}
++
++#[cfg(not(windows))]
++pub fn detach_if_alone() -> bool {
++    false
++}
+diff --git a/src/gui/host.rs b/src/gui/host.rs
+new file mode 100644
+index 0000000..f4a2c3e
+--- /dev/null
++++ b/src/gui/host.rs
+@@ -0,0 +1,52 @@
++//! Things the tray needs from the desktop: whether a tray exists, and opening a file.
++
++use std::path::Path;
++use std::process::Command;
++
++/// `Err(reason)` when no tray can show the icon, so the resident process runs headless.
++///
++/// Only Linux can lack one: the tray there is a StatusNotifierItem, which needs a host on the
++/// session bus (KDE, XFCE, Cinnamon, or GNOME with the AppIndicator extension). The backend
++/// would build the icon without one and show it if a host appears later, which is exactly
++/// what a user without a host must not be left with, so the name is checked up front.
++pub fn tray_host() -> Result<(), String> {
++    #[cfg(target_os = "linux")]
++    {
++        if std::env::var_os("DISPLAY").is_none() && std::env::var_os("WAYLAND_DISPLAY").is_none() {
++            return Err("no graphical session (DISPLAY and WAYLAND_DISPLAY are unset)".into());
++        }
++        // `busctl` ships with systemd; where it is missing the answer is unknown, not "no".
++        let owned = Command::new("busctl")
++            .args(["--user", "status", "org.kde.StatusNotifierWatcher"])
++            .stdout(std::process::Stdio::null())
++            .stderr(std::process::Stdio::null())
++            .status();
++        if let Ok(s) = owned {
++            if !s.success() {
++                return Err(
++                    "no tray host on the session bus (org.kde.StatusNotifierWatcher); \
++                            GNOME needs the AppIndicator/KStatusNotifierItem extension"
++                        .into(),
++                );
++            }
++        }
++    }
++    Ok(())
++}
++
++/// Open `path` with the desktop's default program.
++pub fn open_path(path: &Path) -> std::io::Result<()> {
++    let opener = if cfg!(windows) {
++        "explorer"
++    } else if cfg!(target_os = "macos") {
++        "open"
++    } else {
++        "xdg-open"
++    };
++    let mut child = Command::new(opener).arg(path).spawn()?;
++    // Reap it; the opener may stay around as long as the viewer does.
++    std::thread::spawn(move || {
++        let _ = child.wait();
++    });
++    Ok(())
++}
+diff --git a/src/gui/icon.rs b/src/gui/icon.rs
+new file mode 100644
+index 0000000..7b0caf7
+--- /dev/null
++++ b/src/gui/icon.rs
+@@ -0,0 +1,78 @@
++//! Tray icons, drawn in code: a filled disc whose colour is the state.
++
++use super::model::IconState;
++
++pub const SIZE: u32 = 32;
++
++fn colour(s: IconState) -> [u8; 3] {
++    match s {
++        IconState::Running => [0x2e, 0xa0, 0x44],
++        IconState::Degraded => [0xe3, 0xb3, 0x41],
++        IconState::Paused => [0x8b, 0x94, 0x9e],
++        IconState::Error => [0xd1, 0x24, 0x2f],
++    }
++}
++
++/// RGBA pixels, `SIZE` x `SIZE`: an anti-aliased disc with a darker rim, transparent around it.
++pub fn render(s: IconState) -> Vec<u8> {
++    let [r, g, b] = colour(s);
++    let c = (SIZE as f32 - 1.0) / 2.0;
++    let radius = SIZE as f32 / 2.0 - 1.0;
++    let rim = 2.5;
++    let mut px = Vec::with_capacity((SIZE * SIZE * 4) as usize);
++    for y in 0..SIZE {
++        for x in 0..SIZE {
++            let d = ((x as f32 - c).powi(2) + (y as f32 - c).powi(2)).sqrt();
++            // Coverage of the outer edge, one pixel of anti-aliasing.
++            let alpha = (radius + 0.5 - d).clamp(0.0, 1.0);
++            let shade = if d > radius - rim { 0.65 } else { 1.0 };
++            let ch = |v: u8| (v as f32 * shade) as u8;
++            px.extend_from_slice(&[ch(r), ch(g), ch(b), (alpha * 255.0) as u8]);
++        }
++    }
++    px
++}
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++
++    fn at(px: &[u8], x: u32, y: u32) -> [u8; 4] {
++        let i = ((y * SIZE + x) * 4) as usize;
++        [px[i], px[i + 1], px[i + 2], px[i + 3]]
++    }
++
++    #[test]
++    fn the_centre_has_the_state_colour_and_the_corner_is_transparent() {
++        for s in [
++            IconState::Running,
++            IconState::Degraded,
++            IconState::Paused,
++            IconState::Error,
++        ] {
++            let px = render(s);
++            assert_eq!(px.len(), (SIZE * SIZE * 4) as usize);
++            let [r, g, b] = colour(s);
++            assert_eq!(at(&px, SIZE / 2, SIZE / 2), [r, g, b, 255]);
++            assert_eq!(at(&px, 0, 0)[3], 0);
++        }
++    }
++
++    #[test]
++    fn the_four_states_look_different() {
++        let centres: Vec<[u8; 4]> = [
++            IconState::Running,
++            IconState::Degraded,
++            IconState::Paused,
++            IconState::Error,
++        ]
++        .into_iter()
++        .map(|s| at(&render(s), SIZE / 2, SIZE / 2))
++        .collect();
++        for (i, a) in centres.iter().enumerate() {
++            for b in &centres[i + 1..] {
++                assert_ne!(a, b);
++            }
++        }
++    }
++}
+diff --git a/src/gui/mod.rs b/src/gui/mod.rs
+new file mode 100644
+index 0000000..b068760
+--- /dev/null
++++ b/src/gui/mod.rs
+@@ -0,0 +1,227 @@
++//! The tray icon of the resident process (feature `gui`).
++//!
++//! The main thread runs the winit event loop (macOS requires it) and owns the tray; the
++//! tokio runtime that is the resident process runs on a background thread. They meet in a
++//! [`Link`]: the daemon side publishes a [`TrayState`] on a watch channel, and the tray side
++//! sends back [`Action`]s from the menu. Nothing goes through HTTP.
++
++mod app;
++mod console;
++mod host;
++mod icon;
++pub mod model;
++
++use crate::daemon::{Daemon, PoolFactory};
++use crate::logbuf::LogBuffer;
++use crate::resident;
++use crate::runtime::RuntimeFiles;
++use anyhow::Result;
++use model::{Action, Phase, RepoView, TrayState};
++use std::path::{Path, PathBuf};
++use std::sync::Arc;
++use std::time::Duration;
++use tokio::sync::{mpsc, watch, Notify};
++use winit::event_loop::{EventLoop, EventLoopProxy};
++
++/// Events the event loop receives from other threads.
++pub enum UiEvent {
++    /// The resident process owns the instance lock and its daemon runs: show the tray.
++    Ready,
++    /// The watch channel has a new state.
++    State,
++    /// A menu item was clicked (its id).
++    Menu(String),
++    /// The resident process has ended.
++    Exit,
++}
++
++/// The daemon's half of the connection, passed to `resident::run`.
++pub struct Link {
++    state: watch::Sender<TrayState>,
++    actions: mpsc::UnboundedReceiver<Action>,
++    proxy: EventLoopProxy<UiEvent>,
++    log_path: PathBuf,
++}
++
++/// The file "Open log file" opens; the resident process appends its log lines to it.
++fn log_path(runtime: &RuntimeFiles) -> PathBuf {
++    runtime.dir().join("runpool.log")
++}
++
++impl Link {
++    /// Start publishing the daemon's state, executing menu actions and writing the log file,
++    /// then tell the event loop to show the tray. Call from the runtime.
++    pub fn attach<F: PoolFactory>(self, daemon: Arc<Daemon<F>>) {
++        let Link {
++            state,
++            mut actions,
++            proxy,
++            log_path,
++        } = self;
++        tokio::spawn(write_log_file(daemon.logs.clone(), log_path));
++        let refresh = Arc::new(Notify::new());
++        tokio::spawn({
++            let (daemon, refresh, proxy) = (daemon.clone(), refresh.clone(), proxy.clone());
++            async move {
++                loop {
++                    let next = snapshot(&daemon).await;
++                    let changed = state.send_if_modified(|s| {
++                        let differs = *s != next;
++                        if differs {
++                            *s = next;
++                        }
++                        differs
++                    });
++                    if changed {
++                        let _ = proxy.send_event(UiEvent::State);
++                    }
++                    tokio::select! {
++                        _ = tokio::time::sleep(Duration::from_secs(1)) => {}
++                        _ = refresh.notified() => {}
++                    }
++                }
++            }
++        });
++        tokio::spawn(async move {
++            while let Some(action) = actions.recv().await {
++                execute(&daemon, action).await;
++                refresh.notify_one();
++            }
++        });
++        let _ = proxy.send_event(UiEvent::Ready);
++    }
++}
++
++async fn snapshot<F: PoolFactory>(daemon: &Arc<Daemon<F>>) -> TrayState {
++    TrayState {
++        repos: daemon
++            .repos()
++            .await
++            .into_iter()
++            .map(|r| RepoView {
++                phase: Phase::from_state(r.state),
++                failing_slots: r
++                    .slots
++                    .iter()
++                    .filter(|s| s.consecutive_failures > 0)
++                    .count(),
++                id: r.id,
++                enabled: r.enabled,
++            })
++            .collect(),
++        paused: daemon.is_paused().await,
++        quitting: daemon.is_shutting_down(),
++    }
++}
++
++async fn execute<F: PoolFactory>(daemon: &Arc<Daemon<F>>, action: Action) {
++    match action {
++        Action::SetEnabled { id, enabled } => match daemon.set_enabled(&id, enabled, true).await {
++            Ok(r) => r
++                .warnings
++                .iter()
++                .for_each(|w| tracing::warn!(repo = %id, "{w}")),
++            Err(e) => {
++                tracing::warn!(repo = %id, error = ?e, "could not change the repo from the tray")
++            }
++        },
++        Action::Pause => daemon.set_paused(true).await,
++        Action::Resume => daemon.set_paused(false).await,
++        Action::Quit => daemon.request_shutdown(false),
++        // Handled by the tray itself.
++        Action::OpenSettings | Action::OpenLog => {}
++    }
++}
++
++/// Keep `path` equal to the log the CLI shows, so a file exists for the tray to open.
++async fn write_log_file(logs: Arc<LogBuffer>, path: PathBuf) {
++    use std::io::Write;
++    const ROTATE_AT: u64 = 5 * 1024 * 1024;
++    if std::fs::metadata(&path).is_ok_and(|m| m.len() > ROTATE_AT) {
++        let _ = std::fs::rename(&path, path.with_extension("log.old"));
++    }
++    let open = || {
++        std::fs::OpenOptions::new()
++            .create(true)
++            .append(true)
++            .open(&path)
++    };
++    let Ok(mut file) = open() else {
++        tracing::warn!(path = %path.display(), "cannot write the log file");
++        return;
++    };
++    let (_, mut rx) = logs.tail_and_subscribe(0);
++    loop {
++        match rx.recv().await {
++            Ok(line) => {
++                let _ = writeln!(file, "{line}");
++            }
++            Err(tokio::sync::broadcast::error::RecvError::Lagged(_)) => {}
++            Err(_) => return,
++        }
++    }
++}
++
++/// Write what `doctor` reports about the tray. Only the instance that holds the lock calls it.
++fn write_note(runtime: &Path, note: &str) {
++    let _ = std::fs::write(runtime.join(resident::TRAY_NOTE), note);
++}
++
++/// Run the resident process with a tray icon: the event loop here, the runtime on its own
++/// thread. Falls back to the headless process, saying why in `doctor`, when there is no tray.
++pub fn run(mut opts: resident::Options, rt: tokio::runtime::Runtime) -> Result<()> {
++    let setup = host::tray_host().and_then(|()| {
++        let mut builder = EventLoop::<UiEvent>::with_user_event();
++        #[cfg(target_os = "macos")]
++        {
++            use winit::platform::macos::{ActivationPolicy, EventLoopBuilderExtMacOS};
++            // No Dock icon: the tray is the whole UI.
++            builder.with_activation_policy(ActivationPolicy::Accessory);
++        }
++        builder.build().map_err(|e| format!("no event loop: {e}"))
++    });
++    let event_loop = match setup {
++        Ok(l) => l,
++        Err(reason) => {
++            tracing::warn!(%reason, "no tray: running headless");
++            opts.tray_note = Some(format!("headless: {reason}"));
++            return rt.block_on(resident::run(opts));
++        }
++    };
++    // From here on this process is the tray's: let go of an empty console window.
++    console::detach_if_alone();
++
++    let proxy = event_loop.create_proxy();
++    let (state_tx, state_rx) = watch::channel(TrayState::default());
++    let (action_tx, action_rx) = mpsc::unbounded_channel();
++    let runtime_dir = opts.runtime.dir().to_path_buf();
++    let log_path = log_path(&opts.runtime);
++    opts.tray = Some(Link {
++        state: state_tx,
++        actions: action_rx,
++        proxy: proxy.clone(),
++        log_path: log_path.clone(),
++    });
++    muda::MenuEvent::set_event_handler(Some(std::sync::Arc::new({
++        let proxy = proxy.clone();
++        move |e: muda::MenuEvent| {
++            let _ = proxy.send_event(UiEvent::Menu(e.id.0));
++        }
++    })));
++
++    let runtime = std::thread::Builder::new()
++        .name("runpool-runtime".into())
++        .spawn(move || {
++            let r = rt.block_on(resident::run(opts));
++            let _ = proxy.send_event(UiEvent::Exit);
++            r
++        })?;
++    let mut tray = app::App::new(state_rx, action_tx, runtime_dir, log_path);
++    if let Err(e) = event_loop.run_app(&mut tray) {
++        tracing::warn!(error = %e, "the tray event loop failed; continuing headless");
++    }
++    // Without a tray (it could not be created) the resident process carries on headless.
++    runtime
++        .join()
++        .map_err(|_| anyhow::anyhow!("the resident runtime panicked"))?
++}
+diff --git a/src/gui/model.rs b/src/gui/model.rs
+new file mode 100644
+index 0000000..1c06d92
+--- /dev/null
++++ b/src/gui/model.rs
+@@ -0,0 +1,385 @@
++//! The tray's menu and icon as pure functions of the resident process's state. Nothing here
++//! touches the operating system, so every rule is covered by unit tests.
++
++/// What a repo's pool is doing, as far as the tray cares.
++#[derive(Debug, Clone, Copy, PartialEq, Eq)]
++pub enum Phase {
++    Running,
++    Draining,
++    Failed,
++    /// Enabled but without a pool yet, or disabled.
++    Idle,
++}
++
++impl Phase {
++    pub fn from_state(state: &str) -> Self {
++        match state {
++            "running" => Phase::Running,
++            "draining" => Phase::Draining,
++            "failed" => Phase::Failed,
++            _ => Phase::Idle,
++        }
++    }
++}
++
++#[derive(Debug, Clone, PartialEq, Eq)]
++pub struct RepoView {
++    pub id: String,
++    pub enabled: bool,
++    pub phase: Phase,
++    /// Runner slots that are retrying after a failure.
++    pub failing_slots: usize,
++}
++
++/// Everything the tray shows, taken from the daemon.
++#[derive(Debug, Clone, Default, PartialEq, Eq)]
++pub struct TrayState {
++    pub repos: Vec<RepoView>,
++    /// "Pause all": pools are drained, the configuration is untouched.
++    pub paused: bool,
++    /// Quit was chosen (or a signal arrived): busy runners are finishing.
++    pub quitting: bool,
++}
++
++#[derive(Debug, Clone, Copy, PartialEq, Eq)]
++pub enum IconState {
++    /// Green.
++    Running,
++    /// Yellow: something is failing or draining.
++    Degraded,
++    /// Grey: paused, or nothing is enabled.
++    Paused,
++    /// Red: every enabled repo failed to start.
++    Error,
++}
++
++pub fn icon_state(s: &TrayState) -> IconState {
++    if s.quitting {
++        return IconState::Degraded;
++    }
++    let enabled: Vec<&RepoView> = s.repos.iter().filter(|r| r.enabled).collect();
++    if s.paused || enabled.is_empty() {
++        return IconState::Paused;
++    }
++    let failed = enabled.iter().filter(|r| r.phase == Phase::Failed).count();
++    if failed == enabled.len() {
++        return IconState::Error;
++    }
++    let degraded = failed > 0
++        || s.repos
++            .iter()
++            .any(|r| r.phase == Phase::Draining || r.failing_slots > 0);
++    if degraded {
++        IconState::Degraded
++    } else {
++        IconState::Running
++    }
++}
++
++/// The first menu line, also used as the tooltip.
++pub fn status_line(s: &TrayState) -> String {
++    if s.quitting {
++        return "Quitting: waiting for busy runners".into();
++    }
++    if s.paused {
++        return "Paused".into();
++    }
++    let enabled = s.repos.iter().filter(|r| r.enabled).count();
++    if s.repos.is_empty() {
++        return "No repositories configured".into();
++    }
++    if enabled == 0 {
++        return "All repositories disabled".into();
++    }
++    let count = |p: Phase| s.repos.iter().filter(|r| r.enabled && r.phase == p).count();
++    let mut line = format!("{} of {enabled} running", count(Phase::Running));
++    for (n, word) in [
++        (count(Phase::Failed), "failed"),
++        (count(Phase::Draining), "draining"),
++    ] {
++        if n > 0 {
++            line.push_str(&format!(", {n} {word}"));
++        }
++    }
++    line
++}
++
++/// One line of the menu. `id` is what comes back as the click event; see [`parse_id`].
++#[derive(Debug, Clone, PartialEq, Eq)]
++pub enum Item {
++    /// Not clickable.
++    Label(String),
++    Separator,
++    Check {
++        id: String,
++        text: String,
++        checked: bool,
++    },
++    Button {
++        id: String,
++        text: String,
++        enabled: bool,
++    },
++}
++
++const PAUSE: &str = "pause";
++const RESUME: &str = "resume";
++const SETTINGS: &str = "settings";
++const LOG: &str = "log";
++const QUIT: &str = "quit";
++const REPO_ON: &str = "repo-on:";
++const REPO_OFF: &str = "repo-off:";
++
++/// What a click asks for.
++#[derive(Debug, Clone, PartialEq, Eq)]
++pub enum Action {
++    SetEnabled { id: String, enabled: bool },
++    Pause,
++    Resume,
++    OpenSettings,
++    OpenLog,
++    Quit,
++}
++
++pub fn parse_id(id: &str) -> Option<Action> {
++    if let Some(repo) = id.strip_prefix(REPO_ON) {
++        return Some(Action::SetEnabled {
++            id: repo.into(),
++            enabled: true,
++        });
++    }
++    if let Some(repo) = id.strip_prefix(REPO_OFF) {
++        return Some(Action::SetEnabled {
++            id: repo.into(),
++            enabled: false,
++        });
++    }
++    match id {
++        PAUSE => Some(Action::Pause),
++        RESUME => Some(Action::Resume),
++        SETTINGS => Some(Action::OpenSettings),
++        LOG => Some(Action::OpenLog),
++        QUIT => Some(Action::Quit),
++        _ => None,
++    }
++}
++
++/// The whole menu. `settings_open`: the settings window (a child process) is running, so a
++/// second one is not offered.
++pub fn menu(s: &TrayState, settings_open: bool) -> Vec<Item> {
++    let mut items = vec![Item::Label(status_line(s)), Item::Separator];
++    for r in &s.repos {
++        let suffix = match r.phase {
++            Phase::Failed => " (failed)",
++            Phase::Draining => " (draining)",
++            _ => "",
++        };
++        // The id carries the value a click sets, so the handler needs no view of the state.
++        items.push(Item::Check {
++            id: format!("{}{}", if r.enabled { REPO_OFF } else { REPO_ON }, r.id),
++            text: format!("{}{suffix}", r.id),
++            checked: r.enabled,
++        });
++    }
++    if !s.repos.is_empty() {
++        items.push(Item::Separator);
++    }
++    items.push(Item::Button {
++        id: if s.paused { RESUME } else { PAUSE }.into(),
++        text: if s.paused { "Resume all" } else { "Pause all" }.into(),
++        enabled: !s.quitting,
++    });
++    items.push(Item::Button {
++        id: SETTINGS.into(),
++        text: if settings_open {
++            "Settings are open"
++        } else {
++            "Open settings"
++        }
++        .into(),
++        enabled: !settings_open,
++    });
++    items.push(Item::Button {
++        id: LOG.into(),
++        text: "Open log file".into(),
++        enabled: true,
++    });
++    items.push(Item::Separator);
++    items.push(Item::Button {
++        id: QUIT.into(),
++        text: "Quit".into(),
++        enabled: !s.quitting,
++    });
++    items
++}
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++
++    fn repo(id: &str, enabled: bool, phase: Phase) -> RepoView {
++        RepoView {
++            id: id.into(),
++            enabled,
++            phase,
++            failing_slots: 0,
++        }
++    }
++
++    fn state(repos: Vec<RepoView>) -> TrayState {
++        TrayState {
++            repos,
++            ..Default::default()
++        }
++    }
++
++    #[test]
++    fn icon_is_green_when_every_enabled_repo_runs() {
++        let s = state(vec![
++            repo("a/b", true, Phase::Running),
++            repo("a/c", false, Phase::Idle),
++        ]);
++        assert_eq!(icon_state(&s), IconState::Running);
++    }
++
++    #[test]
++    fn icon_is_yellow_for_a_partial_failure_a_draining_pool_or_retrying_slots() {
++        let partial = state(vec![
++            repo("a/b", true, Phase::Running),
++            repo("a/c", true, Phase::Failed),
++        ]);
++        assert_eq!(icon_state(&partial), IconState::Degraded);
++        let draining = state(vec![repo("a/b", true, Phase::Draining)]);
++        assert_eq!(icon_state(&draining), IconState::Degraded);
++        let mut retrying = repo("a/b", true, Phase::Running);
++        retrying.failing_slots = 1;
++        assert_eq!(icon_state(&state(vec![retrying])), IconState::Degraded);
++    }
++
++    #[test]
++    fn icon_is_red_only_when_every_enabled_repo_failed() {
++        let s = state(vec![
++            repo("a/b", true, Phase::Failed),
++            repo("a/c", false, Phase::Idle),
++        ]);
++        assert_eq!(icon_state(&s), IconState::Error);
++    }
++
++    #[test]
++    fn icon_is_grey_when_paused_or_nothing_is_enabled() {
++        let mut s = state(vec![repo("a/b", true, Phase::Failed)]);
++        s.paused = true;
++        assert_eq!(icon_state(&s), IconState::Paused);
++        assert_eq!(icon_state(&state(vec![])), IconState::Paused);
++        let off = state(vec![repo("a/b", false, Phase::Idle)]);
++        assert_eq!(icon_state(&off), IconState::Paused);
++    }
++
++    #[test]
++    fn quitting_shows_yellow_and_offers_no_second_quit() {
++        let mut s = state(vec![repo("a/b", true, Phase::Draining)]);
++        s.quitting = true;
++        assert_eq!(icon_state(&s), IconState::Degraded);
++        let items = menu(&s, false);
++        assert!(items.iter().any(|i| matches!(
++            i,
++            Item::Button { id, enabled: false, .. } if id == "quit"
++        )));
++    }
++
++    #[test]
++    fn status_line_counts_what_runs_fails_and_drains() {
++        let s = state(vec![
++            repo("a/b", true, Phase::Running),
++            repo("a/c", true, Phase::Failed),
++            repo("a/d", true, Phase::Draining),
++            repo("a/e", false, Phase::Idle),
++        ]);
++        assert_eq!(status_line(&s), "1 of 3 running, 1 failed, 1 draining");
++        assert_eq!(status_line(&state(vec![])), "No repositories configured");
++    }
++
++    #[test]
++    fn menu_has_a_check_item_per_repo_whose_click_flips_it() {
++        let s = state(vec![
++            repo("a/b", true, Phase::Running),
++            repo("a/c", false, Phase::Idle),
++        ]);
++        let items = menu(&s, false);
++        let checks: Vec<(&str, bool)> = items
++            .iter()
++            .filter_map(|i| match i {
++                Item::Check { id, checked, .. } => Some((id.as_str(), *checked)),
++                _ => None,
++            })
++            .collect();
++        assert_eq!(checks, vec![("repo-off:a/b", true), ("repo-on:a/c", false)]);
++        assert_eq!(
++            parse_id("repo-off:a/b"),
++            Some(Action::SetEnabled {
++                id: "a/b".into(),
++                enabled: false
++            })
++        );
++        assert_eq!(
++            parse_id("repo-on:a/c"),
++            Some(Action::SetEnabled {
++                id: "a/c".into(),
++                enabled: true
++            })
++        );
++    }
++
++    #[test]
++    fn pause_item_toggles_with_the_state() {
++        let mut s = state(vec![]);
++        let find = |s: &TrayState| {
++            menu(s, false)
++                .into_iter()
++                .find_map(|i| match i {
++                    Item::Button { id, text, .. } if id == "pause" || id == "resume" => {
++                        Some((id, text))
++                    }
++                    _ => None,
++                })
++                .unwrap()
++        };
++        assert_eq!(find(&s), ("pause".into(), "Pause all".into()));
++        s.paused = true;
++        assert_eq!(find(&s), ("resume".into(), "Resume all".into()));
++        assert_eq!(parse_id("pause"), Some(Action::Pause));
++        assert_eq!(parse_id("resume"), Some(Action::Resume));
++    }
++
++    #[test]
++    fn a_second_settings_window_is_not_offered_while_one_is_open() {
++        let s = state(vec![]);
++        let settings = |open| {
++            menu(&s, open)
++                .into_iter()
++                .find_map(|i| match i {
++                    Item::Button { id, enabled, .. } if id == "settings" => Some(enabled),
++                    _ => None,
++                })
++                .unwrap()
++        };
++        assert!(settings(false));
++        assert!(!settings(true));
++    }
++
++    #[test]
++    fn the_menu_ends_with_log_and_quit_and_every_button_id_parses() {
++        let items = menu(&state(vec![repo("a/b", true, Phase::Running)]), false);
++        assert!(matches!(items.last(), Some(Item::Button { id, .. }) if id == "quit"));
++        for i in &items {
++            match i {
++                Item::Button { id, .. } | Item::Check { id, .. } => {
++                    assert!(parse_id(id).is_some(), "{id}")
++                }
++                _ => {}
++            }
++        }
++        assert_eq!(parse_id("log"), Some(Action::OpenLog));
++        assert_eq!(parse_id("nonsense"), None);
++    }
++}
+diff --git a/src/main.rs b/src/main.rs
+index 1d07496..b8ea59c 100644
+--- a/src/main.rs
++++ b/src/main.rs
+@@ -7,6 +7,8 @@ mod daemon;
+ mod daemon_client;
+ mod engine;
+ mod github;
++#[cfg(feature = "gui")]
++mod gui;
+ mod logbuf;
+ mod output;
+ mod pool;
+@@ -93,6 +95,9 @@ enum Cmd {
+     Service(service::ServiceCmd),
+     /// Open the settings window of the running resident process (not available yet).
+     Open,
++    /// The settings window; the tray starts it as a child process of this executable.
++    #[command(name = "__settings", hide = true)]
++    Settings,
+     /// Manage the configured repositories (through the resident process when it runs).
+     #[command(subcommand)]
+     Repo(repo::RepoCmd),
+@@ -212,6 +217,7 @@ fn real_main(cli: Cli, logs: Arc<logbuf::LogBuffer>) -> Result<()> {
+                 key_path: runtime.key_path(),
+                 registered_exe: service::registered_exe(),
+                 running_exe: std::env::current_exe().ok(),
++                tray_note: std::fs::read_to_string(runtime.dir().join(resident::TRAY_NOTE)).ok(),
+             };
+             let out = rt.block_on(cmds::doctor(&env));
+             finish(cli.json, out)
+@@ -234,6 +240,10 @@ fn real_main(cli: Cli, logs: Arc<logbuf::LogBuffer>) -> Result<()> {
+             Ok(())
+         }
+         Some(Cmd::Open) => Err(service::open().into()),
++        Some(Cmd::Settings) => {
++            println!("the settings window is not implemented yet");
++            Ok(())
++        }
+         Some(Cmd::Repo(cmd)) => {
+             let env = repo::Env::from_env(cli.config)?;
+             let out = rt.block_on(repo::run(cmd, &env))?;
+@@ -244,9 +254,6 @@ fn real_main(cli: Cli, logs: Arc<logbuf::LogBuffer>) -> Result<()> {
+             Ok(())
+         }
+         None => {
+-            if !cli.headless && cfg!(feature = "gui") {
+-                tracing::warn!("tray UI is not implemented yet; running headless");
+-            }
+             let opts = resident::Options {
+                 config_path: match cli.config {
+                     Some(p) => p,
+@@ -256,9 +263,15 @@ fn real_main(cli: Cli, logs: Arc<logbuf::LogBuffer>) -> Result<()> {
+                 },
+                 runtime: runtime::RuntimeFiles::new(runtime::RuntimeFiles::default_dir()?),
+                 logs,
++                tray_note: None,
++                #[cfg(feature = "gui")]
++                tray: None,
+             };
+-            // The runtime lives on its own thread so the main thread stays free for a tray
+-            // event loop (feature `gui`, later); today it just waits.
++            #[cfg(feature = "gui")]
++            if !cli.headless {
++                return gui::run(opts, rt);
++            }
++            // Headless: the runtime lives on its own thread and this one just waits.
+             std::thread::Builder::new()
+                 .name("runpool-runtime".into())
+                 .spawn(move || rt.block_on(resident::run(opts)))?
+diff --git a/src/resident.rs b/src/resident.rs
+index 21d8a5c..ce4d2c8 100644
+--- a/src/resident.rs
++++ b/src/resident.rs
+@@ -13,10 +13,18 @@ use std::net::{IpAddr, Ipv4Addr, SocketAddr};
+ use std::path::PathBuf;
+ use std::sync::Arc;
+ 
++/// Written next to the runtime files for `doctor`: what the tray of this process is doing.
++pub const TRAY_NOTE: &str = "tray.status";
++
+ pub struct Options {
+     pub config_path: PathBuf,
+     pub runtime: RuntimeFiles,
+     pub logs: Arc<LogBuffer>,
++    /// Why this process has no tray (`headless: <reason>`); `doctor` shows it.
++    pub tray_note: Option<String>,
++    /// The tray's connection to the daemon (builds with the `gui` feature).
++    #[cfg(feature = "gui")]
++    pub tray: Option<crate::gui::Link>,
+ }
+ 
+ /// A missing config file means "no repos yet": the API can add them.
+@@ -32,7 +40,7 @@ fn load_or_empty(path: &std::path::Path) -> Result<Config> {
+     })
+ }
+ 
+-pub async fn run(opts: Options) -> Result<()> {
++pub async fn run(#[allow(unused_mut)] mut opts: Options) -> Result<()> {
+     let Some(_lock) = opts.runtime.acquire_lock()? else {
+         // Another resident process owns the pools: tell it and leave.
+         match DaemonClient::locate(&opts.runtime) {
+@@ -56,6 +64,13 @@ pub async fn run(opts: Options) -> Result<()> {
+     };
+     let daemon = Daemon::new(factory, opts.config_path.clone(), config, opts.logs);
+     daemon.start_enabled().await;
++    if let Some(note) = &opts.tray_note {
++        let _ = std::fs::write(opts.runtime.dir().join(TRAY_NOTE), note);
++    }
++    #[cfg(feature = "gui")]
++    if let Some(link) = opts.tray.take() {
++        link.attach(daemon.clone());
++    }
+ 
+     let server = tokio::spawn({
+         let app = api::router(daemon.clone(), key);
+@@ -93,5 +108,6 @@ pub async fn run(opts: Options) -> Result<()> {
+         }
+     }
+     opts.runtime.clear();
++    let _ = std::fs::remove_file(opts.runtime.dir().join(TRAY_NOTE));
+     Ok(())
+ }
