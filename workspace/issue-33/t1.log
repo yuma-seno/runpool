@@ -1,0 +1,11 @@
+test gui::client::tests::sends_the_key_and_body_and_parses_the_reply ... FAILED
+test gui::icon::tests::the_centre_has_the_state_colour_and_the_corner_is_transparent ... ok
+test gui::icon::tests::the_four_states_look_different ... ok
+test gui::model::tests::a_failed_start_adds_an_entry_that_opens_the_log ... ok
+test gui::model::tests::a_second_settings_window_is_not_offered_while_one_is_open ... ok
+test gui::model::tests::icon_is_green_when_every_enabled_repo_runs ... ok
+test gui::model::tests::icon_is_grey_when_paused_or_nothing_is_enabled ... ok
+--
+test result: FAILED. 167 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.68s
+
+error: test failed, to rerun pass `--bin runpool`
