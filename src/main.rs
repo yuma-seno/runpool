@@ -74,6 +74,12 @@ enum Cmd {
         #[arg(long, default_value_t = 100)]
         tail: usize,
     },
+    /// Drain the resident process and wait for it to exit (forced after the timeout).
+    Stop {
+        /// Seconds to wait for the drain before forcing it (busy jobs are then killed).
+        #[arg(long, default_value_t = service::DEFAULT_STOP_TIMEOUT_SECS)]
+        timeout: u64,
+    },
     /// Check the container engine, resident process, tokens, file permissions and images.
     Doctor,
     /// Read or change the configuration file.
@@ -183,6 +189,11 @@ fn real_main(cli: Cli, logs: Arc<logbuf::LogBuffer>) -> Result<()> {
             }
             let out = rt.block_on(cmds::logs(resident.as_ref(), repo.as_deref(), tail))?;
             finish(cli.json, out)
+        }
+        Some(Cmd::Stop { timeout }) => {
+            let client = locate_resident().ok_or_else(cmds::not_running)?;
+            let timeout = std::time::Duration::from_secs(timeout);
+            finish(cli.json, rt.block_on(cmds::stop(&client, timeout))?)
         }
         Some(Cmd::Doctor) => {
             let dir = auth::config_dir()?;
