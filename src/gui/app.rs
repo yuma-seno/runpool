@@ -64,7 +64,7 @@ impl App {
             return;
         }
         let spawned = std::env::current_exe()
-            .and_then(|exe| crate::proc::detached_command(exe).arg("__settings").spawn());
+            .and_then(|exe| crate::proc::command(exe).arg("__settings").spawn());
         self.settings_failed = spawned.is_err();
         match spawned {
             Ok(child) => self.settings = Some(child),

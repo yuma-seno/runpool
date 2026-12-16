@@ -1,34 +1,31 @@
 //! The one place external programs are started. On Windows a console program started by a
 //! process without a console (the tray, after it freed its own) opens a new console window
 //! unless told not to, so every call site builds its command here instead of `Command::new`.
+//!
+//! All three std handles start out null rather than inherited: a resident process that freed
+//! its console has none to give, and Windows then refuses the spawn with os error 50. A caller
+//! that needs output asks for `Stdio::piped()` itself.
+
+use std::process::Stdio;
 
 #[cfg(windows)]
 const CREATE_NO_WINDOW: u32 = 0x0800_0000;
 
 pub fn command<S: AsRef<std::ffi::OsStr>>(program: S) -> std::process::Command {
-    #[allow(unused_mut)]
     let mut c = std::process::Command::new(program);
+    c.stdin(Stdio::null())
+        .stdout(Stdio::null())
+        .stderr(Stdio::null());
     #[cfg(windows)]
     std::os::windows::process::CommandExt::creation_flags(&mut c, CREATE_NO_WINDOW);
     c
 }
 
-/// For a child that outlives the call and talks to nobody (a window). Its std handles are null
-/// rather than inherited: a resident process that freed its console has none to give, and
-/// Windows then refuses the spawn with os error 50.
-#[cfg(feature = "gui")]
-pub fn detached_command<S: AsRef<std::ffi::OsStr>>(program: S) -> std::process::Command {
-    use std::process::Stdio;
-    let mut c = command(program);
+pub fn tokio_command<S: AsRef<std::ffi::OsStr>>(program: S) -> tokio::process::Command {
+    let mut c = tokio::process::Command::new(program);
     c.stdin(Stdio::null())
         .stdout(Stdio::null())
         .stderr(Stdio::null());
-    c
-}
-
-pub fn tokio_command<S: AsRef<std::ffi::OsStr>>(program: S) -> tokio::process::Command {
-    #[allow(unused_mut)]
-    let mut c = tokio::process::Command::new(program);
     #[cfg(windows)]
     c.creation_flags(CREATE_NO_WINDOW); // tokio's own inherent method
     c
@@ -36,13 +33,37 @@ pub fn tokio_command<S: AsRef<std::ffi::OsStr>>(program: S) -> tokio::process::C
 
 #[cfg(test)]
 mod tests {
-    #[cfg(feature = "gui")]
     #[test]
-    fn detached_command_keeps_program_and_args() {
-        let mut c = super::detached_command("prog");
+    fn command_keeps_program_and_args() {
+        let mut c = super::command("prog");
         c.arg("__settings");
         assert_eq!(c.get_program(), "prog");
         assert_eq!(c.get_args().collect::<Vec<_>>(), ["__settings"]);
+    }
+
+    /// Std handles are null unless a caller asks otherwise (the Windows os error 50 cause).
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn std_handles_default_to_null() {
+        let out = super::command("sh")
+            .args([
+                "-c",
+                "test \"$(readlink /proc/self/fd/0)\" = /dev/null && echo null-stdin",
+            ])
+            .output()
+            .unwrap();
+        assert!(out.status.success());
+        // stdout was not requested, so it is null and nothing comes back.
+        assert!(out.stdout.is_empty());
+        let out = super::command("sh")
+            .args([
+                "-c",
+                "test \"$(readlink /proc/self/fd/0)\" = /dev/null && echo null-stdin",
+            ])
+            .stdout(std::process::Stdio::piped())
+            .output()
+            .unwrap();
+        assert_eq!(String::from_utf8_lossy(&out.stdout).trim(), "null-stdin");
     }
 
     /// A call site that builds its own `Command` would pop a console window on Windows.
