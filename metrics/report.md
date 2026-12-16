@@ -10,10 +10,10 @@ A session appears in a dated window only if it recorded when its runs ended. Ses
 
 | window | runs | gave up | median seconds | longest | median round trips | median seconds each |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Last 7 days | 13 | 0% | 41 | 144 | 4 | 9.0 |
-| Last 30 days | 13 | 0% | 41 | 144 | 4 | 9.0 |
-| Last year | 13 | 0% | 41 | 144 | 4 | 9.0 |
-| All time | 13 | 0% | 41 | 144 | 4 | 9.0 |
+| Last 7 days | 14 | 0% | 41 | 144 | 4 | 9.0 |
+| Last 30 days | 14 | 0% | 41 | 144 | 4 | 9.0 |
+| Last year | 14 | 0% | 41 | 144 | 4 | 9.0 |
+| All time | 14 | 0% | 41 | 144 | 4 | 9.0 |
 
 **Gave up** is every ending that is not `completed` — a ceiling reached, a person asking, a provider hanging up, a loop cut short. Each one is a mechanism deciding the run should not continue, which is worth watching whether or not it was right.
 
@@ -21,7 +21,7 @@ What is left over is not the same as work delivered. `completed` is the core say
 
 | ended because | runs |
 | --- | ---: |
-| `completed` | 13 |
+| `completed` | 14 |
 
 ## Last 7 days
 
@@ -36,7 +36,7 @@ What is left over is not the same as work delivered. `completed` is the core say
 | | p50 | p90 | p99 | max | total |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | tokens per run | 219,344 | 384,572 | 384,572 | 384,572 | 1,214,758 |
-| messages per session | 21 | 29 | 29 | 29 | 154 |
+| messages per session | 23 | 29 | 29 | 29 | 161 |
 
 | agent | sessions | share |
 | --- | ---: | ---: |
@@ -56,13 +56,13 @@ What is left over is not the same as work delivered. `completed` is the core say
 | `commit_and_push` | 3 | 0 | 0 | 0% |
 | `create_pr` | 3 | 1 | 0 | 33.3% |
 | `read` | 3 | 0 | 0 | 0% |
+| `get_issue` | 2 | 0 | 0 | 0% |
 | `glob` | 2 | 0 | 0 | 0% |
+| `launch_sub_agent` | 2 | 0 | 0 | 0% |
 | `list` | 2 | 0 | 0 | 0% |
 | `merge_pr` | 2 | 0 | 0 | 0% |
 | `request_close_issue` | 2 | 0 | 0 | 0% |
-| `get_issue` | 1 | 0 | 0 | 0% |
 | `get_pr_diff` | 1 | 0 | 0 | 0% |
-| `launch_sub_agent` | 1 | 0 | 0 | 0% |
 | `search_issues` | 1 | 0 | 0 | 0% |
 
 What the agents do when they reach for a shell. `search` without a matching `open` is the shape that produced this project's most expensive runs; `edit` against `verify` is the shape that turned out not to occur at all.
@@ -87,7 +87,7 @@ No skill recorded.
 | | p50 | p90 | p99 | max | total |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | tokens per run | 219,344 | 384,572 | 384,572 | 384,572 | 1,214,758 |
-| messages per session | 21 | 29 | 29 | 29 | 154 |
+| messages per session | 23 | 29 | 29 | 29 | 161 |
 
 | agent | sessions | share |
 | --- | ---: | ---: |
@@ -107,13 +107,13 @@ No skill recorded.
 | `commit_and_push` | 3 | 0 | 0 | 0% |
 | `create_pr` | 3 | 1 | 0 | 33.3% |
 | `read` | 3 | 0 | 0 | 0% |
+| `get_issue` | 2 | 0 | 0 | 0% |
 | `glob` | 2 | 0 | 0 | 0% |
+| `launch_sub_agent` | 2 | 0 | 0 | 0% |
 | `list` | 2 | 0 | 0 | 0% |
 | `merge_pr` | 2 | 0 | 0 | 0% |
 | `request_close_issue` | 2 | 0 | 0 | 0% |
-| `get_issue` | 1 | 0 | 0 | 0% |
 | `get_pr_diff` | 1 | 0 | 0 | 0% |
-| `launch_sub_agent` | 1 | 0 | 0 | 0% |
 | `search_issues` | 1 | 0 | 0 | 0% |
 
 What the agents do when they reach for a shell. `search` without a matching `open` is the shape that produced this project's most expensive runs; `edit` against `verify` is the shape that turned out not to occur at all.
@@ -138,7 +138,7 @@ No skill recorded.
 | | p50 | p90 | p99 | max | total |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | tokens per run | 219,344 | 384,572 | 384,572 | 384,572 | 1,214,758 |
-| messages per session | 21 | 29 | 29 | 29 | 154 |
+| messages per session | 23 | 29 | 29 | 29 | 161 |
 
 | agent | sessions | share |
 | --- | ---: | ---: |
@@ -158,13 +158,13 @@ No skill recorded.
 | `commit_and_push` | 3 | 0 | 0 | 0% |
 | `create_pr` | 3 | 1 | 0 | 33.3% |
 | `read` | 3 | 0 | 0 | 0% |
+| `get_issue` | 2 | 0 | 0 | 0% |
 | `glob` | 2 | 0 | 0 | 0% |
+| `launch_sub_agent` | 2 | 0 | 0 | 0% |
 | `list` | 2 | 0 | 0 | 0% |
 | `merge_pr` | 2 | 0 | 0 | 0% |
 | `request_close_issue` | 2 | 0 | 0 | 0% |
-| `get_issue` | 1 | 0 | 0 | 0% |
 | `get_pr_diff` | 1 | 0 | 0 | 0% |
-| `launch_sub_agent` | 1 | 0 | 0 | 0% |
 | `search_issues` | 1 | 0 | 0 | 0% |
 
 What the agents do when they reach for a shell. `search` without a matching `open` is the shape that produced this project's most expensive runs; `edit` against `verify` is the shape that turned out not to occur at all.
@@ -189,7 +189,7 @@ No skill recorded.
 | | p50 | p90 | p99 | max | total |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | tokens per run | 219,344 | 384,572 | 384,572 | 384,572 | 1,214,758 |
-| messages per session | 21 | 29 | 29 | 29 | 154 |
+| messages per session | 23 | 29 | 29 | 29 | 161 |
 
 | agent | sessions | share |
 | --- | ---: | ---: |
@@ -209,13 +209,13 @@ No skill recorded.
 | `commit_and_push` | 3 | 0 | 0 | 0% |
 | `create_pr` | 3 | 1 | 0 | 33.3% |
 | `read` | 3 | 0 | 0 | 0% |
+| `get_issue` | 2 | 0 | 0 | 0% |
 | `glob` | 2 | 0 | 0 | 0% |
+| `launch_sub_agent` | 2 | 0 | 0 | 0% |
 | `list` | 2 | 0 | 0 | 0% |
 | `merge_pr` | 2 | 0 | 0 | 0% |
 | `request_close_issue` | 2 | 0 | 0 | 0% |
-| `get_issue` | 1 | 0 | 0 | 0% |
 | `get_pr_diff` | 1 | 0 | 0 | 0% |
-| `launch_sub_agent` | 1 | 0 | 0 | 0% |
 | `search_issues` | 1 | 0 | 0 | 0% |
 
 What the agents do when they reach for a shell. `search` without a matching `open` is the shape that produced this project's most expensive runs; `edit` against `verify` is the shape that turned out not to occur at all.
