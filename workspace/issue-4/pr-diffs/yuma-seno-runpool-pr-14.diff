@@ -1,0 +1,1229 @@
+diff --git a/Cargo.lock b/Cargo.lock
+index 5ba02c3..82afb58 100644
+--- a/Cargo.lock
++++ b/Cargo.lock
+@@ -167,7 +167,7 @@ dependencies = [
+  "heck",
+  "proc-macro2",
+  "quote",
+- "syn",
++ "syn 3.0.10",
+ ]
+ 
+ [[package]]
+@@ -191,6 +191,27 @@ dependencies = [
+  "libc",
+ ]
+ 
++[[package]]
++name = "dirs"
++version = "5.0.1"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "44c45a9d03d6676652bcb5e724c7e988de1acad23a711b5217ab9cbecbec2225"
++dependencies = [
++ "dirs-sys",
++]
++
++[[package]]
++name = "dirs-sys"
++version = "0.4.1"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "520f05a5cbd335fae5a99ff7a6ab8627577660ee5cfd6a94a6a929b52ff0321c"
++dependencies = [
++ "libc",
++ "option-ext",
++ "redox_users",
++ "windows-sys 0.48.0",
++]
++
+ [[package]]
+ name = "displaydoc"
+ version = "0.2.7"
+@@ -199,7 +220,7 @@ checksum = "c6232dd377dcc64799954cbd3a9bb882e9cdc1308ccd87b1c098f1fb2eaf82a8"
+ dependencies = [
+  "proc-macro2",
+  "quote",
+- "syn",
++ "syn 3.0.10",
+ ]
+ 
+ [[package]]
+@@ -559,6 +580,15 @@ version = "0.2.191"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "65cd87c9a6d60536580b316ad985726104730a5151c99845f2490428ef91240a"
+ 
++[[package]]
++name = "libredox"
++version = "0.1.25"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "61ff90caf6077a803a240f62fdbe88645a890bbca49ef8174c3cb0404362171d"
++dependencies = [
++ "libc",
++]
++
+ [[package]]
+ name = "litemap"
+ version = "0.8.3"
+@@ -624,6 +654,12 @@ version = "1.70.2"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "384b8ab6d37215f3c5301a95a4accb5d64aa607f1fcb26a11b5303878451b4fe"
+ 
++[[package]]
++name = "option-ext"
++version = "0.2.0"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "04744f49eae99ab78e0d5c0b603ab218f515ea8cfe5a456d7629ad883a3b6e7d"
++
+ [[package]]
+ name = "percent-encoding"
+ version = "2.3.2"
+@@ -668,7 +704,7 @@ dependencies = [
+  "rustc-hash",
+  "rustls",
+  "socket2",
+- "thiserror",
++ "thiserror 2.0.21",
+  "tokio",
+  "tracing",
+  "web-time",
+@@ -690,7 +726,7 @@ dependencies = [
+  "rustls",
+  "rustls-pki-types",
+  "slab",
+- "thiserror",
++ "thiserror 2.0.21",
+  "tinyvec",
+  "tracing",
+  "web-time",
+@@ -751,6 +787,17 @@ dependencies = [
+  "rand_core",
+ ]
+ 
++[[package]]
++name = "redox_users"
++version = "0.4.6"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "ba009ff324d1fc1b900bd1fdb31564febe58a8ccc8a6fdbb93b543d33b13ca43"
++dependencies = [
++ "getrandom 0.2.17",
++ "libredox",
++ "thiserror 1.0.69",
++]
++
+ [[package]]
+ name = "regex-automata"
+ version = "0.4.19"
+@@ -826,6 +873,7 @@ version = "0.1.0"
+ dependencies = [
+  "anyhow",
+  "clap",
++ "dirs",
+  "reqwest",
+  "serde",
+  "serde_json",
+@@ -915,7 +963,7 @@ checksum = "b0ae7ca74a3d1f19b1f0505dd53c9be96d8f4b54175516764124da7422cfb85e"
+ dependencies = [
+  "proc-macro2",
+  "quote",
+- "syn",
++ "syn 3.0.10",
+ ]
+ 
+ [[package]]
+@@ -1017,6 +1065,17 @@ version = "2.6.1"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "13c2bddecc57b384dee18652358fb23172facb8a2c51ccc10d74c157bdea3292"
+ 
++[[package]]
++name = "syn"
++version = "2.0.119"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "872831b642d1a07999a962a351ed35b955ea2cfc8f3862091e2a240a84f17297"
++dependencies = [
++ "proc-macro2",
++ "quote",
++ "unicode-ident",
++]
++
+ [[package]]
+ name = "syn"
+ version = "3.0.10"
+@@ -1045,7 +1104,16 @@ checksum = "901704edd0dfe137f1987838ee4f259e4e063c31371bdb423f7ae38ec6f77f02"
+ dependencies = [
+  "proc-macro2",
+  "quote",
+- "syn",
++ "syn 3.0.10",
++]
++
++[[package]]
++name = "thiserror"
++version = "1.0.69"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "b6aaf5339b578ea85b50e080feb250a3e8ae8cfcdff9a461c9ec2904bc923f52"
++dependencies = [
++ "thiserror-impl 1.0.69",
+ ]
+ 
+ [[package]]
+@@ -1054,7 +1122,18 @@ version = "2.0.21"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "09e52cb86a36cede5cb101bf8908837b3e4c6e5e59fe7fd85c23fb56200d189e"
+ dependencies = [
+- "thiserror-impl",
++ "thiserror-impl 2.0.21",
++]
++
++[[package]]
++name = "thiserror-impl"
++version = "1.0.69"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "4fee6c4efc90059e10f81e6d42c60a18f76588c3d74cb83a0b242a2b6c7504c1"
++dependencies = [
++ "proc-macro2",
++ "quote",
++ "syn 2.0.119",
+ ]
+ 
+ [[package]]
+@@ -1065,7 +1144,7 @@ checksum = "fe5197923287db20a58125f0bc85c062f7f2c892de97b18c356f9efb14b28524"
+ dependencies = [
+  "proc-macro2",
+  "quote",
+- "syn",
++ "syn 3.0.10",
+ ]
+ 
+ [[package]]
+@@ -1117,7 +1196,7 @@ checksum = "78773a2a397f451582ce068015985c33193cf6dea8b74d2a639fe457b2f07b0e"
+ dependencies = [
+  "proc-macro2",
+  "quote",
+- "syn",
++ "syn 3.0.10",
+ ]
+ 
+ [[package]]
+@@ -1235,7 +1314,7 @@ checksum = "a1bf18edb3c3149ac77584ae2b04ad490ff938f9acf35a61296cf105509fef64"
+ dependencies = [
+  "proc-macro2",
+  "quote",
+- "syn",
++ "syn 3.0.10",
+ ]
+ 
+ [[package]]
+@@ -1390,7 +1469,7 @@ dependencies = [
+  "bumpalo",
+  "proc-macro2",
+  "quote",
+- "syn",
++ "syn 3.0.10",
+  "wasm-bindgen-shared",
+ ]
+ 
+@@ -1444,13 +1523,22 @@ version = "0.101.0"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "f4e57b2aae53a240c62b65069a63eaf8d5fa747f5d0d8e670c5210a98847bce4"
+ 
++[[package]]
++name = "windows-sys"
++version = "0.48.0"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "677d2418bec65e3338edb076e806bc1ec15693c5d0104683f2efe857f61056a9"
++dependencies = [
++ "windows-targets 0.48.5",
++]
++
+ [[package]]
+ name = "windows-sys"
+ version = "0.52.0"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "282be5f36a8ce781fad8c8ae18fa3f9beff57ec1b52cb3de0789201425d9a33d"
+ dependencies = [
+- "windows-targets",
++ "windows-targets 0.52.6",
+ ]
+ 
+ [[package]]
+@@ -1471,34 +1559,67 @@ dependencies = [
+  "windows-link 0.101.0",
+ ]
+ 
++[[package]]
++name = "windows-targets"
++version = "0.48.5"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "9a2fa6e2155d7247be68c096456083145c183cbbbc2764150dda45a87197940c"
++dependencies = [
++ "windows_aarch64_gnullvm 0.48.5",
++ "windows_aarch64_msvc 0.48.5",
++ "windows_i686_gnu 0.48.5",
++ "windows_i686_msvc 0.48.5",
++ "windows_x86_64_gnu 0.48.5",
++ "windows_x86_64_gnullvm 0.48.5",
++ "windows_x86_64_msvc 0.48.5",
++]
++
+ [[package]]
+ name = "windows-targets"
+ version = "0.52.6"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "9b724f72796e036ab90c1021d4780d4d3d648aca59e491e6b98e725b84e99973"
+ dependencies = [
+- "windows_aarch64_gnullvm",
+- "windows_aarch64_msvc",
+- "windows_i686_gnu",
++ "windows_aarch64_gnullvm 0.52.6",
++ "windows_aarch64_msvc 0.52.6",
++ "windows_i686_gnu 0.52.6",
+  "windows_i686_gnullvm",
+- "windows_i686_msvc",
+- "windows_x86_64_gnu",
+- "windows_x86_64_gnullvm",
+- "windows_x86_64_msvc",
++ "windows_i686_msvc 0.52.6",
++ "windows_x86_64_gnu 0.52.6",
++ "windows_x86_64_gnullvm 0.52.6",
++ "windows_x86_64_msvc 0.52.6",
+ ]
+ 
++[[package]]
++name = "windows_aarch64_gnullvm"
++version = "0.48.5"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "2b38e32f0abccf9987a4e3079dfb67dcd799fb61361e53e2882c3cbaf0d905d8"
++
+ [[package]]
+ name = "windows_aarch64_gnullvm"
+ version = "0.52.6"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "32a4622180e7a0ec044bb555404c800bc9fd9ec262ec147edd5989ccd0c02cd3"
+ 
++[[package]]
++name = "windows_aarch64_msvc"
++version = "0.48.5"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "dc35310971f3b2dbbf3f0690a219f40e2d9afcf64f9ab7cc1be722937c26b4bc"
++
+ [[package]]
+ name = "windows_aarch64_msvc"
+ version = "0.52.6"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "09ec2a7bb152e2252b53fa7803150007879548bc709c039df7627cabbd05d469"
+ 
++[[package]]
++name = "windows_i686_gnu"
++version = "0.48.5"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "a75915e7def60c94dcef72200b9a8e58e5091744960da64ec734a6c6e9b3743e"
++
+ [[package]]
+ name = "windows_i686_gnu"
+ version = "0.52.6"
+@@ -1511,24 +1632,48 @@ version = "0.52.6"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "0eee52d38c090b3caa76c563b86c3a4bd71ef1a819287c19d586d7334ae8ed66"
+ 
++[[package]]
++name = "windows_i686_msvc"
++version = "0.48.5"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "8f55c233f70c4b27f66c523580f78f1004e8b5a8b659e05a4eb49d4166cca406"
++
+ [[package]]
+ name = "windows_i686_msvc"
+ version = "0.52.6"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "240948bc05c5e7c6dabba28bf89d89ffce3e303022809e73deaefe4f6ec56c66"
+ 
++[[package]]
++name = "windows_x86_64_gnu"
++version = "0.48.5"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "53d40abd2583d23e4718fddf1ebec84dbff8381c07cae67ff7768bbf19c6718e"
++
+ [[package]]
+ name = "windows_x86_64_gnu"
+ version = "0.52.6"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "147a5c80aabfbf0c7d901cb5895d1de30ef2907eb21fbbab29ca94c5b08b1a78"
+ 
++[[package]]
++name = "windows_x86_64_gnullvm"
++version = "0.48.5"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "0b7b52767868a23d5bab768e390dc5f5c55825b6d30b86c844ff2dc7414044cc"
++
+ [[package]]
+ name = "windows_x86_64_gnullvm"
+ version = "0.52.6"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "24d5b23dc417412679681396f2b49f3de8c1473deb516bd34410872eff51ed0d"
+ 
++[[package]]
++name = "windows_x86_64_msvc"
++version = "0.48.5"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "ed94fce61571a4006852b7389a063ab983c02eb1bb37b47f8272ce92d06d9538"
++
+ [[package]]
+ name = "windows_x86_64_msvc"
+ version = "0.52.6"
+@@ -1569,7 +1714,7 @@ checksum = "ec8ebde2db3681e8c9980cc27822030e68752690ddfa9473e739aeb4dbde6d71"
+ dependencies = [
+  "proc-macro2",
+  "quote",
+- "syn",
++ "syn 3.0.10",
+  "synstructure",
+ ]
+ 
+@@ -1590,7 +1735,7 @@ checksum = "f75b4683f6c7f45248d4d64056a24298c6281e0993356d7d1b4a1a962ef10d4a"
+ dependencies = [
+  "proc-macro2",
+  "quote",
+- "syn",
++ "syn 3.0.10",
+  "synstructure",
+ ]
+ 
+@@ -1630,7 +1775,7 @@ checksum = "c3743ddbf47738d929cd1ae2e199d40d0162979dfe31aef8ae646d2bf00bf97a"
+ dependencies = [
+  "proc-macro2",
+  "quote",
+- "syn",
++ "syn 3.0.10",
+ ]
+ 
+ [[package]]
+diff --git a/Cargo.toml b/Cargo.toml
+index 0e36ec6..eb6f300 100644
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -15,6 +15,7 @@ path = "src/main.rs"
+ 
+ [dependencies]
+ anyhow = "1"
++dirs = "5"
+ clap = { version = "4", features = ["derive"] }
+ reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }
+ serde = { version = "1", features = ["derive"] }
+diff --git a/src/config.rs b/src/config.rs
+index fe5ecbb..f8e0e93 100644
+--- a/src/config.rs
++++ b/src/config.rs
+@@ -1,7 +1,7 @@
+ //! TOML configuration.
+ 
+ use anyhow::{bail, Context, Result};
+-use serde::Deserialize;
++use serde::{Deserialize, Serialize};
+ use std::path::{Path, PathBuf};
+ 
+ pub const DEFAULT_IMAGE: &str = "myoung34/github-runner:ubuntu-noble";
+@@ -45,60 +45,45 @@ max_secs = 300
+ # state_file = "runpool.state.json"
+ "#;
+ 
+-#[derive(Debug, Clone, Deserialize)]
++/// One pool: the runners kept alive for a single repository (or organisation).
++#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+ #[serde(deny_unknown_fields)]
+-pub struct Config {
+-    pub github: Github,
+-    #[serde(default)]
+-    pub pool: Pool,
+-    #[serde(default)]
+-    pub container: Container,
+-    #[serde(default)]
+-    pub backoff: Backoff,
+-    pub state_file: Option<PathBuf>,
+-}
+-
+-#[derive(Debug, Clone, Deserialize)]
+-#[serde(deny_unknown_fields)]
+-pub struct Github {
++pub struct RepoConfig {
++    /// `owner/name`. Exactly one of `repo` / `org` must be set.
++    #[serde(default, skip_serializing_if = "Option::is_none")]
+     pub repo: Option<String>,
++    #[serde(default, skip_serializing_if = "Option::is_none")]
+     pub org: Option<String>,
+-    #[serde(default = "default_token_env")]
+-    pub token_env: String,
+-    #[serde(default = "default_api")]
+-    pub api_url: String,
+-}
+-
+-#[derive(Debug, Clone, Deserialize)]
+-#[serde(deny_unknown_fields)]
+-pub struct Pool {
+-    #[serde(default = "default_size")]
+-    pub size: usize,
+-    #[serde(default = "default_labels")]
+-    pub labels: Vec<String>,
+-    #[serde(default = "default_group")]
+-    pub runner_group_id: u64,
+-    #[serde(default = "default_prefix")]
+-    pub name_prefix: String,
+-}
+-
+-#[derive(Debug, Clone, Deserialize)]
+-#[serde(deny_unknown_fields)]
+-pub struct Container {
+-    #[serde(default = "default_engine")]
+-    pub engine: String,
++    #[serde(default = "default_true")]
++    pub enabled: bool,
+     #[serde(default = "default_image")]
+     pub image: String,
++    #[serde(default, skip_serializing_if = "Option::is_none")]
+     pub dockerfile: Option<PathBuf>,
++    #[serde(default, skip_serializing_if = "Option::is_none")]
+     pub build_context: Option<PathBuf>,
++    #[serde(default = "default_size")]
++    pub size: usize,
++    #[serde(default = "default_labels")]
++    pub labels: Vec<String>,
+     #[serde(default)]
+     pub extra_args: Vec<String>,
++    #[serde(default = "default_prefix")]
++    pub name_prefix: String,
++    #[serde(default = "default_group")]
++    pub runner_group_id: u64,
++    #[serde(default, skip_serializing_if = "Option::is_none")]
+     pub command: Option<Vec<String>>,
+     #[serde(default = "default_jit_env")]
+     pub jit_env: String,
++    /// Name of the environment variable holding the PAT; the token itself is never stored.
++    #[serde(default = "default_token_env")]
++    pub token_env: String,
++    #[serde(default = "default_api")]
++    pub api_url: String,
+ }
+ 
+-#[derive(Debug, Clone, Deserialize)]
++#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+ #[serde(deny_unknown_fields)]
+ pub struct Backoff {
+     #[serde(default = "default_min")]
+@@ -107,6 +92,132 @@ pub struct Backoff {
+     pub max_secs: u64,
+ }
+ 
++/// Whole configuration: global settings plus one entry per repository.
++#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
++#[serde(deny_unknown_fields)]
++pub struct Config {
++    #[serde(default = "default_engine")]
++    pub engine: String,
++    #[serde(default, skip_serializing_if = "Option::is_none")]
++    pub state_file: Option<PathBuf>,
++    #[serde(default)]
++    pub backoff: Backoff,
++    #[serde(default, rename = "repo")]
++    pub repos: Vec<RepoConfig>,
++}
++
++/// The pre-0.2 single-repo layout (`[github]`, `[pool]`, `[container]`, `[backoff]`).
++mod legacy {
++    use super::*;
++
++    #[derive(Deserialize)]
++    #[serde(deny_unknown_fields)]
++    pub struct Config {
++        pub github: Github,
++        #[serde(default)]
++        pub pool: Pool,
++        #[serde(default)]
++        pub container: Container,
++        #[serde(default)]
++        pub backoff: Backoff,
++        pub state_file: Option<PathBuf>,
++    }
++
++    #[derive(Deserialize)]
++    #[serde(deny_unknown_fields)]
++    pub struct Github {
++        pub repo: Option<String>,
++        pub org: Option<String>,
++        #[serde(default = "default_token_env")]
++        pub token_env: String,
++        #[serde(default = "default_api")]
++        pub api_url: String,
++    }
++
++    #[derive(Deserialize)]
++    #[serde(deny_unknown_fields)]
++    pub struct Pool {
++        #[serde(default = "default_size")]
++        pub size: usize,
++        #[serde(default = "default_labels")]
++        pub labels: Vec<String>,
++        #[serde(default = "default_group")]
++        pub runner_group_id: u64,
++        #[serde(default = "default_prefix")]
++        pub name_prefix: String,
++    }
++
++    #[derive(Deserialize)]
++    #[serde(deny_unknown_fields)]
++    pub struct Container {
++        #[serde(default = "default_engine")]
++        pub engine: String,
++        #[serde(default = "default_image")]
++        pub image: String,
++        pub dockerfile: Option<PathBuf>,
++        pub build_context: Option<PathBuf>,
++        #[serde(default)]
++        pub extra_args: Vec<String>,
++        pub command: Option<Vec<String>>,
++        #[serde(default = "default_jit_env")]
++        pub jit_env: String,
++    }
++
++    impl Default for Pool {
++        fn default() -> Self {
++            Self {
++                size: default_size(),
++                labels: default_labels(),
++                runner_group_id: default_group(),
++                name_prefix: default_prefix(),
++            }
++        }
++    }
++    impl Default for Container {
++        fn default() -> Self {
++            Self {
++                engine: default_engine(),
++                image: default_image(),
++                dockerfile: None,
++                build_context: None,
++                extra_args: vec![],
++                command: None,
++                jit_env: default_jit_env(),
++            }
++        }
++    }
++
++    impl From<Config> for super::Config {
++        fn from(c: Config) -> Self {
++            super::Config {
++                engine: c.container.engine,
++                state_file: c.state_file,
++                backoff: c.backoff,
++                repos: vec![RepoConfig {
++                    repo: c.github.repo,
++                    org: c.github.org,
++                    enabled: true,
++                    image: c.container.image,
++                    dockerfile: c.container.dockerfile,
++                    build_context: c.container.build_context,
++                    size: c.pool.size,
++                    labels: c.pool.labels,
++                    extra_args: c.container.extra_args,
++                    name_prefix: c.pool.name_prefix,
++                    runner_group_id: c.pool.runner_group_id,
++                    command: c.container.command,
++                    jit_env: c.container.jit_env,
++                    token_env: c.github.token_env,
++                    api_url: c.github.api_url,
++                }],
++            }
++        }
++    }
++}
++
++fn default_true() -> bool {
++    true
++}
+ fn default_token_env() -> String {
+     "GITHUB_TOKEN".into()
+ }
+@@ -141,29 +252,6 @@ fn default_max() -> u64 {
+     300
+ }
+ 
+-impl Default for Pool {
+-    fn default() -> Self {
+-        Self {
+-            size: default_size(),
+-            labels: default_labels(),
+-            runner_group_id: default_group(),
+-            name_prefix: default_prefix(),
+-        }
+-    }
+-}
+-impl Default for Container {
+-    fn default() -> Self {
+-        Self {
+-            engine: default_engine(),
+-            image: default_image(),
+-            dockerfile: None,
+-            build_context: None,
+-            extra_args: vec![],
+-            command: None,
+-            jit_env: default_jit_env(),
+-        }
+-    }
+-}
+ impl Default for Backoff {
+     fn default() -> Self {
+         Self {
+@@ -173,21 +261,68 @@ impl Default for Backoff {
+     }
+ }
+ 
+-/// Scope of the runner registration endpoints.
+-impl Github {
++/// `<user config dir>/runpool/config.toml`: `%APPDATA%\runpool`,
++/// `~/Library/Application Support/runpool` or `~/.config/runpool`.
++// Used by the daemon and `config` subcommands that build on this.
++#[allow(dead_code)]
++pub fn config_path() -> Option<PathBuf> {
++    dirs::config_dir().map(|d| d.join("runpool").join("config.toml"))
++}
++
++impl RepoConfig {
+     /// `repos/{owner}/{repo}` or `orgs/{org}`.
+     pub fn scope(&self) -> Result<String> {
+         match (&self.repo, &self.org) {
+             (Some(r), None) => Ok(format!("repos/{r}")),
+             (None, Some(o)) => Ok(format!("orgs/{o}")),
+-            _ => bail!("[github]: set exactly one of `repo` or `org`"),
++            _ => bail!("set exactly one of `repo` or `org`"),
+         }
+     }
++
++    /// Human-readable identity, used in error messages.
++    pub fn display_name(&self) -> String {
++        self.repo
++            .as_deref()
++            .or(self.org.as_deref())
++            .unwrap_or("<unnamed>")
++            .to_string()
++    }
++
++    pub fn validate(&self) -> Result<()> {
++        self.scope()?;
++        if let Some(r) = &self.repo {
++            let ok = r.split('/').count() == 2 && r.split('/').all(|s| !s.is_empty());
++            if !ok {
++                bail!("repo must look like \"owner/name\" (got {r:?})");
++            }
++        }
++        if let Some(o) = &self.org {
++            if o.is_empty() || o.contains('/') {
++                bail!("org must be a bare organisation name (got {o:?})");
++            }
++        }
++        if self.size == 0 {
++            bail!("size must be at least 1");
++        }
++        if self.labels.is_empty() {
++            bail!("labels must not be empty");
++        }
++        Ok(())
++    }
+ }
+ 
+ impl Config {
++    /// Parse either the multi-repo layout or a legacy single-repo file.
+     pub fn parse(text: &str) -> Result<Self> {
+-        let cfg: Config = toml::from_str(text).context("invalid TOML configuration")?;
++        let table: toml::Table = toml::from_str(text).context("invalid TOML configuration")?;
++        let cfg: Config = if table.contains_key("github") {
++            table
++                .try_into::<legacy::Config>()
++                .context("invalid legacy configuration")?
++                .into()
++        } else {
++            table.try_into().context("invalid configuration")?
++        };
+         cfg.validate()?;
+         Ok(cfg)
+     }
+@@ -204,14 +339,12 @@ impl Config {
+             .parent()
+             .filter(|p| !p.as_os_str().is_empty())
+             .unwrap_or(Path::new("."));
+-        for p in [
+-            &mut cfg.container.dockerfile,
+-            &mut cfg.container.build_context,
+-            &mut cfg.state_file,
+-        ]
+-        .into_iter()
+-        .flatten()
+-        {
++        let paths = cfg
++            .repos
++            .iter_mut()
++            .flat_map(|r| [&mut r.dockerfile, &mut r.build_context])
++            .chain([&mut cfg.state_file]);
++        for p in paths.flatten() {
+             if p.is_relative() {
+                 *p = base.join(&*p);
+             }
+@@ -222,27 +355,61 @@ impl Config {
+         Ok(cfg)
+     }
+ 
+-    pub fn validate(&self) -> Result<()> {
+-        let scope = self.github.scope()?;
+-        if let Some(r) = &self.github.repo {
+-            let ok = r.split('/').count() == 2 && r.split('/').all(|s| !s.is_empty());
+-            if !ok {
+-                bail!("[github].repo must look like \"owner/name\" (got {r:?})");
+-            }
+-        }
+-        let _ = scope;
+-        if self.pool.size == 0 {
+-            bail!("[pool].size must be at least 1");
+-        }
+-        if self.pool.labels.is_empty() {
+-            bail!("[pool].labels must not be empty");
++    /// Write the configuration atomically: temp file in the same directory, then rename.
++    // Used by the GUI/daemon that edits the file.
++    #[allow(dead_code)]
++    pub fn save(&self, path: &Path) -> Result<()> {
++        self.validate()?;
++        let text = toml::to_string_pretty(self).context("cannot serialize configuration")?;
++        let dir = path
++            .parent()
++            .filter(|p| !p.as_os_str().is_empty())
++            .unwrap_or(Path::new("."));
++        std::fs::create_dir_all(dir).with_context(|| format!("cannot create {}", dir.display()))?;
++        let mut tmp_name = path
++            .file_name()
++            .context("config path has no file name")?
++            .to_owned();
++        tmp_name.push(".tmp");
++        let tmp = dir.join(tmp_name);
++        std::fs::write(&tmp, text).with_context(|| format!("cannot write {}", tmp.display()))?;
++        std::fs::rename(&tmp, path).map_err(|e| {
++            let _ = std::fs::remove_file(&tmp);
++            anyhow::Error::new(e).context(format!("cannot replace {}", path.display()))
++        })
++    }
++
++    /// The repo `up` runs: the one named `selected` (`owner/name` or org), else the first enabled.
++    pub fn select(&self, selected: Option<&str>) -> Result<&RepoConfig> {
++        match selected {
++            Some(name) => self
++                .repos
++                .iter()
++                .find(|r| r.repo.as_deref() == Some(name) || r.org.as_deref() == Some(name))
++                .with_context(|| format!("no [[repo]] named {name:?} in the configuration")),
++            None => self
++                .repos
++                .iter()
++                .find(|r| r.enabled)
++                .context("no enabled [[repo]] in the configuration"),
+         }
+-        if !matches!(self.container.engine.as_str(), "auto" | "docker" | "podman") {
+-            bail!("[container].engine must be \"auto\", \"docker\" or \"podman\"");
++    }
++
++    pub fn validate(&self) -> Result<()> {
++        if !matches!(self.engine.as_str(), "auto" | "docker" | "podman") {
++            bail!("engine must be \"auto\", \"docker\" or \"podman\"");
+         }
+         if self.backoff.min_secs == 0 || self.backoff.max_secs < self.backoff.min_secs {
+             bail!("[backoff]: need 0 < min_secs <= max_secs");
+         }
++        let mut seen = std::collections::HashSet::new();
++        for (i, r) in self.repos.iter().enumerate() {
++            r.validate()
++                .with_context(|| format!("[[repo]] #{} ({})", i + 1, r.display_name()))?;
++            if !seen.insert(r.scope()?.to_ascii_lowercase()) {
++                bail!("duplicate [[repo]] entry for {}", r.display_name());
++            }
++        }
+         Ok(())
+     }
+ }
+@@ -251,43 +418,209 @@ impl Config {
+ mod tests {
+     use super::*;
+ 
++    const MULTI: &str = r#"
++engine = "podman"
++[backoff]
++min_secs = 3
++max_secs = 60
++
++[[repo]]
++repo = "a/b"
++size = 2
++labels = ["x"]
++name_prefix = "bee"
++extra_args = ["--cpus=2"]
++
++[[repo]]
++org = "acme"
++enabled = false
++image = "img:1"
++"#;
++
++    fn one(extra: &str) -> String {
++        format!("[[repo]]\nrepo=\"a/b\"\n{extra}")
++    }
++
+     #[test]
+-    fn template_parses() {
++    fn template_parses_as_legacy() {
+         let cfg = Config::parse(TEMPLATE).unwrap();
+-        assert_eq!(cfg.pool.size, 4);
+-        assert_eq!(cfg.github.scope().unwrap(), "repos/OWNER/REPO");
+-        assert_eq!(cfg.container.image, DEFAULT_IMAGE);
++        assert_eq!(cfg.repos.len(), 1);
++        assert_eq!(cfg.repos[0].size, 4);
++        assert_eq!(cfg.repos[0].scope().unwrap(), "repos/OWNER/REPO");
++        assert_eq!(cfg.repos[0].image, DEFAULT_IMAGE);
++    }
++
++    #[test]
++    fn parses_multi_repo() {
++        let cfg = Config::parse(MULTI).unwrap();
++        assert_eq!(cfg.engine, "podman");
++        assert_eq!(cfg.backoff.max_secs, 60);
++        assert_eq!(cfg.repos.len(), 2);
++        let a = &cfg.repos[0];
++        assert_eq!((a.size, a.name_prefix.as_str()), (2, "bee"));
++        assert_eq!(a.labels, ["x"]);
++        assert!(a.enabled);
++        let b = &cfg.repos[1];
++        assert_eq!(b.scope().unwrap(), "orgs/acme");
++        assert!(!b.enabled);
++        assert_eq!(b.image, "img:1");
++        // `select` skips disabled entries unless named.
++        assert_eq!(cfg.select(None).unwrap().repo.as_deref(), Some("a/b"));
++        assert_eq!(
++            cfg.select(Some("acme")).unwrap().org.as_deref(),
++            Some("acme")
++        );
++        assert!(cfg.select(Some("nope")).is_err());
++    }
++
++    #[test]
++    fn defaults() {
++        let cfg = Config::parse(&one("")).unwrap();
++        assert_eq!(cfg.engine, "auto");
++        assert_eq!(cfg.backoff, Backoff::default());
++        let r = &cfg.repos[0];
++        assert!(r.enabled);
++        assert_eq!(r.size, 4);
++        assert_eq!(r.image, DEFAULT_IMAGE);
++        assert_eq!(r.labels, default_labels());
++        assert_eq!(r.name_prefix, "runpool");
++        assert_eq!(r.token_env, "GITHUB_TOKEN");
++        assert!(r.dockerfile.is_none() && r.extra_args.is_empty());
++    }
++
++    #[test]
++    fn legacy_maps_to_one_repo() {
++        let legacy = r#"
++state_file = "s.json"
++[github]
++repo = "a/b"
++token_env = "MY_TOKEN"
++[pool]
++size = 2
++labels = ["x"]
++name_prefix = "bee"
++runner_group_id = 7
++[container]
++engine = "docker"
++image = "img:1"
++extra_args = ["--cpus=2"]
++jit_env = "J"
++[backoff]
++min_secs = 3
++max_secs = 60
++"#;
++        let cfg = Config::parse(legacy).unwrap();
++        assert_eq!(cfg.engine, "docker");
++        assert_eq!(cfg.state_file, Some(PathBuf::from("s.json")));
++        assert_eq!(cfg.backoff.min_secs, 3);
++        assert_eq!(
++            cfg.repos,
++            vec![RepoConfig {
++                repo: Some("a/b".into()),
++                org: None,
++                enabled: true,
++                image: "img:1".into(),
++                dockerfile: None,
++                build_context: None,
++                size: 2,
++                labels: vec!["x".into()],
++                extra_args: vec!["--cpus=2".into()],
++                name_prefix: "bee".into(),
++                runner_group_id: 7,
++                command: None,
++                jit_env: "J".into(),
++                token_env: "MY_TOKEN".into(),
++                api_url: default_api(),
++            }]
++        );
+     }
+ 
+     #[test]
+-    fn minimal_uses_defaults() {
++    fn legacy_minimal_uses_defaults() {
+         let cfg = Config::parse("[github]\norg = \"acme\"\n").unwrap();
+-        assert_eq!(cfg.github.scope().unwrap(), "orgs/acme");
+-        assert_eq!(cfg.github.token_env, "GITHUB_TOKEN");
+-        assert!(cfg.container.dockerfile.is_none());
++        assert_eq!(cfg.repos[0].scope().unwrap(), "orgs/acme");
++        assert_eq!(cfg.repos[0].token_env, "GITHUB_TOKEN");
+     }
+ 
+     #[test]
+     fn rejects_bad_values() {
++        let bad = |t: &str| Config::parse(t).unwrap_err().to_string();
++        // legacy
+         assert!(Config::parse("[github]\n").is_err());
+         assert!(Config::parse("[github]\nrepo=\"a\"\n").is_err());
+         assert!(Config::parse("[github]\nrepo=\"a/b\"\norg=\"c\"\n").is_err());
+         assert!(Config::parse("[github]\nrepo=\"a/b\"\n[pool]\nsize=0\n").is_err());
+         assert!(Config::parse("[github]\nrepo=\"a/b\"\n[container]\nengine=\"lxc\"\n").is_err());
+-        assert!(
+-            Config::parse("[github]\nrepo=\"a/b\"\n[backoff]\nmin_secs=9\nmax_secs=3\n").is_err()
+-        );
+         assert!(Config::parse("[github]\nrepo=\"a/b\"\nbogus=1\n").is_err());
++        // multi
++        assert!(bad("[[repo]]\n").contains("[[repo]] #1"));
++        assert!(Config::parse("[[repo]]\nrepo=\"a/b\"\norg=\"c\"\n").is_err());
++        assert!(Config::parse("[[repo]]\nrepo=\"a\"\n").is_err());
++        assert!(Config::parse(&one("size=0\n")).is_err());
++        assert!(Config::parse(&one("labels=[]\n")).is_err());
++        assert!(Config::parse(&one("bogus=1\n")).is_err());
++        assert!(Config::parse(&format!("engine=\"lxc\"\n{}", one(""))).is_err());
++        assert!(Config::parse(&format!("[backoff]\nmin_secs=9\nmax_secs=3\n{}", one(""))).is_err());
++        assert!(bad(&format!("{}{}", one(""), one(""))).contains("duplicate"));
+     }
+ 
+     #[test]
+     fn dockerfile_parses() {
+-        let cfg =
+-            Config::parse("[github]\nrepo=\"a/b\"\n[container]\ndockerfile=\"x/Dockerfile\"\n")
+-                .unwrap();
++        let cfg = Config::parse(&one("dockerfile=\"x/Dockerfile\"\n")).unwrap();
+         assert_eq!(
+-            cfg.container.dockerfile.unwrap(),
++            cfg.repos[0].dockerfile.clone().unwrap(),
+             PathBuf::from("x/Dockerfile")
+         );
+     }
++
++    fn scratch_dir(name: &str) -> PathBuf {
++        let d = std::env::temp_dir().join(format!("runpool-test-{}-{name}", std::process::id()));
++        let _ = std::fs::remove_dir_all(&d);
++        d
++    }
++
++    #[test]
++    fn save_round_trips_atomically() {
++        let dir = scratch_dir("save");
++        let path = dir.join("nested").join("config.toml");
++        let cfg = Config::parse(MULTI).unwrap();
++        cfg.save(&path).unwrap();
++        assert_eq!(
++            Config::parse(&std::fs::read_to_string(&path).unwrap()).unwrap(),
++            cfg
++        );
++        // Overwrite works and leaves no temp file behind.
++        cfg.save(&path).unwrap();
++        let names: Vec<_> = std::fs::read_dir(path.parent().unwrap())
++            .unwrap()
++            .map(|e| e.unwrap().file_name())
++            .collect();
++        assert_eq!(names, ["config.toml"]);
++        let _ = std::fs::remove_dir_all(&dir);
++    }
++
++    #[test]
++    fn save_refuses_invalid_config() {
++        let dir = scratch_dir("invalid");
++        let mut cfg = Config::parse(MULTI).unwrap();
++        cfg.repos[0].size = 0;
++        assert!(cfg.save(&dir.join("config.toml")).is_err());
++        assert!(!dir.join("config.toml").exists());
++    }
++
++    #[test]
++    fn load_resolves_relative_paths_and_state_file() {
++        let dir = scratch_dir("load");
++        std::fs::create_dir_all(&dir).unwrap();
++        let path = dir.join("runpool.toml");
++        std::fs::write(
++            &path,
++            "[github]\nrepo=\"a/b\"\n[container]\ndockerfile=\"D\"\n",
++        )
++        .unwrap();
++        let cfg = Config::load(&path).unwrap();
++        assert_eq!(cfg.repos[0].dockerfile, Some(dir.join("D")));
++        assert_eq!(cfg.state_file, Some(dir.join("runpool.state.json")));
++        let _ = std::fs::remove_dir_all(&dir);
++    }
+ }
+diff --git a/src/main.rs b/src/main.rs
+index 0b87482..913ada3 100644
+--- a/src/main.rs
++++ b/src/main.rs
+@@ -49,13 +49,16 @@ struct UpArgs {
+     /// Build context for --dockerfile (default: the Dockerfile's directory).
+     #[arg(long)]
+     build_context: Option<PathBuf>,
+-    /// Override [container].image.
++    /// Override the repo's `image`.
+     #[arg(long)]
+     image: Option<String>,
+-    /// Override [pool].size.
++    /// Which [[repo]] to run (`owner/name` or org); default: the first enabled one.
++    #[arg(long)]
++    repo: Option<String>,
++    /// Override the repo's `size`.
+     #[arg(long)]
+     size: Option<usize>,
+-    /// Override [container].engine (auto|docker|podman).
++    /// Override `engine` (auto|docker|podman).
+     #[arg(long)]
+     engine: Option<String>,
+ }
+@@ -100,41 +103,41 @@ fn init(path: &std::path::Path, force: bool) -> Result<()> {
+ 
+ async fn up(path: &std::path::Path, args: UpArgs) -> Result<()> {
+     let mut cfg = config::Config::load(path)?;
++    if let Some(e) = args.engine {
++        cfg.engine = e;
++    }
++    let mut repo = cfg.select(args.repo.as_deref())?.clone();
+     if let Some(d) = args.dockerfile {
+-        cfg.container.dockerfile = Some(d);
++        repo.dockerfile = Some(d);
+     }
+     if let Some(c) = args.build_context {
+-        cfg.container.build_context = Some(c);
++        repo.build_context = Some(c);
+     }
+     if let Some(i) = args.image {
+-        cfg.container.image = i;
++        repo.image = i;
+     }
+     if let Some(s) = args.size {
+-        cfg.pool.size = s;
+-    }
+-    if let Some(e) = args.engine {
+-        cfg.container.engine = e;
++        repo.size = s;
+     }
++    let backoff = cfg.backoff.clone();
++    let state_path = cfg.state_file.clone().context("state_file unset")?;
++    cfg.repos = vec![repo.clone()];
+     cfg.validate()?;
+ 
+-    let token = github::read_token(&cfg.github.token_env)?;
+-    let gh = github::GitHub::new(&cfg.github.api_url, cfg.github.scope()?, token)?;
+-    let engine = engine::Engine::detect(&cfg.container.engine).await?;
++    let token = github::read_token(&repo.token_env)?;
++    let gh = github::GitHub::new(&repo.api_url, repo.scope()?, token)?;
++    let engine = engine::Engine::detect(&cfg.engine).await?;
+ 
+-    let image = match &cfg.container.dockerfile {
+-        Some(df) => {
+-            engine
+-                .build(df, cfg.container.build_context.as_deref())
+-                .await?
+-        }
+-        None => cfg.container.image.clone(),
++    let image = match &repo.dockerfile {
++        Some(df) => engine.build(df, repo.build_context.as_deref()).await?,
++        None => repo.image.clone(),
+     };
+ 
+-    let state_path = cfg.state_file.clone().context("state_file unset")?;
+-    let st = state::State::new(state_path, cfg.pool.size, engine.bin(), &image);
++    let st = state::State::new(state_path, repo.size, engine.bin(), &image);
+     let pool = Arc::new(pool::Pool {
+         host: pool::host_name(),
+-        cfg,
++        cfg: repo,
++        backoff,
+         gh,
+         engine,
+         image,
+diff --git a/src/pool.rs b/src/pool.rs
+index e2b2a25..1253a0c 100644
+--- a/src/pool.rs
++++ b/src/pool.rs
+@@ -1,6 +1,6 @@
+ //! The pool: N slots, each looping "register JIT runner -> run container -> discard".
+ 
+-use crate::config::Config;
++use crate::config::{Backoff, RepoConfig};
+ use crate::engine::Engine;
+ use crate::github::{retry_after_of, GitHub};
+ use crate::state::State;
+@@ -19,7 +19,8 @@ pub const DRAIN: u8 = 1;
+ pub const FORCE: u8 = 2;
+ 
+ pub struct Pool {
+-    pub cfg: Config,
++    pub cfg: RepoConfig,
++    pub backoff: Backoff,
+     pub gh: GitHub,
+     pub engine: Engine,
+     pub image: String,
+@@ -100,7 +101,7 @@ fn pipe_logs<R: AsyncRead + Unpin + Send + 'static>(r: R, slot: usize) {
+ 
+ impl Pool {
+     pub fn runner_prefix(&self) -> String {
+-        format!("{}-{}-", sanitize(&self.cfg.pool.name_prefix), self.host)
++        format!("{}-{}-", sanitize(&self.cfg.name_prefix), self.host)
+     }
+ 
+     fn runner_name(&self, slot: usize) -> String {
+@@ -130,10 +131,10 @@ impl Pool {
+ 
+     pub async fn run(self: Arc<Self>, rx: watch::Receiver<u8>) -> Result<()> {
+         self.cleanup_orphans().await;
+-        tracing::info!(size = self.cfg.pool.size, engine = self.engine.bin(), image = %self.image, "pool starting");
++        tracing::info!(size = self.cfg.size, engine = self.engine.bin(), image = %self.image, "pool starting");
+ 
+         let mut set = JoinSet::new();
+-        for slot in 0..self.cfg.pool.size {
++        for slot in 0..self.cfg.size {
+             let me = self.clone();
+             let rx = rx.clone();
+             set.spawn(async move { me.slot_loop(slot, rx).await });
+@@ -185,8 +186,8 @@ impl Pool {
+             fails += 1;
+             let mut delay = backoff_delay(
+                 fails,
+-                self.cfg.backoff.min_secs,
+-                self.cfg.backoff.max_secs,
++                self.backoff.min_secs,
++                self.backoff.max_secs,
+                 jitter(),
+             );
+             if let Some(ra) = retry_after {
+@@ -219,7 +220,7 @@ impl Pool {
+ 
+         let jit = self
+             .gh
+-            .generate_jit(&name, &self.cfg.pool.labels, self.cfg.pool.runner_group_id)
++            .generate_jit(&name, &self.cfg.labels, self.cfg.runner_group_id)
+             .await?;
+         let id = jit.runner.id;
+ 
+@@ -228,7 +229,7 @@ impl Pool {
+             return Ok(Outcome::Stopped);
+         }
+ 
+-        let c = &self.cfg.container;
++        let c = &self.cfg;
+         let mut child = match self.engine.spawn_runner(
+             &name,
+             &self.image,
