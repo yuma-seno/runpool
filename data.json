@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "repo": "yuma-seno/runpool",
-  "generatedAt": "2026-12-17T06:11:31.979Z",
+  "generatedAt": "2026-12-17T06:12:34.650Z",
   "runNumber": "110",
   "issues": [
     {
@@ -165,16 +165,16 @@
         "done": 0,
         "total": 0
       },
-      "updatedAt": "2026-12-17T06:08:18Z",
+      "updatedAt": "2026-12-17T06:11:54Z",
       "prs": [
         {
           "number": 77,
           "title": "v0.3.0 にバージョンを上げる",
           "url": "https://github.com/yuma-seno/runpool/pull/77",
-          "state": "OPEN",
+          "state": "MERGED",
           "draft": false,
           "checks": "FAILURE",
-          "updatedAt": "2026-12-17T06:11:30Z"
+          "updatedAt": "2026-12-17T06:12:31Z"
         }
       ]
     },
