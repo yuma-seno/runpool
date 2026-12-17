@@ -1,15 +1,12 @@
-[github]
+# A sample runpool.toml (`runpool init` writes the fully commented template).
+# Builds examples/Dockerfile before start; run from the repository root.
+engine = "auto"
+
+[[repo]]
 repo = "OWNER/REPO"
 token_env = "GITHUB_TOKEN"
-
-[pool]
 size = 4
 labels = ["self-hosted", "linux", "runpool"]
-
-[container]
-engine = "auto"
-dockerfile = "Dockerfile"   # built before start; omit to use `image`
+dockerfile = "examples/Dockerfile"
 # With the default image runpool adds `--user runner --entrypoint /actions-runner/run.sh`
-# itself (its stock entrypoint cannot start from a JIT config). Custom images must
-# start run.sh with ACTIONS_RUNNER_INPUT_JITCONFIG set.
-# extra_args = ["--user", "runner", "--entrypoint", "/actions-runner/run.sh"]
+# itself. Custom images must start run.sh with ACTIONS_RUNNER_INPUT_JITCONFIG set.
