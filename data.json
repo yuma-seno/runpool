@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "repo": "yuma-seno/runpool",
-  "generatedAt": "2026-12-17T04:34:15.510Z",
+  "generatedAt": "2026-12-17T04:35:06.342Z",
   "runNumber": "103",
   "issues": [
     {
@@ -89,6 +89,20 @@
       "parent": null,
       "children": [
         {
+          "number": 73,
+          "title": "設定窓: 一覧とフォームの表示を見やすくする（案 1〜3・5・6）",
+          "url": "https://github.com/yuma-seno/runpool/issues/73",
+          "state": "open",
+          "parent": 69,
+          "children": [],
+          "progress": {
+            "done": 0,
+            "total": 0
+          },
+          "updatedAt": "2026-12-17T04:34:41Z",
+          "prs": []
+        },
+        {
           "number": 70,
           "title": "設定窓: 既存リポジトリの設定を Edit で変更できるようにする",
           "url": "https://github.com/yuma-seno/runpool/issues/70",
@@ -115,9 +129,9 @@
       ],
       "progress": {
         "done": 1,
-        "total": 1
+        "total": 2
       },
-      "updatedAt": "2026-12-17T04:34:15Z",
+      "updatedAt": "2026-12-17T04:35:05Z",
       "prs": []
     },
     {
