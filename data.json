@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "repo": "yuma-seno/runpool",
-  "generatedAt": "2026-12-17T10:46:29.842Z",
+  "generatedAt": "2026-12-17T10:47:23.929Z",
   "runNumber": "112",
   "issues": [
     {
@@ -73,12 +73,27 @@
       "url": "https://github.com/yuma-seno/runpool/issues/80",
       "state": "running",
       "parent": null,
-      "children": [],
+      "children": [
+        {
+          "number": 81,
+          "title": "src/gui_model.rs を settings_model.rs に改名し、README に置き場所の規則を足す",
+          "url": "https://github.com/yuma-seno/runpool/issues/81",
+          "state": "open",
+          "parent": 80,
+          "children": [],
+          "progress": {
+            "done": 0,
+            "total": 0
+          },
+          "updatedAt": "2026-12-17T10:46:55Z",
+          "prs": []
+        }
+      ],
       "progress": {
         "done": 0,
-        "total": 0
+        "total": 1
       },
-      "updatedAt": "2026-12-17T10:46:29Z",
+      "updatedAt": "2026-12-17T10:47:22Z",
       "prs": []
     },
     {
