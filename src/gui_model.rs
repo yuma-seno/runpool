@@ -154,6 +154,33 @@ impl RepoRow {
     }
 }
 
+/// How a status is drawn; the window maps each to a colour.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Tone {
+    Good,
+    Warn,
+    Idle,
+    Bad,
+}
+
+/// Tone of `RepoRow::state`, as the daemon reports it: running, draining, failed, disabled,
+/// stopped. Anything else reads as idle rather than as a problem.
+pub fn state_tone(state: &str) -> Tone {
+    match state {
+        "running" => Tone::Good,
+        "draining" => Tone::Warn,
+        "failed" => Tone::Bad,
+        _ => Tone::Idle,
+    }
+}
+
+impl TokenStatus {
+    /// A token that is not stored (or cannot be told) needs the user to act.
+    pub fn needs_attention(&self) -> bool {
+        !matches!(self, TokenStatus::Stored { .. })
+    }
+}
+
 fn mentions_public(w: &str) -> bool {
     w.to_ascii_lowercase().contains("public")
 }
@@ -634,6 +661,23 @@ mod tests {
             self.calls.borrow_mut().push(req.clone());
             self.reply.borrow().clone()
         }
+    }
+
+    #[test]
+    fn state_tones_cover_daemon_states() {
+        assert_eq!(state_tone("running"), Tone::Good);
+        assert_eq!(state_tone("draining"), Tone::Warn);
+        assert_eq!(state_tone("failed"), Tone::Bad);
+        assert_eq!(state_tone("stopped"), Tone::Idle);
+        assert_eq!(state_tone("disabled"), Tone::Idle);
+        assert_eq!(state_tone(""), Tone::Idle);
+    }
+
+    #[test]
+    fn only_unset_tokens_need_attention() {
+        assert!(!TokenStatus::Stored { last_check: None }.needs_attention());
+        assert!(TokenStatus::Missing.needs_attention());
+        assert!(TokenStatus::Unknown.needs_attention());
     }
 
     fn sample() -> Value {
