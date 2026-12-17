@@ -242,10 +242,27 @@ var DASHBOARD_SCRIPT = String.raw`
     return shown > 0;
   }
 
+  /**
+   * A tree with a match in it is shown whole \u2014 parents, children and pull requests \u2014
+   * so the match is read in its context. Rows that did not match are drawn as context.
+   */
+  function revealTree(tree) {
+    for (const el of tree.querySelectorAll("[hidden]")) el.hidden = false;
+    for (const row of tree.querySelectorAll(".row")) {
+      row.classList.toggle("context", !matches(row, false));
+    }
+    for (const group of tree.querySelectorAll("details.prfold")) {
+      const label = group.querySelector(".prsum b");
+      if (label) label.textContent = String(group.querySelectorAll(":scope > .row.prrow").length);
+    }
+  }
+
   function applyFilter() {
     visible = { issues: 0, prs: 0 };
     for (const tree of document.querySelectorAll("section.tree")) {
-      tree.hidden = !visitNode(tree.firstElementChild);
+      const shown = visitNode(tree.firstElementChild);
+      tree.hidden = !shown;
+      if (shown) revealTree(tree);
     }
     drawCounts();
   }
@@ -1396,7 +1413,7 @@ function issuesForPr(pr) {
   const branch = /(?:^|\/)issue-(\d+)(?:$|-)/.exec(pr.headRefName);
   if (branch)
     found.add(Number(branch[1]));
-  for (const m of pr.body.matchAll(/(?:close[sd]?|fix(?:e[sd]?)?|resolve[sd]?)\s+#(\d+)/gi)) {
+  for (const m of pr.body.matchAll(/(?:close[sd]?|fix(?:e[sd]?)?|resolve[sd]?|part\s+of)\s+#(\d+)/gi)) {
     found.add(Number(m[1]));
   }
   return [...found];
