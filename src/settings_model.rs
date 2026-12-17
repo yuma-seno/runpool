@@ -4,7 +4,7 @@
 //!
 //! The row shape follows `GET /v1/repos`; the per-repo `token` and `public` fields come from
 //! the token-status route and are optional, so an older daemon still parses.
-#![allow(dead_code)] // consumed by the GUI window, which lands separately
+#![allow(dead_code)] // only the `gui` settings window (src/gui/settings.rs) uses this, and not every item; the default build has no consumer
 
 use serde_json::{json, Value};
 use std::fmt;

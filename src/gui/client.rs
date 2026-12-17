@@ -3,8 +3,8 @@
 //! client uses) on every call, so a resident process that was restarted is found again; the
 //! config file is never read.
 
-use crate::gui_model::{ApiClient, Method, Request, NOT_RUNNING};
 use crate::runtime::RuntimeFiles;
+use crate::settings_model::{ApiClient, Method, Request, NOT_RUNNING};
 use serde_json::Value;
 use std::time::Duration;
 

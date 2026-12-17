@@ -4,9 +4,9 @@
 //! window closes.
 
 use super::client::UreqClient;
-use crate::gui_model::{refresh_due, Command, SettingsModel, Snapshot, Source, REFRESH_MIN};
-use crate::gui_model::{state_tone, AddForm, Backend, MaskedBuffer, RepoRow, Tone};
 use crate::runtime::RuntimeFiles;
+use crate::settings_model::{refresh_due, Command, SettingsModel, Snapshot, Source, REFRESH_MIN};
+use crate::settings_model::{state_tone, AddForm, Backend, MaskedBuffer, RepoRow, Tone};
 use anyhow::{anyhow, Result};
 use eframe::egui;
 use std::sync::mpsc::{channel, Receiver, Sender};
@@ -333,7 +333,7 @@ impl App {
                                 id: id.clone(),
                                 form: form.clone(),
                             };
-                            match crate::gui_model::validate_add(&AddForm {
+                            match crate::settings_model::validate_add(&AddForm {
                                 repo: id.clone(),
                                 ..form.clone()
                             }) {

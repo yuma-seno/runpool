@@ -9,7 +9,6 @@ mod engine;
 mod github;
 #[cfg(feature = "gui")]
 mod gui;
-mod gui_model;
 mod logbuf;
 mod output;
 mod pool;
@@ -18,6 +17,7 @@ mod repo;
 mod resident;
 mod runtime;
 mod service;
+mod settings_model;
 mod state;
 mod token;
 
