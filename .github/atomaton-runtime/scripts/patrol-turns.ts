@@ -738,6 +738,8 @@ function resolveRunsOn(configured) {
     return { labels: [DEFAULT_RUNNER], problems: [] };
   if (typeof configured === "string") {
     const label = configured.trim();
+    if (label.startsWith("["))
+      return resolveJsonRunsOn(label);
     if (!label)
       return { labels: [DEFAULT_RUNNER], problems: ["runs_on is empty; using " + DEFAULT_RUNNER] };
     return { labels: [label], problems: [] };
@@ -754,6 +756,23 @@ function resolveRunsOn(configured) {
     return { labels, problems };
   }
   return { labels: [DEFAULT_RUNNER], problems: [`runs_on must be a string or a list of strings; using ${DEFAULT_RUNNER}`] };
+}
+function resolveJsonRunsOn(text) {
+  const fallback = (problem) => ({ labels: [DEFAULT_RUNNER], problems: [`${problem}; using ${DEFAULT_RUNNER}`] });
+  let parsed;
+  try {
+    parsed = JSON.parse(text);
+  } catch {
+    return fallback("runs_on is not valid JSON");
+  }
+  if (!Array.isArray(parsed))
+    return fallback("runs_on must be a JSON array of strings");
+  if (parsed.length === 0)
+    return fallback("runs_on is an empty list");
+  if (!parsed.every((entry) => typeof entry === "string" && entry.trim())) {
+    return fallback("runs_on has entries that are not non-empty strings");
+  }
+  return { labels: parsed.map((entry) => entry.trim()), problems: [] };
 }
 
 // src/domain/delivery/wave-plan.ts
@@ -877,7 +896,7 @@ function resolveDeclaredJobs(raw, rules) {
     const timeoutMinutes = readWhole(entry.timeout_minutes, { key: "timeout_minutes", fallback: rules.defaultTimeoutMinutes, min: 1, max: MAX_TIMEOUT_MINUTES }, where, problems);
     if (timeoutMinutes === null)
       return;
-    const runner = resolveRunsOn(entry.runs_on);
+    const runner = resolveRunsOn(entry.runs_on ?? rules.defaultRunner);
     for (const problem of runner.problems)
       problems.push(`${where}: ${problem}`);
     seen.add(name);
@@ -919,9 +938,9 @@ var CHECKS = {
   secrets: CHECK_JOB_RESERVED,
   defaultTimeoutMinutes: DEFAULT_CHECK_TIMEOUT_MINUTES
 };
-function resolveChecks(section, keys) {
+function resolveChecks(section, keys, defaultRunner) {
   const container = typeof section === "object" && section !== null ? section : {};
-  return resolveDeclaredJobs(container.jobs, { ...CHECKS, keys });
+  return resolveDeclaredJobs(container.jobs, { ...CHECKS, keys, defaultRunner });
 }
 var NO_CHECKS = "This check verified nothing: `checks.jobs` in .github/atomaton/config.yaml is empty, " + "so a pull request satisfying it has not been tested. Add the commands that check this project, " + "or point `checks.your_workflow` at a workflow of your own.";
 
@@ -1177,14 +1196,14 @@ var TRIGGERS = Object.keys(DEPLOY_ARMS);
 function isRecord3(value) {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
-function resolveDeployJobs(deploy, keys) {
+function resolveDeployJobs(deploy, keys, defaultRunner) {
   const section = isRecord3(deploy) ? deploy : {};
   const problems = [];
   const jobs = [];
   const seen = new Set;
   for (const trigger of TRIGGERS) {
     const arm = DEPLOY_ARMS[trigger];
-    const resolved = resolveDeclaredJobs(section[arm.key], { ...arm.rules, keys: keys?.[arm.key] });
+    const resolved = resolveDeclaredJobs(section[arm.key], { ...arm.rules, keys: keys?.[arm.key], defaultRunner });
     problems.push(...resolved.problems);
     for (const job of resolved.jobs) {
       if (seen.has(job.name)) {
@@ -1199,7 +1218,7 @@ function resolveDeployJobs(deploy, keys) {
 }
 
 // src/domain/delivery/declared-config.ts
-var NEW_RELEASE_MODES = ["issue", "pr", "pr-agent"];
+var NEW_RELEASE_MODES = ["issue", "pr"];
 var NEW_RELEASE_SCOPES = ["all", "marked"];
 var MERGE_POLICIES = ["auto", "manual"];
 function isMergePolicy(value) {
@@ -1258,7 +1277,7 @@ var CONFIG_SCHEMA = {
       }
     },
     patrol: { children: { mode: null } },
-    agents: { children: { on_config_finding: null, on_update_conflict: null, on_agent_issue: null } },
+    agents: { children: { on_config_finding: null, on_agent_issue: null } },
     tools: {
       children: {
         secrets: null,
@@ -1391,14 +1410,6 @@ function configProblems(facts) {
       continue;
     problems.push(`\`${rule.path}\` is '${String(value)}', which is not a ${rule.noun}. ` + `Set ${valueList(rule.values)} (the first is the default).`);
   }
-  const mode = valueAt(config, "update.on_new_release");
-  const conflictAgent = typeof agents.on_update_conflict === "string" ? agents.on_update_conflict.trim() : "";
-  if (mode === "pr-agent" && conflictAgent === "") {
-    problems.push("`update.on_new_release` is `pr-agent`, so `agents.on_update_conflict` must name the agent " + "started on the update pull request to write back the paths the overwrite replaced.");
-  }
-  if (conflictAgent !== "" && agentNames.length > 0 && !agentNames.includes(conflictAgent)) {
-    problems.push(`\`agents.on_update_conflict\` names '${conflictAgent}', which has no agent-definitions/${conflictAgent}.md.`);
-  }
   if (workflowFiles.length > 0) {
     const present = new Set(workflowFiles);
     for (const [section, fallback] of [
@@ -1529,8 +1540,8 @@ function getGovernedPaths() {
 function getMergeGates() {
   return resolveMergeGates(loadConfig().merge?.gates);
 }
-function getChecks() {
-  return resolveChecks(loadConfig().checks);
+function getChecks(defaultRunner) {
+  return resolveChecks(loadConfig().checks, undefined, defaultRunner);
 }
 function checksWaitMinutes() {
   try {
@@ -2015,13 +2026,13 @@ function askStanding(comments, readers, askId) {
     return "newer-ask";
   return actedOnSomethingElse ? "moved-past" : "newest";
 }
-function shapedThread(comments, readers) {
+function shapedThread(comments, readers, lockReleased = false) {
   const kept = [];
   const events = [];
   let openClaim;
   let openClaimRun;
   for (const entry of comments) {
-    if (entry.isHuman && (openClaim !== undefined || whoseTurn(events) === "agent"))
+    if (entry.isHuman && !lockReleased && (openClaim !== undefined || whoseTurn(events) === "agent"))
       continue;
     kept.push(entry);
     if (!entry.quoted) {
@@ -2048,8 +2059,8 @@ function shapedThread(comments, readers) {
     ...openClaim !== undefined ? { openClaim: { ask: openClaim, run: openClaimRun ?? 0 } } : {}
   };
 }
-function latestRequest(body, comments, readers) {
-  const { comments: kept } = shapedThread(comments, readers);
+function latestRequest(body, comments, readers, lockReleased = false) {
+  const { comments: kept } = shapedThread(comments, readers, lockReleased);
   const answered = new Set;
   for (const entry of kept) {
     if (entry.quoted)
@@ -2195,14 +2206,17 @@ function listComments(repo, number) {
   return flat;
 }
 function readComments(repo, number, excludeCommentId) {
+  return shapedThread(listEntries(repo, number, excludeCommentId), readers);
+}
+function listEntries(repo, number, excludeCommentId) {
   const excluded = String(excludeCommentId ?? "").trim();
-  const comments = listComments(repo, number).filter((comment) => String(comment.id) !== excluded).map((comment) => ({ id: comment.id, ...shapeComment(comment) }));
-  return shapedThread(comments, readers);
+  return listComments(repo, number).filter((comment) => String(comment.id) !== excluded).map((comment) => ({ id: comment.id, ...shapeComment(comment) }));
 }
 function readThread(repo, number, excludeCommentId) {
   const issue = ghRead("api", `repos/${repo}/issues/${number}`, "--jq", ".body");
   mustSucceed(issue, `read #${number}`);
-  return { body: issue.stdout ?? "", shaped: readComments(repo, number, excludeCommentId) };
+  const entries = listEntries(repo, number, excludeCommentId);
+  return { body: issue.stdout ?? "", entries, shaped: shapedThread(entries, readers) };
 }
 function lockOf(entries, shaped) {
   const park = shaped.events[shaped.events.length - 1] === "waiting" ? newestWaiting(entries) : undefined;
@@ -2294,8 +2308,10 @@ function readThreadRequest(repo, number) {
   return requestRead(repo, number, readers);
 }
 function requestRead(repo, number, forAgent) {
-  const { body, shaped } = readThread(repo, number);
-  return { newest: latestRequest(body, shaped.comments, forAgent), hold: holdHealed(repo, number, shaped) };
+  const { body, entries, shaped } = readThread(repo, number);
+  const hold = holdHealed(repo, number, shaped);
+  const released = hold.kind === "free" && threadHold(shaped.events, shaped.openClaim).kind !== "free";
+  return { newest: latestRequest(body, released ? entries : shaped.comments, forAgent, released), hold };
 }
 function holdHealed(repo, number, shaped) {
   const hold = threadHold(shaped.events, shaped.openClaim);
@@ -4142,66 +4158,6 @@ function siblingsOn(repo, parent) {
   };
 }
 
-// src/entrypoints/machinery/lib/update-branch.ts
-function definitionsOrdinalOn(update, branch) {
-  if (!isUpdateBranch(update))
-    return;
-  const first = `${update}-definitions`;
-  if (branch === first)
-    return 1;
-  const rest = branch.startsWith(`${first}-`) ? branch.slice(first.length + 1) : "";
-  return /^\d+$/.test(rest) ? Number(rest) : undefined;
-}
-function isUpdateBranch(branch) {
-  return branch.startsWith("atomaton/update-") && !/-definitions(?:-\d+)?$/.test(branch);
-}
-
-// src/entrypoints/machinery/lib/definitions-pending.ts
-function definitionsPendingIn(listed, updateBranch) {
-  let newest;
-  for (const row of listed) {
-    const number = Number(row.number ?? 0);
-    if (!Number.isInteger(number) || number <= 0)
-      continue;
-    if (row.isCrossRepository !== false)
-      continue;
-    const ordinal = definitionsOrdinalOn(updateBranch, String(row.headRefName ?? ""));
-    if (ordinal === undefined)
-      continue;
-    if (newest === undefined || ordinal > newest.ordinal)
-      newest = { ordinal, number };
-  }
-  return newest?.number;
-}
-function definitionsPendingOn(repo, updateBranch) {
-  if (!isUpdateBranch(updateBranch))
-    return;
-  const result = ghRead("pr", "list", "--repo", repo, "--base", updateBranch, "--state", "open", "--json", "number,headRefName,isCrossRepository");
-  if (result.code !== 0) {
-    const why = (result.stderr || result.stdout).split(`
-`)[0] ?? "";
-    console.error(`WARN could not list the pull requests into ${updateBranch}: ${why || `gh exited ${result.code}`}; ` + "reading it as no definitions pending");
-    return;
-  }
-  let decoded;
-  try {
-    decoded = JSON.parse(result.stdout || "[]");
-  } catch {
-    return;
-  }
-  if (!Array.isArray(decoded))
-    return;
-  return definitionsPendingIn(decoded, updateBranch);
-}
-function definitionsPendingOnPullRequest(repo, number) {
-  const read = readPullRequest(repo, number, "headRefName");
-  if (!read.known) {
-    console.error(`WARN ${read.why}; reading #${number} as no definitions pending`);
-    return;
-  }
-  return definitionsPendingOn(repo, (read.value.headRefName ?? "").trim());
-}
-
 // src/entrypoints/machinery/lib/turn-labels.ts
 var VERIFY_DELAYS_MS = [1000, 2000, 4000];
 var NOT_FOUND = /HTTP 404(?![0-9])/;
@@ -4416,13 +4372,6 @@ function escalate(args) {
 function patrolNode(repo, node) {
   const number = node.number;
   const type = node.pull_request === undefined ? "issue" : "pr";
-  if (type === "pr") {
-    const pending = definitionsPendingOnPullRequest(repo, number);
-    if (pending !== undefined) {
-      log7(`#${number}: #${pending} carries this update's definitions and has not merged into this branch yet \u2014 ` + "nothing is restarted or escalated here");
-      return "skipped";
-    }
-  }
   const standing = threadStandingOn({ repo, number, nodeClosed: false });
   if (!standing.readable)
     return "skipped";

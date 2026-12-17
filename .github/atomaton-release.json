@@ -1,5 +1,5 @@
 {
-  "version": "v0.44.1",
+  "version": "v0.45.0",
   "verify": ".github/atomaton-runtime/scripts/validate-deliverable.ts",
   "files": [
     ".github/atomaton-release.json",
@@ -45,6 +45,7 @@
     ".github/atomaton-runtime/scripts/notify-pr-rejected.ts",
     ".github/atomaton-runtime/scripts/parse-comment-command.ts",
     ".github/atomaton-runtime/scripts/parse-pr-metadata.ts",
+    ".github/atomaton-runtime/scripts/patrol-runner-health.ts",
     ".github/atomaton-runtime/scripts/patrol-turns.ts",
     ".github/atomaton-runtime/scripts/plan-checks.ts",
     ".github/atomaton-runtime/scripts/plan-deploy.ts",
@@ -86,6 +87,7 @@
     ".github/atomaton-runtime/scripts/verify-followed-definitions.ts",
     ".github/atomaton-runtime/scripts/verify-update-overwrite.ts",
     ".github/atomaton-runtime/scripts/wait-for-required-check.ts",
+    ".github/atomaton-runtime/scripts/warn-runs-on.ts",
     ".github/atomaton-runtime/scripts/watch-for-stop.ts",
     ".github/atomaton-runtime/scripts/write-credentials-file.ts",
     ".github/atomaton-runtime/scripts/write-issue-tree-dashboard.ts",
