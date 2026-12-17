@@ -7,26 +7,30 @@ use std::path::{Path, PathBuf};
 pub const DEFAULT_IMAGE: &str = "myoung34/github-runner:ubuntu-noble";
 
 pub const TEMPLATE: &str = r#"# runpool configuration
-[github]
+# "docker", "podman" or "auto" (docker first, then podman).
+engine = "auto"
+# state_file = "runpool.state.json"
+
+[backoff]
+min_secs = 2
+max_secs = 300
+
+# One [[repo]] table per pool. Add more tables to serve more repositories.
+[[repo]]
 # Exactly one of `repo` ("owner/name") or `org`.
 repo = "OWNER/REPO"
 # org = "my-org"
+# enabled = true
 # Name of the environment variable holding a Fine-grained PAT
 # (repo: Administration read/write, or org: Self-hosted runners read/write).
 # The token stays on the host and is never passed to containers.
 token_env = "GITHUB_TOKEN"
 # api_url = "https://api.github.com"
-
-[pool]
 # Number of runner containers kept alive at all times.
 size = 4
 labels = ["self-hosted", "linux", "runpool"]
 runner_group_id = 1
 name_prefix = "runpool"
-
-[container]
-# "docker", "podman" or "auto" (docker first, then podman).
-engine = "auto"
 image = "myoung34/github-runner:ubuntu-noble"
 # If set, `runpool up` builds this Dockerfile first and uses the result
 # instead of `image`. Relative paths are resolved from this file's directory.
@@ -41,12 +45,6 @@ extra_args = []
 # command = ["./run.sh"]
 # Name of the env var that receives the JIT config inside the container.
 jit_env = "ACTIONS_RUNNER_INPUT_JITCONFIG"
-
-[backoff]
-min_secs = 2
-max_secs = 300
-
-# state_file = "runpool.state.json"
 "#;
 
 /// One pool: the runners kept alive for a single repository (or organisation).
@@ -448,12 +446,25 @@ image = "img:1"
     }
 
     #[test]
-    fn template_parses_as_legacy() {
+    fn template_parses_as_current_format() {
+        let table: toml::Table = toml::from_str(TEMPLATE).unwrap();
+        assert!(
+            !table.contains_key("github"),
+            "template uses the legacy layout"
+        );
         let cfg = Config::parse(TEMPLATE).unwrap();
         assert_eq!(cfg.repos.len(), 1);
         assert_eq!(cfg.repos[0].size, 4);
         assert_eq!(cfg.repos[0].scope().unwrap(), "repos/OWNER/REPO");
         assert_eq!(cfg.repos[0].image, DEFAULT_IMAGE);
+    }
+
+    #[test]
+    fn example_config_parses_as_current_format() {
+        let text = include_str!("../examples/runpool.toml");
+        let table: toml::Table = toml::from_str(text).unwrap();
+        assert!(!table.contains_key("github"));
+        assert_eq!(Config::parse(text).unwrap().repos.len(), 1);
     }
 
     #[test]

@@ -40,13 +40,13 @@ Or build from source: `cargo install --git https://github.com/yuma-seno/runpool`
 
 ```sh
 runpool init                       # writes runpool.toml
-$EDITOR runpool.toml               # set github.repo (or org)
+$EDITOR runpool.toml               # set repo (or org) under [[repo]]
 export GITHUB_TOKEN=github_pat_... # Fine-grained PAT, see below
 runpool up                         # keep 4 runners alive
 runpool status                     # from another terminal
 ```
 
-In your workflow: `runs-on: [self-hosted, runpool]` (any label set in `[pool].labels`).
+In your workflow: `runs-on: [self-hosted, runpool]` (any label set in `labels`).
 
 ### Token
 
@@ -64,12 +64,15 @@ Default: `myoung34/github-runner:ubuntu-noble` (runner + a minimal toolset). Its
 **Custom images** (via `image` or `dockerfile`) get no such args: the container must start `run.sh` with `ACTIONS_RUNNER_INPUT_JITCONFIG` set, as a non-root user.
 
 ```toml
-[container]
+[[repo]]
+repo = "OWNER/REPO"
 image = "ghcr.io/me/my-runner:1"        # the container must start run.sh with ACTIONS_RUNNER_INPUT_JITCONFIG set
 # or
 dockerfile = "examples/Dockerfile"       # built on `up`, used instead of `image`
 build_context = "examples"               # optional
 ```
+
+A complete sample is `examples/runpool.toml`.
 
 or `runpool up --dockerfile path/to/Dockerfile`. The tag is derived from the Dockerfile's content, so edits rebuild and unchanged files hit the layer cache.
 `examples/Dockerfile` is a thin layer on top of the default image that also sets `USER runner` and `ENTRYPOINT ["/actions-runner/run.sh"]`. For an image closer to GitHub-hosted `ubuntu-latest`, base your Dockerfile on `catthehacker/ubuntu:full-*` (very large, ~20 GB) plus the [actions/runner](https://github.com/actions/runner) release tarball.
