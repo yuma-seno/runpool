@@ -5,7 +5,7 @@
 
 use super::client::UreqClient;
 use crate::gui_model::{refresh_due, Command, SettingsModel, Snapshot, Source, REFRESH_MIN};
-use crate::gui_model::{Backend, MaskedBuffer};
+use crate::gui_model::{state_tone, AddForm, Backend, MaskedBuffer, RepoRow, Tone};
 use crate::runtime::RuntimeFiles;
 use anyhow::{anyhow, Result};
 use eframe::egui;
@@ -14,6 +14,16 @@ use std::time::{Duration, Instant};
 
 const FONT: &[u8] = include_bytes!("fonts/NotoSans-Regular.ttf");
 const REFRESH_EVERY: Duration = Duration::from_millis(1500);
+const ORANGE: egui::Color32 = egui::Color32::from_rgb(220, 140, 0);
+
+fn tone_color(t: Tone) -> egui::Color32 {
+    match t {
+        Tone::Good => egui::Color32::from_rgb(60, 180, 75),
+        Tone::Warn => egui::Color32::from_rgb(230, 200, 40),
+        Tone::Idle => egui::Color32::GRAY,
+        Tone::Bad => egui::Color32::LIGHT_RED,
+    }
+}
 
 pub fn run() -> Result<()> {
     let files = RuntimeFiles::new(RuntimeFiles::default_dir()?);
@@ -68,6 +78,20 @@ fn spawn_worker(ctx: egui::Context, files: RuntimeFiles) -> (Sender<Command>, Re
     (cmd_tx, snap_rx)
 }
 
+fn edit_form_of(row: &RepoRow) -> AddForm {
+    let (image, dockerfile) = match &row.source {
+        Source::Image(i) => (i.clone(), String::new()),
+        Source::Dockerfile(d) => (String::new(), d.clone()),
+    };
+    AddForm {
+        repo: row.id.clone(),
+        size: row.size.to_string(),
+        labels: row.labels.join(", "),
+        image,
+        dockerfile,
+    }
+}
+
 /// Overwrite before dropping so the typed token does not linger in the allocation.
 fn wipe(s: &mut String) {
     let n = s.len();
@@ -88,6 +112,13 @@ struct App {
     /// The repository whose token field is open, and what has been typed into it.
     token_for: Option<String>,
     typed_token: String,
+    /// The repository whose Remove is waiting for confirmation.
+    confirm_remove: Option<String>,
+    /// The add form's source choice: Dockerfile when true, image otherwise.
+    add_dockerfile: bool,
+    /// The repository whose edit form is open and what has been typed into it. It lives here,
+    /// not in the model, so the periodic refresh replacing the rows cannot overwrite it.
+    edit: Option<(String, AddForm)>,
     /// The repository of the add that is in flight, for the public-repository question.
     adding: Option<String>,
     public_question: Option<(String, String)>,
@@ -105,6 +136,9 @@ impl App {
             connecting: true,
             token_for: None,
             typed_token: String::new(),
+            confirm_remove: None,
+            add_dockerfile: false,
+            edit: None,
             adding: None,
             public_question: None,
         }
@@ -121,6 +155,9 @@ impl App {
         while let Ok(s) = self.rx.try_recv() {
             self.in_flight = self.in_flight.saturating_sub(1);
             self.connecting = false;
+            if s.updated.is_some() && self.edit.as_ref().map(|e| &e.0) == s.updated.as_ref() {
+                self.edit = None;
+            }
             self.model.apply(s);
             if let Some(w) = self.model.public_warning.take() {
                 let id = self.adding.take().unwrap_or_default();
@@ -136,24 +173,38 @@ impl App {
     fn add_form(&mut self, ui: &mut egui::Ui) {
         ui.heading("Add a repository");
         let f = &mut self.model.add_form;
+        let use_dockerfile = &mut self.add_dockerfile;
         egui::Grid::new("add").num_columns(2).show(ui, |ui| {
             ui.label("Repository");
-            ui.text_edit_singleline(&mut f.repo);
+            ui.add(egui::TextEdit::singleline(&mut f.repo).hint_text("owner/name"));
             ui.end_row();
-            ui.label("Image");
-            ui.text_edit_singleline(&mut f.image);
+            ui.radio_value(use_dockerfile, false, "Image");
+            ui.add_enabled(
+                !*use_dockerfile,
+                egui::TextEdit::singleline(&mut f.image).hint_text("ghcr.io/owner/image:tag"),
+            );
             ui.end_row();
-            ui.label("or Dockerfile");
-            ui.text_edit_singleline(&mut f.dockerfile);
+            ui.radio_value(use_dockerfile, true, "Dockerfile");
+            ui.add_enabled(
+                *use_dockerfile,
+                egui::TextEdit::singleline(&mut f.dockerfile).hint_text("path/to/Dockerfile"),
+            );
             ui.end_row();
             ui.label("Size");
-            ui.text_edit_singleline(&mut f.size);
+            ui.add(egui::TextEdit::singleline(&mut f.size).hint_text("1"));
             ui.end_row();
             ui.label("Labels");
-            ui.text_edit_singleline(&mut f.labels);
+            ui.add(
+                egui::TextEdit::singleline(&mut f.labels).hint_text("ubuntu-latest, self-hosted"),
+            );
             ui.end_row();
         });
-        ui.label("Image or Dockerfile: fill in one. Labels are comma-separated owner/name.");
+        // The inactive source is blanked so the submitted body carries only the chosen one.
+        if *use_dockerfile {
+            f.image.clear();
+        } else {
+            f.dockerfile.clear();
+        }
         let id = f.repo.trim().to_string();
         if ui.button("Add").clicked() {
             if let Some(cmd) = self.model.add_command() {
@@ -179,35 +230,133 @@ impl App {
                     if ui.checkbox(&mut on, "enabled").changed() {
                         cmds.push(Command::SetEnabled(row.id.clone(), on));
                     }
-                    if ui.button("Remove").clicked() {
-                        cmds.push(Command::Remove(row.id.clone()));
+                    if ui.button("Edit").clicked() {
+                        self.edit = Some((row.id.clone(), edit_form_of(row)));
                     }
+                    ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                        if ui.button("Remove").clicked() {
+                            self.confirm_remove = Some(row.id.clone());
+                        }
+                    });
                 });
+                if self.confirm_remove.as_deref() == Some(row.id.as_str()) {
+                    ui.horizontal(|ui| {
+                        ui.colored_label(ORANGE, "Really remove this repository?");
+                        if ui.button("Remove").clicked() {
+                            cmds.push(Command::Remove(row.id.clone()));
+                            self.confirm_remove = None;
+                        }
+                        if ui.button("Cancel").clicked() {
+                            self.confirm_remove = None;
+                        }
+                    });
+                }
                 if row.public {
                     ui.colored_label(
-                        egui::Color32::from_rgb(220, 140, 0),
+                        ORANGE,
                         "PUBLIC repository: untrusted code can run on your runners",
                     );
                 }
-                let source = match &row.source {
-                    Source::Image(i) => format!("image {i}"),
-                    Source::Dockerfile(d) => format!("Dockerfile {d}"),
-                };
-                ui.label(format!(
-                    "{} | size {} | labels {} | state {} | slots {}",
-                    source,
-                    row.size,
-                    row.labels.join(", "),
-                    row.state,
-                    row.slots_text()
-                ));
-                ui.label(format!("Token: {}", row.token.text()));
-                if let Some(e) = &row.last_error {
-                    ui.colored_label(egui::Color32::LIGHT_RED, format!("Last error: {e}"));
+                egui::Grid::new(format!("state {}", row.id))
+                    .num_columns(2)
+                    .show(ui, |ui| {
+                        ui.label("State");
+                        ui.colored_label(
+                            tone_color(state_tone(&row.state)),
+                            format!("● {}", row.state),
+                        );
+                        ui.end_row();
+                        ui.label("Slots");
+                        ui.label(row.slots_text());
+                        ui.end_row();
+                        if let Some(e) = &row.last_error {
+                            ui.label("Last error");
+                            ui.colored_label(egui::Color32::LIGHT_RED, e);
+                            ui.end_row();
+                        }
+                        ui.label("Token");
+                        if row.token.needs_attention() {
+                            ui.colored_label(ORANGE, row.token.text());
+                        } else {
+                            ui.label(row.token.text());
+                        }
+                        ui.end_row();
+                    });
+                ui.separator();
+                egui::Grid::new(format!("config {}", row.id))
+                    .num_columns(2)
+                    .show(ui, |ui| {
+                        match &row.source {
+                            Source::Image(i) => {
+                                ui.label("Image");
+                                ui.label(i);
+                            }
+                            Source::Dockerfile(d) => {
+                                ui.label("Dockerfile");
+                                ui.label(d);
+                            }
+                        }
+                        ui.end_row();
+                        ui.label("Size");
+                        ui.label(row.size.to_string());
+                        ui.end_row();
+                        ui.label("Labels");
+                        ui.label(row.labels.join(", "));
+                        ui.end_row();
+                    });
+                if let Some((id, form)) = self.edit.as_mut().filter(|e| e.0 == row.id) {
+                    egui::Grid::new(format!("edit {id}"))
+                        .num_columns(2)
+                        .show(ui, |ui| {
+                            ui.label("Repository");
+                            ui.label(id.as_str());
+                            ui.end_row();
+                            ui.label("Image");
+                            ui.text_edit_singleline(&mut form.image);
+                            ui.end_row();
+                            ui.label("or Dockerfile");
+                            ui.text_edit_singleline(&mut form.dockerfile);
+                            ui.end_row();
+                            ui.label("Size");
+                            ui.text_edit_singleline(&mut form.size);
+                            ui.end_row();
+                            ui.label("Labels");
+                            ui.text_edit_singleline(&mut form.labels);
+                            ui.end_row();
+                        });
+                    ui.label("To change the repository, remove it and add it again.");
+                    ui.label("Saving restarts the pool.");
+                    let mut cancel = false;
+                    ui.horizontal(|ui| {
+                        if ui.button("Save").clicked() {
+                            let cmd = Command::Update {
+                                id: id.clone(),
+                                form: form.clone(),
+                            };
+                            match crate::gui_model::validate_add(&AddForm {
+                                repo: id.clone(),
+                                ..form.clone()
+                            }) {
+                                Ok(_) => cmds.push(cmd),
+                                Err(e) => self.model.error = Some(e),
+                            }
+                        }
+                        cancel = ui.button("Cancel").clicked();
+                    });
+                    if cancel {
+                        self.edit = None;
+                    }
+                    return;
                 }
                 let open = self.token_for.as_deref() == Some(row.id.as_str());
                 if !open {
-                    if ui.button("Set token...").clicked() {
+                    let button = egui::Button::new("Set token...");
+                    let button = if row.token.needs_attention() {
+                        button.fill(ORANGE.gamma_multiply(0.5))
+                    } else {
+                        button
+                    };
+                    if ui.add(button).clicked() {
                         self.token_for = Some(row.id.clone());
                         wipe(&mut self.typed_token);
                     }

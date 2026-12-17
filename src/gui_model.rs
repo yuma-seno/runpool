@@ -154,6 +154,33 @@ impl RepoRow {
     }
 }
 
+/// How a status is drawn; the window maps each to a colour.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Tone {
+    Good,
+    Warn,
+    Idle,
+    Bad,
+}
+
+/// Tone of `RepoRow::state`, as the daemon reports it: running, draining, failed, disabled,
+/// stopped. Anything else reads as idle rather than as a problem.
+pub fn state_tone(state: &str) -> Tone {
+    match state {
+        "running" => Tone::Good,
+        "draining" => Tone::Warn,
+        "failed" => Tone::Bad,
+        _ => Tone::Idle,
+    }
+}
+
+impl TokenStatus {
+    /// A token that is not stored (or cannot be told) needs the user to act.
+    pub fn needs_attention(&self) -> bool {
+        !matches!(self, TokenStatus::Stored { .. })
+    }
+}
+
 fn mentions_public(w: &str) -> bool {
     w.to_ascii_lowercase().contains("public")
 }
@@ -304,6 +331,44 @@ pub fn enable_request(id: &str, enabled: bool) -> Request {
     }
 }
 
+pub fn config_request(id: &str) -> Request {
+    Request {
+        method: Method::Get,
+        path: format!("/v1/repos/{id}"),
+        body: None,
+        secret: false,
+    }
+}
+
+/// `PUT /v1/repos/<id>` replaces the whole configuration, so `config` is the one the daemon
+/// returned with only the edited fields changed.
+pub fn update_request(id: &str, config: Value) -> Request {
+    Request {
+        method: Method::Put,
+        path: format!("/v1/repos/{id}"),
+        body: Some(config),
+        secret: false,
+    }
+}
+
+/// Write the edited fields of a validated form body into the daemon's own `config`, leaving
+/// every key this window does not know about as it was. Choosing an image drops the
+/// Dockerfile key and the other way round; empty labels are written as an empty list because
+/// `validate_add` leaves them out.
+fn apply_edit(config: &mut Value, body: &Value) {
+    config["size"] = body["size"].clone();
+    config["labels"] = body.get("labels").cloned().unwrap_or_else(|| json!([]));
+    let (set, unset) = if body.get("image").is_some() {
+        ("image", "dockerfile")
+    } else {
+        ("dockerfile", "image")
+    };
+    config[set] = body[set].clone();
+    if let Some(o) = config.as_object_mut() {
+        o.remove(unset);
+    }
+}
+
 /// Token route per sibling v0.3b-1: `PUT /v1/repos/<id>/token` with `{"token": ...}`.
 fn token_request(id: &str, token: String) -> Request {
     Request {
@@ -424,6 +489,33 @@ impl SettingsModel {
         }
     }
 
+    /// Edit a repository: fetch its configuration, change what the form holds, put it back.
+    /// The id comes from `id`, never from the form. Returns whether the daemon accepted the
+    /// edit (also when it reported `changed: false`).
+    pub fn update(&mut self, c: &dyn ApiClient, id: &str, form: &AddForm) -> bool {
+        let form = AddForm {
+            repo: id.into(),
+            ..form.clone()
+        };
+        let body = match validate_add(&form) {
+            Ok(b) => b,
+            Err(e) => {
+                self.error = Some(e);
+                return false;
+            }
+        };
+        let Some(shown) = self.run(c, config_request(id)) else {
+            return false;
+        };
+        let mut config = shown["config"].clone();
+        apply_edit(&mut config, &body);
+        if self.run(c, update_request(id, config)).is_none() {
+            return false;
+        }
+        self.refresh(c);
+        true
+    }
+
     pub fn has_public_warning(&self) -> bool {
         self.public_warning.is_some() || self.rows.iter().any(|r| r.public)
     }
@@ -479,7 +571,15 @@ pub enum Command {
     Add(AddForm),
     Remove(String),
     SetEnabled(String, bool),
-    SetToken { id: String, token: MaskedBuffer },
+    SetToken {
+        id: String,
+        token: MaskedBuffer,
+    },
+    /// Replace the settings of `id` with those in the form (its `repo` is ignored).
+    Update {
+        id: String,
+        form: AddForm,
+    },
 }
 
 /// What the worker reports back after a command: everything the window renders.
@@ -493,6 +593,8 @@ pub struct Snapshot {
     /// The form of an add the daemon refused. It travels with the reply to that add, so a
     /// refresh reply that overtakes it cannot take it.
     pub refused_add: Option<AddForm>,
+    /// Set only by the reply to an edit the daemon accepted: the edit form can close.
+    pub updated: Option<String>,
 }
 
 /// The worker thread's side: runs commands against the daemon with a blocking client.
@@ -506,6 +608,7 @@ impl Backend {
         let m = &mut self.model;
         m.public_warning = None;
         let mut sent_form = None;
+        let mut updated = None;
         match cmd {
             Command::Refresh => m.refresh(c),
             Command::Add(form) => {
@@ -519,6 +622,11 @@ impl Backend {
                 m.token_input = token;
                 m.set_token(c, &id);
             }
+            Command::Update { id, form } => {
+                if m.update(c, &id, &form) {
+                    updated = Some(id);
+                }
+            }
         }
         Snapshot {
             rows: m.rows.clone(),
@@ -526,6 +634,7 @@ impl Backend {
             public_warning: m.public_warning.take(),
             error: m.error.clone(),
             refused_add: sent_form.filter(|_| m.error.is_some()),
+            updated,
         }
     }
 }
@@ -552,6 +661,23 @@ mod tests {
             self.calls.borrow_mut().push(req.clone());
             self.reply.borrow().clone()
         }
+    }
+
+    #[test]
+    fn state_tones_cover_daemon_states() {
+        assert_eq!(state_tone("running"), Tone::Good);
+        assert_eq!(state_tone("draining"), Tone::Warn);
+        assert_eq!(state_tone("failed"), Tone::Bad);
+        assert_eq!(state_tone("stopped"), Tone::Idle);
+        assert_eq!(state_tone("disabled"), Tone::Idle);
+        assert_eq!(state_tone(""), Tone::Idle);
+    }
+
+    #[test]
+    fn only_unset_tokens_need_attention() {
+        assert!(!TokenStatus::Stored { last_check: None }.needs_attention());
+        assert!(TokenStatus::Missing.needs_attention());
+        assert!(TokenStatus::Unknown.needs_attention());
     }
 
     fn sample() -> Value {
@@ -835,6 +961,110 @@ mod tests {
             ..Default::default()
         });
         assert_eq!(m.add_form.repo, "x/y");
+    }
+
+    fn edit_form() -> AddForm {
+        AddForm {
+            repo: "ignored/x".into(),
+            size: "4".into(),
+            labels: "p, q".into(),
+            image: String::new(),
+            dockerfile: "Dockerfile.ci".into(),
+        }
+    }
+
+    fn shown() -> Value {
+        json!({"repo": {}, "config": {"repo": "o/a", "size": 2, "image": "img:1",
+            "labels": ["x"], "future_key": {"k": 1}}})
+    }
+
+    #[test]
+    fn edit_reads_then_puts_the_config_with_only_edited_fields_changed() {
+        let c = Fake::new(shown());
+        let mut m = SettingsModel::default();
+        assert!(m.update(&c, "o/a", &edit_form()));
+        let calls = c.calls.borrow();
+        let seq: Vec<_> = calls.iter().map(|r| (r.method, r.path.as_str())).collect();
+        assert_eq!(
+            seq,
+            [
+                (Method::Get, "/v1/repos/o/a"),
+                (Method::Put, "/v1/repos/o/a"),
+                (Method::Get, "/v1/repos")
+            ]
+        );
+        assert_eq!(
+            calls[1].body,
+            Some(json!({"repo": "o/a", "size": 4, "labels": ["p", "q"],
+                "dockerfile": "Dockerfile.ci", "future_key": {"k": 1}}))
+        );
+    }
+
+    #[test]
+    fn edit_can_empty_labels_and_switch_to_an_image() {
+        let c = Fake::new(json!({"config": {"repo": "o/a", "size": 1, "dockerfile": "D"}}));
+        let f = AddForm {
+            labels: String::new(),
+            image: "i:2".into(),
+            dockerfile: String::new(),
+            ..edit_form()
+        };
+        assert!(SettingsModel::default().update(&c, "o/a", &f));
+        assert_eq!(
+            c.calls.borrow()[1].body,
+            Some(json!({"repo": "o/a", "size": 4, "labels": [], "image": "i:2"}))
+        );
+    }
+
+    #[test]
+    fn invalid_edit_sends_nothing() {
+        let bad = [
+            AddForm {
+                size: "0".into(),
+                ..edit_form()
+            },
+            AddForm {
+                size: "x".into(),
+                ..edit_form()
+            },
+            AddForm {
+                image: "i".into(),
+                ..edit_form()
+            },
+            AddForm {
+                dockerfile: String::new(),
+                ..edit_form()
+            },
+        ];
+        for f in bad {
+            let c = Fake::new(shown());
+            let mut m = SettingsModel::default();
+            assert!(!m.update(&c, "o/a", &f));
+            assert!(c.calls.borrow().is_empty());
+            assert!(m.error.is_some());
+        }
+    }
+
+    #[test]
+    fn unchanged_edit_is_accepted_and_a_refused_one_is_not() {
+        let c = Fake::new(json!({"changed": false, "config": {"repo": "o/a"}}));
+        let s = Backend::default().run(
+            &c,
+            Command::Update {
+                id: "o/a".into(),
+                form: edit_form(),
+            },
+        );
+        assert_eq!((s.updated.as_deref(), s.error), (Some("o/a"), None));
+        *c.reply.borrow_mut() = Err("422".into());
+        let s = Backend::default().run(
+            &c,
+            Command::Update {
+                id: "o/a".into(),
+                form: edit_form(),
+            },
+        );
+        assert_eq!((s.updated, s.error.as_deref()), (None, Some("422")));
     }
 
     #[test]
