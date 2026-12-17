@@ -1,33 +1,8 @@
 {
   "schemaVersion": 1,
   "repo": "yuma-seno/runpool",
-  "generatedAt": "2026-12-17T11:44:47.211Z",
-  "runNumber": "120",
+  "generatedAt": "2026-12-17T11:45:24.295Z",
   "issues": [
-    {
-      "number": 84,
-      "title": "runpool init のテンプレートと examples が旧書式のまま",
-      "url": "https://github.com/yuma-seno/runpool/issues/84",
-      "state": "needs",
-      "parent": null,
-      "children": [],
-      "progress": {
-        "done": 0,
-        "total": 0
-      },
-      "updatedAt": "2026-12-17T11:44:46Z",
-      "prs": [
-        {
-          "number": 85,
-          "title": "runpool init のテンプレートと examples/runpool.toml を現行書式に更新",
-          "url": "https://github.com/yuma-seno/runpool/pull/85",
-          "state": "MERGED",
-          "draft": false,
-          "checks": "FAILURE",
-          "updatedAt": "2026-12-17T11:42:39Z"
-        }
-      ]
-    },
     {
       "number": 59,
       "title": "設定窓の続き：dockerfile の変更・解除、cargo deny、runpool open",
@@ -104,6 +79,30 @@
       },
       "updatedAt": "2026-12-16T09:09:25Z",
       "prs": []
+    },
+    {
+      "number": 84,
+      "title": "runpool init のテンプレートと examples が旧書式のまま",
+      "url": "https://github.com/yuma-seno/runpool/issues/84",
+      "state": "done",
+      "parent": null,
+      "children": [],
+      "progress": {
+        "done": 0,
+        "total": 0
+      },
+      "updatedAt": "2026-12-17T11:45:22Z",
+      "prs": [
+        {
+          "number": 85,
+          "title": "runpool init のテンプレートと examples/runpool.toml を現行書式に更新",
+          "url": "https://github.com/yuma-seno/runpool/pull/85",
+          "state": "MERGED",
+          "draft": false,
+          "checks": "FAILURE",
+          "updatedAt": "2026-12-17T11:42:39Z"
+        }
+      ]
     },
     {
       "number": 80,
