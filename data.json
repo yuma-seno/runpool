@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "repo": "yuma-seno/runpool",
-  "generatedAt": "2026-12-17T04:55:49.217Z",
-  "runNumber": "109",
+  "generatedAt": "2026-12-17T06:07:27.356Z",
+  "runNumber": "20",
   "issues": [
     {
       "number": 69,
@@ -152,6 +152,20 @@
         "total": 2
       },
       "updatedAt": "2026-12-16T16:33:37Z",
+      "prs": []
+    },
+    {
+      "number": 76,
+      "title": "v0.3.0 をリリースする（設定窓の改善を配る）",
+      "url": "https://github.com/yuma-seno/runpool/issues/76",
+      "state": "running",
+      "parent": null,
+      "children": [],
+      "progress": {
+        "done": 0,
+        "total": 0
+      },
+      "updatedAt": "2026-12-17T06:07:26Z",
       "prs": []
     },
     {
