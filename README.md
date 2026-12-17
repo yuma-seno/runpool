@@ -132,6 +132,13 @@ On Linux the tray is a StatusNotifierItem over D-Bus (no GTK needed). Without a 
 cargo test && cargo clippy --all-targets -- -D warnings && cargo fmt --check
 ```
 
+Where things live:
+
+- `src/` is the crate source. Code only the `gui` feature needs goes in `src/gui/`; the view-model that is tested without the `gui` feature stays directly in `src/` (`settings_model.rs`).
+- `examples/` holds the samples this README points to.
+- `.github/atomaton/` is this project's Atomaton configuration.
+- `.github/atomaton-runtime/` and `.github/workflows/` are generated; do not edit them by hand.
+
 This repository uses [Atomaton](https://github.com/yuma-seno/atomaton-template): open an issue whose first line is `/atomaton` to hand work to the agents (see `.github/atomaton/README.md`). Releases are cut by pushing a `vX.Y.Z` tag (see `.github/workflows/release.yml`).
 
 MIT licensed.
