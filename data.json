@@ -1,7 +1,8 @@
 {
   "schemaVersion": 1,
   "repo": "yuma-seno/runpool",
-  "generatedAt": "2026-12-17T11:27:46.777Z",
+  "generatedAt": "2026-12-17T11:29:43.219Z",
+  "runNumber": "22",
   "issues": [
     {
       "number": 59,
@@ -77,8 +78,18 @@
         "done": 0,
         "total": 0
       },
-      "updatedAt": "2026-12-17T11:26:59Z",
-      "prs": []
+      "updatedAt": "2026-12-17T11:29:42Z",
+      "prs": [
+        {
+          "number": 85,
+          "title": "runpool init のテンプレートと examples/runpool.toml を現行書式に更新",
+          "url": "https://github.com/yuma-seno/runpool/pull/85",
+          "state": "OPEN",
+          "draft": false,
+          "checks": "FAILURE",
+          "updatedAt": "2026-12-17T11:29:15Z"
+        }
+      ]
     },
     {
       "number": 6,
@@ -130,7 +141,7 @@
         "done": 1,
         "total": 1
       },
-      "updatedAt": "2026-12-17T11:22:36Z",
+      "updatedAt": "2026-12-17T11:28:26Z",
       "prs": [
         {
           "number": 83,
