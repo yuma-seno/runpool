@@ -5,7 +5,7 @@
 
 use super::client::UreqClient;
 use crate::gui_model::{refresh_due, Command, SettingsModel, Snapshot, Source, REFRESH_MIN};
-use crate::gui_model::{Backend, MaskedBuffer};
+use crate::gui_model::{AddForm, Backend, MaskedBuffer, RepoRow};
 use crate::runtime::RuntimeFiles;
 use anyhow::{anyhow, Result};
 use eframe::egui;
@@ -68,6 +68,20 @@ fn spawn_worker(ctx: egui::Context, files: RuntimeFiles) -> (Sender<Command>, Re
     (cmd_tx, snap_rx)
 }
 
+fn edit_form_of(row: &RepoRow) -> AddForm {
+    let (image, dockerfile) = match &row.source {
+        Source::Image(i) => (i.clone(), String::new()),
+        Source::Dockerfile(d) => (String::new(), d.clone()),
+    };
+    AddForm {
+        repo: row.id.clone(),
+        size: row.size.to_string(),
+        labels: row.labels.join(", "),
+        image,
+        dockerfile,
+    }
+}
+
 /// Overwrite before dropping so the typed token does not linger in the allocation.
 fn wipe(s: &mut String) {
     let n = s.len();
@@ -88,6 +102,9 @@ struct App {
     /// The repository whose token field is open, and what has been typed into it.
     token_for: Option<String>,
     typed_token: String,
+    /// The repository whose edit form is open and what has been typed into it. It lives here,
+    /// not in the model, so the periodic refresh replacing the rows cannot overwrite it.
+    edit: Option<(String, AddForm)>,
     /// The repository of the add that is in flight, for the public-repository question.
     adding: Option<String>,
     public_question: Option<(String, String)>,
@@ -105,6 +122,7 @@ impl App {
             connecting: true,
             token_for: None,
             typed_token: String::new(),
+            edit: None,
             adding: None,
             public_question: None,
         }
@@ -121,6 +139,9 @@ impl App {
         while let Ok(s) = self.rx.try_recv() {
             self.in_flight = self.in_flight.saturating_sub(1);
             self.connecting = false;
+            if s.updated.is_some() && self.edit.as_ref().map(|e| &e.0) == s.updated.as_ref() {
+                self.edit = None;
+            }
             self.model.apply(s);
             if let Some(w) = self.model.public_warning.take() {
                 let id = self.adding.take().unwrap_or_default();
@@ -179,6 +200,9 @@ impl App {
                     if ui.checkbox(&mut on, "enabled").changed() {
                         cmds.push(Command::SetEnabled(row.id.clone(), on));
                     }
+                    if ui.button("Edit").clicked() {
+                        self.edit = Some((row.id.clone(), edit_form_of(row)));
+                    }
                     if ui.button("Remove").clicked() {
                         cmds.push(Command::Remove(row.id.clone()));
                     }
@@ -204,6 +228,50 @@ impl App {
                 ui.label(format!("Token: {}", row.token.text()));
                 if let Some(e) = &row.last_error {
                     ui.colored_label(egui::Color32::LIGHT_RED, format!("Last error: {e}"));
+                }
+                if let Some((id, form)) = self.edit.as_mut().filter(|e| e.0 == row.id) {
+                    egui::Grid::new(format!("edit {id}"))
+                        .num_columns(2)
+                        .show(ui, |ui| {
+                            ui.label("Repository");
+                            ui.label(id.as_str());
+                            ui.end_row();
+                            ui.label("Image");
+                            ui.text_edit_singleline(&mut form.image);
+                            ui.end_row();
+                            ui.label("or Dockerfile");
+                            ui.text_edit_singleline(&mut form.dockerfile);
+                            ui.end_row();
+                            ui.label("Size");
+                            ui.text_edit_singleline(&mut form.size);
+                            ui.end_row();
+                            ui.label("Labels");
+                            ui.text_edit_singleline(&mut form.labels);
+                            ui.end_row();
+                        });
+                    ui.label("To change the repository, remove it and add it again.");
+                    ui.label("Saving restarts the pool.");
+                    let mut cancel = false;
+                    ui.horizontal(|ui| {
+                        if ui.button("Save").clicked() {
+                            let cmd = Command::Update {
+                                id: id.clone(),
+                                form: form.clone(),
+                            };
+                            match crate::gui_model::validate_add(&AddForm {
+                                repo: id.clone(),
+                                ..form.clone()
+                            }) {
+                                Ok(_) => cmds.push(cmd),
+                                Err(e) => self.model.error = Some(e),
+                            }
+                        }
+                        cancel = ui.button("Cancel").clicked();
+                    });
+                    if cancel {
+                        self.edit = None;
+                    }
+                    return;
                 }
                 let open = self.token_for.as_deref() == Some(row.id.as_str());
                 if !open {
