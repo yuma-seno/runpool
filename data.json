@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "repo": "yuma-seno/runpool",
-  "generatedAt": "2026-12-17T08:15:27.385Z",
+  "generatedAt": "2026-12-17T09:00:53.030Z",
   "issues": [
     {
       "number": 59,
@@ -81,6 +81,20 @@
       "prs": []
     },
     {
+      "number": 79,
+      "title": "Restore the local changes v0.45.2 overwrote",
+      "url": "https://github.com/yuma-seno/runpool/issues/79",
+      "state": "done",
+      "parent": null,
+      "children": [],
+      "progress": {
+        "done": 0,
+        "total": 0
+      },
+      "updatedAt": "2026-12-17T09:00:42Z",
+      "prs": []
+    },
+    {
       "number": 72,
       "title": "ランナーのイメージに setfacl（acl）と npm を足す",
       "url": "https://github.com/yuma-seno/runpool/issues/72",
@@ -91,7 +105,7 @@
         "done": 0,
         "total": 0
       },
-      "updatedAt": "2026-12-17T08:15:11Z",
+      "updatedAt": "2026-12-17T08:15:29Z",
       "prs": []
     },
     {
