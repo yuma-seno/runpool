@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "repo": "yuma-seno/runpool",
-  "generatedAt": "2026-12-17T04:53:38.328Z",
+  "generatedAt": "2026-12-17T04:54:51.761Z",
   "runNumber": "108",
   "issues": [
     {
@@ -141,16 +141,16 @@
         "done": 2,
         "total": 2
       },
-      "updatedAt": "2026-12-17T04:50:20Z",
+      "updatedAt": "2026-12-17T04:54:06Z",
       "prs": [
         {
           "number": 75,
           "title": "設定窓: 既存設定の編集（Edit）と表示改善",
           "url": "https://github.com/yuma-seno/runpool/pull/75",
-          "state": "OPEN",
+          "state": "MERGED",
           "draft": false,
           "checks": "FAILURE",
-          "updatedAt": "2026-12-17T04:53:36Z"
+          "updatedAt": "2026-12-17T04:54:47Z"
         }
       ]
     },
