@@ -1,9 +1,23 @@
 {
   "schemaVersion": 1,
   "repo": "yuma-seno/runpool",
-  "generatedAt": "2026-12-17T04:31:32.773Z",
-  "runNumber": "101",
+  "generatedAt": "2026-12-17T04:32:08.268Z",
+  "runNumber": "19",
   "issues": [
+    {
+      "number": 72,
+      "title": "ランナーのイメージに setfacl（acl）と npm を足す",
+      "url": "https://github.com/yuma-seno/runpool/issues/72",
+      "state": "needs",
+      "parent": null,
+      "children": [],
+      "progress": {
+        "done": 0,
+        "total": 0
+      },
+      "updatedAt": "2026-12-17T04:32:07Z",
+      "prs": []
+    },
     {
       "number": 59,
       "title": "設定窓の続き：dockerfile の変更・解除、cargo deny、runpool open",
@@ -68,20 +82,6 @@
       "prs": []
     },
     {
-      "number": 72,
-      "title": "ランナーのイメージに setfacl（acl）と npm を足す",
-      "url": "https://github.com/yuma-seno/runpool/issues/72",
-      "state": "running",
-      "parent": null,
-      "children": [],
-      "progress": {
-        "done": 0,
-        "total": 0
-      },
-      "updatedAt": "2026-12-17T04:31:24Z",
-      "prs": []
-    },
-    {
       "number": 69,
       "title": "設定窓が見づらい・既存の設定を変更できない",
       "url": "https://github.com/yuma-seno/runpool/issues/69",
@@ -99,16 +99,16 @@
             "done": 0,
             "total": 0
           },
-          "updatedAt": "2026-12-17T04:27:42Z",
+          "updatedAt": "2026-12-17T04:32:00Z",
           "prs": [
             {
               "number": 71,
               "title": "設定窓: 既存リポジトリの設定を Edit で変更できるようにする",
               "url": "https://github.com/yuma-seno/runpool/pull/71",
-              "state": "OPEN",
+              "state": "MERGED",
               "draft": false,
               "checks": "FAILURE",
-              "updatedAt": "2026-12-17T04:31:29Z"
+              "updatedAt": "2026-12-17T04:31:59Z"
             }
           ]
         }
