@@ -7,7 +7,7 @@ Three things first.
 
 **Edit `config.yaml`.** It is the one file here you are expected to change, and
 almost everything you will want is a setting in it —
-[what `config.yaml` accepts](https://github.com/yuma-seno/atomaton/blob/main/docs/config/reference.md).
+[what `config.yaml` accepts](https://github.com/yuma-seno/atomaton/blob/main/docs/reference/config.md).
 
 **A change takes effect on the next run.** There is nothing to build, install or
 restart: once it is merged, the next agent to start is already working under the
@@ -77,7 +77,7 @@ upgrade will not fight you for it. The ones above are defaults the template also
 expects you to tune. Adding an agent or a skill is one new definition — a `.md`
 file for an agent, a directory holding a `SKILL.md` for a skill — and the paths and
 the frontmatter are in
-[the documentation](https://github.com/yuma-seno/atomaton/blob/main/docs/agents/overview.md).
+[the documentation](https://github.com/yuma-seno/atomaton/blob/main/docs/reference/agents.md).
 
 ## What is not here
 
