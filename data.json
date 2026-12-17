@@ -1,9 +1,58 @@
 {
   "schemaVersion": 1,
   "repo": "yuma-seno/runpool",
-  "generatedAt": "2026-12-17T11:20:58.431Z",
+  "generatedAt": "2026-12-17T11:21:36.784Z",
   "runNumber": "118",
   "issues": [
+    {
+      "number": 80,
+      "title": "フォルダ整理：一時ファイルの削除と、構成の見直し",
+      "url": "https://github.com/yuma-seno/runpool/issues/80",
+      "state": "needs",
+      "parent": null,
+      "children": [
+        {
+          "number": 81,
+          "title": "src/gui_model.rs を settings_model.rs に改名し、README に置き場所の規則を足す",
+          "url": "https://github.com/yuma-seno/runpool/issues/81",
+          "state": "done",
+          "parent": 80,
+          "children": [],
+          "progress": {
+            "done": 0,
+            "total": 0
+          },
+          "updatedAt": "2026-12-17T11:07:34Z",
+          "prs": [
+            {
+              "number": 82,
+              "title": "src/gui_model.rs を settings_model.rs に改名し、README に置き場所の規則を追記",
+              "url": "https://github.com/yuma-seno/runpool/pull/82",
+              "state": "MERGED",
+              "draft": false,
+              "checks": "FAILURE",
+              "updatedAt": "2026-12-17T11:05:35Z"
+            }
+          ]
+        }
+      ],
+      "progress": {
+        "done": 1,
+        "total": 1
+      },
+      "updatedAt": "2026-12-17T11:21:35Z",
+      "prs": [
+        {
+          "number": 83,
+          "title": "フォルダ整理：gui_model.rs を settings_model.rs に改名し、README に置き場所の規則を追記",
+          "url": "https://github.com/yuma-seno/runpool/pull/83",
+          "state": "MERGED",
+          "draft": false,
+          "checks": "FAILURE",
+          "updatedAt": "2026-12-17T11:19:10Z"
+        }
+      ]
+    },
     {
       "number": 59,
       "title": "設定窓の続き：dockerfile の変更・解除、cargo deny、runpool open",
@@ -66,55 +115,6 @@
       },
       "updatedAt": "2026-12-16T16:33:37Z",
       "prs": []
-    },
-    {
-      "number": 80,
-      "title": "フォルダ整理：一時ファイルの削除と、構成の見直し",
-      "url": "https://github.com/yuma-seno/runpool/issues/80",
-      "state": "running",
-      "parent": null,
-      "children": [
-        {
-          "number": 81,
-          "title": "src/gui_model.rs を settings_model.rs に改名し、README に置き場所の規則を足す",
-          "url": "https://github.com/yuma-seno/runpool/issues/81",
-          "state": "done",
-          "parent": 80,
-          "children": [],
-          "progress": {
-            "done": 0,
-            "total": 0
-          },
-          "updatedAt": "2026-12-17T11:07:34Z",
-          "prs": [
-            {
-              "number": 82,
-              "title": "src/gui_model.rs を settings_model.rs に改名し、README に置き場所の規則を追記",
-              "url": "https://github.com/yuma-seno/runpool/pull/82",
-              "state": "MERGED",
-              "draft": false,
-              "checks": "FAILURE",
-              "updatedAt": "2026-12-17T11:05:35Z"
-            }
-          ]
-        }
-      ],
-      "progress": {
-        "done": 1,
-        "total": 1
-      },
-      "updatedAt": "2026-12-17T11:20:57Z",
-      "prs": [
-        {
-          "number": 83,
-          "title": "フォルダ整理：gui_model.rs を settings_model.rs に改名し、README に置き場所の規則を追記",
-          "url": "https://github.com/yuma-seno/runpool/pull/83",
-          "state": "MERGED",
-          "draft": false,
-          "checks": "FAILURE",
-          "updatedAt": "2026-12-17T11:19:10Z"
-        }
-      ]
     },
     {
       "number": 6,
