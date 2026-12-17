@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "repo": "yuma-seno/runpool",
-  "generatedAt": "2026-12-17T04:29:47.067Z",
-  "runNumber": "100",
+  "generatedAt": "2026-12-17T04:31:24.878Z",
+  "runNumber": "19",
   "issues": [
     {
       "number": 59,
@@ -68,6 +68,20 @@
       "prs": []
     },
     {
+      "number": 72,
+      "title": "ランナーのイメージに setfacl（acl）と npm を足す",
+      "url": "https://github.com/yuma-seno/runpool/issues/72",
+      "state": "running",
+      "parent": null,
+      "children": [],
+      "progress": {
+        "done": 0,
+        "total": 0
+      },
+      "updatedAt": "2026-12-17T04:31:24Z",
+      "prs": []
+    },
+    {
       "number": 69,
       "title": "設定窓が見づらい・既存の設定を変更できない",
       "url": "https://github.com/yuma-seno/runpool/issues/69",
@@ -94,7 +108,7 @@
               "state": "OPEN",
               "draft": false,
               "checks": "FAILURE",
-              "updatedAt": "2026-12-17T04:27:14Z"
+              "updatedAt": "2026-12-17T04:31:23Z"
             }
           ]
         }
