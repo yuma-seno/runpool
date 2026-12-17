@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "repo": "yuma-seno/runpool",
-  "generatedAt": "2026-12-17T11:09:03.823Z",
+  "generatedAt": "2026-12-17T11:09:50.967Z",
   "runNumber": "116",
   "issues": [
     {
@@ -103,8 +103,18 @@
         "done": 1,
         "total": 1
       },
-      "updatedAt": "2026-12-17T11:09:02Z",
-      "prs": []
+      "updatedAt": "2026-12-17T11:09:49Z",
+      "prs": [
+        {
+          "number": 83,
+          "title": "フォルダ整理：gui_model.rs を settings_model.rs に改名し、README に置き場所の規則を追記",
+          "url": "https://github.com/yuma-seno/runpool/pull/83",
+          "state": "OPEN",
+          "draft": false,
+          "checks": "FAILURE",
+          "updatedAt": "2026-12-17T11:09:24Z"
+        }
+      ]
     },
     {
       "number": 6,
