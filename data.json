@@ -1,8 +1,7 @@
 {
   "schemaVersion": 1,
   "repo": "yuma-seno/runpool",
-  "generatedAt": "2026-12-17T04:35:39.044Z",
-  "runNumber": "104",
+  "generatedAt": "2026-12-17T04:38:41.329Z",
   "issues": [
     {
       "number": 72,
@@ -135,48 +134,6 @@
       "prs": []
     },
     {
-      "number": 68,
-      "title": "Restore the local changes v0.45.1 overwrote",
-      "url": "https://github.com/yuma-seno/runpool/issues/68",
-      "state": "open",
-      "parent": null,
-      "children": [],
-      "progress": {
-        "done": 0,
-        "total": 0
-      },
-      "updatedAt": "2026-12-17T02:20:26Z",
-      "prs": []
-    },
-    {
-      "number": 66,
-      "title": "Restore the local changes v0.45.0 overwrote",
-      "url": "https://github.com/yuma-seno/runpool/issues/66",
-      "state": "open",
-      "parent": null,
-      "children": [],
-      "progress": {
-        "done": 0,
-        "total": 0
-      },
-      "updatedAt": "2026-12-17T01:14:53Z",
-      "prs": []
-    },
-    {
-      "number": 16,
-      "title": "Restore the local changes v0.44.1 overwrote",
-      "url": "https://github.com/yuma-seno/runpool/issues/16",
-      "state": "open",
-      "parent": null,
-      "children": [],
-      "progress": {
-        "done": 0,
-        "total": 0
-      },
-      "updatedAt": "2026-12-16T09:15:54Z",
-      "prs": []
-    },
-    {
       "number": 6,
       "title": "Roadmap v0.3-v0.5 (tracking, no agent)",
       "url": "https://github.com/yuma-seno/runpool/issues/6",
@@ -188,6 +145,48 @@
         "total": 0
       },
       "updatedAt": "2026-12-16T09:09:25Z",
+      "prs": []
+    },
+    {
+      "number": 16,
+      "title": "Restore the local changes v0.44.1 overwrote",
+      "url": "https://github.com/yuma-seno/runpool/issues/16",
+      "state": "done",
+      "parent": null,
+      "children": [],
+      "progress": {
+        "done": 0,
+        "total": 0
+      },
+      "updatedAt": "2026-12-17T04:37:55Z",
+      "prs": []
+    },
+    {
+      "number": 66,
+      "title": "Restore the local changes v0.45.0 overwrote",
+      "url": "https://github.com/yuma-seno/runpool/issues/66",
+      "state": "done",
+      "parent": null,
+      "children": [],
+      "progress": {
+        "done": 0,
+        "total": 0
+      },
+      "updatedAt": "2026-12-17T04:37:53Z",
+      "prs": []
+    },
+    {
+      "number": 68,
+      "title": "Restore the local changes v0.45.1 overwrote",
+      "url": "https://github.com/yuma-seno/runpool/issues/68",
+      "state": "done",
+      "parent": null,
+      "children": [],
+      "progress": {
+        "done": 0,
+        "total": 0
+      },
+      "updatedAt": "2026-12-17T04:37:51Z",
       "prs": []
     },
     {
