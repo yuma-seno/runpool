@@ -1,9 +1,33 @@
 {
   "schemaVersion": 1,
   "repo": "yuma-seno/runpool",
-  "generatedAt": "2026-12-17T06:13:13.439Z",
+  "generatedAt": "2026-12-17T06:13:50.713Z",
   "runNumber": "111",
   "issues": [
+    {
+      "number": 76,
+      "title": "v0.3.0 をリリースする（設定窓の改善を配る）",
+      "url": "https://github.com/yuma-seno/runpool/issues/76",
+      "state": "needs",
+      "parent": null,
+      "children": [],
+      "progress": {
+        "done": 0,
+        "total": 0
+      },
+      "updatedAt": "2026-12-17T06:13:49Z",
+      "prs": [
+        {
+          "number": 77,
+          "title": "v0.3.0 にバージョンを上げる",
+          "url": "https://github.com/yuma-seno/runpool/pull/77",
+          "state": "MERGED",
+          "draft": false,
+          "checks": "FAILURE",
+          "updatedAt": "2026-12-17T06:12:31Z"
+        }
+      ]
+    },
     {
       "number": 69,
       "title": "設定窓が見づらい・既存の設定を変更できない",
@@ -153,30 +177,6 @@
       },
       "updatedAt": "2026-12-16T16:33:37Z",
       "prs": []
-    },
-    {
-      "number": 76,
-      "title": "v0.3.0 をリリースする（設定窓の改善を配る）",
-      "url": "https://github.com/yuma-seno/runpool/issues/76",
-      "state": "running",
-      "parent": null,
-      "children": [],
-      "progress": {
-        "done": 0,
-        "total": 0
-      },
-      "updatedAt": "2026-12-17T06:13:12Z",
-      "prs": [
-        {
-          "number": 77,
-          "title": "v0.3.0 にバージョンを上げる",
-          "url": "https://github.com/yuma-seno/runpool/pull/77",
-          "state": "MERGED",
-          "draft": false,
-          "checks": "FAILURE",
-          "updatedAt": "2026-12-17T06:12:31Z"
-        }
-      ]
     },
     {
       "number": 6,
