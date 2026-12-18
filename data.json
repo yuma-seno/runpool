@@ -1,14 +1,27 @@
 {
   "schemaVersion": 1,
   "repo": "yuma-seno/runpool",
-  "generatedAt": "2026-12-18T01:59:32.998Z",
-  "runNumber": "125",
+  "generatedAt": "2026-12-18T07:19:23.150Z",
   "issues": [
+    {
+      "number": 6,
+      "title": "Roadmap v0.3-v0.5 (tracking, no agent)",
+      "url": "https://github.com/yuma-seno/runpool/issues/6",
+      "state": "open",
+      "parent": null,
+      "children": [],
+      "progress": {
+        "done": 0,
+        "total": 0
+      },
+      "updatedAt": "2026-12-16T09:09:25Z",
+      "prs": []
+    },
     {
       "number": 59,
       "title": "設定窓の続き：dockerfile の変更・解除、cargo deny、runpool open",
       "url": "https://github.com/yuma-seno/runpool/issues/59",
-      "state": "needs",
+      "state": "done",
       "parent": null,
       "children": [
         {
@@ -64,7 +77,7 @@
         "done": 2,
         "total": 2
       },
-      "updatedAt": "2026-12-18T01:59:31Z",
+      "updatedAt": "2026-12-18T07:19:10Z",
       "prs": [
         {
           "number": 88,
@@ -76,20 +89,6 @@
           "updatedAt": "2026-12-18T01:57:10Z"
         }
       ]
-    },
-    {
-      "number": 6,
-      "title": "Roadmap v0.3-v0.5 (tracking, no agent)",
-      "url": "https://github.com/yuma-seno/runpool/issues/6",
-      "state": "open",
-      "parent": null,
-      "children": [],
-      "progress": {
-        "done": 0,
-        "total": 0
-      },
-      "updatedAt": "2026-12-16T09:09:25Z",
-      "prs": []
     },
     {
       "number": 87,
