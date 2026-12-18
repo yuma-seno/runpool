@@ -27,6 +27,7 @@ import { fileURLToPath } from "url";
 var USER_ROOT = ".github/atomaton";
 var RUNTIME_ROOT = ".github/atomaton-runtime";
 var CONFIG_FILE = `${USER_ROOT}/config.yaml`;
+var MODELS_FILE = `${USER_ROOT}/models.yaml`;
 var AGENT_DEFINITIONS_DIR = `${USER_ROOT}/agent-definitions`;
 var PROMPT_TEMPLATE = `${USER_ROOT}/prompt-template.md`;
 var SKILLS_DIR = `${USER_ROOT}/skills`;
@@ -61,10 +62,12 @@ function writeGitHubEnv(variables) {
 var ref = defineScript(import.meta.url);
 function main() {
   const resumed = (process.env.BRANCH_NAME ?? "").trim();
+  const stack = (process.env.STACK_BRANCH ?? "").trim();
   const base = (process.env.BASE_BRANCH ?? "").trim();
   if (resumed !== "")
     writeGitHubEnv({ BRANCH: resumed });
-  const branch = resumed !== "" ? resumed : base;
+  const detach = resumed === "" && stack !== "";
+  const branch = resumed !== "" ? resumed : detach ? stack : base;
   if (branch === "") {
     console.log("no branch to start from; this run stays on the checkout it has");
     return 0;
@@ -74,12 +77,13 @@ function main() {
     console.error(`::error::could not fetch ${branch} from origin: ${fetched.stderr || fetched.stdout}`);
     return 1;
   }
-  const checkedOut = gitRun("checkout", "-B", branch, `refs/remotes/origin/${branch}`);
+  const tip = `refs/remotes/origin/${branch}`;
+  const checkedOut = detach ? gitRun("checkout", "--detach", tip) : gitRun("checkout", "-B", branch, tip);
   if (checkedOut.code !== 0) {
     console.error(`::error::could not check out ${branch}: ${checkedOut.stderr || checkedOut.stdout}`);
     return 1;
   }
-  console.log(`on the branch this run starts from: ${branch}`);
+  console.log(`${detach ? "detached on" : "on"} the branch this run starts from: ${branch}`);
   return 0;
 }
 if (import.meta.main)

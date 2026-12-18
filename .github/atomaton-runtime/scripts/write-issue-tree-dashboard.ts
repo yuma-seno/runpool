@@ -93,6 +93,7 @@ import { fileURLToPath } from "url";
 var USER_ROOT = ".github/atomaton";
 var RUNTIME_ROOT = ".github/atomaton-runtime";
 var CONFIG_FILE = `${USER_ROOT}/config.yaml`;
+var MODELS_FILE = `${USER_ROOT}/models.yaml`;
 var AGENT_DEFINITIONS_DIR = `${USER_ROOT}/agent-definitions`;
 var PROMPT_TEMPLATE = `${USER_ROOT}/prompt-template.md`;
 var SKILLS_DIR = `${USER_ROOT}/skills`;
@@ -242,10 +243,27 @@ var DASHBOARD_SCRIPT = String.raw`
     return shown > 0;
   }
 
+  /**
+   * A tree with a match in it is shown whole \u2014 parents, children and pull requests \u2014
+   * so the match is read in its context. Rows that did not match are drawn as context.
+   */
+  function revealTree(tree) {
+    for (const el of tree.querySelectorAll("[hidden]")) el.hidden = false;
+    for (const row of tree.querySelectorAll(".row")) {
+      row.classList.toggle("context", !matches(row, false));
+    }
+    for (const group of tree.querySelectorAll("details.prfold")) {
+      const label = group.querySelector(".prsum b");
+      if (label) label.textContent = String(group.querySelectorAll(":scope > .row.prrow").length);
+    }
+  }
+
   function applyFilter() {
     visible = { issues: 0, prs: 0 };
     for (const tree of document.querySelectorAll("section.tree")) {
-      tree.hidden = !visitNode(tree.firstElementChild);
+      const shown = visitNode(tree.firstElementChild);
+      tree.hidden = !shown;
+      if (shown) revealTree(tree);
     }
     drawCounts();
   }
@@ -846,7 +864,7 @@ ${issueNode(node, page, true)}
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${escapeHtml(meta.repo)} \u2014 issue trees</title>
-${FAVICON_LINK}
+${faviconLink(meta.logoSvg)}
 <style>${CSS}</style>
 </head>
 <body data-build="${runNumber}-${now}">
@@ -960,7 +978,9 @@ ${trees}
 </html>
 `;
 }
-var FAVICON_LINK = `<link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA5NiA5NiI+PHN0eWxlPiAuaW5rIHsgc3Ryb2tlOiAjMTUxOTFGIH0gQG1lZGlhIChwcmVmZXJzLWNvbG9yLXNjaGVtZTogZGFyaykgeyAuaW5rIHsgc3Ryb2tlOiAjRjdGN0Y1IH0gfSA8L3N0eWxlPjxnIGNsYXNzPSJpbmsiIGZpbGw9Im5vbmUiIHN0cm9rZS13aWR0aD0iMTciIHN0cm9rZS1saW5lY2FwPSJyb3VuZCI+PGNpcmNsZSBjeD0iNDcuMjUiIGN5PSI0OCIgcj0iMjcuNSIvPjxwYXRoIGQ9Ik03NC43NSAxMiBWODQiIHN0cm9rZS1saW5lY2FwPSJidXR0Ii8+PC9nPjwvc3ZnPg==">`;
+function faviconLink(logoSvg) {
+  return `<link rel="icon" href="data:image/svg+xml;base64,${Buffer.from(logoSvg.trim()).toString("base64")}">`;
+}
 var CSS = String.raw`
   :root{
     --ground:#F6F7F9; --paper:#FFFFFF; --line:#E5E8ED; --line-soft:#EEF0F3;
@@ -1305,10 +1325,52 @@ var CSS = String.raw`
   #people .menu{max-height:60vh;overflow:auto}
 `;
 
+// src/domain/record/issue-tree-dashboard-data.ts
+var DASHBOARD_DATA_SCHEMA_VERSION = 1;
+function issueOf(node, repo) {
+  const { issue } = node;
+  return {
+    number: issue.number,
+    title: issue.title,
+    url: issueUrl(repo, issue.number),
+    state: classifyState(issue),
+    parent: issue.parentNumber ?? null,
+    children: node.children.map((child) => issueOf(child, repo)),
+    progress: {
+      done: node.children.filter((child) => child.state === "done").length,
+      total: node.children.length
+    },
+    updatedAt: issue.updatedAt,
+    prs: issue.prs.map((pr) => ({
+      number: pr.number,
+      title: pr.title,
+      url: prUrl(repo, pr.number),
+      state: pr.state,
+      draft: pr.draft,
+      checks: pr.checks,
+      updatedAt: pr.updatedAt
+    }))
+  };
+}
+function renderDashboardData(issues, meta, generatedAt) {
+  return {
+    schemaVersion: DASHBOARD_DATA_SCHEMA_VERSION,
+    repo: meta.repo,
+    generatedAt,
+    ...meta.runNumber === undefined ? {} : { runNumber: meta.runNumber },
+    issues: buildForest(issues).map((node) => issueOf(node, meta.repo))
+  };
+}
+
+// assets/logo.svg
+var logo_default = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96"><style> .ink { stroke: #15191F } @media (prefers-color-scheme: dark) { .ink { stroke: #F7F7F5 } } </style><g class="ink" fill="none" stroke-width="17" stroke-linecap="round"><circle cx="47.25" cy="48" r="27.5"/><path d="M74.75 12 V84" stroke-linecap="butt"/></g></svg>
+`;
+
 // src/entrypoints/machinery/write-issue-tree-dashboard.ts
 var ref = defineScript(import.meta.url);
 var BRANCH = "atomaton-dashboard";
 var PAGE_PATH = "index.html";
+var DATA_PATH = "data.json";
 var CLOSED_CEILING = 400;
 var MAX_PAGES = 60;
 var COMMENTS = 3;
@@ -1396,7 +1458,7 @@ function issuesForPr(pr) {
   const branch = /(?:^|\/)issue-(\d+)(?:$|-)/.exec(pr.headRefName);
   if (branch)
     found.add(Number(branch[1]));
-  for (const m of pr.body.matchAll(/(?:close[sd]?|fix(?:e[sd]?)?|resolve[sd]?)\s+#(\d+)/gi)) {
+  for (const m of pr.body.matchAll(/(?:close[sd]?|fix(?:e[sd]?)?|resolve[sd]?|part\s+of)\s+#(\d+)/gi)) {
     found.add(Number(m[1]));
   }
   return [...found];
@@ -1474,12 +1536,13 @@ function utcClock(now) {
 function log(message) {
   console.error(`[dashboard] ${message}`);
 }
-function pushPage(html, message) {
+function pushPage(files, message) {
   const worktreeDir = mkdtempSync(`${tmpdir()}/atomaton-dashboard-wt-`);
   const inTree = (...args) => gitRun("-C", worktreeDir, ...args);
   const writeAndCommit = () => {
-    writeFileSync(`${worktreeDir}/${PAGE_PATH}`, html);
-    inTree("add", PAGE_PATH);
+    for (const [path, content] of Object.entries(files))
+      writeFileSync(`${worktreeDir}/${path}`, content);
+    inTree("add", ...Object.keys(files));
     if (inTree("diff", "--cached", "--quiet").code === 0)
       return;
     if (inTree("commit", "-m", message).code !== 0)
@@ -1531,7 +1594,8 @@ async function main() {
     options: {
       repo: { type: "string" },
       "run-number": { type: "string" },
-      stdout: { type: "boolean", default: false }
+      stdout: { type: "boolean", default: false },
+      json: { type: "boolean", default: false }
     }
   });
   const repo = values.repo ?? process.env.GITHUB_REPOSITORY ?? "";
@@ -1543,21 +1607,24 @@ async function main() {
   const issues = collectIssues(coords);
   const meta = {
     repo,
+    logoSvg: logo_default,
     generatedAtUtc: utcClock(now),
     runNumber
   };
   const html = renderDashboard(issues, meta, now);
+  const data = `${JSON.stringify(renderDashboardData(issues, meta, new Date(now).toISOString()), null, 2)}
+`;
   if (values.stdout) {
-    console.log(html);
+    console.log(values.json ? data : html);
     return;
   }
   const message = runNumber === undefined ? `dashboard: between runs (${issues.length} issues)` : `dashboard: after run ${runNumber} (${issues.length} issues)`;
-  const why = pushPage(html, message);
+  const why = pushPage({ [PAGE_PATH]: html, [DATA_PATH]: data }, message);
   if (why) {
     console.log(`::warning::Issue tree dashboard not written: ${why}`);
     log(`not written: ${why}`);
   } else {
-    log(`wrote ${PAGE_PATH} to ${BRANCH} (${issues.length} issues)`);
+    log(`wrote ${PAGE_PATH} and ${DATA_PATH} to ${BRANCH} (${issues.length} issues)`);
   }
 }
 if (import.meta.main) {
