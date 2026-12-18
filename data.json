@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "repo": "yuma-seno/runpool",
-  "generatedAt": "2026-12-18T01:54:17.733Z",
-  "runNumber": "124",
+  "generatedAt": "2026-12-18T01:58:20.397Z",
+  "runNumber": "125",
   "issues": [
     {
       "number": 59,
@@ -64,16 +64,16 @@
         "done": 2,
         "total": 2
       },
-      "updatedAt": "2026-12-18T01:49:32Z",
+      "updatedAt": "2026-12-18T01:58:19Z",
       "prs": [
         {
           "number": 88,
           "title": "設定窓の続き：dockerfile 編集、cargo deny、runpool open、追加後の更新失敗の穴",
           "url": "https://github.com/yuma-seno/runpool/pull/88",
-          "state": "OPEN",
+          "state": "MERGED",
           "draft": false,
           "checks": "FAILURE",
-          "updatedAt": "2026-12-18T01:54:14Z"
+          "updatedAt": "2026-12-18T01:57:10Z"
         }
       ]
     },
