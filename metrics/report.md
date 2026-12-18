@@ -10,10 +10,10 @@ A session appears in a dated window only if it recorded when its runs ended. Ses
 
 | window | runs | gave up | median seconds | longest | median round trips | median seconds each |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Last 7 days | 150 | 0% | 27 | 1,414 | 6 | 5.5 |
-| Last 30 days | 150 | 0% | 27 | 1,414 | 6 | 5.5 |
-| Last year | 150 | 0% | 27 | 1,414 | 6 | 5.5 |
-| All time | 150 | 0% | 27 | 1,414 | 6 | 5.5 |
+| Last 7 days | 151 | 0% | 27 | 1,414 | 6 | 5.5 |
+| Last 30 days | 151 | 0% | 27 | 1,414 | 6 | 5.5 |
+| Last year | 151 | 0% | 27 | 1,414 | 6 | 5.5 |
+| All time | 151 | 0% | 27 | 1,414 | 6 | 5.5 |
 
 **Gave up** is every ending that is not `completed` — a ceiling reached, a person asking, a provider hanging up, a loop cut short. Each one is a mechanism deciding the run should not continue, which is worth watching whether or not it was right.
 
@@ -21,7 +21,7 @@ What is left over is not the same as work delivered. `completed` is the core say
 
 | ended because | runs |
 | --- | ---: |
-| `completed` | 150 |
+| `completed` | 151 |
 
 ## Last 7 days
 
@@ -36,7 +36,7 @@ What is left over is not the same as work delivered. `completed` is the core say
 | | p50 | p90 | p99 | max | total |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | tokens per run | 171,568 | 582,671 | 1,992,511 | 1,992,511 | 19,525,755 |
-| messages per session | 25 | 69 | 191 | 191 | 3,003 |
+| messages per session | 25 | 69 | 191 | 191 | 3,008 |
 
 | agent | sessions | share |
 | --- | ---: | ---: |
@@ -57,7 +57,7 @@ What is left over is not the same as work delivered. `completed` is the core say
 | `check_merge_readiness` | 46 | 0 | 0 | 0% |
 | `commit_and_push` | 45 | 3 | 0 | 6.7% |
 | `merge_pr` | 34 | 0 | 0 | 0% |
-| `request_close_issue` | 31 | 0 | 0 | 0% |
+| `request_close_issue` | 32 | 0 | 0 | 0% |
 | `write` | 16 | 0 | 0 | 0% |
 | `create_sub_issue` | 14 | 0 | 0 | 0% |
 | `get_issue` | 14 | 0 | 0 | 0% |
@@ -109,7 +109,7 @@ What the agents do when they reach for a shell. `search` without a matching `ope
 | | p50 | p90 | p99 | max | total |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | tokens per run | 171,568 | 582,671 | 1,992,511 | 1,992,511 | 19,525,755 |
-| messages per session | 25 | 69 | 191 | 191 | 3,003 |
+| messages per session | 25 | 69 | 191 | 191 | 3,008 |
 
 | agent | sessions | share |
 | --- | ---: | ---: |
@@ -130,7 +130,7 @@ What the agents do when they reach for a shell. `search` without a matching `ope
 | `check_merge_readiness` | 46 | 0 | 0 | 0% |
 | `commit_and_push` | 45 | 3 | 0 | 6.7% |
 | `merge_pr` | 34 | 0 | 0 | 0% |
-| `request_close_issue` | 31 | 0 | 0 | 0% |
+| `request_close_issue` | 32 | 0 | 0 | 0% |
 | `write` | 16 | 0 | 0 | 0% |
 | `create_sub_issue` | 14 | 0 | 0 | 0% |
 | `get_issue` | 14 | 0 | 0 | 0% |
@@ -182,7 +182,7 @@ What the agents do when they reach for a shell. `search` without a matching `ope
 | | p50 | p90 | p99 | max | total |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | tokens per run | 171,568 | 582,671 | 1,992,511 | 1,992,511 | 19,525,755 |
-| messages per session | 25 | 69 | 191 | 191 | 3,003 |
+| messages per session | 25 | 69 | 191 | 191 | 3,008 |
 
 | agent | sessions | share |
 | --- | ---: | ---: |
@@ -203,7 +203,7 @@ What the agents do when they reach for a shell. `search` without a matching `ope
 | `check_merge_readiness` | 46 | 0 | 0 | 0% |
 | `commit_and_push` | 45 | 3 | 0 | 6.7% |
 | `merge_pr` | 34 | 0 | 0 | 0% |
-| `request_close_issue` | 31 | 0 | 0 | 0% |
+| `request_close_issue` | 32 | 0 | 0 | 0% |
 | `write` | 16 | 0 | 0 | 0% |
 | `create_sub_issue` | 14 | 0 | 0 | 0% |
 | `get_issue` | 14 | 0 | 0 | 0% |
@@ -255,7 +255,7 @@ What the agents do when they reach for a shell. `search` without a matching `ope
 | | p50 | p90 | p99 | max | total |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | tokens per run | 171,568 | 582,671 | 1,992,511 | 1,992,511 | 19,525,755 |
-| messages per session | 25 | 69 | 191 | 191 | 3,003 |
+| messages per session | 25 | 69 | 191 | 191 | 3,008 |
 
 | agent | sessions | share |
 | --- | ---: | ---: |
@@ -276,7 +276,7 @@ What the agents do when they reach for a shell. `search` without a matching `ope
 | `check_merge_readiness` | 46 | 0 | 0 | 0% |
 | `commit_and_push` | 45 | 3 | 0 | 6.7% |
 | `merge_pr` | 34 | 0 | 0 | 0% |
-| `request_close_issue` | 31 | 0 | 0 | 0% |
+| `request_close_issue` | 32 | 0 | 0 | 0% |
 | `write` | 16 | 0 | 0 | 0% |
 | `create_sub_issue` | 14 | 0 | 0 | 0% |
 | `get_issue` | 14 | 0 | 0 | 0% |
