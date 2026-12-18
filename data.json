@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "repo": "yuma-seno/runpool",
-  "generatedAt": "2026-12-18T01:42:19.113Z",
-  "runNumber": "121",
+  "generatedAt": "2026-12-18T01:42:24.426Z",
+  "runNumber": "43",
   "issues": [
     {
       "number": 59,
@@ -15,14 +15,14 @@
           "number": 61,
           "title": "cargo deny によるライセンス検査を CI に追加",
           "url": "https://github.com/yuma-seno/runpool/issues/61",
-          "state": "needs",
+          "state": "running",
           "parent": 59,
           "children": [],
           "progress": {
             "done": 0,
             "total": 0
           },
-          "updatedAt": "2026-12-18T01:41:10Z",
+          "updatedAt": "2026-12-18T01:42:23Z",
           "prs": [
             {
               "number": 62,
