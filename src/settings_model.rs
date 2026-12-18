@@ -440,27 +440,30 @@ impl SettingsModel {
         }
     }
 
-    /// Submit the add form; clears it on success and refreshes the list.
-    pub fn add(&mut self, c: &dyn ApiClient) {
+    /// Submit the add form; clears it on success and refreshes the list. Returns whether the
+    /// daemon accepted the add: an error from the refresh after it is not a refusal.
+    pub fn add(&mut self, c: &dyn ApiClient) -> bool {
         let body = match validate_add(&self.add_form) {
             Ok(b) => b,
             Err(e) => {
                 self.error = Some(e);
-                return;
+                return false;
             }
         };
-        if let Some(v) = self.run(c, add_request(body)) {
-            self.public_warning = v["warnings"]
-                .as_array()
-                .and_then(|a| {
-                    a.iter()
-                        .filter_map(Value::as_str)
-                        .find(|w| mentions_public(w))
-                })
-                .map(String::from);
-            self.add_form = AddForm::default();
-            self.refresh(c);
-        }
+        let Some(v) = self.run(c, add_request(body)) else {
+            return false;
+        };
+        self.public_warning = v["warnings"]
+            .as_array()
+            .and_then(|a| {
+                a.iter()
+                    .filter_map(Value::as_str)
+                    .find(|w| mentions_public(w))
+            })
+            .map(String::from);
+        self.add_form = AddForm::default();
+        self.refresh(c);
+        true
     }
 
     pub fn remove(&mut self, c: &dyn ApiClient, id: &str) {
@@ -607,14 +610,15 @@ impl Backend {
     pub fn run(&mut self, c: &dyn ApiClient, cmd: Command) -> Snapshot {
         let m = &mut self.model;
         m.public_warning = None;
-        let mut sent_form = None;
+        let mut refused_add = None;
         let mut updated = None;
         match cmd {
             Command::Refresh => m.refresh(c),
             Command::Add(form) => {
-                sent_form = Some(form.clone());
-                m.add_form = form;
-                m.add(c);
+                m.add_form = form.clone();
+                if !m.add(c) {
+                    refused_add = Some(form);
+                }
             }
             Command::Remove(id) => m.remove(c, &id),
             Command::SetEnabled(id, on) => m.set_enabled(c, &id, on),
@@ -633,7 +637,7 @@ impl Backend {
             warnings: m.warnings.clone(),
             public_warning: m.public_warning.take(),
             error: m.error.clone(),
-            refused_add: sent_form.filter(|_| m.error.is_some()),
+            refused_add,
             updated,
         }
     }
@@ -943,6 +947,26 @@ mod tests {
             (m.add_form.repo.as_str(), m.error.as_deref()),
             ("o/n", Some("conflict"))
         );
+    }
+
+    #[test]
+    fn failed_refresh_after_an_accepted_add_does_not_give_the_form_back() {
+        /// Accepts the add, then fails every later call.
+        struct AcceptThenFail(RefCell<usize>);
+        impl ApiClient for AcceptThenFail {
+            fn send(&self, _: &Request) -> Result<Value, String> {
+                let mut n = self.0.borrow_mut();
+                *n += 1;
+                if *n == 1 {
+                    Ok(json!({}))
+                } else {
+                    Err("down".into())
+                }
+            }
+        }
+        let s = Backend::default().run(&AcceptThenFail(RefCell::new(0)), Command::Add(form()));
+        assert_eq!(s.error.as_deref(), Some("down"));
+        assert!(s.refused_add.is_none());
     }
 
     #[test]

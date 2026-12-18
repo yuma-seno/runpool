@@ -973,13 +973,6 @@ pub async fn run(cmd: ServiceCmd, config: Option<PathBuf>) -> Result<(Value, Str
     Ok((v, h))
 }
 
-/// `runpool open`: reserved. The window is opened from the tray menu; asking the resident
-/// process to open it (rather than starting a second window) needs a route that does not exist.
-pub fn open() -> CliError {
-    CliError::new("not_available", 1, "`runpool open` is not available yet")
-        .hint("use \"Open settings\" in the tray menu of a `gui` build")
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -1393,12 +1386,5 @@ mod tests {
         // the tempdir itself is a temp location, so only the "differs"/"missing" paths are asserted
         assert!(registration_problem(&tmp.path().join("gone"), None).is_some());
         assert!(registration_problem(&reg, Some(Path::new("/other/runpool"))).is_some());
-    }
-
-    #[test]
-    fn open_is_a_reserved_stub() {
-        let e = open();
-        assert_eq!((e.exit, e.code), (1, "not_available"));
-        assert_eq!(e.to_json()["error"]["code"], "not_available");
     }
 }
