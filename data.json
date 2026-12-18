@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
   "repo": "yuma-seno/runpool",
-  "generatedAt": "2026-12-18T01:47:59.482Z",
-  "runNumber": "122",
+  "generatedAt": "2026-12-18T01:48:34.629Z",
+  "runNumber": "123",
   "issues": [
     {
       "number": 59,
       "title": "設定窓の続き：dockerfile の変更・解除、cargo deny、runpool open",
       "url": "https://github.com/yuma-seno/runpool/issues/59",
-      "state": "needs",
+      "state": "running",
       "parent": null,
       "children": [
         {
@@ -64,7 +64,7 @@
         "done": 2,
         "total": 2
       },
-      "updatedAt": "2026-12-18T01:47:26Z",
+      "updatedAt": "2026-12-18T01:48:33Z",
       "prs": []
     },
     {
