@@ -1,5 +1,7 @@
 # runpool
 
+Repository name: `runpool` (Atomaton operation check).
+
 A small, resident manager that keeps **N ephemeral GitHub Actions self-hosted runners** alive in Docker or Podman containers.
 Every runner takes exactly one job, then its container is thrown away (`--rm`) and a fresh one starts — a clean machine for every job.
 
