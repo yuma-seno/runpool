@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "repo": "yuma-seno/runpool",
-  "generatedAt": "2026-12-19T18:23:38.015Z",
-  "runNumber": "132",
+  "generatedAt": "2026-12-19T18:25:22.288Z",
+  "runNumber": "133",
   "issues": [
     {
       "number": 94,
@@ -15,16 +15,16 @@
         "done": 0,
         "total": 0
       },
-      "updatedAt": "2026-12-19T18:20:12Z",
+      "updatedAt": "2026-12-19T18:25:21Z",
       "prs": [
         {
           "number": 99,
           "title": "Runner image: Node 24 and a runner-writable global npm prefix",
           "url": "https://github.com/yuma-seno/runpool/pull/99",
-          "state": "OPEN",
+          "state": "MERGED",
           "draft": false,
           "checks": "FAILURE",
-          "updatedAt": "2026-12-19T18:23:35Z"
+          "updatedAt": "2026-12-19T18:25:09Z"
         }
       ]
     },
