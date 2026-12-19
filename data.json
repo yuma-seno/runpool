@@ -1,23 +1,8 @@
 {
   "schemaVersion": 1,
   "repo": "yuma-seno/runpool",
-  "generatedAt": "2026-12-19T18:13:48.764Z",
-  "runNumber": "130",
+  "generatedAt": "2026-12-19T18:14:42.665Z",
   "issues": [
-    {
-      "number": 98,
-      "title": "Engineer environment cannot build container images (no Docker access, rootless podman fails)",
-      "url": "https://github.com/yuma-seno/runpool/issues/98",
-      "state": "needs",
-      "parent": null,
-      "children": [],
-      "progress": {
-        "done": 0,
-        "total": 0
-      },
-      "updatedAt": "2026-12-19T18:13:47Z",
-      "prs": []
-    },
     {
       "number": 94,
       "title": "Runner image: Node 20+ and a user-writable global npm prefix for Atomaton runs",
@@ -29,7 +14,7 @@
         "done": 0,
         "total": 0
       },
-      "updatedAt": "2026-12-19T18:11:22Z",
+      "updatedAt": "2026-12-19T18:14:39Z",
       "prs": []
     },
     {
@@ -44,6 +29,20 @@
         "total": 0
       },
       "updatedAt": "2026-12-16T09:09:25Z",
+      "prs": []
+    },
+    {
+      "number": 98,
+      "title": "Engineer environment cannot build container images (no Docker access, rootless podman fails)",
+      "url": "https://github.com/yuma-seno/runpool/issues/98",
+      "state": "done",
+      "parent": null,
+      "children": [],
+      "progress": {
+        "done": 0,
+        "total": 0
+      },
+      "updatedAt": "2026-12-19T18:14:18Z",
       "prs": []
     },
     {
