@@ -1,33 +1,8 @@
 {
   "schemaVersion": 1,
   "repo": "yuma-seno/runpool",
-  "generatedAt": "2026-12-19T18:26:40.630Z",
-  "runNumber": "133",
+  "generatedAt": "2026-12-19T19:01:23.949Z",
   "issues": [
-    {
-      "number": 94,
-      "title": "Runner image: Node 20+ and a user-writable global npm prefix for Atomaton runs",
-      "url": "https://github.com/yuma-seno/runpool/issues/94",
-      "state": "needs",
-      "parent": null,
-      "children": [],
-      "progress": {
-        "done": 0,
-        "total": 0
-      },
-      "updatedAt": "2026-12-19T18:26:39Z",
-      "prs": [
-        {
-          "number": 99,
-          "title": "Runner image: Node 24 and a runner-writable global npm prefix",
-          "url": "https://github.com/yuma-seno/runpool/pull/99",
-          "state": "MERGED",
-          "draft": false,
-          "checks": "FAILURE",
-          "updatedAt": "2026-12-19T18:25:42Z"
-        }
-      ]
-    },
     {
       "number": 6,
       "title": "Roadmap v0.3-v0.5 (tracking, no agent)",
@@ -41,6 +16,30 @@
       },
       "updatedAt": "2026-12-16T09:09:25Z",
       "prs": []
+    },
+    {
+      "number": 94,
+      "title": "Runner image: Node 20+ and a user-writable global npm prefix for Atomaton runs",
+      "url": "https://github.com/yuma-seno/runpool/issues/94",
+      "state": "done",
+      "parent": null,
+      "children": [],
+      "progress": {
+        "done": 0,
+        "total": 0
+      },
+      "updatedAt": "2026-12-19T19:01:04Z",
+      "prs": [
+        {
+          "number": 99,
+          "title": "Runner image: Node 24 and a runner-writable global npm prefix",
+          "url": "https://github.com/yuma-seno/runpool/pull/99",
+          "state": "MERGED",
+          "draft": false,
+          "checks": "FAILURE",
+          "updatedAt": "2026-12-19T18:25:42Z"
+        }
+      ]
     },
     {
       "number": 98,
