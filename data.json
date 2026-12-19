@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "repo": "yuma-seno/runpool",
-  "generatedAt": "2026-12-19T16:06:46.804Z",
+  "generatedAt": "2026-12-19T16:08:06.688Z",
   "runNumber": "24",
   "issues": [
     {
@@ -29,8 +29,18 @@
         "done": 0,
         "total": 0
       },
-      "updatedAt": "2026-12-19T16:06:46Z",
-      "prs": []
+      "updatedAt": "2026-12-19T16:08:05Z",
+      "prs": [
+        {
+          "number": 96,
+          "title": "README に runpool の名前を追記（動作確認 #95）",
+          "url": "https://github.com/yuma-seno/runpool/pull/96",
+          "state": "OPEN",
+          "draft": false,
+          "checks": "FAILURE",
+          "updatedAt": "2026-12-19T16:07:42Z"
+        }
+      ]
     },
     {
       "number": 6,
