@@ -4420,6 +4420,41 @@
     ]
   },
   {
+    "path": "sessions/issue-94/architect.json",
+    "agent": "architect",
+    "messages": 28,
+    "calls": 11,
+    "failed": 1,
+    "refused": 0,
+    "skills": [],
+    "reported": true,
+    "tools": {
+      "read": 4,
+      "list": 1,
+      "grep": 6
+    },
+    "acts": {},
+    "runs": [
+      {
+        "started": "2026-12-19T18:05:09Z",
+        "ended": "2026-12-19T18:06:25Z",
+        "seconds": 76,
+        "ended_because": "completed",
+        "messages": 28,
+        "compactions": 0,
+        "iterations": 12,
+        "server_calls": {
+          "files_readonly": {
+            "grep": 6,
+            "list": 1,
+            "read": 4
+          }
+        },
+        "loop_recoveries": 0
+      }
+    ]
+  },
+  {
     "path": "sessions/issue-95/atomaton.json",
     "agent": "atomaton",
     "messages": 22,
