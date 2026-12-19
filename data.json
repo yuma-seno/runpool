@@ -1,9 +1,33 @@
 {
   "schemaVersion": 1,
   "repo": "yuma-seno/runpool",
-  "generatedAt": "2026-12-19T16:13:53.319Z",
+  "generatedAt": "2026-12-19T16:15:25.273Z",
   "runNumber": "127",
   "issues": [
+    {
+      "number": 95,
+      "title": "Atomaton 動作確認（全リポ入れ替え後）",
+      "url": "https://github.com/yuma-seno/runpool/issues/95",
+      "state": "needs",
+      "parent": null,
+      "children": [],
+      "progress": {
+        "done": 0,
+        "total": 0
+      },
+      "updatedAt": "2026-12-19T16:15:24Z",
+      "prs": [
+        {
+          "number": 96,
+          "title": "README に runpool の名前を追記（動作確認 #95）",
+          "url": "https://github.com/yuma-seno/runpool/pull/96",
+          "state": "MERGED",
+          "draft": false,
+          "checks": "FAILURE",
+          "updatedAt": "2026-12-19T16:13:47Z"
+        }
+      ]
+    },
     {
       "number": 94,
       "title": "Runner image: Node 20+ and a user-writable global npm prefix for Atomaton runs",
@@ -17,30 +41,6 @@
       },
       "updatedAt": "2026-12-19T15:03:32Z",
       "prs": []
-    },
-    {
-      "number": 95,
-      "title": "Atomaton 動作確認（全リポ入れ替え後）",
-      "url": "https://github.com/yuma-seno/runpool/issues/95",
-      "state": "running",
-      "parent": null,
-      "children": [],
-      "progress": {
-        "done": 0,
-        "total": 0
-      },
-      "updatedAt": "2026-12-19T16:13:52Z",
-      "prs": [
-        {
-          "number": 96,
-          "title": "README に runpool の名前を追記（動作確認 #95）",
-          "url": "https://github.com/yuma-seno/runpool/pull/96",
-          "state": "MERGED",
-          "draft": false,
-          "checks": "FAILURE",
-          "updatedAt": "2026-12-19T16:13:47Z"
-        }
-      ]
     },
     {
       "number": 6,
