@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "repo": "yuma-seno/runpool",
-  "generatedAt": "2026-12-19T16:15:25.273Z",
-  "runNumber": "127",
+  "generatedAt": "2026-12-19T17:48:22.906Z",
+  "runNumber": "25",
   "issues": [
     {
       "number": 95,
@@ -40,6 +40,20 @@
         "total": 0
       },
       "updatedAt": "2026-12-19T15:03:32Z",
+      "prs": []
+    },
+    {
+      "number": 97,
+      "title": "Atomaton 動作確認（v0.45.10 入れ替え後）",
+      "url": "https://github.com/yuma-seno/runpool/issues/97",
+      "state": "running",
+      "parent": null,
+      "children": [],
+      "progress": {
+        "done": 0,
+        "total": 0
+      },
+      "updatedAt": "2026-12-19T17:48:22Z",
       "prs": []
     },
     {
