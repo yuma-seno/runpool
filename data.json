@@ -1,21 +1,21 @@
 {
   "schemaVersion": 1,
   "repo": "yuma-seno/runpool",
-  "generatedAt": "2026-12-19T18:25:47.363Z",
-  "runNumber": "132",
+  "generatedAt": "2026-12-19T18:26:40.630Z",
+  "runNumber": "133",
   "issues": [
     {
       "number": 94,
       "title": "Runner image: Node 20+ and a user-writable global npm prefix for Atomaton runs",
       "url": "https://github.com/yuma-seno/runpool/issues/94",
-      "state": "running",
+      "state": "needs",
       "parent": null,
       "children": [],
       "progress": {
         "done": 0,
         "total": 0
       },
-      "updatedAt": "2026-12-19T18:25:21Z",
+      "updatedAt": "2026-12-19T18:26:39Z",
       "prs": [
         {
           "number": 99,
