@@ -1,23 +1,8 @@
 {
   "schemaVersion": 1,
   "repo": "yuma-seno/runpool",
-  "generatedAt": "2026-12-19T19:24:00.502Z",
-  "runNumber": "26",
+  "generatedAt": "2026-12-19T23:02:38.359Z",
   "issues": [
-    {
-      "number": 100,
-      "title": "v0.45.11 入れ替え後の動作確認",
-      "url": "https://github.com/yuma-seno/runpool/issues/100",
-      "state": "needs",
-      "parent": null,
-      "children": [],
-      "progress": {
-        "done": 0,
-        "total": 0
-      },
-      "updatedAt": "2026-12-19T19:23:59Z",
-      "prs": []
-    },
     {
       "number": 6,
       "title": "Roadmap v0.3-v0.5 (tracking, no agent)",
@@ -30,6 +15,20 @@
         "total": 0
       },
       "updatedAt": "2026-12-16T09:09:25Z",
+      "prs": []
+    },
+    {
+      "number": 100,
+      "title": "v0.45.11 入れ替え後の動作確認",
+      "url": "https://github.com/yuma-seno/runpool/issues/100",
+      "state": "done",
+      "parent": null,
+      "children": [],
+      "progress": {
+        "done": 0,
+        "total": 0
+      },
+      "updatedAt": "2026-12-19T23:02:06Z",
       "prs": []
     },
     {
