@@ -1,23 +1,9 @@
 {
   "schemaVersion": 1,
   "repo": "yuma-seno/runpool",
-  "generatedAt": "2026-12-20T06:40:23.507Z",
+  "generatedAt": "2026-12-20T06:42:06.181Z",
   "runNumber": "157",
   "issues": [
-    {
-      "number": 6,
-      "title": "Roadmap v0.3-v0.5 (tracking, no agent)",
-      "url": "https://github.com/yuma-seno/runpool/issues/6",
-      "state": "needs",
-      "parent": null,
-      "children": [],
-      "progress": {
-        "done": 0,
-        "total": 0
-      },
-      "updatedAt": "2026-12-20T06:37:04Z",
-      "prs": []
-    },
     {
       "number": 101,
       "title": "runpool を 1 行で入れて・更新して・消せるようにする（install / update / uninstall）。README の最初の手順を設定画面でのトークン入力に直す",
@@ -29,14 +15,14 @@
           "number": 109,
           "title": "D. README を直す（1 行で入れる → 設定画面でトークン、update / uninstall の節、ベータ表示）",
           "url": "https://github.com/yuma-seno/runpool/issues/109",
-          "state": "running",
+          "state": "done",
           "parent": 101,
           "children": [],
           "progress": {
             "done": 0,
             "total": 0
           },
-          "updatedAt": "2026-12-20T06:40:22Z",
+          "updatedAt": "2026-12-20T06:42:03Z",
           "prs": [
             {
               "number": 110,
@@ -123,10 +109,10 @@
         }
       ],
       "progress": {
-        "done": 3,
+        "done": 4,
         "total": 4
       },
-      "updatedAt": "2026-12-20T06:37:01Z",
+      "updatedAt": "2026-12-20T06:42:02Z",
       "prs": [
         {
           "number": 108,
@@ -138,6 +124,20 @@
           "updatedAt": "2026-12-20T06:29:14Z"
         }
       ]
+    },
+    {
+      "number": 6,
+      "title": "Roadmap v0.3-v0.5 (tracking, no agent)",
+      "url": "https://github.com/yuma-seno/runpool/issues/6",
+      "state": "needs",
+      "parent": null,
+      "children": [],
+      "progress": {
+        "done": 0,
+        "total": 0
+      },
+      "updatedAt": "2026-12-20T06:37:04Z",
+      "prs": []
     },
     {
       "number": 100,
