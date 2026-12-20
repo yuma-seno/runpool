@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "repo": "yuma-seno/runpool",
-  "generatedAt": "2026-12-20T06:40:13.298Z",
-  "runNumber": "156",
+  "generatedAt": "2026-12-20T06:40:23.507Z",
+  "runNumber": "157",
   "issues": [
     {
       "number": 6,
@@ -29,14 +29,14 @@
           "number": 109,
           "title": "D. README を直す（1 行で入れる → 設定画面でトークン、update / uninstall の節、ベータ表示）",
           "url": "https://github.com/yuma-seno/runpool/issues/109",
-          "state": "needs",
+          "state": "running",
           "parent": 101,
           "children": [],
           "progress": {
             "done": 0,
             "total": 0
           },
-          "updatedAt": "2026-12-20T06:39:21Z",
+          "updatedAt": "2026-12-20T06:40:22Z",
           "prs": [
             {
               "number": 110,
