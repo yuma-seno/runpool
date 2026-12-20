@@ -340,10 +340,10 @@ index c08e491..ba45df9 100644
          #[cfg(not(feature = "gui"))]
 diff --git a/src/pathenv.rs b/src/pathenv.rs
 new file mode 100644
-index 0000000..1a9894f
+index 0000000..662bb1e
 --- /dev/null
 +++ b/src/pathenv.rs
-@@ -0,0 +1,384 @@
+@@ -0,0 +1,425 @@
 +//! Putting the install directory on the user's `PATH`, and taking it off again.
 +//!
 +//! Windows edits `HKCU\Environment\Path` and keeps the value's registry type: rewriting it
@@ -355,32 +355,45 @@ index 0000000..1a9894f
 +use std::path::{Path, PathBuf};
 +
 +/// Trailing comment on the line `install` appends to an rc file.
-+// TEMPORARY (tests-first commit): only the stubbed functions use this; the implementation commit removes the allow.
-+#[allow(dead_code)]
 +pub const RC_MARKER: &str = "# added by runpool";
 +
 +/// The rc files considered, in `$HOME`. Only those that already exist are touched.
 +const RC_FILES: [&str; 3] = [".zshrc", ".bashrc", ".profile"];
 +
 +/// The line `install` appends for `dir`.
-+// TEMPORARY (tests-first commit): only the stubbed functions use this; the implementation commit removes the allow.
-+#[allow(dead_code)]
 +pub fn rc_line(dir: &Path) -> String {
 +    format!("export PATH=\"{}:$PATH\" {RC_MARKER}", dir.display())
 +}
 +
 +/// `content` with the marked line appended, or `None` when it already has one.
-+pub fn rc_add(_content: &str, _dir: &Path) -> Option<String> {
-+    unimplemented!("stub: implementation follows the tests")
++pub fn rc_add(content: &str, dir: &Path) -> Option<String> {
++    if content.lines().any(|l| l.contains(RC_MARKER)) {
++        return None;
++    }
++    let mut out = content.to_string();
++    if !out.is_empty() && !out.ends_with('\n') {
++        out.push('\n');
++    }
++    out.push_str(&rc_line(dir));
++    out.push('\n');
++    Some(out)
 +}
 +
 +/// `content` without the marked lines (and nothing else), or `None` when there are none.
-+pub fn rc_remove(_content: &str) -> Option<String> {
-+    unimplemented!("stub: implementation follows the tests")
++pub fn rc_remove(content: &str) -> Option<String> {
++    if !content.lines().any(|l| l.contains(RC_MARKER)) {
++        return None;
++    }
++    Some(
++        content
++            .split_inclusive('\n')
++            .filter(|l| !l.contains(RC_MARKER))
++            .collect(),
++    )
 +}
 +
-+pub fn on_path(_dir: &Path, _path_var: Option<&std::ffi::OsStr>) -> bool {
-+    unimplemented!("stub: implementation follows the tests")
++pub fn on_path(dir: &Path, path_var: Option<&std::ffi::OsStr>) -> bool {
++    path_var.is_some_and(|p| std::env::split_paths(p).any(|e| e == dir))
 +}
 +
 +/// Append the marked line to the rc files under `home`; returns the files changed.
@@ -423,8 +436,7 @@ index 0000000..1a9894f
 +    pub expand: bool,
 +}
 +
-+// TEMPORARY (tests-first commit): only the stubbed functions use this; the implementation commit removes the allow.
-+#[allow(dead_code)]
++#[cfg_attr(not(windows), allow(dead_code))]
 +fn same_entry(a: &str, b: &str) -> bool {
 +    a.trim_end_matches('\\')
 +        .eq_ignore_ascii_case(b.trim_end_matches('\\'))
@@ -433,14 +445,43 @@ index 0000000..1a9894f
 +/// `current` with `dir` appended, or `None` when it is already an entry. An absent value
 +/// becomes `REG_EXPAND_SZ`, the type Windows itself uses for `Path`; an existing one keeps its type.
 +#[cfg_attr(not(windows), allow(dead_code))]
-+pub fn win_path_add(_current: Option<PathValue>, _dir: &str) -> Option<PathValue> {
-+    unimplemented!("stub: implementation follows the tests")
++pub fn win_path_add(current: Option<PathValue>, dir: &str) -> Option<PathValue> {
++    let Some(cur) = current else {
++        return Some(PathValue {
++            text: dir.to_string(),
++            expand: true,
++        });
++    };
++    if cur.text.split(';').any(|e| same_entry(e, dir)) {
++        return None;
++    }
++    let text = if cur.text.is_empty() || cur.text.ends_with(';') {
++        format!("{}{dir}", cur.text)
++    } else {
++        format!("{};{dir}", cur.text)
++    };
++    Some(PathValue {
++        text,
++        expand: cur.expand,
++    })
 +}
 +
 +/// `current` without the entries equal to `dir`, or `None` when there are none.
 +#[cfg_attr(not(windows), allow(dead_code))]
-+pub fn win_path_remove(_current: &PathValue, _dir: &str) -> Option<PathValue> {
-+    unimplemented!("stub: implementation follows the tests")
++pub fn win_path_remove(current: &PathValue, dir: &str) -> Option<PathValue> {
++    if !current.text.split(';').any(|e| same_entry(e, dir)) {
++        return None;
++    }
++    let text = current
++        .text
++        .split(';')
++        .filter(|e| !same_entry(e, dir))
++        .collect::<Vec<_>>()
++        .join(";");
++    Some(PathValue {
++        text,
++        expand: current.expand,
++    })
 +}
 +
 +#[cfg(windows)]
@@ -730,10 +771,10 @@ index 0000000..1a9894f
 +}
 diff --git a/src/update.rs b/src/update.rs
 new file mode 100644
-index 0000000..2c009ca
+index 0000000..890f795
 --- /dev/null
 +++ b/src/update.rs
-@@ -0,0 +1,259 @@
+@@ -0,0 +1,263 @@
 +//! `runpool update`: fetch the latest release, check it against `SHA256SUMS`, stop the
 +//! resident process, swap the executable and run `install` again from the new version.
 +
@@ -741,8 +782,6 @@ index 0000000..2c009ca
 +use anyhow::{anyhow, bail, Context, Result};
 +use serde::Deserialize;
 +use serde_json::{json, Value};
-+// TEMPORARY (tests-first commit): only the stubbed functions use this import; the implementation commit removes the allow.
-+#[allow(unused_imports)]
 +use sha2::{Digest, Sha256};
 +use std::cmp::Ordering;
 +use std::path::{Path, PathBuf};
@@ -765,16 +804,12 @@ index 0000000..2c009ca
 +}
 +
 +/// `major.minor.patch` with an optional pre-release; a leading `v` is allowed.
-+// TEMPORARY (tests-first commit): only the stubbed functions use this; the implementation commit removes the allow.
-+#[allow(dead_code)]
 +#[derive(Debug, PartialEq, Eq)]
 +struct Version {
 +    core: [u64; 3],
 +    pre: Option<String>,
 +}
 +
-+// TEMPORARY (tests-first commit): only the stubbed functions use this; the implementation commit removes the allow.
-+#[allow(dead_code)]
 +impl Version {
 +    fn parse(s: &str) -> Result<Self> {
 +        let s = s.trim().trim_start_matches('v');
@@ -815,8 +850,8 @@ index 0000000..2c009ca
 +}
 +
 +/// Whether `latest` is a newer version than `current`.
-+fn is_newer(_latest: &str, _current: &str) -> Result<bool> {
-+    unimplemented!("stub: implementation follows the tests")
++fn is_newer(latest: &str, current: &str) -> Result<bool> {
++    Ok(Version::parse(latest)? > Version::parse(current)?)
 +}
 +
 +/// The release target this binary was built for; Linux is always the static musl build.
@@ -842,8 +877,18 @@ index 0000000..2c009ca
 +}
 +
 +/// Check `data` against the `file_name` entry of a `sha256sum` listing.
-+fn verify_sha256(_data: &[u8], _sums: &str, _file_name: &str) -> Result<()> {
-+    unimplemented!("stub: implementation follows the tests")
++fn verify_sha256(data: &[u8], sums: &str, file_name: &str) -> Result<()> {
++    let expected = sums
++        .lines()
++        .filter_map(|l| l.split_once(char::is_whitespace))
++        .find(|(_, name)| name.trim().trim_start_matches('*') == file_name)
++        .map(|(hash, _)| hash.trim().to_ascii_lowercase())
++        .ok_or_else(|| anyhow!("SHA256SUMS has no entry for {file_name}"))?;
++    let actual = format!("{:x}", Sha256::digest(data));
++    if actual != expected {
++        bail!("SHA-256 of {file_name} is {actual}, SHA256SUMS says {expected}");
++    }
++    Ok(())
 +}
 +
 +async fn get(client: &reqwest::Client, url: &str) -> Result<reqwest::Response> {
