@@ -9,8 +9,10 @@ mod engine;
 mod github;
 #[cfg(feature = "gui")]
 mod gui;
+mod install;
 mod logbuf;
 mod output;
+mod pathenv;
 mod pool;
 mod proc;
 mod repo;
@@ -20,6 +22,7 @@ mod service;
 mod settings_model;
 mod state;
 mod token;
+mod update;
 
 use anyhow::{bail, Context, Result};
 use clap::{Args, Parser, Subcommand};
@@ -95,6 +98,21 @@ enum Cmd {
     /// Register the resident process to start at logon (per user).
     #[command(subcommand)]
     Service(service::ServiceCmd),
+    /// Copy this executable to the per-user install location, put it on PATH and start the
+    /// resident process at logon.
+    Install,
+    /// Install the latest release (its checksum is verified first) and restart the resident process.
+    Update {
+        /// Only compare versions and say whether an update exists.
+        #[arg(long)]
+        check: bool,
+    },
+    /// Stop and unregister the resident process, undo the PATH change and delete this executable.
+    Uninstall {
+        /// Also delete the settings, runtime files and stored tokens.
+        #[arg(long)]
+        purge: bool,
+    },
     /// Open the settings window (needs a `gui` build; it talks to the running resident process).
     Open,
     /// The settings window; the tray starts it as a child process of this executable.
@@ -238,6 +256,21 @@ fn real_main(cli: Cli, logs: Arc<logbuf::LogBuffer>) -> Result<()> {
         }
         Some(Cmd::Service(cmd)) => {
             let (value, human) = rt.block_on(service::run(cmd, cli.config))?;
+            output::print_ok(cli.json, &value, &human);
+            Ok(())
+        }
+        Some(Cmd::Install) => {
+            let (value, human) = install::install(cli.json)?;
+            output::print_ok(cli.json, &value, &human);
+            Ok(())
+        }
+        Some(Cmd::Update { check }) => {
+            let (value, human) = rt.block_on(update::run(check, cli.json))?;
+            output::print_ok(cli.json, &value, &human);
+            Ok(())
+        }
+        Some(Cmd::Uninstall { purge }) => {
+            let (value, human) = install::uninstall(purge, cli.json)?;
             output::print_ok(cli.json, &value, &human);
             Ok(())
         }
