@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "repo": "yuma-seno/runpool",
-  "generatedAt": "2026-12-20T06:31:01.947Z",
-  "runNumber": "154",
+  "generatedAt": "2026-12-20T06:32:53.169Z",
+  "runNumber": "155",
   "issues": [
     {
       "number": 101,
@@ -11,6 +11,20 @@
       "state": "running",
       "parent": null,
       "children": [
+        {
+          "number": 109,
+          "title": "D. README を直す（1 行で入れる → 設定画面でトークン、update / uninstall の節、ベータ表示）",
+          "url": "https://github.com/yuma-seno/runpool/issues/109",
+          "state": "running",
+          "parent": 101,
+          "children": [],
+          "progress": {
+            "done": 0,
+            "total": 0
+          },
+          "updatedAt": "2026-12-20T06:32:52Z",
+          "prs": []
+        },
         {
           "number": 106,
           "title": "B. リポジトリ直下に install.sh と install.ps1 を置く（取得・検証・runpool install の実行だけ）",
@@ -86,9 +100,9 @@
       ],
       "progress": {
         "done": 3,
-        "total": 3
+        "total": 4
       },
-      "updatedAt": "2026-12-20T06:31:01Z",
+      "updatedAt": "2026-12-20T06:32:23Z",
       "prs": [
         {
           "number": 108,
