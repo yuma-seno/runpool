@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "repo": "yuma-seno/runpool",
-  "generatedAt": "2026-12-20T06:08:41.145Z",
-  "runNumber": "148",
+  "generatedAt": "2026-12-20T06:10:01.149Z",
+  "runNumber": "149",
   "issues": [
     {
       "number": 101,
@@ -15,14 +15,14 @@
           "number": 102,
           "title": "A. runpool install / update / uninstall [--purge] を Rust サブコマンドとして作る",
           "url": "https://github.com/yuma-seno/runpool/issues/102",
-          "state": "running",
+          "state": "done",
           "parent": 101,
           "children": [],
           "progress": {
             "done": 0,
             "total": 0
           },
-          "updatedAt": "2026-12-20T06:08:23Z",
+          "updatedAt": "2026-12-20T06:09:59Z",
           "prs": [
             {
               "number": 105,
@@ -61,10 +61,10 @@
         }
       ],
       "progress": {
-        "done": 1,
+        "done": 2,
         "total": 2
       },
-      "updatedAt": "2026-12-20T05:58:10Z",
+      "updatedAt": "2026-12-20T06:09:28Z",
       "prs": []
     },
     {
