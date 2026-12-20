@@ -950,6 +950,21 @@ mod tests {
     }
 
     #[test]
+    fn accepted_add_names_the_repo_whose_token_input_opens() {
+        let c = Fake::new(json!({}));
+        let s = Backend::default().run(&c, Command::Add(form()));
+        assert_eq!(s.added.as_deref(), Some("o/n"));
+    }
+
+    #[test]
+    fn refused_add_does_not_open_a_token_input() {
+        let c = Fake::new(json!({}));
+        *c.reply.borrow_mut() = Err("conflict".into());
+        let s = Backend::default().run(&c, Command::Add(form()));
+        assert_eq!(s.added, None);
+    }
+
+    #[test]
     fn failed_refresh_after_an_accepted_add_does_not_give_the_form_back() {
         /// Accepts the add, then fails every later call.
         struct AcceptThenFail(RefCell<usize>);
