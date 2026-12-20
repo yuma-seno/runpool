@@ -1,0 +1,995 @@
+diff --git a/Cargo.lock b/Cargo.lock
+index bafe15b..4c0e624 100644
+--- a/Cargo.lock
++++ b/Cargo.lock
+@@ -3301,8 +3301,10 @@ dependencies = [
+  "keyring",
+  "muda",
+  "reqwest",
++ "self-replace",
+  "serde",
+  "serde_json",
++ "sha2",
+  "tempfile",
+  "tokio",
+  "tokio-stream",
+@@ -3311,7 +3313,9 @@ dependencies = [
+  "tracing-subscriber",
+  "tray-icon",
+  "ureq",
++ "windows-sys 0.59.0",
+  "winit",
++ "winreg",
+ ]
+ 
+ [[package]]
+@@ -3488,6 +3492,17 @@ dependencies = [
+  "libc",
+ ]
+ 
++[[package]]
++name = "self-replace"
++version = "1.5.1"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "609c5606d9d357b26e4ee1a7a01beac396628d0fa01ebbade2a09cefb88e65af"
++dependencies = [
++ "fastrand",
++ "tempfile",
++ "windows-sys 0.61.2",
++]
++
+ [[package]]
+ name = "self_cell"
+ version = "1.3.0"
+@@ -5062,6 +5077,16 @@ dependencies = [
+  "memchr",
+ ]
+ 
++[[package]]
++name = "winreg"
++version = "0.52.0"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "a277a57398d4bfa075df44f501a17cfdf8542d224f0d36095a2adc7aee4ef0a5"
++dependencies = [
++ "cfg-if",
++ "windows-sys 0.48.0",
++]
++
+ [[package]]
+ name = "wl-clipboard-rs"
+ version = "0.9.5"
+diff --git a/Cargo.toml b/Cargo.toml
+index af722ca..6843f67 100644
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -38,6 +38,9 @@ winit = { version = "0.30.13", optional = true }
+ eframe = { version = "0.38.1", default-features = false, features = ["glow", "x11", "wayland"], optional = true }
+ # Blocking client for the settings window; plain HTTP to 127.0.0.1, so no TLS.
+ ureq = { version = "2", default-features = false, features = ["json"], optional = true }
++self-replace = "1.5"
++sha2 = "0.10"
++tempfile = "3.27.0"
+ 
+ [profile.release]
+ lto = true
+@@ -49,5 +52,7 @@ codegen-units = 1
+ # dependency tree do not change.
+ gui = ["dep:tray-icon", "dep:muda", "dep:winit", "dep:eframe", "dep:ureq"]
+ 
+-[dev-dependencies]
+-tempfile = "3.27.0"
++# `install` edits HKCU\Environment\Path itself so the value keeps its registry type.
++[target.'cfg(windows)'.dependencies]
++winreg = "0.52"
++windows-sys = { version = "0.59", features = ["Win32_Foundation", "Win32_UI_WindowsAndMessaging"] }
+diff --git a/src/install.rs b/src/install.rs
+new file mode 100644
+index 0000000..61b4c6c
+--- /dev/null
++++ b/src/install.rs
+@@ -0,0 +1,183 @@
++//! `runpool install` / `runpool uninstall`: put the executable where a per-user install
++//! lives, put it on `PATH`, register the resident process, and undo all of that.
++//!
++//! No step needs administrator rights. The steps that already have a command (`service`,
++//! `doctor`, `open`) are run as that command from the installed copy: the service
++//! registration records `current_exe`, so it has to be the copy that stays.
++
++use crate::{auth, config, pathenv, runtime};
++use anyhow::{bail, Context, Result};
++use serde_json::{json, Value};
++use std::path::{Path, PathBuf};
++use std::process::Stdio;
++
++pub const EXE_NAME: &str = if cfg!(windows) {
++    "runpool.exe"
++} else {
++    "runpool"
++};
++
++/// `%LOCALAPPDATA%\runpool\bin` or `~/.local/bin`.
++fn bin_dir() -> Result<PathBuf> {
++    if cfg!(windows) {
++        let d = dirs::data_local_dir().context("cannot determine %LOCALAPPDATA%")?;
++        Ok(d.join("runpool").join("bin"))
++    } else {
++        let h = dirs::home_dir().context("cannot determine $HOME")?;
++        Ok(h.join(".local").join("bin"))
++    }
++}
++
++/// Run `exe args...` to completion with its output shown (in `--json` mode its stdout is
++/// dropped, so ours stays JSON only). Returns whether it succeeded.
++pub fn run_child(exe: &Path, args: &[&str], json: bool) -> Result<bool> {
++    let mut c = crate::proc::command(exe);
++    c.args(args).stderr(Stdio::inherit());
++    if !json {
++        c.stdout(Stdio::inherit());
++    }
++    let status = c
++        .status()
++        .with_context(|| format!("cannot run {}", exe.display()))?;
++    Ok(status.success())
++}
++
++fn same_file(a: &Path, b: &Path) -> bool {
++    matches!((a.canonicalize(), b.canonicalize()), (Ok(a), Ok(b)) if a == b)
++}
++
++/// Copy `me` to `dest` through a temporary name, so a running `dest` is never half-written.
++fn copy_exe(me: &Path, dest: &Path) -> Result<()> {
++    let tmp = dest.with_extension("new");
++    std::fs::copy(me, &tmp).with_context(|| format!("cannot copy to {}", tmp.display()))?;
++    #[cfg(unix)]
++    std::fs::set_permissions(&tmp, std::os::unix::fs::PermissionsExt::from_mode(0o755))?;
++    std::fs::rename(&tmp, dest).with_context(|| format!("cannot replace {}", dest.display()))
++}
++
++pub fn install(json: bool) -> Result<(Value, String)> {
++    let me = std::env::current_exe().context("cannot locate this executable")?;
++    let dir = bin_dir()?;
++    let dest = dir.join(EXE_NAME);
++    std::fs::create_dir_all(&dir).with_context(|| format!("cannot create {}", dir.display()))?;
++    let mut lines = Vec::new();
++    if same_file(&me, &dest) {
++        lines.push(format!("{} is already in place", dest.display()));
++    } else {
++        copy_exe(&me, &dest)?;
++        lines.push(format!("installed {}", dest.display()));
++    }
++    lines.push(pathenv::add(&dir)?);
++
++    if !run_child(&dest, &["service", "install"], json)? {
++        bail!("`service install` failed");
++    }
++    if !run_child(&dest, &["service", "start"], json)? {
++        bail!("`service start` failed");
++    }
++    // A missing Docker or Podman is shown, not installed, and does not fail the install.
++    run_child(&dest, &["doctor"], json)?;
++
++    if cfg!(target_os = "linux") {
++        lines.push(
++            "next: `runpool repo add <owner/name>`, then `runpool token set <owner/name>`".into(),
++        );
++        lines.push(
++            "to keep running after logout: `loginctl enable-linger \"$USER\"` (not run for you)"
++                .into(),
++        );
++    } else if let Err(e) = crate::proc::command(&dest).arg("open").spawn() {
++        lines.push(format!(
++            "could not open the settings window: {e}; run `runpool open`"
++        ));
++    }
++    Ok((json!({"executable": dest}), lines.join("\n")))
++}
++
++/// Remove `path` if it is there; reports whether it was.
++fn remove_dir_if_present(path: &Path) -> Result<bool> {
++    match std::fs::remove_dir_all(path) {
++        Ok(()) => Ok(true),
++        Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(false),
++        Err(e) => Err(e).with_context(|| format!("cannot remove {}", path.display())),
++    }
++}
++
++/// Keychain keys `--purge` deletes: one per configured repository, and `default`.
++fn token_keys(config_file: Option<&Path>) -> Vec<String> {
++    let repos: Vec<String> = config_file
++        .and_then(|p| config::Config::load(p).ok())
++        .map(|c| {
++            c.repos
++                .iter()
++                .filter_map(|r| r.repo.clone().or(r.org.clone()))
++                .collect()
++        })
++        .unwrap_or_default();
++    repos
++        .iter()
++        .map(|r| auth::key_for(Some(r)))
++        .chain([auth::key_for(None)])
++        .collect()
++}
++
++fn purge(lines: &mut Vec<String>) -> Result<()> {
++    use auth::CredentialStore;
++    let keys = token_keys(config::config_path().as_deref());
++    for key in keys {
++        // No keychain at all (headless Linux) is normal: those tokens are in tokens.json.
++        if let Ok(true) = auth::KeyringStore.delete(&key) {
++            lines.push(format!("deleted keychain item {key}"));
++        }
++    }
++    for dir in [auth::config_dir()?, runtime::RuntimeFiles::default_dir()?] {
++        match remove_dir_if_present(&dir) {
++            Ok(true) => lines.push(format!("deleted {}", dir.display())),
++            Ok(false) => {}
++            // On Windows the running executable's folder cannot go while it runs.
++            Err(e) => lines.push(format!("warning: {e:#}")),
++        }
++    }
++    Ok(())
++}
++
++pub fn uninstall(purge_data: bool, json: bool) -> Result<(Value, String)> {
++    let me = std::env::current_exe().context("cannot locate this executable")?;
++    let dir = bin_dir()?;
++    let dest = dir.join(EXE_NAME);
++    let mut lines = Vec::new();
++    // The resident process is registered from the installed copy; ask that one.
++    let tool = if dest.is_file() {
++        dest.clone()
++    } else {
++        me.clone()
++    };
++    for sub in ["stop", "uninstall"] {
++        if !run_child(&tool, &["service", sub], json)? {
++            lines.push(format!("warning: `service {sub}` failed; continuing"));
++        }
++    }
++    lines.push(pathenv::remove(&dir)?);
++
++    // Read before anything is deleted: they say what is left behind.
++    let config_dir = auth::config_dir()?;
++    let data_dir = runtime::RuntimeFiles::default_dir()?;
++    if purge_data {
++        purge(&mut lines)?;
++    }
++    if same_file(&me, &dest) {
++        self_replace::self_delete().context("cannot delete the running executable")?;
++        lines.push(format!("deleted {}", dest.display()));
++    } else if dest.is_file() {
++        std::fs::remove_file(&dest).with_context(|| format!("cannot delete {}", dest.display()))?;
++        lines.push(format!("deleted {}", dest.display()));
++    }
++    if !purge_data {
++        lines.push(format!(
++            "kept: settings in {}, runtime files in {}, and the stored tokens (OS keychain items `runpool/...`, or tokens.json in the settings directory); `runpool uninstall --purge` deletes them",
++            config_dir.display(),
++            data_dir.display()
++        ));
++    }
++    Ok((json!({"purged": purge_data}), lines.join("\n")))
++}
+diff --git a/src/main.rs b/src/main.rs
+index c08e491..ba45df9 100644
+--- a/src/main.rs
++++ b/src/main.rs
+@@ -9,8 +9,10 @@ mod engine;
+ mod github;
+ #[cfg(feature = "gui")]
+ mod gui;
++mod install;
+ mod logbuf;
+ mod output;
++mod pathenv;
+ mod pool;
+ mod proc;
+ mod repo;
+@@ -20,6 +22,7 @@ mod service;
+ mod settings_model;
+ mod state;
+ mod token;
++mod update;
+ 
+ use anyhow::{bail, Context, Result};
+ use clap::{Args, Parser, Subcommand};
+@@ -95,6 +98,21 @@ enum Cmd {
+     /// Register the resident process to start at logon (per user).
+     #[command(subcommand)]
+     Service(service::ServiceCmd),
++    /// Copy this executable to the per-user install location, put it on PATH and start the
++    /// resident process at logon.
++    Install,
++    /// Install the latest release (its checksum is verified first) and restart the resident process.
++    Update {
++        /// Only compare versions and say whether an update exists.
++        #[arg(long)]
++        check: bool,
++    },
++    /// Stop and unregister the resident process, undo the PATH change and delete this executable.
++    Uninstall {
++        /// Also delete the settings, runtime files and stored tokens.
++        #[arg(long)]
++        purge: bool,
++    },
+     /// Open the settings window (needs a `gui` build; it talks to the running resident process).
+     Open,
+     /// The settings window; the tray starts it as a child process of this executable.
+@@ -241,6 +259,21 @@ fn real_main(cli: Cli, logs: Arc<logbuf::LogBuffer>) -> Result<()> {
+             output::print_ok(cli.json, &value, &human);
+             Ok(())
+         }
++        Some(Cmd::Install) => {
++            let (value, human) = install::install(cli.json)?;
++            output::print_ok(cli.json, &value, &human);
++            Ok(())
++        }
++        Some(Cmd::Update { check }) => {
++            let (value, human) = rt.block_on(update::run(check, cli.json))?;
++            output::print_ok(cli.json, &value, &human);
++            Ok(())
++        }
++        Some(Cmd::Uninstall { purge }) => {
++            let (value, human) = install::uninstall(purge, cli.json)?;
++            output::print_ok(cli.json, &value, &human);
++            Ok(())
++        }
+         #[cfg(feature = "gui")]
+         Some(Cmd::Settings | Cmd::Open) => gui::run_settings(),
+         #[cfg(not(feature = "gui"))]
+diff --git a/src/pathenv.rs b/src/pathenv.rs
+new file mode 100644
+index 0000000..1a9894f
+--- /dev/null
++++ b/src/pathenv.rs
+@@ -0,0 +1,384 @@
++//! Putting the install directory on the user's `PATH`, and taking it off again.
++//!
++//! Windows edits `HKCU\Environment\Path` and keeps the value's registry type: rewriting it
++//! as `REG_SZ` (what `[Environment]::SetEnvironmentVariable` does) would stop `%VAR%` entries
++//! from expanding. macOS and Linux append one marked line to the shell rc files that exist;
++//! the marker is how `uninstall` finds exactly the line it added.
++
++use anyhow::Result;
++use std::path::{Path, PathBuf};
++
++/// Trailing comment on the line `install` appends to an rc file.
++// TEMPORARY (tests-first commit): only the stubbed functions use this; the implementation commit removes the allow.
++#[allow(dead_code)]
++pub const RC_MARKER: &str = "# added by runpool";
++
++/// The rc files considered, in `$HOME`. Only those that already exist are touched.
++const RC_FILES: [&str; 3] = [".zshrc", ".bashrc", ".profile"];
++
++/// The line `install` appends for `dir`.
++// TEMPORARY (tests-first commit): only the stubbed functions use this; the implementation commit removes the allow.
++#[allow(dead_code)]
++pub fn rc_line(dir: &Path) -> String {
++    format!("export PATH=\"{}:$PATH\" {RC_MARKER}", dir.display())
++}
++
++/// `content` with the marked line appended, or `None` when it already has one.
++pub fn rc_add(_content: &str, _dir: &Path) -> Option<String> {
++    unimplemented!("stub: implementation follows the tests")
++}
++
++/// `content` without the marked lines (and nothing else), or `None` when there are none.
++pub fn rc_remove(_content: &str) -> Option<String> {
++    unimplemented!("stub: implementation follows the tests")
++}
++
++pub fn on_path(_dir: &Path, _path_var: Option<&std::ffi::OsStr>) -> bool {
++    unimplemented!("stub: implementation follows the tests")
++}
++
++/// Append the marked line to the rc files under `home`; returns the files changed.
++pub fn add_to_rc_files(home: &Path, dir: &Path) -> Result<Vec<PathBuf>> {
++    let mut changed = Vec::new();
++    for name in RC_FILES {
++        let path = home.join(name);
++        let Ok(content) = std::fs::read_to_string(&path) else {
++            continue;
++        };
++        if let Some(new) = rc_add(&content, dir) {
++            std::fs::write(&path, new)?;
++            changed.push(path);
++        }
++    }
++    Ok(changed)
++}
++
++/// Remove the marked lines from the rc files under `home`; returns the files changed.
++pub fn remove_from_rc_files(home: &Path) -> Result<Vec<PathBuf>> {
++    let mut changed = Vec::new();
++    for name in RC_FILES {
++        let path = home.join(name);
++        let Ok(content) = std::fs::read_to_string(&path) else {
++            continue;
++        };
++        if let Some(new) = rc_remove(&content) {
++            std::fs::write(&path, new)?;
++            changed.push(path);
++        }
++    }
++    Ok(changed)
++}
++
++/// A `Path` registry value: its text, and whether it is `REG_EXPAND_SZ` (else `REG_SZ`).
++#[derive(Debug, Clone, PartialEq, Eq)]
++#[cfg_attr(not(windows), allow(dead_code))]
++pub struct PathValue {
++    pub text: String,
++    pub expand: bool,
++}
++
++// TEMPORARY (tests-first commit): only the stubbed functions use this; the implementation commit removes the allow.
++#[allow(dead_code)]
++fn same_entry(a: &str, b: &str) -> bool {
++    a.trim_end_matches('\\')
++        .eq_ignore_ascii_case(b.trim_end_matches('\\'))
++}
++
++/// `current` with `dir` appended, or `None` when it is already an entry. An absent value
++/// becomes `REG_EXPAND_SZ`, the type Windows itself uses for `Path`; an existing one keeps its type.
++#[cfg_attr(not(windows), allow(dead_code))]
++pub fn win_path_add(_current: Option<PathValue>, _dir: &str) -> Option<PathValue> {
++    unimplemented!("stub: implementation follows the tests")
++}
++
++/// `current` without the entries equal to `dir`, or `None` when there are none.
++#[cfg_attr(not(windows), allow(dead_code))]
++pub fn win_path_remove(_current: &PathValue, _dir: &str) -> Option<PathValue> {
++    unimplemented!("stub: implementation follows the tests")
++}
++
++#[cfg(windows)]
++mod registry {
++    use super::PathValue;
++    use anyhow::{bail, Context, Result};
++    use winreg::enums::{HKEY_CURRENT_USER, KEY_READ, KEY_WRITE, REG_EXPAND_SZ, REG_SZ};
++    use winreg::{RegKey, RegValue};
++
++    fn env_key() -> Result<RegKey> {
++        RegKey::predef(HKEY_CURRENT_USER)
++            .open_subkey_with_flags("Environment", KEY_READ | KEY_WRITE)
++            .context("cannot open HKCU\\Environment")
++    }
++
++    fn read(key: &RegKey) -> Result<Option<PathValue>> {
++        let raw = match key.get_raw_value("Path") {
++            Ok(v) => v,
++            Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(None),
++            Err(e) => return Err(e).context("cannot read HKCU\\Environment\\Path"),
++        };
++        let expand = match raw.vtype {
++            REG_EXPAND_SZ => true,
++            REG_SZ => false,
++            other => bail!("HKCU\\Environment\\Path has unexpected type {other:?}"),
++        };
++        let units: Vec<u16> = raw
++            .bytes
++            .chunks_exact(2)
++            .map(|c| u16::from_le_bytes([c[0], c[1]]))
++            .collect();
++        Ok(Some(PathValue {
++            text: String::from_utf16_lossy(&units)
++                .trim_end_matches('\0')
++                .to_string(),
++            expand,
++        }))
++    }
++
++    fn write(key: &RegKey, v: &PathValue) -> Result<()> {
++        let bytes = v
++            .text
++            .encode_utf16()
++            .chain(std::iter::once(0))
++            .flat_map(u16::to_le_bytes)
++            .collect();
++        let raw = RegValue {
++            bytes,
++            vtype: if v.expand { REG_EXPAND_SZ } else { REG_SZ },
++        };
++        key.set_raw_value("Path", &raw)
++            .context("cannot write HKCU\\Environment\\Path")
++    }
++
++    /// Tell running programs (Explorer, new terminals) that the environment changed.
++    fn broadcast() {
++        use windows_sys::Win32::UI::WindowsAndMessaging::{
++            SendMessageTimeoutW, HWND_BROADCAST, SMTO_ABORTIFHUNG, WM_SETTINGCHANGE,
++        };
++        let env: Vec<u16> = "Environment".encode_utf16().chain(Some(0)).collect();
++        let mut result = 0usize;
++        // SAFETY: `env` is a NUL-terminated UTF-16 string that outlives the call, as
++        // WM_SETTINGCHANGE requires for its lParam.
++        unsafe {
++            SendMessageTimeoutW(
++                HWND_BROADCAST,
++                WM_SETTINGCHANGE,
++                0,
++                env.as_ptr() as isize,
++                SMTO_ABORTIFHUNG,
++                5000,
++                &mut result,
++            );
++        }
++    }
++
++    pub fn add(dir: &str) -> Result<bool> {
++        let key = env_key()?;
++        let Some(new) = super::win_path_add(read(&key)?, dir) else {
++            return Ok(false);
++        };
++        write(&key, &new)?;
++        broadcast();
++        Ok(true)
++    }
++
++    pub fn remove(dir: &str) -> Result<bool> {
++        let key = env_key()?;
++        let Some(cur) = read(&key)? else {
++            return Ok(false);
++        };
++        let Some(new) = super::win_path_remove(&cur, dir) else {
++            return Ok(false);
++        };
++        write(&key, &new)?;
++        broadcast();
++        Ok(true)
++    }
++}
++
++/// Make `dir` reachable through `PATH`. Returns a line for the report.
++pub fn add(dir: &Path) -> Result<String> {
++    #[cfg(windows)]
++    {
++        let changed = registry::add(&dir.display().to_string())?;
++        Ok(if changed {
++            format!(
++                "added {} to the user PATH (open a new terminal)",
++                dir.display()
++            )
++        } else {
++            format!("{} is already in the user PATH", dir.display())
++        })
++    }
++    #[cfg(not(windows))]
++    {
++        if on_path(dir, std::env::var_os("PATH").as_deref()) {
++            return Ok(format!("{} is already in PATH", dir.display()));
++        }
++        let home = dirs::home_dir().ok_or_else(|| anyhow::anyhow!("cannot determine $HOME"))?;
++        let files = add_to_rc_files(&home, dir)?;
++        Ok(if files.is_empty() {
++            format!(
++                "add {} to PATH yourself (no ~/.zshrc, ~/.bashrc or ~/.profile to edit, or already marked)",
++                dir.display()
++            )
++        } else {
++            format!(
++                "added {} to PATH in {} (open a new terminal)",
++                dir.display(),
++                files
++                    .iter()
++                    .map(|p| p.display().to_string())
++                    .collect::<Vec<_>>()
++                    .join(", ")
++            )
++        })
++    }
++}
++
++/// Undo [`add`]. Returns a line for the report.
++pub fn remove(dir: &Path) -> Result<String> {
++    #[cfg(windows)]
++    {
++        let changed = registry::remove(&dir.display().to_string())?;
++        Ok(if changed {
++            format!("removed {} from the user PATH", dir.display())
++        } else {
++            "the user PATH had no runpool entry".to_string()
++        })
++    }
++    #[cfg(not(windows))]
++    {
++        let _ = dir;
++        let home = dirs::home_dir().ok_or_else(|| anyhow::anyhow!("cannot determine $HOME"))?;
++        let files = remove_from_rc_files(&home)?;
++        Ok(if files.is_empty() {
++            "no shell rc file had a runpool PATH line".to_string()
++        } else {
++            format!(
++                "removed the runpool PATH line from {}",
++                files
++                    .iter()
++                    .map(|p| p.display().to_string())
++                    .collect::<Vec<_>>()
++                    .join(", ")
++            )
++        })
++    }
++}
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++
++    fn dir() -> PathBuf {
++        PathBuf::from("/home/u/.local/bin")
++    }
++
++    #[test]
++    fn rc_add_appends_one_marked_line() {
++        let out = rc_add("alias a=b\n", &dir()).unwrap();
++        assert_eq!(
++            out,
++            "alias a=b\nexport PATH=\"/home/u/.local/bin:$PATH\" # added by runpool\n"
++        );
++    }
++
++    #[test]
++    fn rc_add_terminates_an_unterminated_last_line() {
++        let out = rc_add("alias a=b", &dir()).unwrap();
++        assert!(out.starts_with("alias a=b\nexport PATH="));
++    }
++
++    #[test]
++    fn rc_add_twice_changes_nothing() {
++        let once = rc_add("x\n", &dir()).unwrap();
++        assert_eq!(rc_add(&once, &dir()), None);
++    }
++
++    #[test]
++    fn rc_remove_deletes_only_the_marked_line() {
++        let content = "export PATH=\"$HOME/bin:$PATH\"\nexport PATH=\"/home/u/.local/bin:$PATH\" # added by runpool\nalias a=b\n";
++        assert_eq!(
++            rc_remove(content).unwrap(),
++            "export PATH=\"$HOME/bin:$PATH\"\nalias a=b\n"
++        );
++    }
++
++    #[test]
++    fn rc_remove_undoes_rc_add() {
++        let original = "alias a=b\n";
++        let added = rc_add(original, &dir()).unwrap();
++        assert_eq!(rc_remove(&added).unwrap(), original);
++    }
++
++    #[test]
++    fn rc_remove_without_a_marked_line_changes_nothing() {
++        assert_eq!(rc_remove("export PATH=\"$HOME/.local/bin:$PATH\"\n"), None);
++    }
++
++    #[test]
++    fn rc_files_are_edited_only_when_they_exist() {
++        let home = tempfile::tempdir().unwrap();
++        std::fs::write(home.path().join(".bashrc"), "# mine\n").unwrap();
++        let changed = add_to_rc_files(home.path(), &dir()).unwrap();
++        assert_eq!(changed, vec![home.path().join(".bashrc")]);
++        assert!(!home.path().join(".zshrc").exists());
++        let removed = remove_from_rc_files(home.path()).unwrap();
++        assert_eq!(removed, vec![home.path().join(".bashrc")]);
++        assert_eq!(
++            std::fs::read_to_string(home.path().join(".bashrc")).unwrap(),
++            "# mine\n"
++        );
++    }
++
++    #[test]
++    fn on_path_matches_whole_entries() {
++        let p = std::env::join_paths(["/usr/bin", "/home/u/.local/bin"]).unwrap();
++        assert!(on_path(&dir(), Some(&p)));
++        assert!(!on_path(Path::new("/home/u/.local"), Some(&p)));
++        assert!(!on_path(&dir(), None));
++    }
++
++    fn val(text: &str, expand: bool) -> PathValue {
++        PathValue {
++            text: text.into(),
++            expand,
++        }
++    }
++
++    #[test]
++    fn win_path_add_keeps_the_value_type() {
++        let d = r"C:\Users\u\AppData\Local\runpool\bin";
++        let expand = win_path_add(Some(val(r"%USERPROFILE%\bin", true)), d).unwrap();
++        assert_eq!(expand, val(&format!(r"%USERPROFILE%\bin;{d}"), true));
++        let plain = win_path_add(Some(val(r"C:\tools", false)), d).unwrap();
++        assert!(!plain.expand);
++    }
++
++    #[test]
++    fn win_path_add_to_nothing_makes_an_expandable_value() {
++        assert_eq!(win_path_add(None, r"C:\r"), Some(val(r"C:\r", true)));
++    }
++
++    #[test]
++    fn win_path_add_is_idempotent_and_ignores_case_and_trailing_slash() {
++        let cur = val(r"C:\a;c:\RUNPOOL\bin\", true);
++        assert_eq!(win_path_add(Some(cur), r"C:\runpool\bin"), None);
++    }
++
++    #[test]
++    fn win_path_add_does_not_double_a_trailing_separator() {
++        let out = win_path_add(Some(val(r"C:\a;", true)), r"C:\r").unwrap();
++        assert_eq!(out.text, r"C:\a;C:\r");
++    }
++
++    #[test]
++    fn win_path_remove_drops_only_that_entry_and_keeps_the_type() {
++        let cur = val(r"%USERPROFILE%\bin;C:\r;C:\other", true);
++        assert_eq!(
++            win_path_remove(&cur, r"C:\r").unwrap(),
++            val(r"%USERPROFILE%\bin;C:\other", true)
++        );
++        assert_eq!(win_path_remove(&cur, r"C:\absent"), None);
++    }
++}
+diff --git a/src/update.rs b/src/update.rs
+new file mode 100644
+index 0000000..2c009ca
+--- /dev/null
++++ b/src/update.rs
+@@ -0,0 +1,259 @@
++//! `runpool update`: fetch the latest release, check it against `SHA256SUMS`, stop the
++//! resident process, swap the executable and run `install` again from the new version.
++
++use crate::install;
++use anyhow::{anyhow, bail, Context, Result};
++use serde::Deserialize;
++use serde_json::{json, Value};
++// TEMPORARY (tests-first commit): only the stubbed functions use this import; the implementation commit removes the allow.
++#[allow(unused_imports)]
++use sha2::{Digest, Sha256};
++use std::cmp::Ordering;
++use std::path::{Path, PathBuf};
++
++const LATEST_URL: &str = "https://api.github.com/repos/yuma-seno/runpool/releases/latest";
++/// Replaces [`LATEST_URL`]: the address of a document shaped like GitHub's `releases/latest`
++/// answer (`tag_name`, `assets[].name`, `assets[].browser_download_url`).
++const URL_ENV: &str = "RUNPOOL_RELEASE_URL";
++
++#[derive(Deserialize)]
++struct Release {
++    tag_name: String,
++    assets: Vec<Asset>,
++}
++
++#[derive(Deserialize)]
++struct Asset {
++    name: String,
++    browser_download_url: String,
++}
++
++/// `major.minor.patch` with an optional pre-release; a leading `v` is allowed.
++// TEMPORARY (tests-first commit): only the stubbed functions use this; the implementation commit removes the allow.
++#[allow(dead_code)]
++#[derive(Debug, PartialEq, Eq)]
++struct Version {
++    core: [u64; 3],
++    pre: Option<String>,
++}
++
++// TEMPORARY (tests-first commit): only the stubbed functions use this; the implementation commit removes the allow.
++#[allow(dead_code)]
++impl Version {
++    fn parse(s: &str) -> Result<Self> {
++        let s = s.trim().trim_start_matches('v');
++        let (core, pre) = match s.split_once('-') {
++            Some((c, p)) => (c, Some(p.to_string())),
++            None => (s, None),
++        };
++        let nums = core
++            .split('.')
++            .map(|n| n.parse::<u64>())
++            .collect::<Result<Vec<_>, _>>()
++            .map_err(|_| anyhow!("{s:?} is not a version"))?;
++        let core: [u64; 3] = nums
++            .try_into()
++            .map_err(|_| anyhow!("{s:?} is not major.minor.patch"))?;
++        Ok(Self { core, pre })
++    }
++}
++
++impl Ord for Version {
++    fn cmp(&self, other: &Self) -> Ordering {
++        self.core.cmp(&other.core).then_with(|| {
++            // A pre-release sorts before the release it leads up to.
++            match (&self.pre, &other.pre) {
++                (None, None) => Ordering::Equal,
++                (None, Some(_)) => Ordering::Greater,
++                (Some(_), None) => Ordering::Less,
++                (Some(a), Some(b)) => a.cmp(b),
++            }
++        })
++    }
++}
++
++impl PartialOrd for Version {
++    fn partial_cmp(&self, other: &Self) -> Option<Ordering> {
++        Some(self.cmp(other))
++    }
++}
++
++/// Whether `latest` is a newer version than `current`.
++fn is_newer(_latest: &str, _current: &str) -> Result<bool> {
++    unimplemented!("stub: implementation follows the tests")
++}
++
++/// The release target this binary was built for; Linux is always the static musl build.
++fn target() -> Result<&'static str> {
++    if cfg!(all(target_os = "windows", target_arch = "x86_64")) {
++        Ok("x86_64-pc-windows-msvc")
++    } else if cfg!(all(target_os = "macos", target_arch = "aarch64")) {
++        Ok("aarch64-apple-darwin")
++    } else if cfg!(all(target_os = "macos", target_arch = "x86_64")) {
++        Ok("x86_64-apple-darwin")
++    } else if cfg!(all(target_os = "linux", target_arch = "x86_64")) {
++        Ok("x86_64-unknown-linux-musl")
++    } else if cfg!(all(target_os = "linux", target_arch = "aarch64")) {
++        Ok("aarch64-unknown-linux-musl")
++    } else {
++        bail!("no release is published for this platform")
++    }
++}
++
++fn archive_name(tag: &str) -> Result<String> {
++    let ext = if cfg!(windows) { "zip" } else { "tar.gz" };
++    Ok(format!("runpool-{tag}-{}.{ext}", target()?))
++}
++
++/// Check `data` against the `file_name` entry of a `sha256sum` listing.
++fn verify_sha256(_data: &[u8], _sums: &str, _file_name: &str) -> Result<()> {
++    unimplemented!("stub: implementation follows the tests")
++}
++
++async fn get(client: &reqwest::Client, url: &str) -> Result<reqwest::Response> {
++    client
++        .get(url)
++        .send()
++        .await
++        .and_then(|r| r.error_for_status())
++        .with_context(|| format!("cannot fetch {url}"))
++}
++
++fn extract(archive: &Path, into: &Path) -> Result<()> {
++    let status = crate::proc::command("tar")
++        .arg("-xf")
++        .arg(archive)
++        .arg("-C")
++        .arg(into)
++        .status()
++        .context("cannot run `tar`")?;
++    if !status.success() {
++        bail!("`tar` could not extract {}", archive.display());
++    }
++    Ok(())
++}
++
++/// Download the release for this platform, verify it and return the new executable.
++async fn fetch(client: &reqwest::Client, release: &Release, dir: &Path) -> Result<PathBuf> {
++    let name = archive_name(&release.tag_name)?;
++    let url_of = |n: &str| {
++        release
++            .assets
++            .iter()
++            .find(|a| a.name == n)
++            .map(|a| a.browser_download_url.clone())
++            .ok_or_else(|| anyhow!("release {} has no asset {n}", release.tag_name))
++    };
++    let archive = get(client, &url_of(&name)?).await?.bytes().await?;
++    let sums = get(client, &url_of("SHA256SUMS")?).await?.text().await?;
++    verify_sha256(&archive, &sums, &name)?;
++    let archive_path = dir.join(&name);
++    std::fs::write(&archive_path, &archive)?;
++    extract(&archive_path, dir)?;
++    let bin = dir
++        .join(name.trim_end_matches(".tar.gz").trim_end_matches(".zip"))
++        .join(install::EXE_NAME);
++    if !bin.is_file() {
++        bail!("{name} does not contain {}", install::EXE_NAME);
++    }
++    Ok(bin)
++}
++
++pub async fn run(check: bool, json: bool) -> Result<(Value, String)> {
++    let current = env!("CARGO_PKG_VERSION");
++    let url = std::env::var(URL_ENV).unwrap_or_else(|_| LATEST_URL.to_string());
++    let client = reqwest::Client::builder()
++        .user_agent(concat!("runpool/", env!("CARGO_PKG_VERSION")))
++        .build()?;
++    let release: Release = get(&client, &url).await?.json().await?;
++    let latest = release.tag_name.trim_start_matches('v').to_string();
++    let newer = is_newer(&latest, current)?;
++    let v =
++        json!({"current": current, "latest": latest, "update_available": newer, "updated": false});
++    if !newer {
++        return Ok((v, format!("runpool {current} is up to date")));
++    }
++    if check {
++        return Ok((
++            v,
++            format!("runpool {latest} is available (this is {current}); run `runpool update`"),
++        ));
++    }
++
++    let me = std::env::current_exe().context("cannot locate this executable")?;
++    let tmp = tempfile::tempdir()?;
++    let new_bin = fetch(&client, &release, tmp.path()).await?;
++
++    // Drain first: the runners finish their jobs before the executable is swapped.
++    if !install::run_child(&me, &["service", "stop"], json)? {
++        eprintln!("warning: `service stop` failed; continuing");
++    }
++    self_replace::self_replace(&new_bin).context("cannot replace the executable")?;
++    // `install` registers and starts the resident process from the new version.
++    if !install::run_child(&me, &["install"], json)? {
++        bail!("the new version was put in place but its `install` failed");
++    }
++    let mut v = v;
++    v["updated"] = json!(true);
++    Ok((v, format!("updated runpool {current} -> {latest}")))
++}
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++
++    #[test]
++    fn the_same_version_is_not_newer() {
++        assert!(!is_newer("0.3.0", "0.3.0").unwrap());
++        assert!(!is_newer("v0.3.0", "0.3.0").unwrap());
++    }
++
++    #[test]
++    fn a_higher_version_is_newer_and_a_lower_one_is_not() {
++        assert!(is_newer("0.4.0", "0.3.0").unwrap());
++        assert!(is_newer("1.0.0", "0.9.9").unwrap());
++        assert!(!is_newer("0.2.9", "0.3.0").unwrap());
++    }
++
++    #[test]
++    fn versions_compare_numerically_not_as_text() {
++        assert!(is_newer("0.10.0", "0.9.0").unwrap());
++    }
++
++    #[test]
++    fn a_pre_release_is_older_than_its_release() {
++        assert!(is_newer("0.4.0", "0.4.0-rc.1").unwrap());
++        assert!(!is_newer("0.4.0-rc.1", "0.4.0").unwrap());
++    }
++
++    #[test]
++    fn a_malformed_version_is_an_error() {
++        assert!(is_newer("latest", "0.3.0").is_err());
++        assert!(is_newer("1.2", "0.3.0").is_err());
++    }
++
++    const DATA: &[u8] = b"hello\n";
++    // sha256 of "hello\n"
++    const HASH: &str = "5891b5b522d5df086d0ff0b110fbd9d21bb4fc7163af34d08286a2e846f6be03";
++
++    #[test]
++    fn sha256sums_accepts_the_matching_hash() {
++        let sums = format!("{}  other.tar.gz\n{HASH}  a.tar.gz\n", "0".repeat(64));
++        verify_sha256(DATA, &sums, "a.tar.gz").unwrap();
++        // `sha256sum --binary` writes `*name`.
++        verify_sha256(DATA, &format!("{HASH} *a.tar.gz\n"), "a.tar.gz").unwrap();
++    }
++
++    #[test]
++    fn sha256sums_rejects_a_different_hash() {
++        let sums = format!("{HASH}  a.tar.gz\n");
++        let err = verify_sha256(b"tampered", &sums, "a.tar.gz").unwrap_err();
++        assert!(err.to_string().contains("SHA-256"), "{err}");
++    }
++
++    #[test]
++    fn sha256sums_rejects_a_missing_entry() {
++        let sums = format!("{HASH}  other.tar.gz\n");
++        assert!(verify_sha256(DATA, &sums, "a.tar.gz").is_err());
++    }
++}
