@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "repo": "yuma-seno/runpool",
-  "generatedAt": "2026-12-20T06:38:06.652Z",
+  "generatedAt": "2026-12-20T06:40:13.298Z",
   "runNumber": "156",
   "issues": [
     {
@@ -36,16 +36,16 @@
             "done": 0,
             "total": 0
           },
-          "updatedAt": "2026-12-20T06:36:57Z",
+          "updatedAt": "2026-12-20T06:39:21Z",
           "prs": [
             {
               "number": 110,
               "title": "README: 1-line install, settings-window token, update/uninstall, beta caveats",
               "url": "https://github.com/yuma-seno/runpool/pull/110",
-              "state": "OPEN",
+              "state": "MERGED",
               "draft": false,
               "checks": "FAILURE",
-              "updatedAt": "2026-12-20T06:38:04Z"
+              "updatedAt": "2026-12-20T06:40:09Z"
             }
           ]
         },
