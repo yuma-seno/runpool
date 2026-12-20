@@ -598,6 +598,8 @@ pub struct Snapshot {
     pub refused_add: Option<AddForm>,
     /// Set only by the reply to an edit the daemon accepted: the edit form can close.
     pub updated: Option<String>,
+    /// Set only by the reply to an add the daemon accepted: the repository just added.
+    pub added: Option<String>,
 }
 
 /// The worker thread's side: runs commands against the daemon with a blocking client.
@@ -612,11 +614,14 @@ impl Backend {
         m.public_warning = None;
         let mut refused_add = None;
         let mut updated = None;
+        let mut added = None;
         match cmd {
             Command::Refresh => m.refresh(c),
             Command::Add(form) => {
                 m.add_form = form.clone();
-                if !m.add(c) {
+                if m.add(c) {
+                    added = Some(form.repo.trim().to_string());
+                } else {
                     refused_add = Some(form);
                 }
             }
@@ -639,6 +644,7 @@ impl Backend {
             error: m.error.clone(),
             refused_add,
             updated,
+            added,
         }
     }
 }
@@ -947,6 +953,21 @@ mod tests {
             (m.add_form.repo.as_str(), m.error.as_deref()),
             ("o/n", Some("conflict"))
         );
+    }
+
+    #[test]
+    fn accepted_add_names_the_repo_whose_token_input_opens() {
+        let c = Fake::new(json!({}));
+        let s = Backend::default().run(&c, Command::Add(form()));
+        assert_eq!(s.added.as_deref(), Some("o/n"));
+    }
+
+    #[test]
+    fn refused_add_does_not_open_a_token_input() {
+        let c = Fake::new(json!({}));
+        *c.reply.borrow_mut() = Err("conflict".into());
+        let s = Backend::default().run(&c, Command::Add(form()));
+        assert_eq!(s.added, None);
     }
 
     #[test]

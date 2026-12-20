@@ -158,6 +158,11 @@ impl App {
             if s.updated.is_some() && self.edit.as_ref().map(|e| &e.0) == s.updated.as_ref() {
                 self.edit = None;
             }
+            // A freshly added repository gets its token field opened, as "Set token..." would.
+            if let Some(id) = s.added.clone() {
+                self.token_for = Some(id);
+                wipe(&mut self.typed_token);
+            }
             self.model.apply(s);
             if let Some(w) = self.model.public_warning.take() {
                 let id = self.adding.take().unwrap_or_default();
