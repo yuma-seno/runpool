@@ -13,7 +13,25 @@ Every runner takes exactly one job, then its container is thrown away (`--rm`) a
 
 ## Install
 
-Download the archive for your platform from [Releases](https://github.com/yuma-seno/runpool/releases) (no Rust toolchain needed):
+One line, no Rust toolchain needed. The installer downloads the archive for your platform from [Releases](https://github.com/yuma-seno/runpool/releases), verifies it against `SHA256SUMS`, and runs `runpool install`.
+
+```powershell
+# Windows
+irm https://raw.githubusercontent.com/yuma-seno/runpool/main/install.ps1 | iex
+```
+
+```sh
+# macOS / Linux
+curl -fsSL https://raw.githubusercontent.com/yuma-seno/runpool/main/install.sh | sh
+```
+
+Set `RUNPOOL_VERSION` (a tag such as `vX.Y.Z`) to pin a release instead of the latest.
+
+`RUNPOOL_RELEASE_URL` means two different things: for `runpool update` it is where the releases/latest-style JSON is fetched from, and for the installers (`install.sh` / `install.ps1`) it is the directory that holds the archives and `SHA256SUMS`.
+
+### Manual download
+
+Download the archive for your platform from Releases:
 
 | Platform | Asset |
 |---|---|
@@ -24,8 +42,8 @@ Download the archive for your platform from [Releases](https://github.com/yuma-s
 | macOS Intel | `runpool-vX.Y.Z-x86_64-apple-darwin.tar.gz` |
 
 ```sh
-# Linux / macOS (example: Linux x64)
-V=v0.1.0; T=x86_64-unknown-linux-musl
+# Linux / macOS (example: Linux x64; set V to the release you want)
+V=vX.Y.Z; T=x86_64-unknown-linux-musl
 curl -fLO https://github.com/yuma-seno/runpool/releases/download/$V/runpool-$V-$T.tar.gz
 curl -fL https://github.com/yuma-seno/runpool/releases/download/$V/SHA256SUMS | grep $T | sha256sum -c -   # macOS: shasum -a 256 -c -
 tar xzf runpool-$V-$T.tar.gz && sudo install runpool-$V-$T/runpool /usr/local/bin/
@@ -33,22 +51,49 @@ tar xzf runpool-$V-$T.tar.gz && sudo install runpool-$V-$T/runpool /usr/local/bi
 
 ```powershell
 # Windows: unzip, then put runpool.exe on your PATH
-Expand-Archive runpool-v0.1.0-x86_64-pc-windows-msvc.zip -DestinationPath .
+Expand-Archive runpool-vX.Y.Z-x86_64-pc-windows-msvc.zip -DestinationPath .
 ```
 
 Or build from source: `cargo install --git https://github.com/yuma-seno/runpool`.
 
+### Beta: what has not been verified
+
+runpool is beta. These have not been confirmed on a real machine:
+
+- Windows: `install.ps1`, `runpool install`, `runpool update` and `runpool uninstall` (waiting for a person to check).
+- macOS: install, update and uninstall.
+- Linux is a musl build. Where `systemctl --user` is not available, autostart falls back to xdg-autostart. `loginctl enable-linger` is not run for you; runpool only tells you to run it.
+
 ## Quick start
 
-```sh
-runpool init                       # writes runpool.toml
-$EDITOR runpool.toml               # set repo (or org) under [[repo]]
-export GITHUB_TOKEN=github_pat_... # Fine-grained PAT, see below
-runpool up                         # keep 4 runners alive
-runpool status                     # from another terminal
-```
+1. Install with the one-liner above.
+2. **Windows / macOS** (settings window): open the settings window, add a repository (`owner/repo`). When the add succeeds, the token prompt opens; paste the token there (see [Token](#token)).
+3. **Linux** (the release has no settings window):
+
+   ```sh
+   runpool repo add <owner/repo>
+   runpool token set <owner/repo>     # prompts for the token
+   ```
+
+4. Check and use it:
+
+   ```sh
+   runpool up                         # keep 4 runners alive
+   runpool status                     # from another terminal
+   ```
 
 In your workflow: `runs-on: [self-hosted, runpool]` (any label set in `labels`).
+
+Alternatives: `runpool init` writes a template `runpool.toml` you can edit by hand, and the `GITHUB_TOKEN` environment variable (`export GITHUB_TOKEN=github_pat_...`) supplies the token without storing it.
+
+### Update and uninstall
+
+```sh
+runpool update --check    # report whether a newer release exists
+runpool update            # install the newer release
+runpool uninstall         # remove the program; settings and tokens stay, and what was left is printed
+runpool uninstall --purge # also remove the settings, the keychain entries and tokens.json
+```
 
 ### Token
 
