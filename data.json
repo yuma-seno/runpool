@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "repo": "yuma-seno/runpool",
-  "generatedAt": "2026-12-20T05:58:07.483Z",
-  "runNumber": "146",
+  "generatedAt": "2026-12-20T05:59:00.644Z",
+  "runNumber": "145",
   "issues": [
     {
       "number": 101,
@@ -11,30 +11,6 @@
       "state": "running",
       "parent": null,
       "children": [
-        {
-          "number": 103,
-          "title": "C. 設定画面で、リポジトリの追加に成功したらその行のトークン入力を自動で開く",
-          "url": "https://github.com/yuma-seno/runpool/issues/103",
-          "state": "running",
-          "parent": 101,
-          "children": [],
-          "progress": {
-            "done": 0,
-            "total": 0
-          },
-          "updatedAt": "2026-12-20T05:57:11Z",
-          "prs": [
-            {
-              "number": 104,
-              "title": "設定画面: リポジトリ追加に成功したらトークン入力を自動で開く (tests)",
-              "url": "https://github.com/yuma-seno/runpool/pull/104",
-              "state": "MERGED",
-              "draft": false,
-              "checks": "FAILURE",
-              "updatedAt": "2026-12-20T05:57:21Z"
-            }
-          ]
-        },
         {
           "number": 102,
           "title": "A. runpool install / update / uninstall [--purge] を Rust サブコマンドとして作る",
@@ -58,13 +34,37 @@
               "updatedAt": "2026-12-20T05:58:05Z"
             }
           ]
+        },
+        {
+          "number": 103,
+          "title": "C. 設定画面で、リポジトリの追加に成功したらその行のトークン入力を自動で開く",
+          "url": "https://github.com/yuma-seno/runpool/issues/103",
+          "state": "done",
+          "parent": 101,
+          "children": [],
+          "progress": {
+            "done": 0,
+            "total": 0
+          },
+          "updatedAt": "2026-12-20T05:58:58Z",
+          "prs": [
+            {
+              "number": 104,
+              "title": "設定画面: リポジトリ追加に成功したらトークン入力を自動で開く (tests)",
+              "url": "https://github.com/yuma-seno/runpool/pull/104",
+              "state": "MERGED",
+              "draft": false,
+              "checks": "FAILURE",
+              "updatedAt": "2026-12-20T05:57:21Z"
+            }
+          ]
         }
       ],
       "progress": {
-        "done": 0,
+        "done": 1,
         "total": 2
       },
-      "updatedAt": "2026-12-20T05:35:13Z",
+      "updatedAt": "2026-12-20T05:58:10Z",
       "prs": []
     },
     {
