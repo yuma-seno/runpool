@@ -9,32 +9,45 @@ use anyhow::Result;
 use std::path::{Path, PathBuf};
 
 /// Trailing comment on the line `install` appends to an rc file.
-// TEMPORARY (tests-first commit): only the stubbed functions use this; the implementation commit removes the allow.
-#[allow(dead_code)]
 pub const RC_MARKER: &str = "# added by runpool";
 
 /// The rc files considered, in `$HOME`. Only those that already exist are touched.
 const RC_FILES: [&str; 3] = [".zshrc", ".bashrc", ".profile"];
 
 /// The line `install` appends for `dir`.
-// TEMPORARY (tests-first commit): only the stubbed functions use this; the implementation commit removes the allow.
-#[allow(dead_code)]
 pub fn rc_line(dir: &Path) -> String {
     format!("export PATH=\"{}:$PATH\" {RC_MARKER}", dir.display())
 }
 
 /// `content` with the marked line appended, or `None` when it already has one.
-pub fn rc_add(_content: &str, _dir: &Path) -> Option<String> {
-    unimplemented!("stub: implementation follows the tests")
+pub fn rc_add(content: &str, dir: &Path) -> Option<String> {
+    if content.lines().any(|l| l.contains(RC_MARKER)) {
+        return None;
+    }
+    let mut out = content.to_string();
+    if !out.is_empty() && !out.ends_with('\n') {
+        out.push('\n');
+    }
+    out.push_str(&rc_line(dir));
+    out.push('\n');
+    Some(out)
 }
 
 /// `content` without the marked lines (and nothing else), or `None` when there are none.
-pub fn rc_remove(_content: &str) -> Option<String> {
-    unimplemented!("stub: implementation follows the tests")
+pub fn rc_remove(content: &str) -> Option<String> {
+    if !content.lines().any(|l| l.contains(RC_MARKER)) {
+        return None;
+    }
+    Some(
+        content
+            .split_inclusive('\n')
+            .filter(|l| !l.contains(RC_MARKER))
+            .collect(),
+    )
 }
 
-pub fn on_path(_dir: &Path, _path_var: Option<&std::ffi::OsStr>) -> bool {
-    unimplemented!("stub: implementation follows the tests")
+pub fn on_path(dir: &Path, path_var: Option<&std::ffi::OsStr>) -> bool {
+    path_var.is_some_and(|p| std::env::split_paths(p).any(|e| e == dir))
 }
 
 /// Append the marked line to the rc files under `home`; returns the files changed.
@@ -77,8 +90,7 @@ pub struct PathValue {
     pub expand: bool,
 }
 
-// TEMPORARY (tests-first commit): only the stubbed functions use this; the implementation commit removes the allow.
-#[allow(dead_code)]
+#[cfg_attr(not(windows), allow(dead_code))]
 fn same_entry(a: &str, b: &str) -> bool {
     a.trim_end_matches('\\')
         .eq_ignore_ascii_case(b.trim_end_matches('\\'))
@@ -87,14 +99,43 @@ fn same_entry(a: &str, b: &str) -> bool {
 /// `current` with `dir` appended, or `None` when it is already an entry. An absent value
 /// becomes `REG_EXPAND_SZ`, the type Windows itself uses for `Path`; an existing one keeps its type.
 #[cfg_attr(not(windows), allow(dead_code))]
-pub fn win_path_add(_current: Option<PathValue>, _dir: &str) -> Option<PathValue> {
-    unimplemented!("stub: implementation follows the tests")
+pub fn win_path_add(current: Option<PathValue>, dir: &str) -> Option<PathValue> {
+    let Some(cur) = current else {
+        return Some(PathValue {
+            text: dir.to_string(),
+            expand: true,
+        });
+    };
+    if cur.text.split(';').any(|e| same_entry(e, dir)) {
+        return None;
+    }
+    let text = if cur.text.is_empty() || cur.text.ends_with(';') {
+        format!("{}{dir}", cur.text)
+    } else {
+        format!("{};{dir}", cur.text)
+    };
+    Some(PathValue {
+        text,
+        expand: cur.expand,
+    })
 }
 
 /// `current` without the entries equal to `dir`, or `None` when there are none.
 #[cfg_attr(not(windows), allow(dead_code))]
-pub fn win_path_remove(_current: &PathValue, _dir: &str) -> Option<PathValue> {
-    unimplemented!("stub: implementation follows the tests")
+pub fn win_path_remove(current: &PathValue, dir: &str) -> Option<PathValue> {
+    if !current.text.split(';').any(|e| same_entry(e, dir)) {
+        return None;
+    }
+    let text = current
+        .text
+        .split(';')
+        .filter(|e| !same_entry(e, dir))
+        .collect::<Vec<_>>()
+        .join(";");
+    Some(PathValue {
+        text,
+        expand: current.expand,
+    })
 }
 
 #[cfg(windows)]

@@ -5,8 +5,6 @@ use crate::install;
 use anyhow::{anyhow, bail, Context, Result};
 use serde::Deserialize;
 use serde_json::{json, Value};
-// TEMPORARY (tests-first commit): only the stubbed functions use this import; the implementation commit removes the allow.
-#[allow(unused_imports)]
 use sha2::{Digest, Sha256};
 use std::cmp::Ordering;
 use std::path::{Path, PathBuf};
@@ -29,16 +27,12 @@ struct Asset {
 }
 
 /// `major.minor.patch` with an optional pre-release; a leading `v` is allowed.
-// TEMPORARY (tests-first commit): only the stubbed functions use this; the implementation commit removes the allow.
-#[allow(dead_code)]
 #[derive(Debug, PartialEq, Eq)]
 struct Version {
     core: [u64; 3],
     pre: Option<String>,
 }
 
-// TEMPORARY (tests-first commit): only the stubbed functions use this; the implementation commit removes the allow.
-#[allow(dead_code)]
 impl Version {
     fn parse(s: &str) -> Result<Self> {
         let s = s.trim().trim_start_matches('v');
@@ -79,8 +73,8 @@ impl PartialOrd for Version {
 }
 
 /// Whether `latest` is a newer version than `current`.
-fn is_newer(_latest: &str, _current: &str) -> Result<bool> {
-    unimplemented!("stub: implementation follows the tests")
+fn is_newer(latest: &str, current: &str) -> Result<bool> {
+    Ok(Version::parse(latest)? > Version::parse(current)?)
 }
 
 /// The release target this binary was built for; Linux is always the static musl build.
@@ -106,8 +100,18 @@ fn archive_name(tag: &str) -> Result<String> {
 }
 
 /// Check `data` against the `file_name` entry of a `sha256sum` listing.
-fn verify_sha256(_data: &[u8], _sums: &str, _file_name: &str) -> Result<()> {
-    unimplemented!("stub: implementation follows the tests")
+fn verify_sha256(data: &[u8], sums: &str, file_name: &str) -> Result<()> {
+    let expected = sums
+        .lines()
+        .filter_map(|l| l.split_once(char::is_whitespace))
+        .find(|(_, name)| name.trim().trim_start_matches('*') == file_name)
+        .map(|(hash, _)| hash.trim().to_ascii_lowercase())
+        .ok_or_else(|| anyhow!("SHA256SUMS has no entry for {file_name}"))?;
+    let actual = format!("{:x}", Sha256::digest(data));
+    if actual != expected {
+        bail!("SHA-256 of {file_name} is {actual}, SHA256SUMS says {expected}");
+    }
+    Ok(())
 }
 
 async fn get(client: &reqwest::Client, url: &str) -> Result<reqwest::Response> {
