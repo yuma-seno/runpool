@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "repo": "yuma-seno/runpool",
-  "generatedAt": "2026-12-20T05:55:21.306Z",
-  "runNumber": "144",
+  "generatedAt": "2026-12-20T05:56:55.217Z",
+  "runNumber": "143",
   "issues": [
     {
       "number": 101,
@@ -11,6 +11,30 @@
       "state": "running",
       "parent": null,
       "children": [
+        {
+          "number": 103,
+          "title": "C. 設定画面で、リポジトリの追加に成功したらその行のトークン入力を自動で開く",
+          "url": "https://github.com/yuma-seno/runpool/issues/103",
+          "state": "running",
+          "parent": 101,
+          "children": [],
+          "progress": {
+            "done": 0,
+            "total": 0
+          },
+          "updatedAt": "2026-12-20T05:56:32Z",
+          "prs": [
+            {
+              "number": 104,
+              "title": "設定画面: リポジトリ追加に成功したらトークン入力を自動で開く (tests)",
+              "url": "https://github.com/yuma-seno/runpool/pull/104",
+              "state": "MERGED",
+              "draft": false,
+              "checks": "FAILURE",
+              "updatedAt": "2026-12-20T05:56:53Z"
+            }
+          ]
+        },
         {
           "number": 102,
           "title": "A. runpool install / update / uninstall [--purge] を Rust サブコマンドとして作る",
@@ -31,31 +55,7 @@
               "state": "OPEN",
               "draft": true,
               "checks": "FAILURE",
-              "updatedAt": "2026-12-20T05:53:21Z"
-            }
-          ]
-        },
-        {
-          "number": 103,
-          "title": "C. 設定画面で、リポジトリの追加に成功したらその行のトークン入力を自動で開く",
-          "url": "https://github.com/yuma-seno/runpool/issues/103",
-          "state": "running",
-          "parent": 101,
-          "children": [],
-          "progress": {
-            "done": 0,
-            "total": 0
-          },
-          "updatedAt": "2026-12-20T05:37:05Z",
-          "prs": [
-            {
-              "number": 104,
-              "title": "設定画面: リポジトリ追加に成功したらトークン入力を自動で開く (tests)",
-              "url": "https://github.com/yuma-seno/runpool/pull/104",
-              "state": "OPEN",
-              "draft": false,
-              "checks": "FAILURE",
-              "updatedAt": "2026-12-20T05:55:19Z"
+              "updatedAt": "2026-12-20T05:56:52Z"
             }
           ]
         }
