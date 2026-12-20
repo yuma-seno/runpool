@@ -9,12 +9,16 @@ use anyhow::Result;
 use std::path::{Path, PathBuf};
 
 /// Trailing comment on the line `install` appends to an rc file.
+// TEMPORARY (tests-first commit): only the stubbed functions use this; the implementation commit removes the allow.
+#[allow(dead_code)]
 pub const RC_MARKER: &str = "# added by runpool";
 
 /// The rc files considered, in `$HOME`. Only those that already exist are touched.
 const RC_FILES: [&str; 3] = [".zshrc", ".bashrc", ".profile"];
 
 /// The line `install` appends for `dir`.
+// TEMPORARY (tests-first commit): only the stubbed functions use this; the implementation commit removes the allow.
+#[allow(dead_code)]
 pub fn rc_line(dir: &Path) -> String {
     format!("export PATH=\"{}:$PATH\" {RC_MARKER}", dir.display())
 }
@@ -73,6 +77,8 @@ pub struct PathValue {
     pub expand: bool,
 }
 
+// TEMPORARY (tests-first commit): only the stubbed functions use this; the implementation commit removes the allow.
+#[allow(dead_code)]
 fn same_entry(a: &str, b: &str) -> bool {
     a.trim_end_matches('\\')
         .eq_ignore_ascii_case(b.trim_end_matches('\\'))

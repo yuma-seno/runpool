@@ -5,6 +5,8 @@ use crate::install;
 use anyhow::{anyhow, bail, Context, Result};
 use serde::Deserialize;
 use serde_json::{json, Value};
+// TEMPORARY (tests-first commit): only the stubbed functions use this import; the implementation commit removes the allow.
+#[allow(unused_imports)]
 use sha2::{Digest, Sha256};
 use std::cmp::Ordering;
 use std::path::{Path, PathBuf};
@@ -27,12 +29,16 @@ struct Asset {
 }
 
 /// `major.minor.patch` with an optional pre-release; a leading `v` is allowed.
+// TEMPORARY (tests-first commit): only the stubbed functions use this; the implementation commit removes the allow.
+#[allow(dead_code)]
 #[derive(Debug, PartialEq, Eq)]
 struct Version {
     core: [u64; 3],
     pre: Option<String>,
 }
 
+// TEMPORARY (tests-first commit): only the stubbed functions use this; the implementation commit removes the allow.
+#[allow(dead_code)]
 impl Version {
     fn parse(s: &str) -> Result<Self> {
         let s = s.trim().trim_start_matches('v');
