@@ -6,20 +6,26 @@
 //! the marker is how `uninstall` finds exactly the line it added.
 
 use anyhow::Result;
-use std::path::{Path, PathBuf};
+use std::path::Path;
+#[cfg(unix)]
+use std::path::PathBuf;
 
 /// Trailing comment on the line `install` appends to an rc file.
+#[cfg(unix)]
 pub const RC_MARKER: &str = "# added by runpool";
 
 /// The rc files considered, in `$HOME`. Only those that already exist are touched.
+#[cfg(unix)]
 const RC_FILES: [&str; 3] = [".zshrc", ".bashrc", ".profile"];
 
 /// The line `install` appends for `dir`.
+#[cfg(unix)]
 pub fn rc_line(dir: &Path) -> String {
     format!("export PATH=\"{}:$PATH\" {RC_MARKER}", dir.display())
 }
 
 /// `content` with the marked line appended, or `None` when it already has one.
+#[cfg(unix)]
 pub fn rc_add(content: &str, dir: &Path) -> Option<String> {
     if content.lines().any(|l| l.contains(RC_MARKER)) {
         return None;
@@ -34,6 +40,7 @@ pub fn rc_add(content: &str, dir: &Path) -> Option<String> {
 }
 
 /// `content` without the marked lines (and nothing else), or `None` when there are none.
+#[cfg(unix)]
 pub fn rc_remove(content: &str) -> Option<String> {
     if !content.lines().any(|l| l.contains(RC_MARKER)) {
         return None;
@@ -46,11 +53,13 @@ pub fn rc_remove(content: &str) -> Option<String> {
     )
 }
 
+#[cfg(unix)]
 pub fn on_path(dir: &Path, path_var: Option<&std::ffi::OsStr>) -> bool {
     path_var.is_some_and(|p| std::env::split_paths(p).any(|e| e == dir))
 }
 
 /// Append the marked line to the rc files under `home`; returns the files changed.
+#[cfg(unix)]
 pub fn add_to_rc_files(home: &Path, dir: &Path) -> Result<Vec<PathBuf>> {
     let mut changed = Vec::new();
     for name in RC_FILES {
@@ -67,6 +76,7 @@ pub fn add_to_rc_files(home: &Path, dir: &Path) -> Result<Vec<PathBuf>> {
 }
 
 /// Remove the marked lines from the rc files under `home`; returns the files changed.
+#[cfg(unix)]
 pub fn remove_from_rc_files(home: &Path) -> Result<Vec<PathBuf>> {
     let mut changed = Vec::new();
     for name in RC_FILES {
@@ -250,7 +260,7 @@ pub fn add(dir: &Path) -> Result<String> {
             format!("{} is already in the user PATH", dir.display())
         })
     }
-    #[cfg(not(windows))]
+    #[cfg(unix)]
     {
         if on_path(dir, std::env::var_os("PATH").as_deref()) {
             return Ok(format!("{} is already in PATH", dir.display()));
@@ -287,7 +297,7 @@ pub fn remove(dir: &Path) -> Result<String> {
             "the user PATH had no runpool entry".to_string()
         })
     }
-    #[cfg(not(windows))]
+    #[cfg(unix)]
     {
         let _ = dir;
         let home = dirs::home_dir().ok_or_else(|| anyhow::anyhow!("cannot determine $HOME"))?;
@@ -311,10 +321,12 @@ pub fn remove(dir: &Path) -> Result<String> {
 mod tests {
     use super::*;
 
+    #[cfg(unix)]
     fn dir() -> PathBuf {
         PathBuf::from("/home/u/.local/bin")
     }
 
+    #[cfg(unix)]
     #[test]
     fn rc_add_appends_one_marked_line() {
         let out = rc_add("alias a=b\n", &dir()).unwrap();
@@ -324,18 +336,21 @@ mod tests {
         );
     }
 
+    #[cfg(unix)]
     #[test]
     fn rc_add_terminates_an_unterminated_last_line() {
         let out = rc_add("alias a=b", &dir()).unwrap();
         assert!(out.starts_with("alias a=b\nexport PATH="));
     }
 
+    #[cfg(unix)]
     #[test]
     fn rc_add_twice_changes_nothing() {
         let once = rc_add("x\n", &dir()).unwrap();
         assert_eq!(rc_add(&once, &dir()), None);
     }
 
+    #[cfg(unix)]
     #[test]
     fn rc_remove_deletes_only_the_marked_line() {
         let content = "export PATH=\"$HOME/bin:$PATH\"\nexport PATH=\"/home/u/.local/bin:$PATH\" # added by runpool\nalias a=b\n";
@@ -345,6 +360,7 @@ mod tests {
         );
     }
 
+    #[cfg(unix)]
     #[test]
     fn rc_remove_undoes_rc_add() {
         let original = "alias a=b\n";
@@ -352,11 +368,13 @@ mod tests {
         assert_eq!(rc_remove(&added).unwrap(), original);
     }
 
+    #[cfg(unix)]
     #[test]
     fn rc_remove_without_a_marked_line_changes_nothing() {
         assert_eq!(rc_remove("export PATH=\"$HOME/.local/bin:$PATH\"\n"), None);
     }
 
+    #[cfg(unix)]
     #[test]
     fn rc_files_are_edited_only_when_they_exist() {
         let home = tempfile::tempdir().unwrap();
@@ -372,6 +390,7 @@ mod tests {
         );
     }
 
+    #[cfg(unix)]
     #[test]
     fn on_path_matches_whole_entries() {
         let p = std::env::join_paths(["/usr/bin", "/home/u/.local/bin"]).unwrap();
