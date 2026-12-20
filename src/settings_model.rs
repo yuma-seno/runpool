@@ -598,6 +598,8 @@ pub struct Snapshot {
     pub refused_add: Option<AddForm>,
     /// Set only by the reply to an edit the daemon accepted: the edit form can close.
     pub updated: Option<String>,
+    /// Set only by the reply to an add the daemon accepted: the repository just added.
+    pub added: Option<String>,
 }
 
 /// The worker thread's side: runs commands against the daemon with a blocking client.
@@ -639,6 +641,7 @@ impl Backend {
             error: m.error.clone(),
             refused_add,
             updated,
+            added: None,
         }
     }
 }
