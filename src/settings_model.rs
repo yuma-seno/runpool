@@ -614,11 +614,14 @@ impl Backend {
         m.public_warning = None;
         let mut refused_add = None;
         let mut updated = None;
+        let mut added = None;
         match cmd {
             Command::Refresh => m.refresh(c),
             Command::Add(form) => {
                 m.add_form = form.clone();
-                if !m.add(c) {
+                if m.add(c) {
+                    added = Some(form.repo.trim().to_string());
+                } else {
                     refused_add = Some(form);
                 }
             }
@@ -641,7 +644,7 @@ impl Backend {
             error: m.error.clone(),
             refused_add,
             updated,
-            added: None,
+            added,
         }
     }
 }
