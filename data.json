@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "repo": "yuma-seno/runpool",
-  "generatedAt": "2026-12-20T06:42:10.332Z",
+  "generatedAt": "2026-12-20T06:43:55.377Z",
   "runNumber": "158",
   "issues": [
     {
@@ -126,8 +126,17 @@
         "done": 4,
         "total": 4
       },
-      "updatedAt": "2026-12-20T06:42:09Z",
+      "updatedAt": "2026-12-20T06:43:54Z",
       "prs": [
+        {
+          "number": 111,
+          "title": "runpool install / update / uninstall、1 行インストーラ、設定画面のトークン導線、README（#101）",
+          "url": "https://github.com/yuma-seno/runpool/pull/111",
+          "state": "OPEN",
+          "draft": false,
+          "checks": "FAILURE",
+          "updatedAt": "2026-12-20T06:43:17Z"
+        },
         {
           "number": 108,
           "title": "Add install.sh and install.ps1 one-line installers",
