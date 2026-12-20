@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "repo": "yuma-seno/runpool",
-  "generatedAt": "2026-12-20T06:27:24.033Z",
-  "runNumber": "152",
+  "generatedAt": "2026-12-20T06:29:11.840Z",
+  "runNumber": "153",
   "issues": [
     {
       "number": 101,
@@ -22,16 +22,16 @@
             "done": 0,
             "total": 0
           },
-          "updatedAt": "2026-12-20T06:24:12Z",
+          "updatedAt": "2026-12-20T06:29:11Z",
           "prs": [
             {
               "number": 108,
               "title": "Add install.sh and install.ps1 one-line installers",
               "url": "https://github.com/yuma-seno/runpool/pull/108",
-              "state": "OPEN",
+              "state": "MERGED",
               "draft": false,
               "checks": "FAILURE",
-              "updatedAt": "2026-12-20T06:27:22Z"
+              "updatedAt": "2026-12-20T06:28:49Z"
             }
           ]
         },
@@ -94,10 +94,10 @@
           "number": 108,
           "title": "Add install.sh and install.ps1 one-line installers",
           "url": "https://github.com/yuma-seno/runpool/pull/108",
-          "state": "OPEN",
+          "state": "MERGED",
           "draft": false,
           "checks": "FAILURE",
-          "updatedAt": "2026-12-20T06:27:22Z"
+          "updatedAt": "2026-12-20T06:28:49Z"
         }
       ]
     },
