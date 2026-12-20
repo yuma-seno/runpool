@@ -1,14 +1,41 @@
 {
   "schemaVersion": 1,
   "repo": "yuma-seno/runpool",
-  "generatedAt": "2026-12-20T08:19:46.256Z",
-  "runNumber": "160",
+  "generatedAt": "2026-12-20T12:55:50.895Z",
   "issues": [
+    {
+      "number": 6,
+      "title": "Roadmap v0.3-v0.5 (tracking, no agent)",
+      "url": "https://github.com/yuma-seno/runpool/issues/6",
+      "state": "open",
+      "parent": null,
+      "children": [],
+      "progress": {
+        "done": 0,
+        "total": 0
+      },
+      "updatedAt": "2026-12-20T11:32:58Z",
+      "prs": []
+    },
+    {
+      "number": 113,
+      "title": "Windows: 旧版が常駐中だと 1 行インストールが os error 5 で失敗する",
+      "url": "https://github.com/yuma-seno/runpool/issues/113",
+      "state": "open",
+      "parent": null,
+      "children": [],
+      "progress": {
+        "done": 0,
+        "total": 0
+      },
+      "updatedAt": "2026-12-20T11:32:51Z",
+      "prs": []
+    },
     {
       "number": 101,
       "title": "runpool を 1 行で入れて・更新して・消せるようにする（install / update / uninstall）。README の最初の手順を設定画面でのトークン入力に直す",
       "url": "https://github.com/yuma-seno/runpool/issues/101",
-      "state": "needs",
+      "state": "done",
       "parent": null,
       "children": [
         {
@@ -112,7 +139,7 @@
         "done": 4,
         "total": 4
       },
-      "updatedAt": "2026-12-20T08:19:45Z",
+      "updatedAt": "2026-12-20T12:55:24Z",
       "prs": [
         {
           "number": 111,
@@ -133,20 +160,6 @@
           "updatedAt": "2026-12-20T06:29:14Z"
         }
       ]
-    },
-    {
-      "number": 6,
-      "title": "Roadmap v0.3-v0.5 (tracking, no agent)",
-      "url": "https://github.com/yuma-seno/runpool/issues/6",
-      "state": "needs",
-      "parent": null,
-      "children": [],
-      "progress": {
-        "done": 0,
-        "total": 0
-      },
-      "updatedAt": "2026-12-20T08:05:41Z",
-      "prs": []
     },
     {
       "number": 100,
