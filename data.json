@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "repo": "yuma-seno/runpool",
-  "generatedAt": "2026-12-20T05:35:14.204Z",
-  "runNumber": "134",
+  "generatedAt": "2026-12-20T05:35:20.561Z",
+  "runNumber": "136",
   "issues": [
     {
       "number": 101,
@@ -11,6 +11,20 @@
       "state": "running",
       "parent": null,
       "children": [
+        {
+          "number": 103,
+          "title": "C. 設定画面で、リポジトリの追加に成功したらその行のトークン入力を自動で開く",
+          "url": "https://github.com/yuma-seno/runpool/issues/103",
+          "state": "running",
+          "parent": 101,
+          "children": [],
+          "progress": {
+            "done": 0,
+            "total": 0
+          },
+          "updatedAt": "2026-12-20T05:35:19Z",
+          "prs": []
+        },
         {
           "number": 102,
           "title": "A. runpool install / update / uninstall [--purge] を Rust サブコマンドとして作る",
@@ -23,20 +37,6 @@
             "total": 0
           },
           "updatedAt": "2026-12-20T05:35:11Z",
-          "prs": []
-        },
-        {
-          "number": 103,
-          "title": "C. 設定画面で、リポジトリの追加に成功したらその行のトークン入力を自動で開く",
-          "url": "https://github.com/yuma-seno/runpool/issues/103",
-          "state": "open",
-          "parent": 101,
-          "children": [],
-          "progress": {
-            "done": 0,
-            "total": 0
-          },
-          "updatedAt": "2026-12-20T05:34:46Z",
           "prs": []
         }
       ],
