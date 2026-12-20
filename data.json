@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "repo": "yuma-seno/runpool",
-  "generatedAt": "2026-12-20T06:11:49.244Z",
-  "runNumber": "150",
+  "generatedAt": "2026-12-20T06:12:05.022Z",
+  "runNumber": "151",
   "issues": [
     {
       "number": 101,
@@ -15,14 +15,14 @@
           "number": 106,
           "title": "B. リポジトリ直下に install.sh と install.ps1 を置く（取得・検証・runpool install の実行だけ）",
           "url": "https://github.com/yuma-seno/runpool/issues/106",
-          "state": "open",
+          "state": "running",
           "parent": 101,
           "children": [],
           "progress": {
             "done": 0,
             "total": 0
           },
-          "updatedAt": "2026-12-20T06:11:19Z",
+          "updatedAt": "2026-12-20T06:12:04Z",
           "prs": []
         },
         {
