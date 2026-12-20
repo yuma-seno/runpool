@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "repo": "yuma-seno/runpool",
-  "generatedAt": "2026-12-20T06:10:11.327Z",
+  "generatedAt": "2026-12-20T06:11:49.244Z",
   "runNumber": "150",
   "issues": [
     {
@@ -11,6 +11,20 @@
       "state": "running",
       "parent": null,
       "children": [
+        {
+          "number": 106,
+          "title": "B. リポジトリ直下に install.sh と install.ps1 を置く（取得・検証・runpool install の実行だけ）",
+          "url": "https://github.com/yuma-seno/runpool/issues/106",
+          "state": "open",
+          "parent": 101,
+          "children": [],
+          "progress": {
+            "done": 0,
+            "total": 0
+          },
+          "updatedAt": "2026-12-20T06:11:19Z",
+          "prs": []
+        },
         {
           "number": 102,
           "title": "A. runpool install / update / uninstall [--purge] を Rust サブコマンドとして作る",
@@ -62,9 +76,9 @@
       ],
       "progress": {
         "done": 2,
-        "total": 2
+        "total": 3
       },
-      "updatedAt": "2026-12-20T06:10:10Z",
+      "updatedAt": "2026-12-20T06:11:48Z",
       "prs": []
     },
     {
