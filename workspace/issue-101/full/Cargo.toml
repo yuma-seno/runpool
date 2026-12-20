@@ -1,0 +1,58 @@
+[package]
+name = "runpool"
+version = "0.3.0"
+edition = "2021"
+description = "Lightweight resident pool manager for ephemeral GitHub Actions self-hosted runners (Docker/Podman, JIT config)"
+license = "MIT"
+repository = "https://github.com/yuma-seno/runpool"
+readme = "README.md"
+keywords = ["github-actions", "self-hosted-runner", "docker", "podman", "ci"]
+categories = ["command-line-utilities", "development-tools"]
+
+[[bin]]
+name = "runpool"
+path = "src/main.rs"
+
+[dependencies]
+anyhow = "1"
+dirs = "5"
+clap = { version = "4", features = ["derive"] }
+keyring = { version = "3", default-features = false, features = ["apple-native", "windows-native", "async-secret-service", "tokio", "crypto-rust"] }
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tokio = { version = "1", features = ["rt-multi-thread", "net", "macros", "process", "signal", "time", "sync", "io-util"] }
+toml = "0.8"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+axum = { version = "0.7", default-features = false, features = ["http1", "json", "tokio", "query"] }
+fs2 = { version = "0.4.3", default-features = false }
+getrandom = { version = "0.2", default-features = false }
+tokio-stream = { version = "0.1.19", features = ["sync"] }
+# Linux uses the StatusNotifierItem (ksni, pure Rust over D-Bus) backend, not GTK: no system
+# libraries are needed to build or run.
+tray-icon = { version = "0.28.0", default-features = false, features = ["ksni"], optional = true }
+muda = { version = "0.22.2", default-features = false, optional = true }
+winit = { version = "0.30.13", optional = true }
+# Settings window (`runpool __settings`): glow renderer, no bundled fonts (see src/gui/fonts).
+eframe = { version = "0.38.1", default-features = false, features = ["glow", "x11", "wayland"], optional = true }
+# Blocking client for the settings window; plain HTTP to 127.0.0.1, so no TLS.
+ureq = { version = "2", default-features = false, features = ["json"], optional = true }
+self-replace = "1.5"
+sha2 = "0.10"
+tempfile = "3.27.0"
+
+[profile.release]
+lto = true
+strip = true
+codegen-units = 1
+
+[features]
+# Tray icon in the resident process (src/gui/). Off by default: the default build and its
+# dependency tree do not change.
+gui = ["dep:tray-icon", "dep:muda", "dep:winit", "dep:eframe", "dep:ureq"]
+
+# `install` edits HKCU\Environment\Path itself so the value keeps its registry type.
+[target.'cfg(windows)'.dependencies]
+winreg = "0.52"
+windows-sys = { version = "0.59", features = ["Win32_Foundation", "Win32_UI_WindowsAndMessaging"] }
