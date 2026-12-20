@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "repo": "yuma-seno/runpool",
-  "generatedAt": "2026-12-20T05:53:24.333Z",
-  "runNumber": "143",
+  "generatedAt": "2026-12-20T05:54:28.680Z",
+  "runNumber": "142",
   "issues": [
     {
       "number": 101,
@@ -53,9 +53,9 @@
               "title": "設定画面: リポジトリ追加に成功したらトークン入力を自動で開く (tests)",
               "url": "https://github.com/yuma-seno/runpool/pull/104",
               "state": "OPEN",
-              "draft": true,
+              "draft": false,
               "checks": "FAILURE",
-              "updatedAt": "2026-12-20T05:51:37Z"
+              "updatedAt": "2026-12-20T05:54:26Z"
             }
           ]
         }
