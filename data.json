@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "repo": "yuma-seno/runpool",
-  "generatedAt": "2026-12-20T07:08:07.248Z",
-  "runNumber": "159",
+  "generatedAt": "2026-12-20T08:17:50.237Z",
+  "runNumber": "160",
   "issues": [
     {
       "number": 6,
@@ -15,14 +15,14 @@
         "done": 0,
         "total": 0
       },
-      "updatedAt": "2026-12-20T07:04:23Z",
+      "updatedAt": "2026-12-20T08:05:41Z",
       "prs": []
     },
     {
       "number": 101,
       "title": "runpool を 1 行で入れて・更新して・消せるようにする（install / update / uninstall）。README の最初の手順を設定画面でのトークン入力に直す",
       "url": "https://github.com/yuma-seno/runpool/issues/101",
-      "state": "needs",
+      "state": "running",
       "parent": null,
       "children": [
         {
@@ -126,16 +126,16 @@
         "done": 4,
         "total": 4
       },
-      "updatedAt": "2026-12-20T07:04:19Z",
+      "updatedAt": "2026-12-20T08:17:49Z",
       "prs": [
         {
           "number": 111,
           "title": "runpool install / update / uninstall、1 行インストーラ、設定画面のトークン導線、README（#101）",
           "url": "https://github.com/yuma-seno/runpool/pull/111",
-          "state": "OPEN",
+          "state": "MERGED",
           "draft": false,
-          "checks": "FAILURE",
-          "updatedAt": "2026-12-20T07:08:01Z"
+          "checks": "PENDING",
+          "updatedAt": "2026-12-20T08:16:53Z"
         },
         {
           "number": 108,
