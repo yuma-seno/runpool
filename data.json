@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "repo": "yuma-seno/runpool",
-  "generatedAt": "2026-12-20T06:01:10.431Z",
+  "generatedAt": "2026-12-20T06:05:00.854Z",
   "runNumber": "147",
   "issues": [
     {
@@ -29,9 +29,9 @@
               "title": "runpool install / update / uninstall [--purge] subcommands (tests first)",
               "url": "https://github.com/yuma-seno/runpool/pull/105",
               "state": "OPEN",
-              "draft": true,
+              "draft": false,
               "checks": "FAILURE",
-              "updatedAt": "2026-12-20T06:01:08Z"
+              "updatedAt": "2026-12-20T06:04:58Z"
             }
           ]
         },
