@@ -10,10 +10,10 @@ A session appears in a dated window only if it recorded when its runs ended. Ses
 
 | window | runs | gave up | median seconds | longest | median round trips | median seconds each |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Last 7 days | 189 | 0% | 27 | 1,414 | 6 | 5.5 |
-| Last 30 days | 189 | 0% | 27 | 1,414 | 6 | 5.5 |
-| Last year | 189 | 0% | 27 | 1,414 | 6 | 5.5 |
-| All time | 189 | 0% | 27 | 1,414 | 6 | 5.5 |
+| Last 7 days | 190 | 0% | 27 | 1,414 | 6 | 5.6 |
+| Last 30 days | 190 | 0% | 27 | 1,414 | 6 | 5.6 |
+| Last year | 190 | 0% | 27 | 1,414 | 6 | 5.6 |
+| All time | 190 | 0% | 27 | 1,414 | 6 | 5.6 |
 
 **Gave up** is every ending that is not `completed` — a ceiling reached, a person asking, a provider hanging up, a loop cut short. Each one is a mechanism deciding the run should not continue, which is worth watching whether or not it was right.
 
@@ -21,7 +21,7 @@ What is left over is not the same as work delivered. `completed` is the core say
 
 | ended because | runs |
 | --- | ---: |
-| `completed` | 189 |
+| `completed` | 190 |
 
 ## Last 7 days
 
@@ -36,7 +36,7 @@ What is left over is not the same as work delivered. `completed` is the core say
 | | p50 | p90 | p99 | max | total |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | tokens per run | 171,568 | 599,336 | 1,992,511 | 1,992,511 | 27,716,081 |
-| messages per session | 25 | 72 | 191 | 191 | 3,680 |
+| messages per session | 25 | 72 | 191 | 191 | 3,689 |
 
 | agent | sessions | share |
 | --- | ---: | ---: |
@@ -58,12 +58,12 @@ What is left over is not the same as work delivered. `completed` is the core say
 | `check_merge_readiness` | 52 | 0 | 0 | 0% |
 | `merge_pr` | 39 | 0 | 0 | 0% |
 | `request_close_issue` | 36 | 0 | 0 | 0% |
-| `create_sub_issue` | 19 | 1 | 0 | 5.3% |
+| `create_sub_issue` | 20 | 2 | 0 | 10% |
 | `get_issue` | 17 | 0 | 0 | 0% |
 | `write` | 16 | 0 | 0 | 0% |
 | `get_pr_diff` | 15 | 0 | 0 | 0% |
+| `launch_sub_agent` | 14 | 3 | 0 | 21.4% |
 | `merge_base_into_branch` | 14 | 3 | 0 | 21.4% |
-| `launch_sub_agent` | 12 | 3 | 0 | 25% |
 | `get_branch` | 11 | 0 | 0 | 0% |
 | `fetch` | 10 | 1 | 0 | 10% |
 | `get_pr` | 9 | 0 | 0 | 0% |
@@ -116,7 +116,7 @@ What the agents do when they reach for a shell. `search` without a matching `ope
 | | p50 | p90 | p99 | max | total |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | tokens per run | 171,568 | 599,336 | 1,992,511 | 1,992,511 | 27,716,081 |
-| messages per session | 25 | 72 | 191 | 191 | 3,680 |
+| messages per session | 25 | 72 | 191 | 191 | 3,689 |
 
 | agent | sessions | share |
 | --- | ---: | ---: |
@@ -138,12 +138,12 @@ What the agents do when they reach for a shell. `search` without a matching `ope
 | `check_merge_readiness` | 52 | 0 | 0 | 0% |
 | `merge_pr` | 39 | 0 | 0 | 0% |
 | `request_close_issue` | 36 | 0 | 0 | 0% |
-| `create_sub_issue` | 19 | 1 | 0 | 5.3% |
+| `create_sub_issue` | 20 | 2 | 0 | 10% |
 | `get_issue` | 17 | 0 | 0 | 0% |
 | `write` | 16 | 0 | 0 | 0% |
 | `get_pr_diff` | 15 | 0 | 0 | 0% |
+| `launch_sub_agent` | 14 | 3 | 0 | 21.4% |
 | `merge_base_into_branch` | 14 | 3 | 0 | 21.4% |
-| `launch_sub_agent` | 12 | 3 | 0 | 25% |
 | `get_branch` | 11 | 0 | 0 | 0% |
 | `fetch` | 10 | 1 | 0 | 10% |
 | `get_pr` | 9 | 0 | 0 | 0% |
@@ -196,7 +196,7 @@ What the agents do when they reach for a shell. `search` without a matching `ope
 | | p50 | p90 | p99 | max | total |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | tokens per run | 171,568 | 599,336 | 1,992,511 | 1,992,511 | 27,716,081 |
-| messages per session | 25 | 72 | 191 | 191 | 3,680 |
+| messages per session | 25 | 72 | 191 | 191 | 3,689 |
 
 | agent | sessions | share |
 | --- | ---: | ---: |
@@ -218,12 +218,12 @@ What the agents do when they reach for a shell. `search` without a matching `ope
 | `check_merge_readiness` | 52 | 0 | 0 | 0% |
 | `merge_pr` | 39 | 0 | 0 | 0% |
 | `request_close_issue` | 36 | 0 | 0 | 0% |
-| `create_sub_issue` | 19 | 1 | 0 | 5.3% |
+| `create_sub_issue` | 20 | 2 | 0 | 10% |
 | `get_issue` | 17 | 0 | 0 | 0% |
 | `write` | 16 | 0 | 0 | 0% |
 | `get_pr_diff` | 15 | 0 | 0 | 0% |
+| `launch_sub_agent` | 14 | 3 | 0 | 21.4% |
 | `merge_base_into_branch` | 14 | 3 | 0 | 21.4% |
-| `launch_sub_agent` | 12 | 3 | 0 | 25% |
 | `get_branch` | 11 | 0 | 0 | 0% |
 | `fetch` | 10 | 1 | 0 | 10% |
 | `get_pr` | 9 | 0 | 0 | 0% |
@@ -276,7 +276,7 @@ What the agents do when they reach for a shell. `search` without a matching `ope
 | | p50 | p90 | p99 | max | total |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | tokens per run | 171,568 | 599,336 | 1,992,511 | 1,992,511 | 27,716,081 |
-| messages per session | 25 | 72 | 191 | 191 | 3,680 |
+| messages per session | 25 | 72 | 191 | 191 | 3,689 |
 
 | agent | sessions | share |
 | --- | ---: | ---: |
@@ -298,12 +298,12 @@ What the agents do when they reach for a shell. `search` without a matching `ope
 | `check_merge_readiness` | 52 | 0 | 0 | 0% |
 | `merge_pr` | 39 | 0 | 0 | 0% |
 | `request_close_issue` | 36 | 0 | 0 | 0% |
-| `create_sub_issue` | 19 | 1 | 0 | 5.3% |
+| `create_sub_issue` | 20 | 2 | 0 | 10% |
 | `get_issue` | 17 | 0 | 0 | 0% |
 | `write` | 16 | 0 | 0 | 0% |
 | `get_pr_diff` | 15 | 0 | 0 | 0% |
+| `launch_sub_agent` | 14 | 3 | 0 | 21.4% |
 | `merge_base_into_branch` | 14 | 3 | 0 | 21.4% |
-| `launch_sub_agent` | 12 | 3 | 0 | 25% |
 | `get_branch` | 11 | 0 | 0 | 0% |
 | `fetch` | 10 | 1 | 0 | 10% |
 | `get_pr` | 9 | 0 | 0 | 0% |
