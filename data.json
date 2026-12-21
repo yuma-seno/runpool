@@ -1,23 +1,9 @@
 {
   "schemaVersion": 1,
   "repo": "yuma-seno/runpool",
-  "generatedAt": "2026-12-21T05:29:20.584Z",
-  "runNumber": "168",
+  "generatedAt": "2026-12-21T05:30:58.215Z",
+  "runNumber": "166",
   "issues": [
-    {
-      "number": 122,
-      "title": "環境: runner ユーザーが docker.sock に入れず、コンテナを起動できない",
-      "url": "https://github.com/yuma-seno/runpool/issues/122",
-      "state": "running",
-      "parent": null,
-      "children": [],
-      "progress": {
-        "done": 0,
-        "total": 0
-      },
-      "updatedAt": "2026-12-21T05:29:19Z",
-      "prs": []
-    },
     {
       "number": 116,
       "title": "GitHub Actions のキャッシュをホストの中で受け、job をまたいで残す",
@@ -37,20 +23,6 @@
             "total": 0
           },
           "updatedAt": "2026-12-21T05:28:49Z",
-          "prs": []
-        },
-        {
-          "number": 121,
-          "title": "確かめる（残り）: dll 置換のあとも ACTIONS_RESULTS_URL の値が残るか、artifact 転送の挙動",
-          "url": "https://github.com/yuma-seno/runpool/issues/121",
-          "state": "running",
-          "parent": 116,
-          "children": [],
-          "progress": {
-            "done": 0,
-            "total": 0
-          },
-          "updatedAt": "2026-12-21T05:25:57Z",
           "prs": []
         },
         {
@@ -82,6 +54,20 @@
           "prs": []
         },
         {
+          "number": 121,
+          "title": "確かめる（残り）: dll 置換のあとも ACTIONS_RESULTS_URL の値が残るか、artifact 転送の挙動",
+          "url": "https://github.com/yuma-seno/runpool/issues/121",
+          "state": "done",
+          "parent": 116,
+          "children": [],
+          "progress": {
+            "done": 0,
+            "total": 0
+          },
+          "updatedAt": "2026-12-21T05:30:56Z",
+          "prs": []
+        },
+        {
           "number": 117,
           "title": "確かめる: runner の ACTIONS_RESULTS_URL 上書きと dll 書き換えの前提（コードは書かない）",
           "url": "https://github.com/yuma-seno/runpool/issues/117",
@@ -97,10 +83,24 @@
         }
       ],
       "progress": {
-        "done": 1,
+        "done": 2,
         "total": 5
       },
-      "updatedAt": "2026-12-21T05:27:11Z",
+      "updatedAt": "2026-12-21T05:29:47Z",
+      "prs": []
+    },
+    {
+      "number": 122,
+      "title": "環境: runner ユーザーが docker.sock に入れず、コンテナを起動できない",
+      "url": "https://github.com/yuma-seno/runpool/issues/122",
+      "state": "open",
+      "parent": null,
+      "children": [],
+      "progress": {
+        "done": 0,
+        "total": 0
+      },
+      "updatedAt": "2026-12-21T05:30:58Z",
       "prs": []
     },
     {
