@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "repo": "yuma-seno/runpool",
-  "generatedAt": "2026-12-21T05:57:17.691Z",
-  "runNumber": "60",
+  "generatedAt": "2026-12-21T06:33:24.390Z",
+  "runNumber": "172",
   "issues": [
     {
       "number": 116,
@@ -15,14 +15,14 @@
           "number": 118,
           "title": "置き場コンテナの管理: runpool が専用ネットワークとキャッシュ置き場を起動・見守る",
           "url": "https://github.com/yuma-seno/runpool/issues/118",
-          "state": "running",
+          "state": "needs",
           "parent": 116,
           "children": [],
           "progress": {
             "done": 0,
             "total": 0
           },
-          "updatedAt": "2026-12-21T05:33:50Z",
+          "updatedAt": "2026-12-21T06:09:04Z",
           "prs": [
             {
               "number": 123,
@@ -31,7 +31,7 @@
               "state": "OPEN",
               "draft": false,
               "checks": "FAILURE",
-              "updatedAt": "2026-12-21T05:45:07Z"
+              "updatedAt": "2026-12-21T06:33:21Z"
             }
           ]
         },
@@ -96,7 +96,7 @@
         "done": 2,
         "total": 5
       },
-      "updatedAt": "2026-12-21T05:33:58Z",
+      "updatedAt": "2026-12-21T06:09:23Z",
       "prs": []
     },
     {
