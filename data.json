@@ -1,21 +1,21 @@
 {
   "schemaVersion": 1,
   "repo": "yuma-seno/runpool",
-  "generatedAt": "2026-12-21T05:40:01.180Z",
-  "runNumber": "170",
+  "generatedAt": "2026-12-21T05:40:20.944Z",
+  "runNumber": "59",
   "issues": [
     {
       "number": 122,
       "title": "環境: runner ユーザーが docker.sock に入れず、コンテナを起動できない",
       "url": "https://github.com/yuma-seno/runpool/issues/122",
-      "state": "running",
+      "state": "needs",
       "parent": null,
       "children": [],
       "progress": {
         "done": 0,
         "total": 0
       },
-      "updatedAt": "2026-12-21T05:39:53Z",
+      "updatedAt": "2026-12-21T05:40:19Z",
       "prs": []
     },
     {
