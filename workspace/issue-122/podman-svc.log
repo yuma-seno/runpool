@@ -1,6 +1,0 @@
-time="2026-12-21T05:39:33Z" level=warning msg="The cgroupv2 manager is set to systemd but there is no systemd user session available"
-time="2026-12-21T05:39:33Z" level=warning msg="For using systemd, you may need to log in using a user session"
-time="2026-12-21T05:39:33Z" level=warning msg="Alternatively, you can enable lingering with: `loginctl enable-linger 1003` (possibly as root)"
-time="2026-12-21T05:39:33Z" level=warning msg="Falling back to --cgroup-manager=cgroupfs"
-time="2026-12-21T05:39:37Z" level=error msg="failed to move the rootless netns pasta process to the systemd user.slice: dbus: couldn't determine address of session bus"
-time="2026-12-21T05:39:38Z" level=warning msg="Requested oom_score_adj=0 is lower than the current one, changing to 500"
