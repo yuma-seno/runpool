@@ -161,6 +161,11 @@ pub async fn status<R: Resident>(
             Some(_) => human.push_str(" | cache DOWN"),
             None => {}
         }
+        if let Ok(slots) = serde_json::from_value::<Vec<state::SlotInfo>>(r["slots"].clone()) {
+            if cache_redirect_missing(&slots) {
+                human.push_str(" | cache NOT REACHABLE by runners (runner has no ACTIONS_RESULTS_URL to redirect)");
+            }
+        }
         human.push('\n');
         if let Ok(slots) = serde_json::from_value::<Vec<state::SlotInfo>>(r["slots"].clone()) {
             human.push_str(&slot_table(&slots, state::now_secs()));
@@ -326,6 +331,26 @@ pub struct DoctorEnv<'a, R, E> {
 
 fn check(name: &str, ok: bool, detail: impl Into<String>, hint: impl Into<String>) -> Value {
     json!({"name": name, "ok": ok, "detail": detail.into(), "hint": if ok { String::new() } else { hint.into() }})
+}
+
+/// Whether a runner of the pool started with no `ACTIONS_RESULTS_URL` to redirect, which leaves
+/// `actions/cache` unable to reach the pool's cache server while jobs carry on without it.
+fn cache_redirect_missing(slots: &[state::SlotInfo]) -> bool {
+    slots.iter().any(|s| s.results_url_replaced == Some(0))
+}
+
+/// The slots the resident process reports for `id`; empty when it cannot be asked.
+async fn resident_slots<R: Resident>(resident: &R, id: &str) -> Vec<state::SlotInfo> {
+    let Ok(list) = resident.get("/v1/repos").await else {
+        return vec![];
+    };
+    let Some(repo) = list["repos"]
+        .as_array()
+        .and_then(|a| a.iter().find(|r| r["id"] == id))
+    else {
+        return vec![];
+    };
+    serde_json::from_value(repo["slots"].clone()).unwrap_or_default()
 }
 
 /// The error the resident process recorded when it could not start `id`'s pool (an image build
@@ -527,6 +552,23 @@ pub async fn doctor<R: Resident, E: EngineProbe>(env: &DoctorEnv<'_, R, E>) -> O
             if up { "running" } else { "not running" },
             "the cache server starts with the pool: start `runpool` (or reload it), then see `docker logs` of the container",
         ));
+        // Runners report at start how many cache addresses they redirected; none yet is no check.
+        if let Some(res) = &env.resident {
+            let slots = resident_slots(res, &id).await;
+            if slots.iter().any(|s| s.results_url_replaced.is_some()) {
+                let missing = cache_redirect_missing(&slots);
+                checks.push(check(
+                    &format!("cache-redirect:{id}"),
+                    !missing,
+                    if missing {
+                        "a runner found no ACTIONS_RESULTS_URL to redirect: actions/cache cannot reach the cache server"
+                    } else {
+                        "runners redirect actions/cache to the cache server"
+                    },
+                    "the runner no longer contains the string runpool replaces: check the runner version in the image, and see the job log warning",
+                ));
+            }
+        }
     }
 
     let all_ok = checks.iter().all(|c| c["ok"] == true);
@@ -834,6 +876,84 @@ mod tests {
             .as_str()
             .unwrap()
             .contains("docker build failed: step 3"));
+    }
+
+    /// A resident whose runners of `a/b` report `replaced` redirected cache addresses.
+    struct Redirect {
+        replaced: u32,
+    }
+    impl Resident for Redirect {
+        async fn get(&self, path: &str) -> Result<Value, ClientError> {
+            Ok(match path {
+                "/v1/health" => {
+                    json!({"version": "9.9", "pid": 42, "uptime_secs": 7, "warnings": []})
+                }
+                "/v1/repos" => json!({"repos": [{"id": "a/b", "kind": "repo", "enabled": true,
+                    "size": 1, "image": "img", "labels": [], "state": "running", "error": null,
+                    "cache": "up", "slots": [{"slot": 0, "phase": "running", "runner_name": null,
+                    "runner_id": null, "since": 0, "consecutive_failures": 0, "completed_jobs": 0,
+                    "last_error": null, "results_url_replaced": self.replaced}]}]}),
+                p => panic!("unexpected {p}"),
+            })
+        }
+    }
+
+    async fn doctor_with_redirect(replaced: u32) -> Outcome {
+        let (d, p) = tmp_cfg(&format!("{CFG}[repo.cache]\nimage = \"srv\"\n"));
+        let store = MemoryStore::default();
+        let e = DoctorEnv {
+            config_path: p,
+            resident: Some(Redirect { replaced }),
+            engine: good_engine(),
+            store: &store,
+            env_token: None,
+            config_dir: d.path().to_path_buf(),
+            key_path: d.path().join("api.key"),
+            registered_exe: None,
+            running_exe: None,
+            tray_note: None,
+        };
+        doctor(&e).await
+    }
+
+    fn redirect_check(o: &Outcome) -> Value {
+        o.value["checks"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|c| c["name"] == "cache-redirect:a/b")
+            .cloned()
+            .expect("a cache-redirect check")
+    }
+
+    #[tokio::test]
+    async fn doctor_fails_when_a_runner_replaced_no_results_url() {
+        let o = doctor_with_redirect(0).await;
+        let c = redirect_check(&o);
+        assert_eq!(c["ok"], false);
+        assert!(c["detail"]
+            .as_str()
+            .unwrap()
+            .contains("ACTIONS_RESULTS_URL"));
+        assert_eq!(o.exit, 1);
+    }
+
+    #[tokio::test]
+    async fn doctor_passes_when_runners_replaced_the_results_url() {
+        assert_eq!(redirect_check(&doctor_with_redirect(1).await)["ok"], true);
+    }
+
+    #[tokio::test]
+    async fn status_shows_a_runner_that_replaced_no_results_url() {
+        let (_d, p) = tmp_cfg(CFG);
+        let o = status(Some(&Redirect { replaced: 0 }), &p, None)
+            .await
+            .unwrap();
+        assert!(o.human.contains("cache NOT REACHABLE"), "{}", o.human);
+        let o = status(Some(&Redirect { replaced: 2 }), &p, None)
+            .await
+            .unwrap();
+        assert!(!o.human.contains("NOT REACHABLE"), "{}", o.human);
     }
 
     #[tokio::test]

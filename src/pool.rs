@@ -24,7 +24,7 @@ pub struct Pool {
     pub gh: GitHub,
     pub engine: Engine,
     pub image: String,
-    pub state: State,
+    pub state: Arc<State>,
     pub host: String,
     /// Host folder of this pool's cache server (used only when one is configured).
     pub cache_dir: std::path::PathBuf,
@@ -92,10 +92,15 @@ async fn wait_level(rx: &mut watch::Receiver<u8>, level: u8) {
     let _ = rx.wait_for(|v| *v >= level).await;
 }
 
-fn pipe_logs<R: AsyncRead + Unpin + Send + 'static>(r: R, slot: usize) {
+/// Forward a runner container's output to the log. With `state`, the start script's report of
+/// how many cache addresses it redirected is recorded on the slot.
+fn pipe_logs<R: AsyncRead + Unpin + Send + 'static>(r: R, slot: usize, state: Option<Arc<State>>) {
     tokio::spawn(async move {
         let mut lines = BufReader::new(r).lines();
         while let Ok(Some(line)) = lines.next_line().await {
+            if let (Some(n), Some(state)) = (crate::cache::parse_report(&line), &state) {
+                state.update(slot, |s| s.results_url_replaced = Some(n));
+            }
             tracing::info!(target: "runner", slot, "{line}");
         }
     });
@@ -109,17 +114,26 @@ impl Pool {
         format!("{}-{}-", sanitize(&self.cfg.name_prefix), self.host)
     }
 
-    /// Extra `run` arguments of a runner: the shared network is joined when a cache server runs.
-    fn runner_args(&self) -> Vec<String> {
+    /// `run` arguments and command of a runner: with a cache server it joins the shared network
+    /// and starts through the script that points it at the server.
+    fn runner_args(&self) -> (Vec<String>, Option<Vec<String>>) {
         let mut args = run_extra_args(&self.image, &self.cfg.extra_args);
-        if crate::cache::enabled(&self.cfg).is_some()
-            && !args
-                .iter()
-                .any(|a| a == "--network" || a.starts_with("--network="))
+        let Some((cache, _)) = crate::cache::enabled(&self.cfg) else {
+            return (args, self.cfg.command.clone());
+        };
+        if !args
+            .iter()
+            .any(|a| a == "--network" || a.starts_with("--network="))
         {
             args.extend(["--network".to_string(), crate::cache::NETWORK.to_string()]);
         }
-        args
+        let (args, cmd) = crate::cache::route_runner(
+            cache,
+            &self.cfg.display_name(),
+            args,
+            self.cfg.command.as_deref(),
+        );
+        (args, Some(cmd))
     }
 
     fn runner_name(&self, slot: usize) -> String {
@@ -280,6 +294,7 @@ impl Pool {
             s.phase = "registering".into();
             s.runner_name = Some(name.clone());
             s.runner_id = None;
+            s.results_url_replaced = None;
         });
 
         let jit = self
@@ -294,14 +309,16 @@ impl Pool {
         }
 
         let c = &self.cfg;
+        let (run_args, command) = self.runner_args();
+        let cached = crate::cache::enabled(c).is_some();
         let mut child = match self.engine.spawn_runner(
             &name,
             &c.display_name(),
             &self.image,
             &c.jit_env,
             &jit.encoded_jit_config,
-            &self.runner_args(),
-            c.command.as_deref(),
+            &run_args,
+            command.as_deref(),
         ) {
             Ok(ch) => ch,
             Err(e) => {
@@ -310,10 +327,10 @@ impl Pool {
             }
         };
         if let Some(o) = child.stdout.take() {
-            pipe_logs(o, slot);
+            pipe_logs(o, slot, cached.then(|| self.state.clone()));
         }
         if let Some(e) = child.stderr.take() {
-            pipe_logs(e, slot);
+            pipe_logs(e, slot, None);
         }
         self.state.update(slot, |s| {
             s.phase = "running".into();
