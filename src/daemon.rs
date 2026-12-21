@@ -154,7 +154,7 @@ impl PoolFactory for RealPoolFactory {
             gh,
             engine,
             image,
-            state,
+            state: std::sync::Arc::new(state),
             cache_dir: match crate::cache::enabled(repo) {
                 Some((c, _)) => crate::cache::data_dir(c, &self.state_dir, &repo.display_name()),
                 None => Default::default(),
@@ -824,6 +824,7 @@ pub mod testing {
                             consecutive_failures: 0,
                             completed_jobs: 0,
                             last_error: None,
+                            results_url_replaced: None,
                         })
                         .collect()
                 },

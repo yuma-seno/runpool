@@ -23,6 +23,10 @@ pub struct SlotInfo {
     pub consecutive_failures: u32,
     pub completed_jobs: u64,
     pub last_error: Option<String>,
+    /// How many `ACTIONS_RESULTS_URL` strings the current runner container's start replaced;
+    /// `None` until it reports (or when no cache server is in use). 0 means the cache cannot work.
+    #[serde(default)]
+    pub results_url_replaced: Option<u32>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -53,6 +57,7 @@ impl State {
                 consecutive_failures: 0,
                 completed_jobs: 0,
                 last_error: None,
+                results_url_replaced: None,
             })
             .collect();
         let s = StateFile {
