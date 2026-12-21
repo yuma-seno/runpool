@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "repo": "yuma-seno/runpool",
-  "generatedAt": "2026-12-21T05:08:16.124Z",
-  "runNumber": "162",
+  "generatedAt": "2026-12-21T05:10:43.070Z",
+  "runNumber": "163",
   "issues": [
     {
       "number": 116,
@@ -11,20 +11,6 @@
       "state": "running",
       "parent": null,
       "children": [
-        {
-          "number": 117,
-          "title": "確かめる: runner の ACTIONS_RESULTS_URL 上書きと dll 書き換えの前提（コードは書かない）",
-          "url": "https://github.com/yuma-seno/runpool/issues/117",
-          "state": "running",
-          "parent": 116,
-          "children": [],
-          "progress": {
-            "done": 0,
-            "total": 0
-          },
-          "updatedAt": "2026-12-21T05:08:04Z",
-          "prs": []
-        },
         {
           "number": 120,
           "title": "実機での検証: 外向き通信を絞り、コンテナを作り直した job で Bun のキャッシュが数秒で当たることを確かめる",
@@ -66,13 +52,27 @@
           },
           "updatedAt": "2026-12-21T05:07:06Z",
           "prs": []
+        },
+        {
+          "number": 117,
+          "title": "確かめる: runner の ACTIONS_RESULTS_URL 上書きと dll 書き換えの前提（コードは書かない）",
+          "url": "https://github.com/yuma-seno/runpool/issues/117",
+          "state": "done",
+          "parent": 116,
+          "children": [],
+          "progress": {
+            "done": 0,
+            "total": 0
+          },
+          "updatedAt": "2026-12-21T05:10:41Z",
+          "prs": []
         }
       ],
       "progress": {
-        "done": 0,
+        "done": 1,
         "total": 4
       },
-      "updatedAt": "2026-12-21T05:08:15Z",
+      "updatedAt": "2026-12-21T05:10:07Z",
       "prs": []
     },
     {
