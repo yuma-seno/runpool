@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
   "repo": "yuma-seno/runpool",
-  "generatedAt": "2026-12-21T07:34:22.822Z",
-  "runNumber": "64",
+  "generatedAt": "2026-12-21T08:23:25.374Z",
+  "runNumber": "180",
   "issues": [
     {
       "number": 116,
       "title": "GitHub Actions のキャッシュをホストの中で受け、job をまたいで残す",
       "url": "https://github.com/yuma-seno/runpool/issues/116",
-      "state": "running",
+      "state": "needs",
       "parent": null,
       "children": [
         {
@@ -106,7 +106,7 @@
         "done": 4,
         "total": 5
       },
-      "updatedAt": "2026-12-21T07:34:21Z",
+      "updatedAt": "2026-12-21T08:06:41Z",
       "prs": [
         {
           "number": 126,
@@ -115,7 +115,7 @@
           "state": "OPEN",
           "draft": false,
           "checks": "FAILURE",
-          "updatedAt": "2026-12-21T07:33:32Z"
+          "updatedAt": "2026-12-21T08:23:22Z"
         }
       ]
     },
