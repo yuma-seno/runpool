@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "repo": "yuma-seno/runpool",
-  "generatedAt": "2026-12-21T06:55:04.461Z",
-  "runNumber": "177",
+  "generatedAt": "2026-12-21T06:56:52.324Z",
+  "runNumber": "178",
   "issues": [
     {
       "number": 116,
@@ -22,16 +22,16 @@
             "done": 0,
             "total": 0
           },
-          "updatedAt": "2026-12-21T06:51:52Z",
+          "updatedAt": "2026-12-21T06:56:51Z",
           "prs": [
             {
               "number": 125,
               "title": "Runner start: rewrite ACTIONS_RESULTS_URL in Runner.Worker.dll and point it at the pool cache",
               "url": "https://github.com/yuma-seno/runpool/pull/125",
-              "state": "OPEN",
+              "state": "MERGED",
               "draft": false,
               "checks": "FAILURE",
-              "updatedAt": "2026-12-21T06:55:02Z"
+              "updatedAt": "2026-12-21T06:56:27Z"
             }
           ]
         },
