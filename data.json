@@ -1,8 +1,23 @@
 {
   "schemaVersion": 1,
   "repo": "yuma-seno/runpool",
-  "generatedAt": "2026-12-21T16:07:31.214Z",
+  "generatedAt": "2026-12-21T16:10:28.561Z",
+  "runNumber": "186",
   "issues": [
+    {
+      "number": 129,
+      "title": "キャッシュ置き場: 未確認の四点を実機で確かめる（artifact 転送・podman・rootless の /data・0 件 warning と cache-redirect 表示）",
+      "url": "https://github.com/yuma-seno/runpool/issues/129",
+      "state": "needs",
+      "parent": null,
+      "children": [],
+      "progress": {
+        "done": 0,
+        "total": 0
+      },
+      "updatedAt": "2026-12-21T16:10:27Z",
+      "prs": []
+    },
     {
       "number": 130,
       "title": "キャッシュ置き場: 専用ネットワーク作成が失敗すると runner が起動せず job が止まる",
@@ -18,17 +33,31 @@
       "prs": []
     },
     {
-      "number": 129,
-      "title": "キャッシュ置き場: 未確認の四点を実機で確かめる（artifact 転送・podman・rootless の /data・0 件 warning と cache-redirect 表示）",
-      "url": "https://github.com/yuma-seno/runpool/issues/129",
-      "state": "running",
+      "number": 6,
+      "title": "Roadmap v0.3-v0.5 (tracking, no agent)",
+      "url": "https://github.com/yuma-seno/runpool/issues/6",
+      "state": "open",
       "parent": null,
       "children": [],
       "progress": {
         "done": 0,
         "total": 0
       },
-      "updatedAt": "2026-12-21T16:06:49Z",
+      "updatedAt": "2026-12-20T11:32:58Z",
+      "prs": []
+    },
+    {
+      "number": 113,
+      "title": "Windows: 旧版が常駐中だと 1 行インストールが os error 5 で失敗する",
+      "url": "https://github.com/yuma-seno/runpool/issues/113",
+      "state": "open",
+      "parent": null,
+      "children": [],
+      "progress": {
+        "done": 0,
+        "total": 0
+      },
+      "updatedAt": "2026-12-20T11:32:51Z",
       "prs": []
     },
     {
@@ -42,14 +71,14 @@
           "number": 120,
           "title": "実機での検証: 外向き通信を絞り、コンテナを作り直した job で Bun のキャッシュが数秒で当たることを確かめる",
           "url": "https://github.com/yuma-seno/runpool/issues/120",
-          "state": "open",
+          "state": "done",
           "parent": 116,
           "children": [],
           "progress": {
             "done": 0,
             "total": 0
           },
-          "updatedAt": "2026-12-21T06:59:48Z",
+          "updatedAt": "2026-12-21T16:08:18Z",
           "prs": []
         },
         {
@@ -130,10 +159,10 @@
         }
       ],
       "progress": {
-        "done": 4,
+        "done": 5,
         "total": 5
       },
-      "updatedAt": "2026-12-21T16:07:20Z",
+      "updatedAt": "2026-12-21T16:08:20Z",
       "prs": [
         {
           "number": 126,
@@ -145,34 +174,6 @@
           "updatedAt": "2026-12-21T16:05:29Z"
         }
       ]
-    },
-    {
-      "number": 6,
-      "title": "Roadmap v0.3-v0.5 (tracking, no agent)",
-      "url": "https://github.com/yuma-seno/runpool/issues/6",
-      "state": "open",
-      "parent": null,
-      "children": [],
-      "progress": {
-        "done": 0,
-        "total": 0
-      },
-      "updatedAt": "2026-12-20T11:32:58Z",
-      "prs": []
-    },
-    {
-      "number": 113,
-      "title": "Windows: 旧版が常駐中だと 1 行インストールが os error 5 で失敗する",
-      "url": "https://github.com/yuma-seno/runpool/issues/113",
-      "state": "open",
-      "parent": null,
-      "children": [],
-      "progress": {
-        "done": 0,
-        "total": 0
-      },
-      "updatedAt": "2026-12-20T11:32:51Z",
-      "prs": []
     },
     {
       "number": 122,
