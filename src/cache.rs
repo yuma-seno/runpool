@@ -91,7 +91,14 @@ impl Engine {
             return Ok(());
         }
         let out = self.quiet(&["network", "create", NETWORK]).await?;
-        if !out.status.success() {
+        // Pools start concurrently: another may have created it between our inspect and create.
+        let exists_now = !out.status.success()
+            && self
+                .quiet(&["network", "inspect", NETWORK])
+                .await?
+                .status
+                .success();
+        if !network_ready(out.status.success(), exists_now) {
             bail!(
                 "cannot create network {NETWORK}: {}",
                 String::from_utf8_lossy(&out.stderr).trim()
@@ -131,6 +138,11 @@ impl Engine {
     pub async fn stop_cache(&self, pool: &str) {
         let _ = self.quiet(&["rm", "-f", &container_name(pool)]).await;
     }
+}
+
+/// A failed `network create` is harmless when the network exists afterwards (lost a race).
+fn network_ready(created: bool, exists_after_failure: bool) -> bool {
+    created || exists_after_failure
 }
 
 /// Whether the engine reports `pool`'s cache server as running; any failure counts as not running.
@@ -182,6 +194,13 @@ mod tests {
             ..c
         };
         assert_eq!(data_dir(&set, s, "a/b"), PathBuf::from("/x"));
+    }
+
+    #[test]
+    fn a_failed_create_is_fine_only_when_the_network_exists_after_it() {
+        assert!(network_ready(true, false));
+        assert!(network_ready(false, true));
+        assert!(!network_ready(false, false));
     }
 
     #[test]
