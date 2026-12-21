@@ -1,8 +1,23 @@
 {
   "schemaVersion": 1,
   "repo": "yuma-seno/runpool",
-  "generatedAt": "2026-12-20T12:55:50.895Z",
+  "generatedAt": "2026-12-21T04:58:57.919Z",
+  "runNumber": "57",
   "issues": [
+    {
+      "number": 116,
+      "title": "GitHub Actions のキャッシュをホストの中で受け、job をまたいで残す",
+      "url": "https://github.com/yuma-seno/runpool/issues/116",
+      "state": "running",
+      "parent": null,
+      "children": [],
+      "progress": {
+        "done": 0,
+        "total": 0
+      },
+      "updatedAt": "2026-12-21T04:58:57Z",
+      "prs": []
+    },
     {
       "number": 6,
       "title": "Roadmap v0.3-v0.5 (tracking, no agent)",
@@ -139,7 +154,7 @@
         "done": 4,
         "total": 4
       },
-      "updatedAt": "2026-12-20T12:55:24Z",
+      "updatedAt": "2026-12-20T12:56:21Z",
       "prs": [
         {
           "number": 111,
@@ -149,15 +164,6 @@
           "draft": false,
           "checks": "PENDING",
           "updatedAt": "2026-12-20T08:16:53Z"
-        },
-        {
-          "number": 108,
-          "title": "Add install.sh and install.ps1 one-line installers",
-          "url": "https://github.com/yuma-seno/runpool/pull/108",
-          "state": "MERGED",
-          "draft": false,
-          "checks": "FAILURE",
-          "updatedAt": "2026-12-20T06:29:14Z"
         }
       ]
     },
@@ -1089,33 +1095,6 @@
           "draft": false,
           "checks": "FAILURE",
           "updatedAt": "2026-12-16T10:04:30Z"
-        },
-        {
-          "number": 20,
-          "title": "2f: `service install/uninstall/start/stop/status` per OS + reserved `open`",
-          "url": "https://github.com/yuma-seno/runpool/pull/20",
-          "state": "MERGED",
-          "draft": false,
-          "checks": "FAILURE",
-          "updatedAt": "2026-12-16T09:57:14Z"
-        },
-        {
-          "number": 18,
-          "title": "daemon: resident process + 127.0.0.1 API + local key auth (2b)",
-          "url": "https://github.com/yuma-seno/runpool/pull/18",
-          "state": "MERGED",
-          "draft": false,
-          "checks": "FAILURE",
-          "updatedAt": "2026-12-16T09:39:51Z"
-        },
-        {
-          "number": 14,
-          "title": "config: multi-repo [[repo]] config.toml + legacy compatibility",
-          "url": "https://github.com/yuma-seno/runpool/pull/14",
-          "state": "MERGED",
-          "draft": false,
-          "checks": "FAILURE",
-          "updatedAt": "2026-12-16T09:15:34Z"
         }
       ]
     },

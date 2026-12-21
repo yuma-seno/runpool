@@ -80,7 +80,15 @@
   .result{margin-left:auto;font-size:12px;color:var(--ink3);white-space:nowrap}
   .result b{color:var(--ink);font-weight:600;font-family:var(--mono)}
 
-  /* the scope dropdown \u2014 one control, six views */
+  /* the state chips: one is on, and each says how many issues it would show */
+  .chips{display:flex;gap:6px;flex-wrap:wrap}
+  .chips .mitem{padding:5px 11px;border:1px solid var(--line);border-radius:999px;font-size:12.5px;text-decoration:none}
+  .chips .mitem.on{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+  .chips .mitem.on .n{color:var(--paper);opacity:.75}
+  .foldsum{display:none;flex:none;font:11px/1 var(--mono);color:var(--ink3);white-space:nowrap}
+  details.node:not([open]) > summary .foldsum{display:inline}
+
+  /* the sort dropdown */
   .scope{position:relative;flex:none}
   .scope > summary{list-style:none;cursor:pointer}
   .scope > summary::-webkit-details-marker{display:none}
@@ -119,23 +127,6 @@
   .caret-d{width:0;height:0;border-left:3.5px solid transparent;border-right:3.5px solid transparent;
            border-top:4px solid var(--ink3);margin-left:1px}
 
-  /* the people popover */
-  .pop{position:absolute;z-index:30;width:260px;padding:10px;border:1px solid var(--line);border-radius:10px;
-       background:var(--paper);box-shadow:var(--shadow)}
-  .pop h4{margin:0 0 6px;padding:0 6px;font:10.5px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink3)}
-  .pmodes{display:flex;gap:2px;padding:0 4px}
-  .pm{display:inline-block;padding:3px 7px;border-radius:6px;font-size:11.5px;color:var(--ink2);text-decoration:none}
-  .pm.on{background:var(--ink);color:var(--paper)}
-  .pm:hover{background:var(--hover)}
-  .pm.on:hover{filter:brightness(.92)}
-  .prow{display:flex;align-items:center;gap:8px;padding:5px 6px;border-radius:6px;text-decoration:none;color:var(--ink)}
-  .prow:hover{background:var(--hover)}
-  .prow .login{flex:1;font-size:12.5px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .prow .c{font:11px/1 var(--mono);color:var(--ink3)}
-  .prow .tick{width:14px;height:14px;border-radius:4px;border:1.5px solid var(--edge);flex:none}
-  .prow.on .tick{background:var(--run);border-color:var(--run);box-shadow:inset 0 0 0 2px var(--paper)}
-  .pop .rule{height:1px;background:var(--line-soft);margin:8px 0}
-  .pop .foot{padding:4px 6px 0;font-size:11.5px;color:var(--ink3)}
 
   /* ---------- a tree ---------- */
   main.wrap{padding-top:14px}
@@ -234,7 +225,14 @@
   .prrow:hover{background:var(--tint-pr-hover)}
   .prrow .id .num{color:var(--pr)}
   .prrow .id .num:hover{color:var(--pr-ink-hover)}
-  .prsum{display:none}
+  /* A group folds under one line at every width: a closed group has nothing else to open by. */
+  .prsum{display:flex;align-items:center;gap:8px;padding:8px 12px 8px 10px;font-size:11.5px;color:var(--ink3);
+         cursor:pointer;list-style:none;border-top:1px solid var(--line-soft)}
+  .prsum::-webkit-details-marker{display:none}
+  .prsum .tri{width:0;height:0;border-left:4px solid transparent;border-right:4px solid transparent;
+              border-top:5px solid var(--ink3);transition:transform .12s}
+  details.prfold:not([open]) > .prsum .tri{transform:rotate(-90deg)}
+  .prsum b{font-weight:600;color:var(--pr);font-family:var(--mono);font-size:11px}
 
   /* who opened it (full size) and who joined the thread (smaller) */
   .who{display:flex;align-items:center;justify-content:flex-end;gap:3px}
@@ -272,7 +270,6 @@
     .fbar{gap:6px;flex-wrap:wrap}
     .result{order:9;width:100%;margin-left:0;text-align:right}
     .search{width:100%;order:-1;height:36px}
-    .pop{left:14px;right:14px;width:auto}
     .scope .menu{width:min(260px,calc(100vw - 28px))}
     main.wrap{padding-top:10px}
     .row{grid-template-columns:14px auto minmax(0,1fr);align-items:start;gap:4px 8px;padding:9px 12px 9px 8px}
@@ -289,14 +286,6 @@
     .children .row{padding-left:8px}
     .children .children{margin-left:8px}
     .av{width:18px;height:18px}.av.sm{width:16px;height:16px}
-    /* the pull requests of an issue fold under one line */
-    .prsum{display:flex;align-items:center;gap:8px;padding:8px 12px 8px 10px;font-size:11.5px;color:var(--ink3);
-           cursor:pointer;list-style:none;border-top:1px solid var(--line-soft)}
-    .prsum::-webkit-details-marker{display:none}
-    .prsum .tri{width:0;height:0;border-left:4px solid transparent;border-right:4px solid transparent;
-                border-top:5px solid var(--ink3);transition:transform .12s}
-    details.prfold:not([open]) > .prsum .tri{transform:rotate(-90deg)}
-    .prsum b{font-weight:600;color:var(--pr);font-family:var(--mono);font-size:11px}
   }
 
   /* ---------- phone: one row becomes a card, four things wide and no more ---------- */
@@ -345,11 +334,9 @@
   .av img{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}
   /* The PR label went from a word to a link: the underline is the title's job. */
   a.plabel{text-decoration:none}
-  /* The People menu lists up to fifteen logins; it scrolls rather than covering the tree. */
-  #people .menu{max-height:60vh;overflow:auto}
 </style>
 </head>
-<body data-build="-1797771350895">
+<body data-build="57-1797829137919">
 
 <header class="bar">
   <div class="wrap bar-inner" data-live="meta">
@@ -366,9 +353,9 @@
         New issue
       </a>
       <div class="bar-meta">
-        Updated 12:55 UTC
+        Updated 04:58 UTC · <a href="https://github.com/yuma-seno/runpool/actions/runs/57">run #57</a>
         · <span class="live" id="live-dot"><span class="pulse"></span>auto</span><br>
-        36 trees · 54 issues · 47 pull requests
+        37 trees · 55 issues · 43 pull requests
       </div>
     </div>
   </div>
@@ -377,49 +364,22 @@
 <div class="filters">
   <div class="wrap" style="position:relative">
     <div class="fbar">
-      <details class="scope" id="show">
-        <summary class="ctl">Show: <span class="val">Active</span> <span class="n">2</span> <span class="caret-d"></span></summary>
-        <div class="menu">
-          <a class="mitem on" href="#" data-show="active"><span class="mname">Active</span><span class="n">2</span></a>
-          <a class="mitem" href="#" data-show="needs"><span class="pip" style="background:var(--need)"></span><span class="mname">Needs you</span><span class="n">0</span></a>
-          <a class="mitem" href="#" data-show="running"><span class="pip" style="background:var(--run)"></span><span class="mname">Running</span><span class="n">0</span></a>
-          <a class="mitem" href="#" data-show="open"><span class="pip" style="background:var(--open)"></span><span class="mname">Open</span><span class="n">2</span></a>
-          <div class="mrule"></div>
-          <a class="mitem" href="#" data-show="done"><span class="pip" style="background:#A2AAB6"></span><span class="mname">Done</span><span class="n">52</span></a>
-          <a class="mitem" href="#" data-show="all"><span class="mname">All</span><span class="n">54</span></a>
-        </div>
-      </details>
-      <span class="result" data-live="counts"><b>54</b> of 54 issues · <b>47</b> of 47 pull requests</span>
+      <div class="chips" id="show">
+        <a class="mitem on" href="#" data-show="needs"><span class="pip" style="background:var(--need)"></span><span class="mname">Needs you</span><span class="n">0</span></a>
+        <a class="mitem" href="#" data-show="running"><span class="pip" style="background:var(--run)"></span><span class="mname">Running</span><span class="n">1</span></a>
+        <a class="mitem" href="#" data-show="open"><span class="pip" style="background:var(--open)"></span><span class="mname">Open</span><span class="n">2</span></a>
+        <a class="mitem" href="#" data-show="done"><span class="pip" style="background:#A2AAB6"></span><span class="mname">Done</span><span class="n">52</span></a>
+        <a class="mitem" href="#" data-show="all"><span class="mname">All</span><span class="n">55</span></a>
+      </div>
+      <span class="result" data-live="counts"><b>55</b> of 55 issues · <b>43</b> of 43 pull requests</span>
     </div>
     <div class="fbar">
       <label class="search">
         <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><circle cx="6" cy="6" r="4.4" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M9.4 9.4L13 13" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
-        <input type="search" placeholder="Search titles and #numbers" aria-label="Search issues by title or number">
+        <input type="search" placeholder="Search title, #number, author or agent" aria-label="Search issues by title, number, author or agent">
         <kbd>/</kbd>
       </label>
-      <details class="scope" id="people" style="margin-left:auto">
-        <summary class="ctl">
-          <svg width="13" height="13" viewBox="0 0 13 13" aria-hidden="true"><circle cx="6.5" cy="4.2" r="2.6" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M1.6 12c.5-2.4 2.5-3.8 4.9-3.8s4.4 1.4 4.9 3.8" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
-          People <span class="caret-d"></span>
-        </summary>
-        <div class="menu">
-          <div class="pmodes">
-            <a class="pm on" href="#" data-mode="author">Author</a>
-            <a class="pm" href="#" data-mode="commenter">Commenter</a>
-          </div>
-          <div class="mrule"></div>
-          <a class="mitem on" href="#" data-login=""><span class="mname">Anyone</span></a>
-          <div class="mlist" data-mode="author">
-<a class="mitem" href="#" data-login="github-actions"><a class="av sm" href="https://github.com/github-actions" title="select @github-actions"><img src="https://avatars.githubusercontent.com/in/15368?v=4" alt="" loading="lazy"></a><span class="mname">github-actions</span><span class="n">73</span></a>
-<a class="mitem" href="#" data-login="yuma-seno"><a class="av sm" href="https://github.com/yuma-seno" title="select @yuma-seno"><img src="https://avatars.githubusercontent.com/u/118330057?u=21aaa84b2d2c2c5de74ac83557d30c7a94fff204&amp;v=4" alt="" loading="lazy"></a><span class="mname">yuma-seno</span><span class="n">28</span></a>
-          </div>
-          <div class="mlist" data-mode="commenter" hidden>
-<a class="mitem" href="#" data-login="github-actions"><a class="av sm" href="https://github.com/github-actions" title="select @github-actions"><img src="https://avatars.githubusercontent.com/in/15368?v=4" alt="" loading="lazy"></a><span class="mname">github-actions</span><span class="n">26</span></a>
-<a class="mitem" href="#" data-login="yuma-seno"><a class="av sm" href="https://github.com/yuma-seno" title="select @yuma-seno"><img src="https://avatars.githubusercontent.com/u/118330057?u=21aaa84b2d2c2c5de74ac83557d30c7a94fff204&amp;v=4" alt="" loading="lazy"></a><span class="mname">yuma-seno</span><span class="n">7</span></a>
-          </div>
-        </div>
-      </details>
-      <details class="scope" id="sort">
+      <details class="scope" id="sort" style="margin-left:auto">
         <summary class="ctl"><span class="pre">Sort: </span><span class="val">Needs you first</span> <span class="caret-d"></span></summary>
         <div class="menu">
           <a class="mitem on" href="#" data-sort="needs"><span class="mname">Needs you first</span></a>
@@ -443,7 +403,19 @@
 
 <main class="wrap" data-live="board">
   <section class="tree">
-<div class="row root open" data-kind="issue" data-num="6" data-state="open" data-updated="1797766378000" data-author="yuma-seno" data-commenters="">
+<div class="row root running" data-kind="issue" data-num="116" data-state="running" data-updated="1797829137000" data-author="yuma-seno" data-agent="">
+<span class="caret"></span>
+<span class="id"><a class="num" href="https://github.com/yuma-seno/runpool/issues/116">#116</a></span>
+<span class="state running"><span class="pip" style="background:var(--run)"></span>running</span>
+<span class="issue"><a class="ttl" href="https://github.com/yuma-seno/runpool/issues/116">GitHub Actions のキャッシュをホストの中で受け、job をまたいで残す</a></span>
+<span class="on"><span class="agent none">—</span></span>
+<span class="prog"></span>
+<span class="who"><a class="av" href="https://github.com/yuma-seno" title="opened by @yuma-seno"><img src="https://avatars.githubusercontent.com/u/118330057?u=21aaa84b2d2c2c5de74ac83557d30c7a94fff204&amp;v=4" alt="" loading="lazy"></a><a class="av sm" href="https://github.com/github-actions" title="comment by @github-actions"><img src="https://avatars.githubusercontent.com/in/15368?v=4" alt="" loading="lazy"></a></span>
+<span class="age">1m</span>
+</div>
+  </section>
+  <section class="tree">
+<div class="row root open" data-kind="issue" data-num="6" data-state="open" data-updated="1797766378000" data-author="yuma-seno" data-agent="">
 <span class="caret"></span>
 <span class="id"><a class="num" href="https://github.com/yuma-seno/runpool/issues/6">#6</a></span>
 <span class="state open"><span class="pip" style="background:var(--open)"></span>open</span>
@@ -451,11 +423,11 @@
 <span class="on"><span class="agent none">—</span></span>
 <span class="prog"></span>
 <span class="who"><a class="av" href="https://github.com/yuma-seno" title="opened by @yuma-seno"><img src="https://avatars.githubusercontent.com/u/118330057?u=21aaa84b2d2c2c5de74ac83557d30c7a94fff204&amp;v=4" alt="" loading="lazy"></a></span>
-<span class="age">1h</span>
+<span class="age">17h</span>
 </div>
   </section>
   <section class="tree">
-<div class="row root open" data-kind="issue" data-num="113" data-state="open" data-updated="1797766371000" data-author="yuma-seno" data-commenters="">
+<div class="row root open" data-kind="issue" data-num="113" data-state="open" data-updated="1797766371000" data-author="yuma-seno" data-agent="">
 <span class="caret"></span>
 <span class="id"><a class="num" href="https://github.com/yuma-seno/runpool/issues/113">#113</a></span>
 <span class="state open"><span class="pip" style="background:var(--open)"></span>open</span>
@@ -463,25 +435,25 @@
 <span class="on"><span class="agent none">—</span></span>
 <span class="prog"></span>
 <span class="who"><a class="av" href="https://github.com/yuma-seno" title="opened by @yuma-seno"><img src="https://avatars.githubusercontent.com/u/118330057?u=21aaa84b2d2c2c5de74ac83557d30c7a94fff204&amp;v=4" alt="" loading="lazy"></a></span>
-<span class="age">1h</span>
+<span class="age">17h</span>
 </div>
   </section>
   <section class="tree">
 <details class="node" open>
-<summary class="row root done" data-kind="issue" data-num="101" data-state="done" data-updated="1797771324000" data-author="yuma-seno" data-commenters="github-actions">
+<summary class="row root done" data-kind="issue" data-num="101" data-state="done" data-updated="1797771381000" data-author="yuma-seno" data-agent="atomaton">
 <span class="caret"></span>
 <span class="id"><a class="num" href="https://github.com/yuma-seno/runpool/issues/101">#101</a></span>
 <span class="state done"><span class="pip" style="background:var(--done)"></span>done</span>
-<span class="issue"><a class="ttl" href="https://github.com/yuma-seno/runpool/issues/101">runpool を 1 行で入れて・更新して・消せるようにする（install / update / uninstall）。README の最初の手順を設定画面でのトークン入力に直す</a></span>
+<span class="issue"><a class="ttl" href="https://github.com/yuma-seno/runpool/issues/101">runpool を 1 行で入れて・更新して・消せるようにする（install / update / uninstall）。README の最初の手順を設定画面でのトークン入力に直す</a><span class="foldsum">4 children · 1 PR</span></span>
 <span class="on"><span class="agent" title="no run is on it. Last run: atomaton"><span class="dot"></span>atomaton</span></span>
 <span class="prog"><span class="meter"><i style="flex:4;background:var(--done-bar)"></i></span><span class="t">4/4</span></span>
 <span class="who"><a class="av" href="https://github.com/yuma-seno" title="opened by @yuma-seno"><img src="https://avatars.githubusercontent.com/u/118330057?u=21aaa84b2d2c2c5de74ac83557d30c7a94fff204&amp;v=4" alt="" loading="lazy"></a><a class="av sm" href="https://github.com/github-actions" title="comment by @github-actions"><img src="https://avatars.githubusercontent.com/in/15368?v=4" alt="" loading="lazy"></a></span>
-<span class="age">1m</span>
+<span class="age">16h</span>
 </summary>
 <div class="children">
 <details class="prfold" open>
-<summary class="prsum"><span class="tri"></span>Pull requests · <b>2</b></summary>
-<div class="row prrow done" data-kind="pr" data-num="111" data-state="done" data-updated="1797754613000" data-author="github-actions" data-commenters="">
+<summary class="prsum"><span class="tri"></span>Pull requests · <b>1</b></summary>
+<div class="row prrow done" data-kind="pr" data-num="111" data-state="done" data-updated="1797754613000" data-author="github-actions" data-agent="engineer">
 <span class="caret"></span>
 <span class="id"><a class="plabel" href="https://github.com/yuma-seno/runpool/pull/111" title="runpool install / update / uninstall、1 行インストーラ、設定画面のトークン導線、README（#101）">PR</a><a class="num" href="https://github.com/yuma-seno/runpool/pull/111">#111</a></span>
 <span class="state done"><span class="pip" style="background:var(--done)"></span>done</span>
@@ -489,34 +461,24 @@
 <span class="on"><span class="agent" title="no run is on it. Last run: engineer"><span class="dot"></span>engineer</span><span class="ci ci-merged"><span class="mark">✓</span>merged</span></span>
 <span class="prog"></span>
 <span class="who"><a class="av" href="https://github.com/github-actions" title="opened by @github-actions"><img src="https://avatars.githubusercontent.com/in/15368?v=4" alt="" loading="lazy"></a></span>
-<span class="age">5h</span>
-</div>
-<div class="row prrow done" data-kind="pr" data-num="108" data-state="done" data-updated="1797748154000" data-author="github-actions" data-commenters="">
-<span class="caret"></span>
-<span class="id"><a class="plabel" href="https://github.com/yuma-seno/runpool/pull/108" title="Add install.sh and install.ps1 one-line installers">PR</a><a class="num" href="https://github.com/yuma-seno/runpool/pull/108">#108</a></span>
-<span class="state done"><span class="pip" style="background:var(--done)"></span>done</span>
-<span class="issue"><a class="ttl" href="https://github.com/yuma-seno/runpool/pull/108" title="Add install.sh and install.ps1 one-line installers">Add install.sh and install.ps1 one-line installers</a></span>
-<span class="on"><span class="agent" title="no run is on it. Last run: reviewer"><span class="dot"></span>reviewer</span><span class="ci ci-merged"><span class="mark">✓</span>merged</span></span>
-<span class="prog"></span>
-<span class="who"><a class="av" href="https://github.com/github-actions" title="opened by @github-actions"><img src="https://avatars.githubusercontent.com/in/15368?v=4" alt="" loading="lazy"></a></span>
-<span class="age">6h</span>
+<span class="age">21h</span>
 </div>
 </details>
 <details class="node" open>
-<summary class="row done" data-kind="issue" data-num="109" data-state="done" data-updated="1797748923000" data-author="github-actions" data-commenters="">
+<summary class="row done" data-kind="issue" data-num="109" data-state="done" data-updated="1797748923000" data-author="github-actions" data-agent="engineer">
 <span class="caret"></span>
 <span class="id"><a class="num" href="https://github.com/yuma-seno/runpool/issues/109">#109</a></span>
 <span class="state done"><span class="pip" style="background:var(--done)"></span>done</span>
-<span class="issue"><a class="ttl" href="https://github.com/yuma-seno/runpool/issues/109">D. README を直す（1 行で入れる → 設定画面でトークン、update / uninstall の節、ベータ表示）</a></span>
+<span class="issue"><a class="ttl" href="https://github.com/yuma-seno/runpool/issues/109">D. README を直す（1 行で入れる → 設定画面でトークン、update / uninstall の節、ベータ表示）</a><span class="foldsum">1 PR</span></span>
 <span class="on"><span class="agent" title="no run is on it. Last run: engineer"><span class="dot"></span>engineer</span></span>
 <span class="prog"></span>
 <span class="who"><a class="av" href="https://github.com/github-actions" title="opened by @github-actions"><img src="https://avatars.githubusercontent.com/in/15368?v=4" alt="" loading="lazy"></a></span>
-<span class="age">6h</span>
+<span class="age">22h</span>
 </summary>
 <div class="children">
 <details class="prfold" open>
 <summary class="prsum"><span class="tri"></span>Pull requests · <b>1</b></summary>
-<div class="row prrow done" data-kind="pr" data-num="110" data-state="done" data-updated="1797748809000" data-author="github-actions" data-commenters="">
+<div class="row prrow done" data-kind="pr" data-num="110" data-state="done" data-updated="1797748809000" data-author="github-actions" data-agent="reviewer">
 <span class="caret"></span>
 <span class="id"><a class="plabel" href="https://github.com/yuma-seno/runpool/pull/110" title="README: 1-line install, settings-window token, update/uninstall, beta caveats">PR</a><a class="num" href="https://github.com/yuma-seno/runpool/pull/110">#110</a></span>
 <span class="state done"><span class="pip" style="background:var(--done)"></span>done</span>
@@ -524,26 +486,26 @@
 <span class="on"><span class="agent" title="no run is on it. Last run: reviewer"><span class="dot"></span>reviewer</span><span class="ci ci-merged"><span class="mark">✓</span>merged</span></span>
 <span class="prog"></span>
 <span class="who"><a class="av" href="https://github.com/github-actions" title="opened by @github-actions"><img src="https://avatars.githubusercontent.com/in/15368?v=4" alt="" loading="lazy"></a></span>
-<span class="age">6h</span>
+<span class="age">22h</span>
 </div>
 </details>
 </div>
 </details>
 <details class="node" open>
-<summary class="row done" data-kind="issue" data-num="106" data-state="done" data-updated="1797748238000" data-author="github-actions" data-commenters="">
+<summary class="row done" data-kind="issue" data-num="106" data-state="done" data-updated="1797748238000" data-author="github-actions" data-agent="engineer">
 <span class="caret"></span>
 <span class="id"><a class="num" href="https://github.com/yuma-seno/runpool/issues/106">#106</a></span>
 <span class="state done"><span class="pip" style="background:var(--done)"></span>done</span>
-<span class="issue"><a class="ttl" href="https://github.com/yuma-seno/runpool/issues/106">B. リポジトリ直下に install.sh と install.ps1 を置く（取得・検証・runpool install の実行だけ）</a></span>
+<span class="issue"><a class="ttl" href="https://github.com/yuma-seno/runpool/issues/106">B. リポジトリ直下に install.sh と install.ps1 を置く（取得・検証・runpool install の実行だけ）</a><span class="foldsum">1 PR</span></span>
 <span class="on"><span class="agent" title="no run is on it. Last run: engineer"><span class="dot"></span>engineer</span></span>
 <span class="prog"></span>
 <span class="who"><a class="av" href="https://github.com/github-actions" title="opened by @github-actions"><img src="https://avatars.githubusercontent.com/in/15368?v=4" alt="" loading="lazy"></a></span>
-<span class="age">6h</span>
+<span class="age">22h</span>
 </summary>
 <div class="children">
 <details class="prfold" open>
 <summary class="prsum"><span class="tri"></span>Pull requests · <b>1</b></summary>
-<div class="row prrow done" data-kind="pr" data-num="108" data-state="done" data-updated="1797748154000" data-author="github-actions" data-commenters="">
+<div class="row prrow done" data-kind="pr" data-num="108" data-state="done" data-updated="1797748154000" data-author="github-actions" data-agent="reviewer">
 <span class="caret"></span>
 <span class="id"><a class="plabel" href="https://github.com/yuma-seno/runpool/pull/108" title="Add install.sh and install.ps1 one-line installers">PR</a><a class="num" href="https://github.com/yuma-seno/runpool/pull/108">#108</a></span>
 <span class="state done"><span class="pip" style="background:var(--done)"></span>done</span>
@@ -551,26 +513,26 @@
 <span class="on"><span class="agent" title="no run is on it. Last run: reviewer"><span class="dot"></span>reviewer</span><span class="ci ci-merged"><span class="mark">✓</span>merged</span></span>
 <span class="prog"></span>
 <span class="who"><a class="av" href="https://github.com/github-actions" title="opened by @github-actions"><img src="https://avatars.githubusercontent.com/in/15368?v=4" alt="" loading="lazy"></a></span>
-<span class="age">6h</span>
+<span class="age">23h</span>
 </div>
 </details>
 </div>
 </details>
 <details class="node" open>
-<summary class="row done" data-kind="issue" data-num="102" data-state="done" data-updated="1797746999000" data-author="github-actions" data-commenters="">
+<summary class="row done" data-kind="issue" data-num="102" data-state="done" data-updated="1797746999000" data-author="github-actions" data-agent="engineer">
 <span class="caret"></span>
 <span class="id"><a class="num" href="https://github.com/yuma-seno/runpool/issues/102">#102</a></span>
 <span class="state done"><span class="pip" style="background:var(--done)"></span>done</span>
-<span class="issue"><a class="ttl" href="https://github.com/yuma-seno/runpool/issues/102">A. runpool install / update / uninstall [--purge] を Rust サブコマンドとして作る</a></span>
+<span class="issue"><a class="ttl" href="https://github.com/yuma-seno/runpool/issues/102">A. runpool install / update / uninstall [--purge] を Rust サブコマンドとして作る</a><span class="foldsum">1 PR</span></span>
 <span class="on"><span class="agent" title="no run is on it. Last run: engineer"><span class="dot"></span>engineer</span></span>
 <span class="prog"></span>
 <span class="who"><a class="av" href="https://github.com/github-actions" title="opened by @github-actions"><img src="https://avatars.githubusercontent.com/in/15368?v=4" alt="" loading="lazy"></a></span>
-<span class="age">7h</span>
+<span class="age">23h</span>
 </summary>
 <div class="children">
 <details class="prfold" open>
 <summary class="prsum"><span class="tri"></span>Pull requests · <b>1</b></summary>
-<div class="row prrow done" data-kind="pr" data-num="105" data-state="done" data-updated="1797746916000" data-author="github-actions" data-commenters="">
+<div class="row prrow done" data-kind="pr" data-num="105" data-state="done" data-updated="1797746916000" data-author="github-actions" data-agent="reviewer">
 <span class="caret"></span>
 <span class="id"><a class="plabel" href="https://github.com/yuma-seno/runpool/pull/105" title="runpool install / update / uninstall [--purge] subcommands (tests first)">PR</a><a class="num" href="https://github.com/yuma-seno/runpool/pull/105">#105</a></span>
 <span class="state done"><span class="pip" style="background:var(--done)"></span>done</span>
@@ -578,26 +540,26 @@
 <span class="on"><span class="agent" title="no run is on it. Last run: reviewer"><span class="dot"></span>reviewer</span><span class="ci ci-merged"><span class="mark">✓</span>merged</span></span>
 <span class="prog"></span>
 <span class="who"><a class="av" href="https://github.com/github-actions" title="opened by @github-actions"><img src="https://avatars.githubusercontent.com/in/15368?v=4" alt="" loading="lazy"></a></span>
-<span class="age">7h</span>
+<span class="age">23h</span>
 </div>
 </details>
 </div>
 </details>
 <details class="node" open>
-<summary class="row done" data-kind="issue" data-num="103" data-state="done" data-updated="1797746338000" data-author="github-actions" data-commenters="">
+<summary class="row done" data-kind="issue" data-num="103" data-state="done" data-updated="1797746338000" data-author="github-actions" data-agent="engineer">
 <span class="caret"></span>
 <span class="id"><a class="num" href="https://github.com/yuma-seno/runpool/issues/103">#103</a></span>
 <span class="state done"><span class="pip" style="background:var(--done)"></span>done</span>
-<span class="issue"><a class="ttl" href="https://github.com/yuma-seno/runpool/issues/103">C. 設定画面で、リポジトリの追加に成功したらその行のトークン入力を自動で開く</a></span>
+<span class="issue"><a class="ttl" href="https://github.com/yuma-seno/runpool/issues/103">C. 設定画面で、リポジトリの追加に成功したらその行のトークン入力を自動で開く</a><span class="foldsum">1 PR</span></span>
 <span class="on"><span class="agent" title="no run is on it. Last run: engineer"><span class="dot"></span>engineer</span></span>
 <span class="prog"></span>
 <span class="who"><a class="av" href="https://github.com/github-actions" title="opened by @github-actions"><img src="https://avatars.githubusercontent.com/in/15368?v=4" alt="" loading="lazy"></a></span>
-<span class="age">7h</span>
+<span class="age">23h</span>
 </summary>
 <div class="children">
 <details class="prfold" open>
 <summary class="prsum"><span class="tri"></span>Pull requests · <b>1</b></summary>
-<div class="row prrow done" data-kind="pr" data-num="104" data-state="done" data-updated="1797746241000" data-author="github-actions" data-commenters="">
+<div class="row prrow done" data-kind="pr" data-num="104" data-state="done" data-updated="1797746241000" data-author="github-actions" data-agent="reviewer">
 <span class="caret"></span>
 <span class="id"><a class="plabel" href="https://github.com/yuma-seno/runpool/pull/104" title="設定画面: リポジトリ追加に成功したらトークン入力を自動で開く (tests)">PR</a><a class="num" href="https://github.com/yuma-seno/runpool/pull/104">#104</a></span>
 <span class="state done"><span class="pip" style="background:var(--done)"></span>done</span>
@@ -605,7 +567,7 @@
 <span class="on"><span class="agent" title="no run is on it. Last run: reviewer"><span class="dot"></span>reviewer</span><span class="ci ci-merged"><span class="mark">✓</span>merged</span></span>
 <span class="prog"></span>
 <span class="who"><a class="av" href="https://github.com/github-actions" title="opened by @github-actions"><img src="https://avatars.githubusercontent.com/in/15368?v=4" alt="" loading="lazy"></a></span>
-<span class="age">7h</span>
+<span class="age">23h</span>
 </div>
 </details>
 </div>
@@ -614,7 +576,7 @@
 </details>
   </section>
   <section class="tree">
-<div class="row root done" data-kind="issue" data-num="100" data-state="done" data-updated="1797721362000" data-author="yuma-seno" data-commenters="github-actions">
+<div class="row root done" data-kind="issue" data-num="100" data-state="done" data-updated="1797721362000" data-author="yuma-seno" data-agent="atomaton">
 <span class="caret"></span>
 <span class="id"><a class="num" href="https://github.com/yuma-seno/runpool/issues/100">#100</a></span>
 <span class="state done"><span class="pip" style="background:var(--done)"></span>done</span>
@@ -622,25 +584,25 @@
 <span class="on"><span class="agent" title="no run is on it. Last run: atomaton"><span class="dot"></span>atomaton</span></span>
 <span class="prog"></span>
 <span class="who"><a class="av" href="https://github.com/yuma-seno" title="opened by @yuma-seno"><img src="https://avatars.githubusercontent.com/u/118330057?u=21aaa84b2d2c2c5de74ac83557d30c7a94fff204&amp;v=4" alt="" loading="lazy"></a><a class="av sm" href="https://github.com/github-actions" title="comment by @github-actions"><img src="https://avatars.githubusercontent.com/in/15368?v=4" alt="" loading="lazy"></a></span>
-<span class="age">14h</span>
+<span class="age">1d</span>
 </div>
   </section>
   <section class="tree">
 <details class="node" open>
-<summary class="row root done" data-kind="issue" data-num="94" data-state="done" data-updated="1797706864000" data-author="yuma-seno" data-commenters="github-actions">
+<summary class="row root done" data-kind="issue" data-num="94" data-state="done" data-updated="1797706864000" data-author="yuma-seno" data-agent="engineer">
 <span class="caret"></span>
 <span class="id"><a class="num" href="https://github.com/yuma-seno/runpool/issues/94">#94</a></span>
 <span class="state done"><span class="pip" style="background:var(--done)"></span>done</span>
-<span class="issue"><a class="ttl" href="https://github.com/yuma-seno/runpool/issues/94">Runner image: Node 20+ and a user-writable global npm prefix for Atomaton runs</a></span>
+<span class="issue"><a class="ttl" href="https://github.com/yuma-seno/runpool/issues/94">Runner image: Node 20+ and a user-writable global npm prefix for Atomaton runs</a><span class="foldsum">1 PR</span></span>
 <span class="on"><span class="agent" title="no run is on it. Last run: engineer"><span class="dot"></span>engineer</span></span>
 <span class="prog"></span>
 <span class="who"><a class="av" href="https://github.com/yuma-seno" title="opened by @yuma-seno"><img src="https://avatars.githubusercontent.com/u/118330057?u=21aaa84b2d2c2c5de74ac83557d30c7a94fff204&amp;v=4" alt="" loading="lazy"></a><a class="av sm" href="https://github.com/github-actions" title="comment by @github-actions"><img src="https://avatars.githubusercontent.com/in/15368?v=4" alt="" loading="lazy"></a></span>
-<span class="age">18h</span>
+<span class="age">1d</span>
 </summary>
 <div class="children">
 <details class="prfold" open>
 <summary class="prsum"><span class="tri"></span>Pull requests · <b>1</b></summary>
-<div class="row prrow done" data-kind="pr" data-num="99" data-state="done" data-updated="1797704742000" data-author="github-actions" data-commenters="">
+<div class="row prrow done" data-kind="pr" data-num="99" data-state="done" data-updated="1797704742000" data-author="github-actions" data-agent="reviewer">
 <span class="caret"></span>
 <span class="id"><a class="plabel" href="https://github.com/yuma-seno/runpool/pull/99" title="Runner image: Node 24 and a runner-writable global npm prefix">PR</a><a class="num" href="https://github.com/yuma-seno/runpool/pull/99">#99</a></span>
 <span class="state done"><span class="pip" style="background:var(--done)"></span>done</span>
@@ -648,14 +610,14 @@
 <span class="on"><span class="agent" title="no run is on it. Last run: reviewer"><span class="dot"></span>reviewer</span><span class="ci ci-merged"><span class="mark">✓</span>merged</span></span>
 <span class="prog"></span>
 <span class="who"><a class="av" href="https://github.com/github-actions" title="opened by @github-actions"><img src="https://avatars.githubusercontent.com/in/15368?v=4" alt="" loading="lazy"></a></span>
-<span class="age">19h</span>
+<span class="age">1d</span>
 </div>
 </details>
 </div>
 </details>
   </section>
   <section class="tree">
-<div class="row root done" data-kind="issue" data-num="98" data-state="done" data-updated="1797704088000" data-author="github-actions" data-commenters="yuma-seno">
+<div class="row root done" data-kind="issue" data-num="98" data-state="done" data-updated="1797704088000" data-author="github-actions" data-agent="atomaton">
 <span class="caret"></span>
 <span class="id"><a class="num" href="https://github.com/yuma-seno/runpool/issues/98">#98</a></span>
 <span class="state done"><span class="pip" style="background:var(--done)"></span>done</span>
@@ -663,25 +625,25 @@
 <span class="on"><span class="agent" title="no run is on it. Last run: atomaton"><span class="dot"></span>atomaton</span></span>
 <span class="prog"></span>
 <span class="who"><a class="av" href="https://github.com/github-actions" title="opened by @github-actions"><img src="https://avatars.githubusercontent.com/in/15368?v=4" alt="" loading="lazy"></a><a class="av sm" href="https://github.com/yuma-seno" title="comment by @yuma-seno"><img src="https://avatars.githubusercontent.com/u/118330057?u=21aaa84b2d2c2c5de74ac83557d30c7a94fff204&amp;v=4" alt="" loading="lazy"></a></span>
-<span class="age">19h</span>
+<span class="age">1d</span>
 </div>
   </section>
   <section class="tree">
 <details class="node" open>
-<summary class="row root done" data-kind="issue" data-num="95" data-state="done" data-updated="1797703012000" data-author="yuma-seno" data-commenters="github-actions">
+<summary class="row root done" data-kind="issue" data-num="95" data-state="done" data-updated="1797703012000" data-author="yuma-seno" data-agent="atomaton">
 <span class="caret"></span>
 <span class="id"><a class="num" href="https://github.com/yuma-seno/runpool/issues/95">#95</a></span>
 <span class="state done"><span class="pip" style="background:var(--done)"></span>done</span>
-<span class="issue"><a class="ttl" href="https://github.com/yuma-seno/runpool/issues/95">Atomaton 動作確認（全リポ入れ替え後）</a></span>
+<span class="issue"><a class="ttl" href="https://github.com/yuma-seno/runpool/issues/95">Atomaton 動作確認（全リポ入れ替え後）</a><span class="foldsum">1 PR</span></span>
 <span class="on"><span class="agent" title="no run is on it. Last run: atomaton"><span class="dot"></span>atomaton</span></span>
 <span class="prog"></span>
 <span class="who"><a class="av" href="https://github.com/yuma-seno" title="opened by @yuma-seno"><img src="https://avatars.githubusercontent.com/u/118330057?u=21aaa84b2d2c2c5de74ac83557d30c7a94fff204&amp;v=4" alt="" loading="lazy"></a><a class="av sm" href="https://github.com/github-actions" title="comment by @github-actions"><img src="https://avatars.githubusercontent.com/in/15368?v=4" alt="" loading="lazy"></a></span>
-<span class="age">19h</span>
+<span class="age">1d</span>
 </summary>
 <div class="children">
 <details class="prfold" open>
 <summary class="prsum"><span class="tri"></span>Pull requests · <b>1</b></summary>
-<div class="row prrow done" data-kind="pr" data-num="96" data-state="done" data-updated="1797696827000" data-author="github-actions" data-commenters="">
+<div class="row prrow done" data-kind="pr" data-num="96" data-state="done" data-updated="1797696827000" data-author="github-actions" data-agent="reviewer">
 <span class="caret"></span>
 <span class="id"><a class="plabel" href="https://github.com/yuma-seno/runpool/pull/96" title="README に runpool の名前を追記（動作確認 #95）">PR</a><a class="num" href="https://github.com/yuma-seno/runpool/pull/96">#96</a></span>
 <span class="state done"><span class="pip" style="background:var(--done)"></span>done</span>
@@ -689,14 +651,14 @@
 <span class="on"><span class="agent" title="no run is on it. Last run: reviewer"><span class="dot"></span>reviewer</span><span class="ci ci-merged"><span class="mark">✓</span>merged</span></span>
 <span class="prog"></span>
 <span class="who"><a class="av" href="https://github.com/github-actions" title="opened by @github-actions"><img src="https://avatars.githubusercontent.com/in/15368?v=4" alt="" loading="lazy"></a></span>
-<span class="age">21h</span>
+<span class="age">2d</span>
 </div>
 </details>
 </div>
 </details>
   </section>
   <section class="tree">
-<div class="row root done" data-kind="issue" data-num="97" data-state="done" data-updated="1797702913000" data-author="yuma-seno" data-commenters="github-actions">
+<div class="row root done" data-kind="issue" data-num="97" data-state="done" data-updated="1797702913000" data-author="yuma-seno" data-agent="atomaton">
 <span class="caret"></span>
 <span class="id"><a class="num" href="https://github.com/yuma-seno/runpool/issues/97">#97</a></span>
 <span class="state done"><span class="pip" style="background:var(--done)"></span>done</span>
@@ -704,25 +666,25 @@
 <span class="on"><span class="agent" title="no run is on it. Last run: atomaton"><span class="dot"></span>atomaton</span></span>
 <span class="prog"></span>
 <span class="who"><a class="av" href="https://github.com/yuma-seno" title="opened by @yuma-seno"><img src="https://avatars.githubusercontent.com/u/118330057?u=21aaa84b2d2c2c5de74ac83557d30c7a94fff204&amp;v=4" alt="" loading="lazy"></a><a class="av sm" href="https://github.com/github-actions" title="comment by @github-actions"><img src="https://avatars.githubusercontent.com/in/15368?v=4" alt="" loading="lazy"></a></span>
-<span class="age">19h</span>
+<span class="age">1d</span>
 </div>
   </section>
   <section class="tree">
 <details class="node" open>
-<summary class="row root done" data-kind="issue" data-num="59" data-state="done" data-updated="1797578364000" data-author="yuma-seno" data-commenters="github-actions">
+<summary class="row root done" data-kind="issue" data-num="59" data-state="done" data-updated="1797578364000" data-author="yuma-seno" data-agent="engineer">
 <span class="caret"></span>
 <span class="id"><a class="num" href="https://github.com/yuma-seno/runpool/issues/59">#59</a></span>
 <span class="state done"><span class="pip" style="background:var(--done)"></span>done</span>
-<span class="issue"><a class="ttl" href="https://github.com/yuma-seno/runpool/issues/59">設定窓の続き：dockerfile の変更・解除、cargo deny、runpool open</a></span>
+<span class="issue"><a class="ttl" href="https://github.com/yuma-seno/runpool/issues/59">設定窓の続き：dockerfile の変更・解除、cargo deny、runpool open</a><span class="foldsum">2 children · 1 PR</span></span>
 <span class="on"><span class="agent" title="no run is on it. Last run: engineer"><span class="dot"></span>engineer</span></span>
 <span class="prog"><span class="meter"><i style="flex:2;background:var(--done-bar)"></i></span><span class="t">2/2</span></span>
 <span class="who"><a class="av" href="https://github.com/yuma-seno" title="opened by @yuma-seno"><img src="https://avatars.githubusercontent.com/u/118330057?u=21aaa84b2d2c2c5de74ac83557d30c7a94fff204&amp;v=4" alt="" loading="lazy"></a><a class="av sm" href="https://github.com/github-actions" title="comment by @github-actions"><img src="https://avatars.githubusercontent.com/in/15368?v=4" alt="" loading="lazy"></a></span>
-<span class="age">2d</span>
+<span class="age">3d</span>
 </summary>
 <div class="children">
 <details class="prfold" open>
 <summary class="prsum"><span class="tri"></span>Pull requests · <b>1</b></summary>
-<div class="row prrow done" data-kind="pr" data-num="88" data-state="done" data-updated="1797559030000" data-author="github-actions" data-commenters="">
+<div class="row prrow done" data-kind="pr" data-num="88" data-state="done" data-updated="1797559030000" data-author="github-actions" data-agent="reviewer">
 <span class="caret"></span>
 <span class="id"><a class="plabel" href="https://github.com/yuma-seno/runpool/pull/88" title="設定窓の続き：dockerfile 編集、cargo deny、runpool open、追加後の更新失敗の穴">PR</a><a class="num" href="https://github.com/yuma-seno/runpool/pull/88">#88</a></span>
 <span class="state done"><span class="pip" style="background:var(--done)"></span>done</span>
@@ -730,24 +692,24 @@
 <span class="on"><span class="agent" title="no run is on it. Last run: reviewer"><span class="dot"></span>reviewer</span><span class="ci ci-merged"><span class="mark">✓</span>merged</span></span>
 <span class="prog"></span>
 <span class="who"><a class="av" href="https://github.com/github-actions" title="opened by @github-actions"><img src="https://avatars.githubusercontent.com/in/15368?v=4" alt="" loading="lazy"></a></span>
-<span class="age">2d</span>
+<span class="age">3d</span>
 </div>
 </details>
 <details class="node" open>
-<summary class="row done" data-kind="issue" data-num="61" data-state="done" data-updated="1797558477000" data-author="github-actions" data-commenters="">
+<summary class="row done" data-kind="issue" data-num="61" data-state="done" data-updated="1797558477000" data-author="github-actions" data-agent="engineer">
 <span class="caret"></span>
 <span class="id"><a class="num" href="https://github.com/yuma-seno/runpool/issues/61">#61</a></span>
 <span class="state done"><span class="pip" style="background:var(--done)"></span>done</span>
-<span class="issue"><a class="ttl" href="https://github.com/yuma-seno/runpool/issues/61">cargo deny によるライセンス検査を CI に追加</a></span>
+<span class="issue"><a class="ttl" href="https://github.com/yuma-seno/runpool/issues/61">cargo deny によるライセンス検査を CI に追加</a><span class="foldsum">1 PR</span></span>
 <span class="on"><span class="agent" title="no run is on it. Last run: engineer"><span class="dot"></span>engineer</span></span>
 <span class="prog"></span>
 <span class="who"><a class="av" href="https://github.com/github-actions" title="opened by @github-actions"><img src="https://avatars.githubusercontent.com/in/15368?v=4" alt="" loading="lazy"></a></span>
-<span class="age">2d</span>
+<span class="age">3d</span>
 </summary>
 <div class="children">
 <details class="prfold" open>
 <summary class="prsum"><span class="tri"></span>Pull requests · <b>1</b></summary>
-<div class="row prrow done" data-kind="pr" data-num="62" data-state="done" data-updated="1797438977000" data-author="github-actions" data-commenters="yuma-seno">
+<div class="row prrow done" data-kind="pr" data-num="62" data-state="done" data-updated="1797438977000" data-author="github-actions" data-agent="reviewer">
 <span class="caret"></span>
 <span class="id"><a class="plabel" href="https://github.com/yuma-seno/runpool/pull/62" title="cargo deny によるライセンス検査を追加">PR</a><a class="num" href="https://github.com/yuma-seno/runpool/pull/62">#62</a></span>
 <span class="state done"><span class="pip" style="background:var(--done)"></span>done</span>
@@ -755,26 +717,26 @@
 <span class="on"><span class="agent" title="no run is on it. Last run: reviewer"><span class="dot"></span>reviewer</span><span class="ci ci-merged"><span class="mark">✓</span>merged</span></span>
 <span class="prog"></span>
 <span class="who"><a class="av" href="https://github.com/github-actions" title="opened by @github-actions"><img src="https://avatars.githubusercontent.com/in/15368?v=4" alt="" loading="lazy"></a><a class="av sm" href="https://github.com/yuma-seno" title="comment by @yuma-seno"><img src="https://avatars.githubusercontent.com/u/118330057?u=21aaa84b2d2c2c5de74ac83557d30c7a94fff204&amp;v=4" alt="" loading="lazy"></a></span>
-<span class="age">4d</span>
+<span class="age">5d</span>
 </div>
 </details>
 </div>
 </details>
 <details class="node" open>
-<summary class="row done" data-kind="issue" data-num="60" data-state="done" data-updated="1797438858000" data-author="github-actions" data-commenters="">
+<summary class="row done" data-kind="issue" data-num="60" data-state="done" data-updated="1797438858000" data-author="github-actions" data-agent="engineer">
 <span class="caret"></span>
 <span class="id"><a class="num" href="https://github.com/yuma-seno/runpool/issues/60">#60</a></span>
 <span class="state done"><span class="pip" style="background:var(--done)"></span>done</span>
-<span class="issue"><a class="ttl" href="https://github.com/yuma-seno/runpool/issues/60">設定窓：dockerfile の変更・解除、runpool open、追加後の更新失敗の穴</a></span>
+<span class="issue"><a class="ttl" href="https://github.com/yuma-seno/runpool/issues/60">設定窓：dockerfile の変更・解除、runpool open、追加後の更新失敗の穴</a><span class="foldsum">1 PR</span></span>
 <span class="on"><span class="agent" title="no run is on it. Last run: engineer"><span class="dot"></span>engineer</span></span>
 <span class="prog"></span>
 <span class="who"><a class="av" href="https://github.com/github-actions" title="opened by @github-actions"><img src="https://avatars.githubusercontent.com/in/15368?v=4" alt="" loading="lazy"></a></span>
-<span class="age">4d</span>
+<span class="age">5d</span>
 </summary>
 <div class="children">
 <details class="prfold" open>
 <summary class="prsum"><span class="tri"></span>Pull requests · <b>1</b></summary>
-<div class="row prrow done" data-kind="pr" data-num="63" data-state="done" data-updated="1797438762000" data-author="github-actions" data-commenters="">
+<div class="row prrow done" data-kind="pr" data-num="63" data-state="done" data-updated="1797438762000" data-author="github-actions" data-agent="reviewer">
 <span class="caret"></span>
 <span class="id"><a class="plabel" href="https://github.com/yuma-seno/runpool/pull/63" title="設定窓: dockerfile の変更・解除、runpool open、追加後の更新失敗の穴">PR</a><a class="num" href="https://github.com/yuma-seno/runpool/pull/63">#63</a></span>
 <span class="state done"><span class="pip" style="background:var(--done)"></span>done</span>
@@ -782,7 +744,7 @@
 <span class="on"><span class="agent" title="no run is on it. Last run: reviewer"><span class="dot"></span>reviewer</span><span class="ci ci-merged"><span class="mark">✓</span>merged</span></span>
 <span class="prog"></span>
 <span class="who"><a class="av" href="https://github.com/github-actions" title="opened by @github-actions"><img src="https://avatars.githubusercontent.com/in/15368?v=4" alt="" loading="lazy"></a></span>
-<span class="age">4d</span>
+<span class="age">5d</span>
 </div>
 </details>
 </div>
@@ -791,7 +753,7 @@
 </details>
   </section>
   <section class="tree">
-<div class="row root done" data-kind="issue" data-num="87" data-state="done" data-updated="1797544862000" data-author="github-actions" data-commenters="yuma-seno">
+<div class="row root done" data-kind="issue" data-num="87" data-state="done" data-updated="1797544862000" data-author="github-actions" data-agent="">
 <span class="caret"></span>
 <span class="id"><a class="num" href="https://github.com/yuma-seno/runpool/issues/87">#87</a></span>
 <span class="state done"><span class="pip" style="background:var(--done)"></span>done</span>
@@ -804,20 +766,20 @@
   </section>
   <section class="tree">
 <details class="node" open>
-<summary class="row root done" data-kind="issue" data-num="84" data-state="done" data-updated="1797507922000" data-author="yuma-seno" data-commenters="github-actions">
+<summary class="row root done" data-kind="issue" data-num="84" data-state="done" data-updated="1797507922000" data-author="yuma-seno" data-agent="engineer">
 <span class="caret"></span>
 <span class="id"><a class="num" href="https://github.com/yuma-seno/runpool/issues/84">#84</a></span>
 <span class="state done"><span class="pip" style="background:var(--done)"></span>done</span>
-<span class="issue"><a class="ttl" href="https://github.com/yuma-seno/runpool/issues/84">runpool init のテンプレートと examples が旧書式のまま</a></span>
+<span class="issue"><a class="ttl" href="https://github.com/yuma-seno/runpool/issues/84">runpool init のテンプレートと examples が旧書式のまま</a><span class="foldsum">1 PR</span></span>
 <span class="on"><span class="agent" title="no run is on it. Last run: engineer"><span class="dot"></span>engineer</span></span>
 <span class="prog"></span>
 <span class="who"><a class="av" href="https://github.com/yuma-seno" title="opened by @yuma-seno"><img src="https://avatars.githubusercontent.com/u/118330057?u=21aaa84b2d2c2c5de74ac83557d30c7a94fff204&amp;v=4" alt="" loading="lazy"></a><a class="av sm" href="https://github.com/github-actions" title="comment by @github-actions"><img src="https://avatars.githubusercontent.com/in/15368?v=4" alt="" loading="lazy"></a></span>
-<span class="age">3d</span>
+<span class="age">4d</span>
 </summary>
 <div class="children">
 <details class="prfold" open>
 <summary class="prsum"><span class="tri"></span>Pull requests · <b>1</b></summary>
-<div class="row prrow done" data-kind="pr" data-num="85" data-state="done" data-updated="1797507759000" data-author="github-actions" data-commenters="">
+<div class="row prrow done" data-kind="pr" data-num="85" data-state="done" data-updated="1797507759000" data-author="github-actions" data-agent="reviewer">
 <span class="caret"></span>
 <span class="id"><a class="plabel" href="https://github.com/yuma-seno/runpool/pull/85" title="runpool init のテンプレートと examples/runpool.toml を現行書式に更新">PR</a><a class="num" href="https://github.com/yuma-seno/runpool/pull/85">#85</a></span>
 <span class="state done"><span class="pip" style="background:var(--done)"></span>done</span>
@@ -825,7 +787,7 @@
 <span class="on"><span class="agent" title="no run is on it. Last run: reviewer"><span class="dot"></span>reviewer</span><span class="ci ci-merged"><span class="mark">✓</span>merged</span></span>
 <span class="prog"></span>
 <span class="who"><a class="av" href="https://github.com/github-actions" title="opened by @github-actions"><img src="https://avatars.githubusercontent.com/in/15368?v=4" alt="" loading="lazy"></a></span>
-<span class="age">3d</span>
+<span class="age">4d</span>
 </div>
 </details>
 </div>
@@ -833,20 +795,20 @@
   </section>
   <section class="tree">
 <details class="node" open>
-<summary class="row root done" data-kind="issue" data-num="80" data-state="done" data-updated="1797506906000" data-author="yuma-seno" data-commenters="github-actions">
+<summary class="row root done" data-kind="issue" data-num="80" data-state="done" data-updated="1797506906000" data-author="yuma-seno" data-agent="atomaton">
 <span class="caret"></span>
 <span class="id"><a class="num" href="https://github.com/yuma-seno/runpool/issues/80">#80</a></span>
 <span class="state done"><span class="pip" style="background:var(--done)"></span>done</span>
-<span class="issue"><a class="ttl" href="https://github.com/yuma-seno/runpool/issues/80">フォルダ整理：一時ファイルの削除と、構成の見直し</a></span>
+<span class="issue"><a class="ttl" href="https://github.com/yuma-seno/runpool/issues/80">フォルダ整理：一時ファイルの削除と、構成の見直し</a><span class="foldsum">1 child · 1 PR</span></span>
 <span class="on"><span class="agent" title="no run is on it. Last run: atomaton"><span class="dot"></span>atomaton</span></span>
 <span class="prog"><span class="meter"><i style="flex:1;background:var(--done-bar)"></i></span><span class="t">1/1</span></span>
 <span class="who"><a class="av" href="https://github.com/yuma-seno" title="opened by @yuma-seno"><img src="https://avatars.githubusercontent.com/u/118330057?u=21aaa84b2d2c2c5de74ac83557d30c7a94fff204&amp;v=4" alt="" loading="lazy"></a><a class="av sm" href="https://github.com/github-actions" title="comment by @github-actions"><img src="https://avatars.githubusercontent.com/in/15368?v=4" alt="" loading="lazy"></a></span>
-<span class="age">3d</span>
+<span class="age">4d</span>
 </summary>
 <div class="children">
 <details class="prfold" open>
 <summary class="prsum"><span class="tri"></span>Pull requests · <b>1</b></summary>
-<div class="row prrow done" data-kind="pr" data-num="83" data-state="done" data-updated="1797506350000" data-author="github-actions" data-commenters="">
+<div class="row prrow done" data-kind="pr" data-num="83" data-state="done" data-updated="1797506350000" data-author="github-actions" data-agent="reviewer">
 <span class="caret"></span>
 <span class="id"><a class="plabel" href="https://github.com/yuma-seno/runpool/pull/83" title="フォルダ整理：gui_model.rs を settings_model.rs に改名し、README に置き場所の規則を追記">PR</a><a class="num" href="https://github.com/yuma-seno/runpool/pull/83">#83</a></span>
 <span class="state done"><span class="pip" style="background:var(--done)"></span>done</span>
@@ -854,24 +816,24 @@
 <span class="on"><span class="agent" title="no run is on it. Last run: reviewer"><span class="dot"></span>reviewer</span><span class="ci ci-merged"><span class="mark">✓</span>merged</span></span>
 <span class="prog"></span>
 <span class="who"><a class="av" href="https://github.com/github-actions" title="opened by @github-actions"><img src="https://avatars.githubusercontent.com/in/15368?v=4" alt="" loading="lazy"></a></span>
-<span class="age">3d</span>
+<span class="age">4d</span>
 </div>
 </details>
 <details class="node" open>
-<summary class="row done" data-kind="issue" data-num="81" data-state="done" data-updated="1797505654000" data-author="github-actions" data-commenters="">
+<summary class="row done" data-kind="issue" data-num="81" data-state="done" data-updated="1797505654000" data-author="github-actions" data-agent="engineer">
 <span class="caret"></span>
 <span class="id"><a class="num" href="https://github.com/yuma-seno/runpool/issues/81">#81</a></span>
 <span class="state done"><span class="pip" style="background:var(--done)"></span>done</span>
-<span class="issue"><a class="ttl" href="https://github.com/yuma-seno/runpool/issues/81">src/gui_model.rs を settings_model.rs に改名し、README に置き場所の規則を足す</a></span>
+<span class="issue"><a class="ttl" href="https://github.com/yuma-seno/runpool/issues/81">src/gui_model.rs を settings_model.rs に改名し、README に置き場所の規則を足す</a><span class="foldsum">1 PR</span></span>
 <span class="on"><span class="agent" title="no run is on it. Last run: engineer"><span class="dot"></span>engineer</span></span>
 <span class="prog"></span>
 <span class="who"><a class="av" href="https://github.com/github-actions" title="opened by @github-actions"><img src="https://avatars.githubusercontent.com/in/15368?v=4" alt="" loading="lazy"></a></span>
-<span class="age">3d</span>
+<span class="age">4d</span>
 </summary>
 <div class="children">
 <details class="prfold" open>
 <summary class="prsum"><span class="tri"></span>Pull requests · <b>1</b></summary>
-<div class="row prrow done" data-kind="pr" data-num="82" data-state="done" data-updated="1797505535000" data-author="github-actions" data-commenters="">
+<div class="row prrow done" data-kind="pr" data-num="82" data-state="done" data-updated="1797505535000" data-author="github-actions" data-agent="reviewer">
 <span class="caret"></span>
 <span class="id"><a class="plabel" href="https://github.com/yuma-seno/runpool/pull/82" title="src/gui_model.rs を settings_model.rs に改名し、README に置き場所の規則を追記">PR</a><a class="num" href="https://github.com/yuma-seno/runpool/pull/82">#82</a></span>
 <span class="state done"><span class="pip" style="background:var(--done)"></span>done</span>
@@ -879,7 +841,7 @@
 <span class="on"><span class="agent" title="no run is on it. Last run: reviewer"><span class="dot"></span>reviewer</span><span class="ci ci-merged"><span class="mark">✓</span>merged</span></span>
 <span class="prog"></span>
 <span class="who"><a class="av" href="https://github.com/github-actions" title="opened by @github-actions"><img src="https://avatars.githubusercontent.com/in/15368?v=4" alt="" loading="lazy"></a></span>
-<span class="age">3d</span>
+<span class="age">4d</span>
 </div>
 </details>
 </div>
@@ -888,7 +850,7 @@
 </details>
   </section>
   <section class="tree">
-<div class="row root done" data-kind="issue" data-num="79" data-state="done" data-updated="1797498042000" data-author="github-actions" data-commenters="yuma-seno">
+<div class="row root done" data-kind="issue" data-num="79" data-state="done" data-updated="1797498042000" data-author="github-actions" data-agent="">
 <span class="caret"></span>
 <span class="id"><a class="num" href="https://github.com/yuma-seno/runpool/issues/79">#79</a></span>
 <span class="state done"><span class="pip" style="background:var(--done)"></span>done</span>
@@ -896,11 +858,11 @@
 <span class="on"><span class="agent none">—</span></span>
 <span class="prog"></span>
 <span class="who"><a class="av" href="https://github.com/github-actions" title="opened by @github-actions"><img src="https://avatars.githubusercontent.com/in/15368?v=4" alt="" loading="lazy"></a><a class="av sm" href="https://github.com/yuma-seno" title="comment by @yuma-seno"><img src="https://avatars.githubusercontent.com/u/118330057?u=21aaa84b2d2c2c5de74ac83557d30c7a94fff204&amp;v=4" alt="" loading="lazy"></a></span>
-<span class="age">3d</span>
+<span class="age">4d</span>
 </div>
   </section>
   <section class="tree">
-<div class="row root done" data-kind="issue" data-num="72" data-state="done" data-updated="1797495329000" data-author="yuma-seno" data-commenters="github-actions">
+<div class="row root done" data-kind="issue" data-num="72" data-state="done" data-updated="1797495329000" data-author="yuma-seno" data-agent="atomaton">
 <span class="caret"></span>
 <span class="id"><a class="num" href="https://github.com/yuma-seno/runpool/issues/72">#72</a></span>
 <span class="state done"><span class="pip" style="background:var(--done)"></span>done</span>
@@ -908,25 +870,25 @@
 <span class="on"><span class="agent" title="no run is on it. Last run: atomaton"><span class="dot"></span>atomaton</span></span>
 <span class="prog"></span>
 <span class="who"><a class="av" href="https://github.com/yuma-seno" title="opened by @yuma-seno"><img src="https://avatars.githubusercontent.com/u/118330057?u=21aaa84b2d2c2c5de74ac83557d30c7a94fff204&amp;v=4" alt="" loading="lazy"></a><a class="av sm" href="https://github.com/github-actions" title="comment by @github-actions"><img src="https://avatars.githubusercontent.com/in/15368?v=4" alt="" loading="lazy"></a></span>
-<span class="age">3d</span>
+<span class="age">4d</span>
 </div>
   </section>
   <section class="tree">
 <details class="node" open>
-<summary class="row root done" data-kind="issue" data-num="76" data-state="done" data-updated="1797494859000" data-author="yuma-seno" data-commenters="github-actions">
+<summary class="row root done" data-kind="issue" data-num="76" data-state="done" data-updated="1797494859000" data-author="yuma-seno" data-agent="engineer">
 <span class="caret"></span>
 <span class="id"><a class="num" href="https://github.com/yuma-seno/runpool/issues/76">#76</a></span>
 <span class="state done"><span class="pip" style="background:var(--done)"></span>done</span>
-<span class="issue"><a class="ttl" href="https://github.com/yuma-seno/runpool/issues/76">v0.3.0 をリリースする（設定窓の改善を配る）</a></span>
+<span class="issue"><a class="ttl" href="https://github.com/yuma-seno/runpool/issues/76">v0.3.0 をリリースする（設定窓の改善を配る）</a><span class="foldsum">1 PR</span></span>
 <span class="on"><span class="agent" title="no run is on it. Last run: engineer"><span class="dot"></span>engineer</span></span>
 <span class="prog"></span>
 <span class="who"><a class="av" href="https://github.com/yuma-seno" title="opened by @yuma-seno"><img src="https://avatars.githubusercontent.com/u/118330057?u=21aaa84b2d2c2c5de74ac83557d30c7a94fff204&amp;v=4" alt="" loading="lazy"></a><a class="av sm" href="https://github.com/github-actions" title="comment by @github-actions"><img src="https://avatars.githubusercontent.com/in/15368?v=4" alt="" loading="lazy"></a></span>
-<span class="age">3d</span>
+<span class="age">4d</span>
 </summary>
 <div class="children">
 <details class="prfold" open>
 <summary class="prsum"><span class="tri"></span>Pull requests · <b>1</b></summary>
-<div class="row prrow done" data-kind="pr" data-num="77" data-state="done" data-updated="1797487951000" data-author="github-actions" data-commenters="">
+<div class="row prrow done" data-kind="pr" data-num="77" data-state="done" data-updated="1797487951000" data-author="github-actions" data-agent="reviewer">
 <span class="caret"></span>
 <span class="id"><a class="plabel" href="https://github.com/yuma-seno/runpool/pull/77" title="v0.3.0 にバージョンを上げる">PR</a><a class="num" href="https://github.com/yuma-seno/runpool/pull/77">#77</a></span>
 <span class="state done"><span class="pip" style="background:var(--done)"></span>done</span>
@@ -934,7 +896,7 @@
 <span class="on"><span class="agent" title="no run is on it. Last run: reviewer"><span class="dot"></span>reviewer</span><span class="ci ci-merged"><span class="mark">✓</span>merged</span></span>
 <span class="prog"></span>
 <span class="who"><a class="av" href="https://github.com/github-actions" title="opened by @github-actions"><img src="https://avatars.githubusercontent.com/in/15368?v=4" alt="" loading="lazy"></a></span>
-<span class="age">3d</span>
+<span class="age">4d</span>
 </div>
 </details>
 </div>
@@ -942,20 +904,20 @@
   </section>
   <section class="tree">
 <details class="node" open>
-<summary class="row root done" data-kind="issue" data-num="69" data-state="done" data-updated="1797494857000" data-author="yuma-seno" data-commenters="github-actions">
+<summary class="row root done" data-kind="issue" data-num="69" data-state="done" data-updated="1797494857000" data-author="yuma-seno" data-agent="atomaton">
 <span class="caret"></span>
 <span class="id"><a class="num" href="https://github.com/yuma-seno/runpool/issues/69">#69</a></span>
 <span class="state done"><span class="pip" style="background:var(--done)"></span>done</span>
-<span class="issue"><a class="ttl" href="https://github.com/yuma-seno/runpool/issues/69">設定窓が見づらい・既存の設定を変更できない</a></span>
+<span class="issue"><a class="ttl" href="https://github.com/yuma-seno/runpool/issues/69">設定窓が見づらい・既存の設定を変更できない</a><span class="foldsum">2 children · 1 PR</span></span>
 <span class="on"><span class="agent" title="no run is on it. Last run: atomaton"><span class="dot"></span>atomaton</span></span>
 <span class="prog"><span class="meter"><i style="flex:2;background:var(--done-bar)"></i></span><span class="t">2/2</span></span>
 <span class="who"><a class="av" href="https://github.com/yuma-seno" title="opened by @yuma-seno"><img src="https://avatars.githubusercontent.com/u/118330057?u=21aaa84b2d2c2c5de74ac83557d30c7a94fff204&amp;v=4" alt="" loading="lazy"></a><a class="av sm" href="https://github.com/github-actions" title="comment by @github-actions"><img src="https://avatars.githubusercontent.com/in/15368?v=4" alt="" loading="lazy"></a></span>
-<span class="age">3d</span>
+<span class="age">4d</span>
 </summary>
 <div class="children">
 <details class="prfold" open>
 <summary class="prsum"><span class="tri"></span>Pull requests · <b>1</b></summary>
-<div class="row prrow done" data-kind="pr" data-num="75" data-state="done" data-updated="1797483287000" data-author="github-actions" data-commenters="">
+<div class="row prrow done" data-kind="pr" data-num="75" data-state="done" data-updated="1797483287000" data-author="github-actions" data-agent="reviewer">
 <span class="caret"></span>
 <span class="id"><a class="plabel" href="https://github.com/yuma-seno/runpool/pull/75" title="設定窓: 既存設定の編集（Edit）と表示改善">PR</a><a class="num" href="https://github.com/yuma-seno/runpool/pull/75">#75</a></span>
 <span class="state done"><span class="pip" style="background:var(--done)"></span>done</span>
@@ -963,24 +925,24 @@
 <span class="on"><span class="agent" title="no run is on it. Last run: reviewer"><span class="dot"></span>reviewer</span><span class="ci ci-merged"><span class="mark">✓</span>merged</span></span>
 <span class="prog"></span>
 <span class="who"><a class="av" href="https://github.com/github-actions" title="opened by @github-actions"><img src="https://avatars.githubusercontent.com/in/15368?v=4" alt="" loading="lazy"></a></span>
-<span class="age">3d</span>
+<span class="age">4d</span>
 </div>
 </details>
 <details class="node" open>
-<summary class="row done" data-kind="issue" data-num="73" data-state="done" data-updated="1797482924000" data-author="github-actions" data-commenters="">
+<summary class="row done" data-kind="issue" data-num="73" data-state="done" data-updated="1797482924000" data-author="github-actions" data-agent="engineer">
 <span class="caret"></span>
 <span class="id"><a class="num" href="https://github.com/yuma-seno/runpool/issues/73">#73</a></span>
 <span class="state done"><span class="pip" style="background:var(--done)"></span>done</span>
-<span class="issue"><a class="ttl" href="https://github.com/yuma-seno/runpool/issues/73">設定窓: 一覧とフォームの表示を見やすくする（案 1〜3・5・6）</a></span>
+<span class="issue"><a class="ttl" href="https://github.com/yuma-seno/runpool/issues/73">設定窓: 一覧とフォームの表示を見やすくする（案 1〜3・5・6）</a><span class="foldsum">1 PR</span></span>
 <span class="on"><span class="agent" title="no run is on it. Last run: engineer"><span class="dot"></span>engineer</span></span>
 <span class="prog"></span>
 <span class="who"><a class="av" href="https://github.com/github-actions" title="opened by @github-actions"><img src="https://avatars.githubusercontent.com/in/15368?v=4" alt="" loading="lazy"></a></span>
-<span class="age">3d</span>
+<span class="age">4d</span>
 </summary>
 <div class="children">
 <details class="prfold" open>
 <summary class="prsum"><span class="tri"></span>Pull requests · <b>1</b></summary>
-<div class="row prrow done" data-kind="pr" data-num="74" data-state="done" data-updated="1797482838000" data-author="github-actions" data-commenters="">
+<div class="row prrow done" data-kind="pr" data-num="74" data-state="done" data-updated="1797482838000" data-author="github-actions" data-agent="reviewer">
 <span class="caret"></span>
 <span class="id"><a class="plabel" href="https://github.com/yuma-seno/runpool/pull/74" title="設定窓: 一覧とフォームの表示を見やすくする（案 1〜3・5・6）">PR</a><a class="num" href="https://github.com/yuma-seno/runpool/pull/74">#74</a></span>
 <span class="state done"><span class="pip" style="background:var(--done)"></span>done</span>
@@ -988,26 +950,26 @@
 <span class="on"><span class="agent" title="no run is on it. Last run: reviewer"><span class="dot"></span>reviewer</span><span class="ci ci-merged"><span class="mark">✓</span>merged</span></span>
 <span class="prog"></span>
 <span class="who"><a class="av" href="https://github.com/github-actions" title="opened by @github-actions"><img src="https://avatars.githubusercontent.com/in/15368?v=4" alt="" loading="lazy"></a></span>
-<span class="age">3d</span>
+<span class="age">4d</span>
 </div>
 </details>
 </div>
 </details>
 <details class="node" open>
-<summary class="row done" data-kind="issue" data-num="70" data-state="done" data-updated="1797482024000" data-author="github-actions" data-commenters="">
+<summary class="row done" data-kind="issue" data-num="70" data-state="done" data-updated="1797482024000" data-author="github-actions" data-agent="engineer">
 <span class="caret"></span>
 <span class="id"><a class="num" href="https://github.com/yuma-seno/runpool/issues/70">#70</a></span>
 <span class="state done"><span class="pip" style="background:var(--done)"></span>done</span>
-<span class="issue"><a class="ttl" href="https://github.com/yuma-seno/runpool/issues/70">設定窓: 既存リポジトリの設定を Edit で変更できるようにする</a></span>
+<span class="issue"><a class="ttl" href="https://github.com/yuma-seno/runpool/issues/70">設定窓: 既存リポジトリの設定を Edit で変更できるようにする</a><span class="foldsum">1 PR</span></span>
 <span class="on"><span class="agent" title="no run is on it. Last run: engineer"><span class="dot"></span>engineer</span></span>
 <span class="prog"></span>
 <span class="who"><a class="av" href="https://github.com/github-actions" title="opened by @github-actions"><img src="https://avatars.githubusercontent.com/in/15368?v=4" alt="" loading="lazy"></a></span>
-<span class="age">3d</span>
+<span class="age">4d</span>
 </summary>
 <div class="children">
 <details class="prfold" open>
 <summary class="prsum"><span class="tri"></span>Pull requests · <b>1</b></summary>
-<div class="row prrow done" data-kind="pr" data-num="71" data-state="done" data-updated="1797481965000" data-author="github-actions" data-commenters="">
+<div class="row prrow done" data-kind="pr" data-num="71" data-state="done" data-updated="1797481965000" data-author="github-actions" data-agent="reviewer">
 <span class="caret"></span>
 <span class="id"><a class="plabel" href="https://github.com/yuma-seno/runpool/pull/71" title="設定窓: 既存リポジトリの設定を Edit で変更できるようにする">PR</a><a class="num" href="https://github.com/yuma-seno/runpool/pull/71">#71</a></span>
 <span class="state done"><span class="pip" style="background:var(--done)"></span>done</span>
@@ -1015,7 +977,7 @@
 <span class="on"><span class="agent" title="no run is on it. Last run: reviewer"><span class="dot"></span>reviewer</span><span class="ci ci-merged"><span class="mark">✓</span>merged</span></span>
 <span class="prog"></span>
 <span class="who"><a class="av" href="https://github.com/github-actions" title="opened by @github-actions"><img src="https://avatars.githubusercontent.com/in/15368?v=4" alt="" loading="lazy"></a></span>
-<span class="age">3d</span>
+<span class="age">4d</span>
 </div>
 </details>
 </div>
@@ -1024,7 +986,7 @@
 </details>
   </section>
   <section class="tree">
-<div class="row root done" data-kind="issue" data-num="16" data-state="done" data-updated="1797482275000" data-author="github-actions" data-commenters="yuma-seno">
+<div class="row root done" data-kind="issue" data-num="16" data-state="done" data-updated="1797482275000" data-author="github-actions" data-agent="">
 <span class="caret"></span>
 <span class="id"><a class="num" href="https://github.com/yuma-seno/runpool/issues/16">#16</a></span>
 <span class="state done"><span class="pip" style="background:var(--done)"></span>done</span>
@@ -1032,11 +994,11 @@
 <span class="on"><span class="agent none">—</span></span>
 <span class="prog"></span>
 <span class="who"><a class="av" href="https://github.com/github-actions" title="opened by @github-actions"><img src="https://avatars.githubusercontent.com/in/15368?v=4" alt="" loading="lazy"></a><a class="av sm" href="https://github.com/yuma-seno" title="comment by @yuma-seno"><img src="https://avatars.githubusercontent.com/u/118330057?u=21aaa84b2d2c2c5de74ac83557d30c7a94fff204&amp;v=4" alt="" loading="lazy"></a></span>
-<span class="age">3d</span>
+<span class="age">4d</span>
 </div>
   </section>
   <section class="tree">
-<div class="row root done" data-kind="issue" data-num="66" data-state="done" data-updated="1797482273000" data-author="github-actions" data-commenters="yuma-seno">
+<div class="row root done" data-kind="issue" data-num="66" data-state="done" data-updated="1797482273000" data-author="github-actions" data-agent="">
 <span class="caret"></span>
 <span class="id"><a class="num" href="https://github.com/yuma-seno/runpool/issues/66">#66</a></span>
 <span class="state done"><span class="pip" style="background:var(--done)"></span>done</span>
@@ -1044,11 +1006,11 @@
 <span class="on"><span class="agent none">—</span></span>
 <span class="prog"></span>
 <span class="who"><a class="av" href="https://github.com/github-actions" title="opened by @github-actions"><img src="https://avatars.githubusercontent.com/in/15368?v=4" alt="" loading="lazy"></a><a class="av sm" href="https://github.com/yuma-seno" title="comment by @yuma-seno"><img src="https://avatars.githubusercontent.com/u/118330057?u=21aaa84b2d2c2c5de74ac83557d30c7a94fff204&amp;v=4" alt="" loading="lazy"></a></span>
-<span class="age">3d</span>
+<span class="age">4d</span>
 </div>
   </section>
   <section class="tree">
-<div class="row root done" data-kind="issue" data-num="68" data-state="done" data-updated="1797482271000" data-author="github-actions" data-commenters="yuma-seno">
+<div class="row root done" data-kind="issue" data-num="68" data-state="done" data-updated="1797482271000" data-author="github-actions" data-agent="">
 <span class="caret"></span>
 <span class="id"><a class="num" href="https://github.com/yuma-seno/runpool/issues/68">#68</a></span>
 <span class="state done"><span class="pip" style="background:var(--done)"></span>done</span>
@@ -1056,25 +1018,25 @@
 <span class="on"><span class="agent none">—</span></span>
 <span class="prog"></span>
 <span class="who"><a class="av" href="https://github.com/github-actions" title="opened by @github-actions"><img src="https://avatars.githubusercontent.com/in/15368?v=4" alt="" loading="lazy"></a><a class="av sm" href="https://github.com/yuma-seno" title="comment by @yuma-seno"><img src="https://avatars.githubusercontent.com/u/118330057?u=21aaa84b2d2c2c5de74ac83557d30c7a94fff204&amp;v=4" alt="" loading="lazy"></a></span>
-<span class="age">3d</span>
+<span class="age">4d</span>
 </div>
   </section>
   <section class="tree">
 <details class="node" open>
-<summary class="row root done" data-kind="issue" data-num="33" data-state="done" data-updated="1797438105000" data-author="yuma-seno" data-commenters="github-actions">
+<summary class="row root done" data-kind="issue" data-num="33" data-state="done" data-updated="1797438105000" data-author="yuma-seno" data-agent="atomaton">
 <span class="caret"></span>
 <span class="id"><a class="num" href="https://github.com/yuma-seno/runpool/issues/33">#33</a></span>
 <span class="state done"><span class="pip" style="background:var(--done)"></span>done</span>
-<span class="issue"><a class="ttl" href="https://github.com/yuma-seno/runpool/issues/33">v0.3b: settings window (egui, child process __settings) as a client of the local API</a></span>
+<span class="issue"><a class="ttl" href="https://github.com/yuma-seno/runpool/issues/33">v0.3b: settings window (egui, child process __settings) as a client of the local API</a><span class="foldsum">3 children · 1 PR</span></span>
 <span class="on"><span class="agent" title="no run is on it. Last run: atomaton"><span class="dot"></span>atomaton</span></span>
 <span class="prog"><span class="meter"><i style="flex:3;background:var(--done-bar)"></i></span><span class="t">3/3</span></span>
 <span class="who"><a class="av" href="https://github.com/yuma-seno" title="opened by @yuma-seno"><img src="https://avatars.githubusercontent.com/u/118330057?u=21aaa84b2d2c2c5de74ac83557d30c7a94fff204&amp;v=4" alt="" loading="lazy"></a><a class="av sm" href="https://github.com/github-actions" title="comment by @github-actions"><img src="https://avatars.githubusercontent.com/in/15368?v=4" alt="" loading="lazy"></a></span>
-<span class="age">4d</span>
+<span class="age">5d</span>
 </summary>
 <div class="children">
 <details class="prfold" open>
 <summary class="prsum"><span class="tri"></span>Pull requests · <b>1</b></summary>
-<div class="row prrow done" data-kind="pr" data-num="58" data-state="done" data-updated="1797437991000" data-author="github-actions" data-commenters="">
+<div class="row prrow done" data-kind="pr" data-num="58" data-state="done" data-updated="1797437991000" data-author="github-actions" data-agent="reviewer">
 <span class="caret"></span>
 <span class="id"><a class="plabel" href="https://github.com/yuma-seno/runpool/pull/58" title="v0.3b: settings window (egui, child process __settings) as a client of the local API">PR</a><a class="num" href="https://github.com/yuma-seno/runpool/pull/58">#58</a></span>
 <span class="state done"><span class="pip" style="background:var(--done)"></span>done</span>
@@ -1082,24 +1044,24 @@
 <span class="on"><span class="agent" title="no run is on it. Last run: reviewer"><span class="dot"></span>reviewer</span><span class="ci ci-merged"><span class="mark">✓</span>merged</span></span>
 <span class="prog"></span>
 <span class="who"><a class="av" href="https://github.com/github-actions" title="opened by @github-actions"><img src="https://avatars.githubusercontent.com/in/15368?v=4" alt="" loading="lazy"></a></span>
-<span class="age">4d</span>
+<span class="age">5d</span>
 </div>
 </details>
 <details class="node" open>
-<summary class="row done" data-kind="issue" data-num="52" data-state="done" data-updated="1797437625000" data-author="github-actions" data-commenters="">
+<summary class="row done" data-kind="issue" data-num="52" data-state="done" data-updated="1797437625000" data-author="github-actions" data-agent="engineer">
 <span class="caret"></span>
 <span class="id"><a class="num" href="https://github.com/yuma-seno/runpool/issues/52">#52</a></span>
 <span class="state done"><span class="pip" style="background:var(--done)"></span>done</span>
-<span class="issue"><a class="ttl" href="https://github.com/yuma-seno/runpool/issues/52">v0.3b-3: egui settings window — `runpool __settings` run loop, screens and real API client (feature gui)</a></span>
+<span class="issue"><a class="ttl" href="https://github.com/yuma-seno/runpool/issues/52">v0.3b-3: egui settings window — `runpool __settings` run loop, screens and real API client (feature gui)</a><span class="foldsum">2 PR</span></span>
 <span class="on"><span class="agent" title="no run is on it. Last run: engineer"><span class="dot"></span>engineer</span></span>
 <span class="prog"></span>
 <span class="who"><a class="av" href="https://github.com/github-actions" title="opened by @github-actions"><img src="https://avatars.githubusercontent.com/in/15368?v=4" alt="" loading="lazy"></a></span>
-<span class="age">4d</span>
+<span class="age">5d</span>
 </summary>
 <div class="children">
 <details class="prfold" open>
 <summary class="prsum"><span class="tri"></span>Pull requests · <b>2</b></summary>
-<div class="row prrow done" data-kind="pr" data-num="57" data-state="done" data-updated="1797437545000" data-author="github-actions" data-commenters="">
+<div class="row prrow done" data-kind="pr" data-num="57" data-state="done" data-updated="1797437545000" data-author="github-actions" data-agent="reviewer">
 <span class="caret"></span>
 <span class="id"><a class="plabel" href="https://github.com/yuma-seno/runpool/pull/57" title="Settings window: a refused add gives its form back even if a refresh reply comes first">PR</a><a class="num" href="https://github.com/yuma-seno/runpool/pull/57">#57</a></span>
 <span class="state done"><span class="pip" style="background:var(--done)"></span>done</span>
@@ -1107,9 +1069,9 @@
 <span class="on"><span class="agent" title="no run is on it. Last run: reviewer"><span class="dot"></span>reviewer</span><span class="ci ci-merged"><span class="mark">✓</span>merged</span></span>
 <span class="prog"></span>
 <span class="who"><a class="av" href="https://github.com/github-actions" title="opened by @github-actions"><img src="https://avatars.githubusercontent.com/in/15368?v=4" alt="" loading="lazy"></a></span>
-<span class="age">4d</span>
+<span class="age">5d</span>
 </div>
-<div class="row prrow done" data-kind="pr" data-num="56" data-state="done" data-updated="1797436655000" data-author="github-actions" data-commenters="">
+<div class="row prrow done" data-kind="pr" data-num="56" data-state="done" data-updated="1797436655000" data-author="github-actions" data-agent="reviewer">
 <span class="caret"></span>
 <span class="id"><a class="plabel" href="https://github.com/yuma-seno/runpool/pull/56" title="v0.3b-3: egui settings window — `runpool __settings` (feature gui)">PR</a><a class="num" href="https://github.com/yuma-seno/runpool/pull/56">#56</a></span>
 <span class="state done"><span class="pip" style="background:var(--done)"></span>done</span>
@@ -1117,26 +1079,26 @@
 <span class="on"><span class="agent" title="no run is on it. Last run: reviewer"><span class="dot"></span>reviewer</span><span class="ci ci-merged"><span class="mark">✓</span>merged</span></span>
 <span class="prog"></span>
 <span class="who"><a class="av" href="https://github.com/github-actions" title="opened by @github-actions"><img src="https://avatars.githubusercontent.com/in/15368?v=4" alt="" loading="lazy"></a></span>
-<span class="age">4d</span>
+<span class="age">5d</span>
 </div>
 </details>
 </div>
 </details>
 <details class="node" open>
-<summary class="row done" data-kind="issue" data-num="34" data-state="done" data-updated="1797435169000" data-author="github-actions" data-commenters="">
+<summary class="row done" data-kind="issue" data-num="34" data-state="done" data-updated="1797435169000" data-author="github-actions" data-agent="engineer">
 <span class="caret"></span>
 <span class="id"><a class="num" href="https://github.com/yuma-seno/runpool/issues/34">#34</a></span>
 <span class="state done"><span class="pip" style="background:var(--done)"></span>done</span>
-<span class="issue"><a class="ttl" href="https://github.com/yuma-seno/runpool/issues/34">v0.3b-1: local API — per-repo token status (stored/missing/last check) and runtime status for the settings window</a></span>
+<span class="issue"><a class="ttl" href="https://github.com/yuma-seno/runpool/issues/34">v0.3b-1: local API — per-repo token status (stored/missing/last check) and runtime status for the settings window</a><span class="foldsum">1 PR</span></span>
 <span class="on"><span class="agent" title="no run is on it. Last run: engineer"><span class="dot"></span>engineer</span></span>
 <span class="prog"></span>
 <span class="who"><a class="av" href="https://github.com/github-actions" title="opened by @github-actions"><img src="https://avatars.githubusercontent.com/in/15368?v=4" alt="" loading="lazy"></a></span>
-<span class="age">4d</span>
+<span class="age">5d</span>
 </summary>
 <div class="children">
 <details class="prfold" open>
 <summary class="prsum"><span class="tri"></span>Pull requests · <b>1</b></summary>
-<div class="row prrow done" data-kind="pr" data-num="37" data-state="done" data-updated="1797435064000" data-author="github-actions" data-commenters="">
+<div class="row prrow done" data-kind="pr" data-num="37" data-state="done" data-updated="1797435064000" data-author="github-actions" data-agent="reviewer">
 <span class="caret"></span>
 <span class="id"><a class="plabel" href="https://github.com/yuma-seno/runpool/pull/37" title="v0.3b-1: API token status and PUT /v1/repos/&lt;id&gt;/token">PR</a><a class="num" href="https://github.com/yuma-seno/runpool/pull/37">#37</a></span>
 <span class="state done"><span class="pip" style="background:var(--done)"></span>done</span>
@@ -1144,26 +1106,26 @@
 <span class="on"><span class="agent" title="no run is on it. Last run: reviewer"><span class="dot"></span>reviewer</span><span class="ci ci-merged"><span class="mark">✓</span>merged</span></span>
 <span class="prog"></span>
 <span class="who"><a class="av" href="https://github.com/github-actions" title="opened by @github-actions"><img src="https://avatars.githubusercontent.com/in/15368?v=4" alt="" loading="lazy"></a></span>
-<span class="age">4d</span>
+<span class="age">5d</span>
 </div>
 </details>
 </div>
 </details>
 <details class="node" open>
-<summary class="row done" data-kind="issue" data-num="35" data-state="done" data-updated="1797420760000" data-author="github-actions" data-commenters="">
+<summary class="row done" data-kind="issue" data-num="35" data-state="done" data-updated="1797420760000" data-author="github-actions" data-agent="engineer">
 <span class="caret"></span>
 <span class="id"><a class="num" href="https://github.com/yuma-seno/runpool/issues/35">#35</a></span>
 <span class="state done"><span class="pip" style="background:var(--done)"></span>done</span>
-<span class="issue"><a class="ttl" href="https://github.com/yuma-seno/runpool/issues/35">v0.3b-2: UI-free settings view-model with unit tests (src/gui_model or similar, no GUI deps)</a></span>
+<span class="issue"><a class="ttl" href="https://github.com/yuma-seno/runpool/issues/35">v0.3b-2: UI-free settings view-model with unit tests (src/gui_model or similar, no GUI deps)</a><span class="foldsum">1 PR</span></span>
 <span class="on"><span class="agent" title="no run is on it. Last run: engineer"><span class="dot"></span>engineer</span></span>
 <span class="prog"></span>
 <span class="who"><a class="av" href="https://github.com/github-actions" title="opened by @github-actions"><img src="https://avatars.githubusercontent.com/in/15368?v=4" alt="" loading="lazy"></a></span>
-<span class="age">4d</span>
+<span class="age">5d</span>
 </summary>
 <div class="children">
 <details class="prfold" open>
 <summary class="prsum"><span class="tri"></span>Pull requests · <b>1</b></summary>
-<div class="row prrow done" data-kind="pr" data-num="36" data-state="done" data-updated="1797420681000" data-author="github-actions" data-commenters="">
+<div class="row prrow done" data-kind="pr" data-num="36" data-state="done" data-updated="1797420681000" data-author="github-actions" data-agent="reviewer">
 <span class="caret"></span>
 <span class="id"><a class="plabel" href="https://github.com/yuma-seno/runpool/pull/36" title="v0.3b-2: UI-free settings view-model (src/gui_model.rs)">PR</a><a class="num" href="https://github.com/yuma-seno/runpool/pull/36">#36</a></span>
 <span class="state done"><span class="pip" style="background:var(--done)"></span>done</span>
@@ -1171,7 +1133,7 @@
 <span class="on"><span class="agent" title="no run is on it. Last run: reviewer"><span class="dot"></span>reviewer</span><span class="ci ci-merged"><span class="mark">✓</span>merged</span></span>
 <span class="prog"></span>
 <span class="who"><a class="av" href="https://github.com/github-actions" title="opened by @github-actions"><img src="https://avatars.githubusercontent.com/in/15368?v=4" alt="" loading="lazy"></a></span>
-<span class="age">4d</span>
+<span class="age">5d</span>
 </div>
 </details>
 </div>
@@ -1181,20 +1143,20 @@
   </section>
   <section class="tree">
 <details class="node" open>
-<summary class="row root done" data-kind="issue" data-num="54" data-state="done" data-updated="1797436661000" data-author="yuma-seno" data-commenters="github-actions">
+<summary class="row root done" data-kind="issue" data-num="54" data-state="done" data-updated="1797436661000" data-author="yuma-seno" data-agent="engineer">
 <span class="caret"></span>
 <span class="id"><a class="num" href="https://github.com/yuma-seno/runpool/issues/54">#54</a></span>
 <span class="state done"><span class="pip" style="background:var(--done)"></span>done</span>
-<span class="issue"><a class="ttl" href="https://github.com/yuma-seno/runpool/issues/54">dockerfile まわりの小さな直し 3 点（README の確認コマンド・status の image 欄・repo set --dockerfile）</a></span>
+<span class="issue"><a class="ttl" href="https://github.com/yuma-seno/runpool/issues/54">dockerfile まわりの小さな直し 3 点（README の確認コマンド・status の image 欄・repo set --dockerfile）</a><span class="foldsum">1 PR</span></span>
 <span class="on"><span class="agent" title="no run is on it. Last run: engineer"><span class="dot"></span>engineer</span></span>
 <span class="prog"></span>
 <span class="who"><a class="av" href="https://github.com/yuma-seno" title="opened by @yuma-seno"><img src="https://avatars.githubusercontent.com/u/118330057?u=21aaa84b2d2c2c5de74ac83557d30c7a94fff204&amp;v=4" alt="" loading="lazy"></a><a class="av sm" href="https://github.com/github-actions" title="comment by @github-actions"><img src="https://avatars.githubusercontent.com/in/15368?v=4" alt="" loading="lazy"></a></span>
-<span class="age">4d</span>
+<span class="age">5d</span>
 </summary>
 <div class="children">
 <details class="prfold" open>
 <summary class="prsum"><span class="tri"></span>Pull requests · <b>1</b></summary>
-<div class="row prrow done" data-kind="pr" data-num="55" data-state="done" data-updated="1797436595000" data-author="github-actions" data-commenters="">
+<div class="row prrow done" data-kind="pr" data-num="55" data-state="done" data-updated="1797436595000" data-author="github-actions" data-agent="reviewer">
 <span class="caret"></span>
 <span class="id"><a class="plabel" href="https://github.com/yuma-seno/runpool/pull/55" title="Dockerfile fixes: status image tag, repo set --dockerfile, check command">PR</a><a class="num" href="https://github.com/yuma-seno/runpool/pull/55">#55</a></span>
 <span class="state done"><span class="pip" style="background:var(--done)"></span>done</span>
@@ -1202,7 +1164,7 @@
 <span class="on"><span class="agent" title="no run is on it. Last run: reviewer"><span class="dot"></span>reviewer</span><span class="ci ci-merged"><span class="mark">✓</span>merged</span></span>
 <span class="prog"></span>
 <span class="who"><a class="av" href="https://github.com/github-actions" title="opened by @github-actions"><img src="https://avatars.githubusercontent.com/in/15368?v=4" alt="" loading="lazy"></a></span>
-<span class="age">4d</span>
+<span class="age">5d</span>
 </div>
 </details>
 </div>
@@ -1210,20 +1172,20 @@
   </section>
   <section class="tree">
 <details class="node" open>
-<summary class="row root done" data-kind="issue" data-num="50" data-state="done" data-updated="1797435958000" data-author="yuma-seno" data-commenters="github-actions">
+<summary class="row root done" data-kind="issue" data-num="50" data-state="done" data-updated="1797435958000" data-author="yuma-seno" data-agent="engineer">
 <span class="caret"></span>
 <span class="id"><a class="num" href="https://github.com/yuma-seno/runpool/issues/50">#50</a></span>
 <span class="state done"><span class="pip" style="background:var(--done)"></span>done</span>
-<span class="issue"><a class="ttl" href="https://github.com/yuma-seno/runpool/issues/50">Runner image for Atomaton: add acl (setfacl) and npm, make /usr/local/bin writable, resident builds repo dockerfile</a></span>
+<span class="issue"><a class="ttl" href="https://github.com/yuma-seno/runpool/issues/50">Runner image for Atomaton: add acl (setfacl) and npm, make /usr/local/bin writable, resident builds repo dockerfile</a><span class="foldsum">2 PR</span></span>
 <span class="on"><span class="agent" title="no run is on it. Last run: engineer"><span class="dot"></span>engineer</span></span>
 <span class="prog"></span>
 <span class="who"><a class="av" href="https://github.com/yuma-seno" title="opened by @yuma-seno"><img src="https://avatars.githubusercontent.com/u/118330057?u=21aaa84b2d2c2c5de74ac83557d30c7a94fff204&amp;v=4" alt="" loading="lazy"></a><a class="av sm" href="https://github.com/github-actions" title="comment by @github-actions"><img src="https://avatars.githubusercontent.com/in/15368?v=4" alt="" loading="lazy"></a></span>
-<span class="age">4d</span>
+<span class="age">5d</span>
 </summary>
 <div class="children">
 <details class="prfold" open>
 <summary class="prsum"><span class="tri"></span>Pull requests · <b>2</b></summary>
-<div class="row prrow done" data-kind="pr" data-num="53" data-state="done" data-updated="1797435630000" data-author="github-actions" data-commenters="">
+<div class="row prrow done" data-kind="pr" data-num="53" data-state="done" data-updated="1797435630000" data-author="github-actions" data-agent="reviewer">
 <span class="caret"></span>
 <span class="id"><a class="plabel" href="https://github.com/yuma-seno/runpool/pull/53" title="Finish #50: resident-build tests, doctor shows failed build, npm note">PR</a><a class="num" href="https://github.com/yuma-seno/runpool/pull/53">#53</a></span>
 <span class="state done"><span class="pip" style="background:var(--done)"></span>done</span>
@@ -1231,9 +1193,9 @@
 <span class="on"><span class="agent" title="no run is on it. Last run: reviewer"><span class="dot"></span>reviewer</span><span class="ci ci-merged"><span class="mark">✓</span>merged</span></span>
 <span class="prog"></span>
 <span class="who"><a class="av" href="https://github.com/github-actions" title="opened by @github-actions"><img src="https://avatars.githubusercontent.com/in/15368?v=4" alt="" loading="lazy"></a></span>
-<span class="age">4d</span>
+<span class="age">5d</span>
 </div>
-<div class="row prrow done" data-kind="pr" data-num="51" data-state="done" data-updated="1797435043000" data-author="github-actions" data-commenters="">
+<div class="row prrow done" data-kind="pr" data-num="51" data-state="done" data-updated="1797435043000" data-author="github-actions" data-agent="reviewer">
 <span class="caret"></span>
 <span class="id"><a class="plabel" href="https://github.com/yuma-seno/runpool/pull/51" title="Runner image for Atomaton: acl, npm, writable /usr/local/bin">PR</a><a class="num" href="https://github.com/yuma-seno/runpool/pull/51">#51</a></span>
 <span class="state done"><span class="pip" style="background:var(--done)"></span>done</span>
@@ -1241,7 +1203,7 @@
 <span class="on"><span class="agent" title="no run is on it. Last run: reviewer"><span class="dot"></span>reviewer</span><span class="ci ci-merged"><span class="mark">✓</span>merged</span></span>
 <span class="prog"></span>
 <span class="who"><a class="av" href="https://github.com/github-actions" title="opened by @github-actions"><img src="https://avatars.githubusercontent.com/in/15368?v=4" alt="" loading="lazy"></a></span>
-<span class="age">4d</span>
+<span class="age">5d</span>
 </div>
 </details>
 </div>
@@ -1249,20 +1211,20 @@
   </section>
   <section class="tree">
 <details class="node" open>
-<summary class="row root done" data-kind="issue" data-num="48" data-state="done" data-updated="1797433284000" data-author="yuma-seno" data-commenters="github-actions">
+<summary class="row root done" data-kind="issue" data-num="48" data-state="done" data-updated="1797433284000" data-author="yuma-seno" data-agent="engineer">
 <span class="caret"></span>
 <span class="id"><a class="num" href="https://github.com/yuma-seno/runpool/issues/48">#48</a></span>
 <span class="state done"><span class="pip" style="background:var(--done)"></span>done</span>
-<span class="issue"><a class="ttl" href="https://github.com/yuma-seno/runpool/issues/48">Tray menu: show slot counts per repo and in the status line</a></span>
+<span class="issue"><a class="ttl" href="https://github.com/yuma-seno/runpool/issues/48">Tray menu: show slot counts per repo and in the status line</a><span class="foldsum">1 PR</span></span>
 <span class="on"><span class="agent" title="no run is on it. Last run: engineer"><span class="dot"></span>engineer</span></span>
 <span class="prog"></span>
 <span class="who"><a class="av" href="https://github.com/yuma-seno" title="opened by @yuma-seno"><img src="https://avatars.githubusercontent.com/u/118330057?u=21aaa84b2d2c2c5de74ac83557d30c7a94fff204&amp;v=4" alt="" loading="lazy"></a><a class="av sm" href="https://github.com/github-actions" title="comment by @github-actions"><img src="https://avatars.githubusercontent.com/in/15368?v=4" alt="" loading="lazy"></a></span>
-<span class="age">4d</span>
+<span class="age">5d</span>
 </summary>
 <div class="children">
 <details class="prfold" open>
 <summary class="prsum"><span class="tri"></span>Pull requests · <b>1</b></summary>
-<div class="row prrow done" data-kind="pr" data-num="49" data-state="done" data-updated="1797433127000" data-author="github-actions" data-commenters="">
+<div class="row prrow done" data-kind="pr" data-num="49" data-state="done" data-updated="1797433127000" data-author="github-actions" data-agent="reviewer">
 <span class="caret"></span>
 <span class="id"><a class="plabel" href="https://github.com/yuma-seno/runpool/pull/49" title="Tray menu: show slot counts per repo and in the status line">PR</a><a class="num" href="https://github.com/yuma-seno/runpool/pull/49">#49</a></span>
 <span class="state done"><span class="pip" style="background:var(--done)"></span>done</span>
@@ -1270,7 +1232,7 @@
 <span class="on"><span class="agent" title="no run is on it. Last run: reviewer"><span class="dot"></span>reviewer</span><span class="ci ci-merged"><span class="mark">✓</span>merged</span></span>
 <span class="prog"></span>
 <span class="who"><a class="av" href="https://github.com/github-actions" title="opened by @github-actions"><img src="https://avatars.githubusercontent.com/in/15368?v=4" alt="" loading="lazy"></a></span>
-<span class="age">4d</span>
+<span class="age">5d</span>
 </div>
 </details>
 </div>
@@ -1278,20 +1240,20 @@
   </section>
   <section class="tree">
 <details class="node" open>
-<summary class="row root done" data-kind="issue" data-num="3" data-state="done" data-updated="1797432452000" data-author="yuma-seno" data-commenters="github-actions">
+<summary class="row root done" data-kind="issue" data-num="3" data-state="done" data-updated="1797432452000" data-author="yuma-seno" data-agent="engineer">
 <span class="caret"></span>
 <span class="id"><a class="num" href="https://github.com/yuma-seno/runpool/issues/3">#3</a></span>
 <span class="state done"><span class="pip" style="background:var(--done)"></span>done</span>
-<span class="issue"><a class="ttl" href="https://github.com/yuma-seno/runpool/issues/3">v0.1.1: default image must start from JIT config; fix README</a></span>
+<span class="issue"><a class="ttl" href="https://github.com/yuma-seno/runpool/issues/3">v0.1.1: default image must start from JIT config; fix README</a><span class="foldsum">1 PR</span></span>
 <span class="on"><span class="agent" title="no run is on it. Last run: engineer"><span class="dot"></span>engineer</span></span>
 <span class="prog"></span>
 <span class="who"><a class="av" href="https://github.com/yuma-seno" title="opened by @yuma-seno"><img src="https://avatars.githubusercontent.com/u/118330057?u=21aaa84b2d2c2c5de74ac83557d30c7a94fff204&amp;v=4" alt="" loading="lazy"></a><a class="av sm" href="https://github.com/github-actions" title="comment by @github-actions"><img src="https://avatars.githubusercontent.com/in/15368?v=4" alt="" loading="lazy"></a></span>
-<span class="age">4d</span>
+<span class="age">5d</span>
 </summary>
 <div class="children">
 <details class="prfold" open>
 <summary class="prsum"><span class="tri"></span>Pull requests · <b>1</b></summary>
-<div class="row prrow done" data-kind="pr" data-num="13" data-state="done" data-updated="1797412391000" data-author="github-actions" data-commenters="">
+<div class="row prrow done" data-kind="pr" data-num="13" data-state="done" data-updated="1797412391000" data-author="github-actions" data-agent="reviewer">
 <span class="caret"></span>
 <span class="id"><a class="plabel" href="https://github.com/yuma-seno/runpool/pull/13" title="v0.1.1: default image starts from JIT config; fix docs">PR</a><a class="num" href="https://github.com/yuma-seno/runpool/pull/13">#13</a></span>
 <span class="state done"><span class="pip" style="background:var(--done)"></span>done</span>
@@ -1299,14 +1261,14 @@
 <span class="on"><span class="agent" title="no run is on it. Last run: reviewer"><span class="dot"></span>reviewer</span><span class="ci ci-merged"><span class="mark">✓</span>merged</span></span>
 <span class="prog"></span>
 <span class="who"><a class="av" href="https://github.com/github-actions" title="opened by @github-actions"><img src="https://avatars.githubusercontent.com/in/15368?v=4" alt="" loading="lazy"></a></span>
-<span class="age">4d</span>
+<span class="age">5d</span>
 </div>
 </details>
 </div>
 </details>
   </section>
   <section class="tree">
-<div class="row root done" data-kind="issue" data-num="5" data-state="done" data-updated="1797432446000" data-author="yuma-seno" data-commenters="github-actions">
+<div class="row root done" data-kind="issue" data-num="5" data-state="done" data-updated="1797432446000" data-author="yuma-seno" data-agent="architect">
 <span class="caret"></span>
 <span class="id"><a class="num" href="https://github.com/yuma-seno/runpool/issues/5">#5</a></span>
 <span class="state done"><span class="pip" style="background:var(--done)"></span>done</span>
@@ -1314,25 +1276,25 @@
 <span class="on"><span class="agent" title="no run is on it. Last run: architect"><span class="dot"></span>architect</span></span>
 <span class="prog"></span>
 <span class="who"><a class="av" href="https://github.com/yuma-seno" title="opened by @yuma-seno"><img src="https://avatars.githubusercontent.com/u/118330057?u=21aaa84b2d2c2c5de74ac83557d30c7a94fff204&amp;v=4" alt="" loading="lazy"></a><a class="av sm" href="https://github.com/github-actions" title="comment by @github-actions"><img src="https://avatars.githubusercontent.com/in/15368?v=4" alt="" loading="lazy"></a></span>
-<span class="age">4d</span>
+<span class="age">5d</span>
 </div>
   </section>
   <section class="tree">
 <details class="node" open>
-<summary class="row root done" data-kind="issue" data-num="46" data-state="done" data-updated="1797431023000" data-author="yuma-seno" data-commenters="github-actions">
+<summary class="row root done" data-kind="issue" data-num="46" data-state="done" data-updated="1797431023000" data-author="yuma-seno" data-agent="atomaton">
 <span class="caret"></span>
 <span class="id"><a class="num" href="https://github.com/yuma-seno/runpool/issues/46">#46</a></span>
 <span class="state done"><span class="pip" style="background:var(--done)"></span>done</span>
-<span class="issue"><a class="ttl" href="https://github.com/yuma-seno/runpool/issues/46">Windows gui: engine detection fails after FreeConsole (docker --version spawned with inherited stdin)</a></span>
+<span class="issue"><a class="ttl" href="https://github.com/yuma-seno/runpool/issues/46">Windows gui: engine detection fails after FreeConsole (docker --version spawned with inherited stdin)</a><span class="foldsum">1 PR</span></span>
 <span class="on"><span class="agent" title="no run is on it. Last run: atomaton"><span class="dot"></span>atomaton</span></span>
 <span class="prog"></span>
 <span class="who"><a class="av" href="https://github.com/yuma-seno" title="opened by @yuma-seno"><img src="https://avatars.githubusercontent.com/u/118330057?u=21aaa84b2d2c2c5de74ac83557d30c7a94fff204&amp;v=4" alt="" loading="lazy"></a><a class="av sm" href="https://github.com/github-actions" title="comment by @github-actions"><img src="https://avatars.githubusercontent.com/in/15368?v=4" alt="" loading="lazy"></a></span>
-<span class="age">4d</span>
+<span class="age">5d</span>
 </summary>
 <div class="children">
 <details class="prfold" open>
 <summary class="prsum"><span class="tri"></span>Pull requests · <b>1</b></summary>
-<div class="row prrow done" data-kind="pr" data-num="47" data-state="done" data-updated="1797425388000" data-author="github-actions" data-commenters="">
+<div class="row prrow done" data-kind="pr" data-num="47" data-state="done" data-updated="1797425388000" data-author="github-actions" data-agent="reviewer">
 <span class="caret"></span>
 <span class="id"><a class="plabel" href="https://github.com/yuma-seno/runpool/pull/47" title="Fix engine detection after FreeConsole: null std handles by default">PR</a><a class="num" href="https://github.com/yuma-seno/runpool/pull/47">#47</a></span>
 <span class="state done"><span class="pip" style="background:var(--done)"></span>done</span>
@@ -1340,7 +1302,7 @@
 <span class="on"><span class="agent" title="no run is on it. Last run: reviewer"><span class="dot"></span>reviewer</span><span class="ci ci-merged"><span class="mark">✓</span>merged</span></span>
 <span class="prog"></span>
 <span class="who"><a class="av" href="https://github.com/github-actions" title="opened by @github-actions"><img src="https://avatars.githubusercontent.com/in/15368?v=4" alt="" loading="lazy"></a></span>
-<span class="age">4d</span>
+<span class="age">5d</span>
 </div>
 </details>
 </div>
@@ -1348,20 +1310,20 @@
   </section>
   <section class="tree">
 <details class="node" open>
-<summary class="row root done" data-kind="issue" data-num="44" data-state="done" data-updated="1797431022000" data-author="yuma-seno" data-commenters="github-actions">
+<summary class="row root done" data-kind="issue" data-num="44" data-state="done" data-updated="1797431022000" data-author="yuma-seno" data-agent="engineer">
 <span class="caret"></span>
 <span class="id"><a class="num" href="https://github.com/yuma-seno/runpool/issues/44">#44</a></span>
 <span class="state done"><span class="pip" style="background:var(--done)"></span>done</span>
-<span class="issue"><a class="ttl" href="https://github.com/yuma-seno/runpool/issues/44">Windows tray: 'Open settings' fails with os error 50 (child started without std handles)</a></span>
+<span class="issue"><a class="ttl" href="https://github.com/yuma-seno/runpool/issues/44">Windows tray: 'Open settings' fails with os error 50 (child started without std handles)</a><span class="foldsum">1 PR</span></span>
 <span class="on"><span class="agent" title="no run is on it. Last run: engineer"><span class="dot"></span>engineer</span></span>
 <span class="prog"></span>
 <span class="who"><a class="av" href="https://github.com/yuma-seno" title="opened by @yuma-seno"><img src="https://avatars.githubusercontent.com/u/118330057?u=21aaa84b2d2c2c5de74ac83557d30c7a94fff204&amp;v=4" alt="" loading="lazy"></a><a class="av sm" href="https://github.com/github-actions" title="comment by @github-actions"><img src="https://avatars.githubusercontent.com/in/15368?v=4" alt="" loading="lazy"></a></span>
-<span class="age">4d</span>
+<span class="age">5d</span>
 </summary>
 <div class="children">
 <details class="prfold" open>
 <summary class="prsum"><span class="tri"></span>Pull requests · <b>1</b></summary>
-<div class="row prrow done" data-kind="pr" data-num="45" data-state="done" data-updated="1797424205000" data-author="github-actions" data-commenters="">
+<div class="row prrow done" data-kind="pr" data-num="45" data-state="done" data-updated="1797424205000" data-author="github-actions" data-agent="reviewer">
 <span class="caret"></span>
 <span class="id"><a class="plabel" href="https://github.com/yuma-seno/runpool/pull/45" title="Tray: fix &quot;Open settings&quot; os error 50 on Windows (#44)">PR</a><a class="num" href="https://github.com/yuma-seno/runpool/pull/45">#45</a></span>
 <span class="state done"><span class="pip" style="background:var(--done)"></span>done</span>
@@ -1369,7 +1331,7 @@
 <span class="on"><span class="agent" title="no run is on it. Last run: reviewer"><span class="dot"></span>reviewer</span><span class="ci ci-merged"><span class="mark">✓</span>merged</span></span>
 <span class="prog"></span>
 <span class="who"><a class="av" href="https://github.com/github-actions" title="opened by @github-actions"><img src="https://avatars.githubusercontent.com/in/15368?v=4" alt="" loading="lazy"></a></span>
-<span class="age">4d</span>
+<span class="age">5d</span>
 </div>
 </details>
 </div>
@@ -1377,20 +1339,20 @@
   </section>
   <section class="tree">
 <details class="node" open>
-<summary class="row root done" data-kind="issue" data-num="41" data-state="done" data-updated="1797431014000" data-author="yuma-seno" data-commenters="github-actions">
+<summary class="row root done" data-kind="issue" data-num="41" data-state="done" data-updated="1797431014000" data-author="yuma-seno" data-agent="engineer">
 <span class="caret"></span>
 <span class="id"><a class="num" href="https://github.com/yuma-seno/runpool/issues/41">#41</a></span>
 <span class="state done"><span class="pip" style="background:var(--done)"></span>done</span>
-<span class="issue"><a class="ttl" href="https://github.com/yuma-seno/runpool/issues/41">Windows gui: docker children open console windows and die at startup after FreeConsole</a></span>
+<span class="issue"><a class="ttl" href="https://github.com/yuma-seno/runpool/issues/41">Windows gui: docker children open console windows and die at startup after FreeConsole</a><span class="foldsum">1 PR</span></span>
 <span class="on"><span class="agent" title="no run is on it. Last run: engineer"><span class="dot"></span>engineer</span></span>
 <span class="prog"></span>
 <span class="who"><a class="av" href="https://github.com/yuma-seno" title="opened by @yuma-seno"><img src="https://avatars.githubusercontent.com/u/118330057?u=21aaa84b2d2c2c5de74ac83557d30c7a94fff204&amp;v=4" alt="" loading="lazy"></a><a class="av sm" href="https://github.com/github-actions" title="comment by @github-actions"><img src="https://avatars.githubusercontent.com/in/15368?v=4" alt="" loading="lazy"></a></span>
-<span class="age">4d</span>
+<span class="age">5d</span>
 </summary>
 <div class="children">
 <details class="prfold" open>
 <summary class="prsum"><span class="tri"></span>Pull requests · <b>1</b></summary>
-<div class="row prrow done" data-kind="pr" data-num="43" data-state="done" data-updated="1797422584000" data-author="github-actions" data-commenters="">
+<div class="row prrow done" data-kind="pr" data-num="43" data-state="done" data-updated="1797422584000" data-author="github-actions" data-agent="reviewer">
 <span class="caret"></span>
 <span class="id"><a class="plabel" href="https://github.com/yuma-seno/runpool/pull/43" title="Windows gui: no console windows for children; detach console first">PR</a><a class="num" href="https://github.com/yuma-seno/runpool/pull/43">#43</a></span>
 <span class="state done"><span class="pip" style="background:var(--done)"></span>done</span>
@@ -1398,7 +1360,7 @@
 <span class="on"><span class="agent" title="no run is on it. Last run: reviewer"><span class="dot"></span>reviewer</span><span class="ci ci-merged"><span class="mark">✓</span>merged</span></span>
 <span class="prog"></span>
 <span class="who"><a class="av" href="https://github.com/github-actions" title="opened by @github-actions"><img src="https://avatars.githubusercontent.com/in/15368?v=4" alt="" loading="lazy"></a></span>
-<span class="age">4d</span>
+<span class="age">5d</span>
 </div>
 </details>
 </div>
@@ -1406,20 +1368,20 @@
   </section>
   <section class="tree">
 <details class="node" open>
-<summary class="row root done" data-kind="issue" data-num="32" data-state="done" data-updated="1797431012000" data-author="yuma-seno" data-commenters="github-actions">
+<summary class="row root done" data-kind="issue" data-num="32" data-state="done" data-updated="1797431012000" data-author="yuma-seno" data-agent="engineer">
 <span class="caret"></span>
 <span class="id"><a class="num" href="https://github.com/yuma-seno/runpool/issues/32">#32</a></span>
 <span class="state done"><span class="pip" style="background:var(--done)"></span>done</span>
-<span class="issue"><a class="ttl" href="https://github.com/yuma-seno/runpool/issues/32">v0.3a: tray icon in the resident process (feature gui, one executable, Windows console handled)</a></span>
+<span class="issue"><a class="ttl" href="https://github.com/yuma-seno/runpool/issues/32">v0.3a: tray icon in the resident process (feature gui, one executable, Windows console handled)</a><span class="foldsum">1 PR</span></span>
 <span class="on"><span class="agent" title="no run is on it. Last run: engineer"><span class="dot"></span>engineer</span></span>
 <span class="prog"></span>
 <span class="who"><a class="av" href="https://github.com/yuma-seno" title="opened by @yuma-seno"><img src="https://avatars.githubusercontent.com/u/118330057?u=21aaa84b2d2c2c5de74ac83557d30c7a94fff204&amp;v=4" alt="" loading="lazy"></a><a class="av sm" href="https://github.com/github-actions" title="comment by @github-actions"><img src="https://avatars.githubusercontent.com/in/15368?v=4" alt="" loading="lazy"></a></span>
-<span class="age">4d</span>
+<span class="age">5d</span>
 </summary>
 <div class="children">
 <details class="prfold" open>
 <summary class="prsum"><span class="tri"></span>Pull requests · <b>1</b></summary>
-<div class="row prrow done" data-kind="pr" data-num="40" data-state="done" data-updated="1797421773000" data-author="github-actions" data-commenters="">
+<div class="row prrow done" data-kind="pr" data-num="40" data-state="done" data-updated="1797421773000" data-author="github-actions" data-agent="reviewer">
 <span class="caret"></span>
 <span class="id"><a class="plabel" href="https://github.com/yuma-seno/runpool/pull/40" title="v0.3a: tray icon in the resident process (feature gui)">PR</a><a class="num" href="https://github.com/yuma-seno/runpool/pull/40">#40</a></span>
 <span class="state done"><span class="pip" style="background:var(--done)"></span>done</span>
@@ -1427,7 +1389,7 @@
 <span class="on"><span class="agent" title="no run is on it. Last run: reviewer"><span class="dot"></span>reviewer</span><span class="ci ci-merged"><span class="mark">✓</span>merged</span></span>
 <span class="prog"></span>
 <span class="who"><a class="av" href="https://github.com/github-actions" title="opened by @github-actions"><img src="https://avatars.githubusercontent.com/in/15368?v=4" alt="" loading="lazy"></a></span>
-<span class="age">4d</span>
+<span class="age">5d</span>
 </div>
 </details>
 </div>
@@ -1435,20 +1397,20 @@
   </section>
   <section class="tree">
 <details class="node" open>
-<summary class="row root done" data-kind="issue" data-num="38" data-state="done" data-updated="1797421395000" data-author="github-actions" data-commenters="">
+<summary class="row root done" data-kind="issue" data-num="38" data-state="done" data-updated="1797421395000" data-author="github-actions" data-agent="atomaton">
 <span class="caret"></span>
 <span class="id"><a class="num" href="https://github.com/yuma-seno/runpool/issues/38">#38</a></span>
 <span class="state done"><span class="pip" style="background:var(--done)"></span>done</span>
-<span class="issue"><a class="ttl" href="https://github.com/yuma-seno/runpool/issues/38">Resident process panics at startup: &quot;Cannot start a runtime from within a runtime&quot; (zbus, auth::select_store)</a></span>
+<span class="issue"><a class="ttl" href="https://github.com/yuma-seno/runpool/issues/38">Resident process panics at startup: &quot;Cannot start a runtime from within a runtime&quot; (zbus, auth::select_store)</a><span class="foldsum">1 PR</span></span>
 <span class="on"><span class="agent" title="no run is on it. Last run: atomaton"><span class="dot"></span>atomaton</span></span>
 <span class="prog"></span>
 <span class="who"><a class="av" href="https://github.com/github-actions" title="opened by @github-actions"><img src="https://avatars.githubusercontent.com/in/15368?v=4" alt="" loading="lazy"></a></span>
-<span class="age">4d</span>
+<span class="age">5d</span>
 </summary>
 <div class="children">
 <details class="prfold" open>
 <summary class="prsum"><span class="tri"></span>Pull requests · <b>1</b></summary>
-<div class="row prrow done" data-kind="pr" data-num="39" data-state="done" data-updated="1797421335000" data-author="github-actions" data-commenters="">
+<div class="row prrow done" data-kind="pr" data-num="39" data-state="done" data-updated="1797421335000" data-author="github-actions" data-agent="reviewer">
 <span class="caret"></span>
 <span class="id"><a class="plabel" href="https://github.com/yuma-seno/runpool/pull/39" title="Fix resident startup panic: run select_store via spawn_blocking">PR</a><a class="num" href="https://github.com/yuma-seno/runpool/pull/39">#39</a></span>
 <span class="state done"><span class="pip" style="background:var(--done)"></span>done</span>
@@ -1456,7 +1418,7 @@
 <span class="on"><span class="agent" title="no run is on it. Last run: reviewer"><span class="dot"></span>reviewer</span><span class="ci ci-merged"><span class="mark">✓</span>merged</span></span>
 <span class="prog"></span>
 <span class="who"><a class="av" href="https://github.com/github-actions" title="opened by @github-actions"><img src="https://avatars.githubusercontent.com/in/15368?v=4" alt="" loading="lazy"></a></span>
-<span class="age">4d</span>
+<span class="age">5d</span>
 </div>
 </details>
 </div>
@@ -1464,20 +1426,20 @@
   </section>
   <section class="tree">
 <details class="node" open>
-<summary class="row root done" data-kind="issue" data-num="4" data-state="done" data-updated="1797419924000" data-author="yuma-seno" data-commenters="github-actions">
+<summary class="row root done" data-kind="issue" data-num="4" data-state="done" data-updated="1797419924000" data-author="yuma-seno" data-agent="atomaton">
 <span class="caret"></span>
 <span class="id"><a class="num" href="https://github.com/yuma-seno/runpool/issues/4">#4</a></span>
 <span class="state done"><span class="pip" style="background:var(--done)"></span>done</span>
-<span class="issue"><a class="ttl" href="https://github.com/yuma-seno/runpool/issues/4">Epic v0.2: daemon, multi-repo config, keyring, AI-friendly CLI</a></span>
+<span class="issue"><a class="ttl" href="https://github.com/yuma-seno/runpool/issues/4">Epic v0.2: daemon, multi-repo config, keyring, AI-friendly CLI</a><span class="foldsum">6 children · 1 PR</span></span>
 <span class="on"><span class="agent" title="no run is on it. Last run: atomaton"><span class="dot"></span>atomaton</span></span>
 <span class="prog"><span class="meter"><i style="flex:6;background:var(--done-bar)"></i></span><span class="t">6/6</span></span>
 <span class="who"><a class="av" href="https://github.com/yuma-seno" title="opened by @yuma-seno"><img src="https://avatars.githubusercontent.com/u/118330057?u=21aaa84b2d2c2c5de74ac83557d30c7a94fff204&amp;v=4" alt="" loading="lazy"></a><a class="av sm" href="https://github.com/github-actions" title="comment by @github-actions"><img src="https://avatars.githubusercontent.com/in/15368?v=4" alt="" loading="lazy"></a></span>
-<span class="age">4d</span>
+<span class="age">5d</span>
 </summary>
 <div class="children">
 <details class="prfold" open>
-<summary class="prsum"><span class="tri"></span>Pull requests · <b>4</b></summary>
-<div class="row prrow done" data-kind="pr" data-num="22" data-state="done" data-updated="1797415470000" data-author="github-actions" data-commenters="">
+<summary class="prsum"><span class="tri"></span>Pull requests · <b>1</b></summary>
+<div class="row prrow done" data-kind="pr" data-num="22" data-state="done" data-updated="1797415470000" data-author="github-actions" data-agent="reviewer">
 <span class="caret"></span>
 <span class="id"><a class="plabel" href="https://github.com/yuma-seno/runpool/pull/22" title="Epic v0.2: resident process, multi-repo config, keyring tokens, AI-friendly CLI">PR</a><a class="num" href="https://github.com/yuma-seno/runpool/pull/22">#22</a></span>
 <span class="state done"><span class="pip" style="background:var(--done)"></span>done</span>
@@ -1485,54 +1447,24 @@
 <span class="on"><span class="agent" title="no run is on it. Last run: reviewer"><span class="dot"></span>reviewer</span><span class="ci ci-merged"><span class="mark">✓</span>merged</span></span>
 <span class="prog"></span>
 <span class="who"><a class="av" href="https://github.com/github-actions" title="opened by @github-actions"><img src="https://avatars.githubusercontent.com/in/15368?v=4" alt="" loading="lazy"></a></span>
-<span class="age">4d</span>
-</div>
-<div class="row prrow done" data-kind="pr" data-num="20" data-state="done" data-updated="1797415034000" data-author="github-actions" data-commenters="">
-<span class="caret"></span>
-<span class="id"><a class="plabel" href="https://github.com/yuma-seno/runpool/pull/20" title="2f: `service install/uninstall/start/stop/status` per OS + reserved `open`">PR</a><a class="num" href="https://github.com/yuma-seno/runpool/pull/20">#20</a></span>
-<span class="state done"><span class="pip" style="background:var(--done)"></span>done</span>
-<span class="issue"><a class="ttl" href="https://github.com/yuma-seno/runpool/pull/20" title="2f: `service install/uninstall/start/stop/status` per OS + reserved `open`">2f: `service install/uninstall/start/stop/status` per OS + reserved `open`</a></span>
-<span class="on"><span class="agent" title="no run is on it. Last run: reviewer"><span class="dot"></span>reviewer</span><span class="ci ci-merged"><span class="mark">✓</span>merged</span></span>
-<span class="prog"></span>
-<span class="who"><a class="av" href="https://github.com/github-actions" title="opened by @github-actions"><img src="https://avatars.githubusercontent.com/in/15368?v=4" alt="" loading="lazy"></a></span>
-<span class="age">4d</span>
-</div>
-<div class="row prrow done" data-kind="pr" data-num="18" data-state="done" data-updated="1797413991000" data-author="github-actions" data-commenters="">
-<span class="caret"></span>
-<span class="id"><a class="plabel" href="https://github.com/yuma-seno/runpool/pull/18" title="daemon: resident process + 127.0.0.1 API + local key auth (2b)">PR</a><a class="num" href="https://github.com/yuma-seno/runpool/pull/18">#18</a></span>
-<span class="state done"><span class="pip" style="background:var(--done)"></span>done</span>
-<span class="issue"><a class="ttl" href="https://github.com/yuma-seno/runpool/pull/18" title="daemon: resident process + 127.0.0.1 API + local key auth (2b)">daemon: resident process + 127.0.0.1 API + local key auth (2b)</a></span>
-<span class="on"><span class="agent" title="no run is on it. Last run: reviewer"><span class="dot"></span>reviewer</span><span class="ci ci-merged"><span class="mark">✓</span>merged</span></span>
-<span class="prog"></span>
-<span class="who"><a class="av" href="https://github.com/github-actions" title="opened by @github-actions"><img src="https://avatars.githubusercontent.com/in/15368?v=4" alt="" loading="lazy"></a></span>
-<span class="age">4d</span>
-</div>
-<div class="row prrow done" data-kind="pr" data-num="14" data-state="done" data-updated="1797412534000" data-author="github-actions" data-commenters="">
-<span class="caret"></span>
-<span class="id"><a class="plabel" href="https://github.com/yuma-seno/runpool/pull/14" title="config: multi-repo [[repo]] config.toml + legacy compatibility">PR</a><a class="num" href="https://github.com/yuma-seno/runpool/pull/14">#14</a></span>
-<span class="state done"><span class="pip" style="background:var(--done)"></span>done</span>
-<span class="issue"><a class="ttl" href="https://github.com/yuma-seno/runpool/pull/14" title="config: multi-repo [[repo]] config.toml + legacy compatibility">config: multi-repo [[repo]] config.toml + legacy compatibility</a></span>
-<span class="on"><span class="agent" title="no run is on it. Last run: reviewer"><span class="dot"></span>reviewer</span><span class="ci ci-merged"><span class="mark">✓</span>merged</span></span>
-<span class="prog"></span>
-<span class="who"><a class="av" href="https://github.com/github-actions" title="opened by @github-actions"><img src="https://avatars.githubusercontent.com/in/15368?v=4" alt="" loading="lazy"></a></span>
-<span class="age">4d</span>
+<span class="age">5d</span>
 </div>
 </details>
 <details class="node" open>
-<summary class="row done" data-kind="issue" data-num="11" data-state="done" data-updated="1797415191000" data-author="github-actions" data-commenters="">
+<summary class="row done" data-kind="issue" data-num="11" data-state="done" data-updated="1797415191000" data-author="github-actions" data-agent="engineer">
 <span class="caret"></span>
 <span class="id"><a class="num" href="https://github.com/yuma-seno/runpool/issues/11">#11</a></span>
 <span class="state done"><span class="pip" style="background:var(--done)"></span>done</span>
-<span class="issue"><a class="ttl" href="https://github.com/yuma-seno/runpool/issues/11">2e: `status`, `logs`, `doctor`, `config get/set/path/validate` with --json</a></span>
+<span class="issue"><a class="ttl" href="https://github.com/yuma-seno/runpool/issues/11">2e: `status`, `logs`, `doctor`, `config get/set/path/validate` with --json</a><span class="foldsum">1 PR</span></span>
 <span class="on"><span class="agent" title="no run is on it. Last run: engineer"><span class="dot"></span>engineer</span></span>
 <span class="prog"></span>
 <span class="who"><a class="av" href="https://github.com/github-actions" title="opened by @github-actions"><img src="https://avatars.githubusercontent.com/in/15368?v=4" alt="" loading="lazy"></a></span>
-<span class="age">4d</span>
+<span class="age">5d</span>
 </summary>
 <div class="children">
 <details class="prfold" open>
 <summary class="prsum"><span class="tri"></span>Pull requests · <b>1</b></summary>
-<div class="row prrow done" data-kind="pr" data-num="21" data-state="done" data-updated="1797415081000" data-author="github-actions" data-commenters="">
+<div class="row prrow done" data-kind="pr" data-num="21" data-state="done" data-updated="1797415081000" data-author="github-actions" data-agent="reviewer">
 <span class="caret"></span>
 <span class="id"><a class="plabel" href="https://github.com/yuma-seno/runpool/pull/21" title="2e: status, logs, doctor, config get/set/path/validate with --json">PR</a><a class="num" href="https://github.com/yuma-seno/runpool/pull/21">#21</a></span>
 <span class="state done"><span class="pip" style="background:var(--done)"></span>done</span>
@@ -1540,26 +1472,26 @@
 <span class="on"><span class="agent" title="no run is on it. Last run: reviewer"><span class="dot"></span>reviewer</span><span class="ci ci-merged"><span class="mark">✓</span>merged</span></span>
 <span class="prog"></span>
 <span class="who"><a class="av" href="https://github.com/github-actions" title="opened by @github-actions"><img src="https://avatars.githubusercontent.com/in/15368?v=4" alt="" loading="lazy"></a></span>
-<span class="age">4d</span>
+<span class="age">5d</span>
 </div>
 </details>
 </div>
 </details>
 <details class="node" open>
-<summary class="row done" data-kind="issue" data-num="12" data-state="done" data-updated="1797415110000" data-author="github-actions" data-commenters="">
+<summary class="row done" data-kind="issue" data-num="12" data-state="done" data-updated="1797415110000" data-author="github-actions" data-agent="engineer">
 <span class="caret"></span>
 <span class="id"><a class="num" href="https://github.com/yuma-seno/runpool/issues/12">#12</a></span>
 <span class="state done"><span class="pip" style="background:var(--done)"></span>done</span>
-<span class="issue"><a class="ttl" href="https://github.com/yuma-seno/runpool/issues/12">2f: `service install/uninstall/start/stop/status` per OS (Task Scheduler / launchd / systemd --user, +reserved `open`)</a></span>
+<span class="issue"><a class="ttl" href="https://github.com/yuma-seno/runpool/issues/12">2f: `service install/uninstall/start/stop/status` per OS (Task Scheduler / launchd / systemd --user, +reserved `open`)</a><span class="foldsum">1 PR</span></span>
 <span class="on"><span class="agent" title="no run is on it. Last run: engineer"><span class="dot"></span>engineer</span></span>
 <span class="prog"></span>
 <span class="who"><a class="av" href="https://github.com/github-actions" title="opened by @github-actions"><img src="https://avatars.githubusercontent.com/in/15368?v=4" alt="" loading="lazy"></a></span>
-<span class="age">4d</span>
+<span class="age">5d</span>
 </summary>
 <div class="children">
 <details class="prfold" open>
 <summary class="prsum"><span class="tri"></span>Pull requests · <b>1</b></summary>
-<div class="row prrow done" data-kind="pr" data-num="20" data-state="done" data-updated="1797415034000" data-author="github-actions" data-commenters="">
+<div class="row prrow done" data-kind="pr" data-num="20" data-state="done" data-updated="1797415034000" data-author="github-actions" data-agent="reviewer">
 <span class="caret"></span>
 <span class="id"><a class="plabel" href="https://github.com/yuma-seno/runpool/pull/20" title="2f: `service install/uninstall/start/stop/status` per OS + reserved `open`">PR</a><a class="num" href="https://github.com/yuma-seno/runpool/pull/20">#20</a></span>
 <span class="state done"><span class="pip" style="background:var(--done)"></span>done</span>
@@ -1567,26 +1499,26 @@
 <span class="on"><span class="agent" title="no run is on it. Last run: reviewer"><span class="dot"></span>reviewer</span><span class="ci ci-merged"><span class="mark">✓</span>merged</span></span>
 <span class="prog"></span>
 <span class="who"><a class="av" href="https://github.com/github-actions" title="opened by @github-actions"><img src="https://avatars.githubusercontent.com/in/15368?v=4" alt="" loading="lazy"></a></span>
-<span class="age">4d</span>
+<span class="age">5d</span>
 </div>
 </details>
 </div>
 </details>
 <details class="node" open>
-<summary class="row done" data-kind="issue" data-num="10" data-state="done" data-updated="1797414770000" data-author="github-actions" data-commenters="">
+<summary class="row done" data-kind="issue" data-num="10" data-state="done" data-updated="1797414770000" data-author="github-actions" data-agent="engineer">
 <span class="caret"></span>
 <span class="id"><a class="num" href="https://github.com/yuma-seno/runpool/issues/10">#10</a></span>
 <span class="state done"><span class="pip" style="background:var(--done)"></span>done</span>
-<span class="issue"><a class="ttl" href="https://github.com/yuma-seno/runpool/issues/10">2d: `repo add/rm/list/show/set/enable/disable` commands (resident API or direct file)</a></span>
+<span class="issue"><a class="ttl" href="https://github.com/yuma-seno/runpool/issues/10">2d: `repo add/rm/list/show/set/enable/disable` commands (resident API or direct file)</a><span class="foldsum">1 PR</span></span>
 <span class="on"><span class="agent" title="no run is on it. Last run: engineer"><span class="dot"></span>engineer</span></span>
 <span class="prog"></span>
 <span class="who"><a class="av" href="https://github.com/github-actions" title="opened by @github-actions"><img src="https://avatars.githubusercontent.com/in/15368?v=4" alt="" loading="lazy"></a></span>
-<span class="age">4d</span>
+<span class="age">5d</span>
 </summary>
 <div class="children">
 <details class="prfold" open>
 <summary class="prsum"><span class="tri"></span>Pull requests · <b>1</b></summary>
-<div class="row prrow done" data-kind="pr" data-num="19" data-state="done" data-updated="1797414683000" data-author="github-actions" data-commenters="">
+<div class="row prrow done" data-kind="pr" data-num="19" data-state="done" data-updated="1797414683000" data-author="github-actions" data-agent="reviewer">
 <span class="caret"></span>
 <span class="id"><a class="plabel" href="https://github.com/yuma-seno/runpool/pull/19" title="repo add/rm/list/show/set/enable/disable (2d)">PR</a><a class="num" href="https://github.com/yuma-seno/runpool/pull/19">#19</a></span>
 <span class="state done"><span class="pip" style="background:var(--done)"></span>done</span>
@@ -1594,26 +1526,26 @@
 <span class="on"><span class="agent" title="no run is on it. Last run: reviewer"><span class="dot"></span>reviewer</span><span class="ci ci-merged"><span class="mark">✓</span>merged</span></span>
 <span class="prog"></span>
 <span class="who"><a class="av" href="https://github.com/github-actions" title="opened by @github-actions"><img src="https://avatars.githubusercontent.com/in/15368?v=4" alt="" loading="lazy"></a></span>
-<span class="age">4d</span>
+<span class="age">5d</span>
 </div>
 </details>
 </div>
 </details>
 <details class="node" open>
-<summary class="row done" data-kind="issue" data-num="8" data-state="done" data-updated="1797414051000" data-author="github-actions" data-commenters="">
+<summary class="row done" data-kind="issue" data-num="8" data-state="done" data-updated="1797414051000" data-author="github-actions" data-agent="engineer">
 <span class="caret"></span>
 <span class="id"><a class="num" href="https://github.com/yuma-seno/runpool/issues/8">#8</a></span>
 <span class="state done"><span class="pip" style="background:var(--done)"></span>done</span>
-<span class="issue"><a class="ttl" href="https://github.com/yuma-seno/runpool/issues/8">2b: resident process (`runpool` / `--headless`) + 127.0.0.1 HTTP API + local key-file auth</a></span>
+<span class="issue"><a class="ttl" href="https://github.com/yuma-seno/runpool/issues/8">2b: resident process (`runpool` / `--headless`) + 127.0.0.1 HTTP API + local key-file auth</a><span class="foldsum">1 PR</span></span>
 <span class="on"><span class="agent" title="no run is on it. Last run: engineer"><span class="dot"></span>engineer</span></span>
 <span class="prog"></span>
 <span class="who"><a class="av" href="https://github.com/github-actions" title="opened by @github-actions"><img src="https://avatars.githubusercontent.com/in/15368?v=4" alt="" loading="lazy"></a></span>
-<span class="age">4d</span>
+<span class="age">5d</span>
 </summary>
 <div class="children">
 <details class="prfold" open>
 <summary class="prsum"><span class="tri"></span>Pull requests · <b>1</b></summary>
-<div class="row prrow done" data-kind="pr" data-num="18" data-state="done" data-updated="1797413991000" data-author="github-actions" data-commenters="">
+<div class="row prrow done" data-kind="pr" data-num="18" data-state="done" data-updated="1797413991000" data-author="github-actions" data-agent="reviewer">
 <span class="caret"></span>
 <span class="id"><a class="plabel" href="https://github.com/yuma-seno/runpool/pull/18" title="daemon: resident process + 127.0.0.1 API + local key auth (2b)">PR</a><a class="num" href="https://github.com/yuma-seno/runpool/pull/18">#18</a></span>
 <span class="state done"><span class="pip" style="background:var(--done)"></span>done</span>
@@ -1621,26 +1553,26 @@
 <span class="on"><span class="agent" title="no run is on it. Last run: reviewer"><span class="dot"></span>reviewer</span><span class="ci ci-merged"><span class="mark">✓</span>merged</span></span>
 <span class="prog"></span>
 <span class="who"><a class="av" href="https://github.com/github-actions" title="opened by @github-actions"><img src="https://avatars.githubusercontent.com/in/15368?v=4" alt="" loading="lazy"></a></span>
-<span class="age">4d</span>
+<span class="age">5d</span>
 </div>
 </details>
 </div>
 </details>
 <details class="node" open>
-<summary class="row done" data-kind="issue" data-num="9" data-state="done" data-updated="1797413424000" data-author="github-actions" data-commenters="">
+<summary class="row done" data-kind="issue" data-num="9" data-state="done" data-updated="1797413424000" data-author="github-actions" data-agent="engineer">
 <span class="caret"></span>
 <span class="id"><a class="num" href="https://github.com/yuma-seno/runpool/issues/9">#9</a></span>
 <span class="state done"><span class="pip" style="background:var(--done)"></span>done</span>
-<span class="issue"><a class="ttl" href="https://github.com/yuma-seno/runpool/issues/9">2c: keyring token storage + `token set/rm/status/check` + auth trait</a></span>
+<span class="issue"><a class="ttl" href="https://github.com/yuma-seno/runpool/issues/9">2c: keyring token storage + `token set/rm/status/check` + auth trait</a><span class="foldsum">1 PR</span></span>
 <span class="on"><span class="agent" title="no run is on it. Last run: engineer"><span class="dot"></span>engineer</span></span>
 <span class="prog"></span>
 <span class="who"><a class="av" href="https://github.com/github-actions" title="opened by @github-actions"><img src="https://avatars.githubusercontent.com/in/15368?v=4" alt="" loading="lazy"></a></span>
-<span class="age">4d</span>
+<span class="age">5d</span>
 </summary>
 <div class="children">
 <details class="prfold" open>
 <summary class="prsum"><span class="tri"></span>Pull requests · <b>1</b></summary>
-<div class="row prrow done" data-kind="pr" data-num="17" data-state="done" data-updated="1797413341000" data-author="github-actions" data-commenters="">
+<div class="row prrow done" data-kind="pr" data-num="17" data-state="done" data-updated="1797413341000" data-author="github-actions" data-agent="reviewer">
 <span class="caret"></span>
 <span class="id"><a class="plabel" href="https://github.com/yuma-seno/runpool/pull/17" title="2c: keyring token storage + token set/rm/status/check + auth trait">PR</a><a class="num" href="https://github.com/yuma-seno/runpool/pull/17">#17</a></span>
 <span class="state done"><span class="pip" style="background:var(--done)"></span>done</span>
@@ -1648,26 +1580,26 @@
 <span class="on"><span class="agent" title="no run is on it. Last run: reviewer"><span class="dot"></span>reviewer</span><span class="ci ci-merged"><span class="mark">✓</span>merged</span></span>
 <span class="prog"></span>
 <span class="who"><a class="av" href="https://github.com/github-actions" title="opened by @github-actions"><img src="https://avatars.githubusercontent.com/in/15368?v=4" alt="" loading="lazy"></a></span>
-<span class="age">4d</span>
+<span class="age">5d</span>
 </div>
 </details>
 </div>
 </details>
 <details class="node" open>
-<summary class="row done" data-kind="issue" data-num="7" data-state="done" data-updated="1797412705000" data-author="github-actions" data-commenters="">
+<summary class="row done" data-kind="issue" data-num="7" data-state="done" data-updated="1797412705000" data-author="github-actions" data-agent="engineer">
 <span class="caret"></span>
 <span class="id"><a class="num" href="https://github.com/yuma-seno/runpool/issues/7">#7</a></span>
 <span class="state done"><span class="pip" style="background:var(--done)"></span>done</span>
-<span class="issue"><a class="ttl" href="https://github.com/yuma-seno/runpool/issues/7">2a: config — multi-repo `[[repo]]` config.toml + legacy single-repo compatibility</a></span>
+<span class="issue"><a class="ttl" href="https://github.com/yuma-seno/runpool/issues/7">2a: config — multi-repo `[[repo]]` config.toml + legacy single-repo compatibility</a><span class="foldsum">1 PR</span></span>
 <span class="on"><span class="agent" title="no run is on it. Last run: engineer"><span class="dot"></span>engineer</span></span>
 <span class="prog"></span>
 <span class="who"><a class="av" href="https://github.com/github-actions" title="opened by @github-actions"><img src="https://avatars.githubusercontent.com/in/15368?v=4" alt="" loading="lazy"></a></span>
-<span class="age">4d</span>
+<span class="age">5d</span>
 </summary>
 <div class="children">
 <details class="prfold" open>
 <summary class="prsum"><span class="tri"></span>Pull requests · <b>1</b></summary>
-<div class="row prrow done" data-kind="pr" data-num="14" data-state="done" data-updated="1797412534000" data-author="github-actions" data-commenters="">
+<div class="row prrow done" data-kind="pr" data-num="14" data-state="done" data-updated="1797412534000" data-author="github-actions" data-agent="reviewer">
 <span class="caret"></span>
 <span class="id"><a class="plabel" href="https://github.com/yuma-seno/runpool/pull/14" title="config: multi-repo [[repo]] config.toml + legacy compatibility">PR</a><a class="num" href="https://github.com/yuma-seno/runpool/pull/14">#14</a></span>
 <span class="state done"><span class="pip" style="background:var(--done)"></span>done</span>
@@ -1675,7 +1607,7 @@
 <span class="on"><span class="agent" title="no run is on it. Last run: reviewer"><span class="dot"></span>reviewer</span><span class="ci ci-merged"><span class="mark">✓</span>merged</span></span>
 <span class="prog"></span>
 <span class="who"><a class="av" href="https://github.com/github-actions" title="opened by @github-actions"><img src="https://avatars.githubusercontent.com/in/15368?v=4" alt="" loading="lazy"></a></span>
-<span class="age">4d</span>
+<span class="age">5d</span>
 </div>
 </details>
 </div>
@@ -1685,20 +1617,20 @@
   </section>
   <section class="tree">
 <details class="node" open>
-<summary class="row root done" data-kind="issue" data-num="26" data-state="done" data-updated="1797417551000" data-author="yuma-seno" data-commenters="github-actions">
+<summary class="row root done" data-kind="issue" data-num="26" data-state="done" data-updated="1797417551000" data-author="yuma-seno" data-agent="engineer">
 <span class="caret"></span>
 <span class="id"><a class="num" href="https://github.com/yuma-seno/runpool/issues/26">#26</a></span>
 <span class="state done"><span class="pip" style="background:var(--done)"></span>done</span>
-<span class="issue"><a class="ttl" href="https://github.com/yuma-seno/runpool/issues/26">service install: register the installed binary path, not the current exe; document Windows logon check</a></span>
+<span class="issue"><a class="ttl" href="https://github.com/yuma-seno/runpool/issues/26">service install: register the installed binary path, not the current exe; document Windows logon check</a><span class="foldsum">1 PR</span></span>
 <span class="on"><span class="agent" title="no run is on it. Last run: engineer"><span class="dot"></span>engineer</span></span>
 <span class="prog"></span>
 <span class="who"><a class="av" href="https://github.com/yuma-seno" title="opened by @yuma-seno"><img src="https://avatars.githubusercontent.com/u/118330057?u=21aaa84b2d2c2c5de74ac83557d30c7a94fff204&amp;v=4" alt="" loading="lazy"></a><a class="av sm" href="https://github.com/github-actions" title="comment by @github-actions"><img src="https://avatars.githubusercontent.com/in/15368?v=4" alt="" loading="lazy"></a></span>
-<span class="age">4d</span>
+<span class="age">5d</span>
 </summary>
 <div class="children">
 <details class="prfold" open>
 <summary class="prsum"><span class="tri"></span>Pull requests · <b>1</b></summary>
-<div class="row prrow done" data-kind="pr" data-num="29" data-state="done" data-updated="1797417071000" data-author="github-actions" data-commenters="">
+<div class="row prrow done" data-kind="pr" data-num="29" data-state="done" data-updated="1797417071000" data-author="github-actions" data-agent="reviewer">
 <span class="caret"></span>
 <span class="id"><a class="plabel" href="https://github.com/yuma-seno/runpool/pull/29" title="service: warn on build/temp install paths, show registered command, document logon check">PR</a><a class="num" href="https://github.com/yuma-seno/runpool/pull/29">#29</a></span>
 <span class="state done"><span class="pip" style="background:var(--done)"></span>done</span>
@@ -1706,7 +1638,7 @@
 <span class="on"><span class="agent" title="no run is on it. Last run: reviewer"><span class="dot"></span>reviewer</span><span class="ci ci-merged"><span class="mark">✓</span>merged</span></span>
 <span class="prog"></span>
 <span class="who"><a class="av" href="https://github.com/github-actions" title="opened by @github-actions"><img src="https://avatars.githubusercontent.com/in/15368?v=4" alt="" loading="lazy"></a></span>
-<span class="age">4d</span>
+<span class="age">5d</span>
 </div>
 </details>
 </div>
@@ -1714,20 +1646,20 @@
   </section>
   <section class="tree">
 <details class="node" open>
-<summary class="row root done" data-kind="issue" data-num="25" data-state="done" data-updated="1797417548000" data-author="yuma-seno" data-commenters="github-actions">
+<summary class="row root done" data-kind="issue" data-num="25" data-state="done" data-updated="1797417548000" data-author="yuma-seno" data-agent="engineer">
 <span class="caret"></span>
 <span class="id"><a class="num" href="https://github.com/yuma-seno/runpool/issues/25">#25</a></span>
 <span class="state done"><span class="pip" style="background:var(--done)"></span>done</span>
-<span class="issue"><a class="ttl" href="https://github.com/yuma-seno/runpool/issues/25">Live changes: repo enable/disable/set apply immediately when the resident process runs; reap stale offline runners</a></span>
+<span class="issue"><a class="ttl" href="https://github.com/yuma-seno/runpool/issues/25">Live changes: repo enable/disable/set apply immediately when the resident process runs; reap stale offline runners</a><span class="foldsum">1 PR</span></span>
 <span class="on"><span class="agent" title="no run is on it. Last run: engineer"><span class="dot"></span>engineer</span></span>
 <span class="prog"></span>
 <span class="who"><a class="av" href="https://github.com/yuma-seno" title="opened by @yuma-seno"><img src="https://avatars.githubusercontent.com/u/118330057?u=21aaa84b2d2c2c5de74ac83557d30c7a94fff204&amp;v=4" alt="" loading="lazy"></a><a class="av sm" href="https://github.com/github-actions" title="comment by @github-actions"><img src="https://avatars.githubusercontent.com/in/15368?v=4" alt="" loading="lazy"></a></span>
-<span class="age">4d</span>
+<span class="age">5d</span>
 </summary>
 <div class="children">
 <details class="prfold" open>
 <summary class="prsum"><span class="tri"></span>Pull requests · <b>1</b></summary>
-<div class="row prrow done" data-kind="pr" data-num="30" data-state="done" data-updated="1797417110000" data-author="github-actions" data-commenters="">
+<div class="row prrow done" data-kind="pr" data-num="30" data-state="done" data-updated="1797417110000" data-author="github-actions" data-agent="reviewer">
 <span class="caret"></span>
 <span class="id"><a class="plabel" href="https://github.com/yuma-seno/runpool/pull/30" title="Live repo enable/disable, periodic offline-runner reaping, up token store, lock-free pool start">PR</a><a class="num" href="https://github.com/yuma-seno/runpool/pull/30">#30</a></span>
 <span class="state done"><span class="pip" style="background:var(--done)"></span>done</span>
@@ -1735,7 +1667,7 @@
 <span class="on"><span class="agent" title="no run is on it. Last run: reviewer"><span class="dot"></span>reviewer</span><span class="ci ci-merged"><span class="mark">✓</span>merged</span></span>
 <span class="prog"></span>
 <span class="who"><a class="av" href="https://github.com/github-actions" title="opened by @github-actions"><img src="https://avatars.githubusercontent.com/in/15368?v=4" alt="" loading="lazy"></a></span>
-<span class="age">4d</span>
+<span class="age">5d</span>
 </div>
 </details>
 </div>
@@ -1743,20 +1675,20 @@
   </section>
   <section class="tree">
 <details class="node" open>
-<summary class="row root done" data-kind="issue" data-num="24" data-state="done" data-updated="1797417543000" data-author="yuma-seno" data-commenters="github-actions">
+<summary class="row root done" data-kind="issue" data-num="24" data-state="done" data-updated="1797417543000" data-author="yuma-seno" data-agent="engineer">
 <span class="caret"></span>
 <span class="id"><a class="num" href="https://github.com/yuma-seno/runpool/issues/24">#24</a></span>
 <span class="state done"><span class="pip" style="background:var(--done)"></span>done</span>
-<span class="issue"><a class="ttl" href="https://github.com/yuma-seno/runpool/issues/24">service stop kills the resident process without draining; add a graceful shutdown</a></span>
+<span class="issue"><a class="ttl" href="https://github.com/yuma-seno/runpool/issues/24">service stop kills the resident process without draining; add a graceful shutdown</a><span class="foldsum">1 PR</span></span>
 <span class="on"><span class="agent" title="no run is on it. Last run: engineer"><span class="dot"></span>engineer</span></span>
 <span class="prog"></span>
 <span class="who"><a class="av" href="https://github.com/yuma-seno" title="opened by @yuma-seno"><img src="https://avatars.githubusercontent.com/u/118330057?u=21aaa84b2d2c2c5de74ac83557d30c7a94fff204&amp;v=4" alt="" loading="lazy"></a><a class="av sm" href="https://github.com/github-actions" title="comment by @github-actions"><img src="https://avatars.githubusercontent.com/in/15368?v=4" alt="" loading="lazy"></a></span>
-<span class="age">4d</span>
+<span class="age">5d</span>
 </summary>
 <div class="children">
 <details class="prfold" open>
 <summary class="prsum"><span class="tri"></span>Pull requests · <b>1</b></summary>
-<div class="row prrow done" data-kind="pr" data-num="28" data-state="done" data-updated="1797416584000" data-author="github-actions" data-commenters="">
+<div class="row prrow done" data-kind="pr" data-num="28" data-state="done" data-updated="1797416584000" data-author="github-actions" data-agent="reviewer">
 <span class="caret"></span>
 <span class="id"><a class="plabel" href="https://github.com/yuma-seno/runpool/pull/28" title="Graceful shutdown: POST /v1/shutdown, `runpool stop`, drain-first `service stop`">PR</a><a class="num" href="https://github.com/yuma-seno/runpool/pull/28">#28</a></span>
 <span class="state done"><span class="pip" style="background:var(--done)"></span>done</span>
@@ -1764,7 +1696,7 @@
 <span class="on"><span class="agent" title="no run is on it. Last run: reviewer"><span class="dot"></span>reviewer</span><span class="ci ci-merged"><span class="mark">✓</span>merged</span></span>
 <span class="prog"></span>
 <span class="who"><a class="av" href="https://github.com/github-actions" title="opened by @github-actions"><img src="https://avatars.githubusercontent.com/in/15368?v=4" alt="" loading="lazy"></a></span>
-<span class="age">4d</span>
+<span class="age">5d</span>
 </div>
 </details>
 </div>
@@ -1772,20 +1704,20 @@
   </section>
   <section class="tree">
 <details class="node" open>
-<summary class="row root done" data-kind="issue" data-num="23" data-state="done" data-updated="1797417541000" data-author="yuma-seno" data-commenters="github-actions">
+<summary class="row root done" data-kind="issue" data-num="23" data-state="done" data-updated="1797417541000" data-author="yuma-seno" data-agent="engineer">
 <span class="caret"></span>
 <span class="id"><a class="num" href="https://github.com/yuma-seno/runpool/issues/23">#23</a></span>
 <span class="state done"><span class="pip" style="background:var(--done)"></span>done</span>
-<span class="issue"><a class="ttl" href="https://github.com/yuma-seno/runpool/issues/23">Bug: starting a pool removes other repos' containers that share name_prefix</a></span>
+<span class="issue"><a class="ttl" href="https://github.com/yuma-seno/runpool/issues/23">Bug: starting a pool removes other repos' containers that share name_prefix</a><span class="foldsum">1 PR</span></span>
 <span class="on"><span class="agent" title="no run is on it. Last run: engineer"><span class="dot"></span>engineer</span></span>
 <span class="prog"></span>
 <span class="who"><a class="av" href="https://github.com/yuma-seno" title="opened by @yuma-seno"><img src="https://avatars.githubusercontent.com/u/118330057?u=21aaa84b2d2c2c5de74ac83557d30c7a94fff204&amp;v=4" alt="" loading="lazy"></a><a class="av sm" href="https://github.com/github-actions" title="comment by @github-actions"><img src="https://avatars.githubusercontent.com/in/15368?v=4" alt="" loading="lazy"></a></span>
-<span class="age">4d</span>
+<span class="age">5d</span>
 </summary>
 <div class="children">
 <details class="prfold" open>
 <summary class="prsum"><span class="tri"></span>Pull requests · <b>1</b></summary>
-<div class="row prrow done" data-kind="pr" data-num="27" data-state="done" data-updated="1797416534000" data-author="github-actions" data-commenters="">
+<div class="row prrow done" data-kind="pr" data-num="27" data-state="done" data-updated="1797416534000" data-author="github-actions" data-agent="reviewer">
 <span class="caret"></span>
 <span class="id"><a class="plabel" href="https://github.com/yuma-seno/runpool/pull/27" title="Scope container cleanup per pool; add --name-prefix to repo add/set">PR</a><a class="num" href="https://github.com/yuma-seno/runpool/pull/27">#27</a></span>
 <span class="state done"><span class="pip" style="background:var(--done)"></span>done</span>
@@ -1793,14 +1725,14 @@
 <span class="on"><span class="agent" title="no run is on it. Last run: reviewer"><span class="dot"></span>reviewer</span><span class="ci ci-merged"><span class="mark">✓</span>merged</span></span>
 <span class="prog"></span>
 <span class="who"><a class="av" href="https://github.com/github-actions" title="opened by @github-actions"><img src="https://avatars.githubusercontent.com/in/15368?v=4" alt="" loading="lazy"></a></span>
-<span class="age">4d</span>
+<span class="age">5d</span>
 </div>
 </details>
 </div>
 </details>
   </section>
   <section class="tree">
-<div class="row root done" data-kind="issue" data-num="2" data-state="done" data-updated="1797415901000" data-author="github-actions" data-commenters="">
+<div class="row root done" data-kind="issue" data-num="2" data-state="done" data-updated="1797415901000" data-author="github-actions" data-agent="">
 <span class="caret"></span>
 <span class="id"><a class="num" href="https://github.com/yuma-seno/runpool/issues/2">#2</a></span>
 <span class="state done"><span class="pip" style="background:var(--done)"></span>done</span>
@@ -1808,7 +1740,7 @@
 <span class="on"><span class="agent none">—</span></span>
 <span class="prog"></span>
 <span class="who"><a class="av" href="https://github.com/github-actions" title="opened by @github-actions"><img src="https://avatars.githubusercontent.com/in/15368?v=4" alt="" loading="lazy"></a></span>
-<span class="age">4d</span>
+<span class="age">5d</span>
 </div>
   </section>
 
@@ -1821,7 +1753,7 @@
       <span><span class="prlbl">PR</span>pull request</span>
     </div>
     <span>Click a row to fold it · the bar counts that issue's own sub-issues</span>
-    <span style="margin-left:auto">Generated by Atomaton · as of 12:55 UTC</span>
+    <span style="margin-left:auto">Generated by Atomaton · as of 04:58 UTC</span>
   </footer>
   <div class="empty" id="empty" hidden>
     <p>Nothing matches this search and filter.</p>
@@ -1838,10 +1770,9 @@
     show: "atomaton-dash.show",
     sort: "atomaton-dash.sort",
     search: "atomaton-dash.search",
-    people: "atomaton-dash.people",
-    folded: "atomaton-dash.folded",
+    folds: "atomaton-dash.folds",
   };
-  const SHOW_WORD = { active: "Active", needs: "Needs you", running: "Running", open: "Open", done: "Done", all: "All" };
+  const SHOWS = ["needs", "running", "open", "done", "all"];
   const SORT_WORD = { needs: "Needs you first", newest: "Newest first", oldest: "Oldest first", title: "Title A-Z" };
   const RANK = { needs: 3, running: 2, open: 1, done: 0 };
 
@@ -1860,13 +1791,13 @@
     } catch (error) { return fallback; }
   };
 
-  const rememberedFolds = read(KEY.folded);
   const state = {
-    show: read(KEY.show) || "active",
+    // an unknown value -- one an older page wrote -- is the default
+    show: SHOWS.includes(read(KEY.show)) ? read(KEY.show) : "needs",
     sort: read(KEY.sort) || "needs",
     search: read(KEY.search) || "",
-    people: json(read(KEY.people), { mode: "author", login: "" }),
-    folded: new Set(json(rememberedFolds, [])),
+    // fold key -> open, only for what the person set by hand
+    folds: json(read(KEY.folds), {}),
   };
   let totals = { issues: 0, prs: 0 };
   let visible = { issues: 0, prs: 0 };
@@ -1900,80 +1831,55 @@
     const query = state.search.trim().toLowerCase().replace(/^#/, "");
     if (query) {
       const ttl = row.querySelector(".ttl");
-      const title = ttl ? ttl.textContent.toLowerCase() : "";
-      if (!title.includes(query) && row.dataset.num !== query) return false;
+      const found = [ttl ? ttl.textContent : "", row.dataset.author, row.dataset.agent]
+        .some((text) => (text || "").toLowerCase().includes(query));
+      if (!found && row.dataset.num !== query) return false;
     }
-    if (!ignoreShow && state.show !== "all") {
-      const shown = row.dataset.state;
-      if (state.show === "active" ? shown === "done" : shown !== state.show) return false;
-    }
-    if (state.people.login) {
-      if (state.people.mode === "author") {
-        if ((row.dataset.author || "") !== state.people.login) return false;
-      } else if (!(row.dataset.commenters || "").split(/\s+/).includes(state.people.login)) {
-        return false;
-      }
-    }
+    if (!ignoreShow && state.show !== "all" && row.dataset.state !== state.show) return false;
     return true;
   }
 
   /**
-   * Walk the tree bottom-up: a row shows when it matches, or when something under it
-   * does. A row that is only there to hold a match is drawn as context, so the eye
-   * can tell the answer from the path to it.
+   * Walk the tree bottom-up and say whether it holds a match, itself included. Nothing
+   * is hidden inside a tree that has one: rows that did not match are drawn as context,
+   * and what is open follows the matches ("want", applied by applyFolds).
    */
   function visitNode(el) {
-    if (!el) return false;
     const row = el.matches("details.node") ? el.querySelector(":scope > summary.row") : el;
     const self = matches(row, false);
-    let shown = self;
+    let below = false;
     const box = el.querySelector(":scope > .children");
     if (box) {
       for (const child of [...box.children]) {
-        if (child.matches("details.prfold") ? visitPrGroup(child) : visitNode(child)) shown = true;
+        if (child.matches("details.prfold") ? visitPrGroup(child) : visitNode(child)) below = true;
       }
     }
-    el.hidden = !shown;
-    row.classList.toggle("context", shown && !self);
+    if (el.matches("details.node")) el.dataset.want = below ? "1" : "0";
+    row.classList.toggle("context", !self);
     if (self) visible.issues += 1;
-    return shown;
+    return self || below;
   }
 
+  /** A group with a match shows only its matches; one without folds with all of them in its count. */
   function visitPrGroup(el) {
-    let shown = 0;
-    for (const row of el.querySelectorAll(":scope > .row.prrow")) {
-      const ok = matches(row, false);
-      row.hidden = !ok;
-      if (ok) shown += 1;
+    const rows = [...el.querySelectorAll(":scope > .row.prrow")];
+    const hits = rows.filter((row) => matches(row, false));
+    for (const row of rows) {
+      const ok = hits.includes(row);
+      row.hidden = hits.length > 0 && !ok;
+      row.classList.toggle("context", !ok);
     }
-    el.hidden = shown === 0;
+    el.dataset.want = hits.length > 0 ? "1" : "0";
     const label = el.querySelector(".prsum b");
-    if (label) label.textContent = String(shown);
-    visible.prs += shown;
-    return shown > 0;
-  }
-
-  /**
-   * A tree with a match in it is shown whole \u2014 parents, children and pull requests \u2014
-   * so the match is read in its context. Rows that did not match are drawn as context.
-   */
-  function revealTree(tree) {
-    for (const el of tree.querySelectorAll("[hidden]")) el.hidden = false;
-    for (const row of tree.querySelectorAll(".row")) {
-      row.classList.toggle("context", !matches(row, false));
-    }
-    for (const group of tree.querySelectorAll("details.prfold")) {
-      const label = group.querySelector(".prsum b");
-      if (label) label.textContent = String(group.querySelectorAll(":scope > .row.prrow").length);
-    }
+    if (label) label.textContent = String(hits.length > 0 ? hits.length : rows.length);
+    visible.prs += hits.length;
+    return hits.length > 0;
   }
 
   function applyFilter() {
     visible = { issues: 0, prs: 0 };
     for (const tree of document.querySelectorAll("section.tree")) {
-      const shown = visitNode(tree.firstElementChild);
-      tree.hidden = !shown;
-      if (shown) revealTree(tree);
+      tree.hidden = !visitNode(tree.firstElementChild);
     }
     drawCounts();
   }
@@ -1988,7 +1894,7 @@
       line.innerHTML = "<b>" + visible.issues + "</b> of " + totals.issues + " issues \u00B7 <b>" +
         visible.prs + "</b> of " + totals.prs + " pull requests";
     }
-    // The menu's own numbers follow the search and the person, so they say what the
+    // The chips' own numbers follow the search, so they say what the
     // Show filter is about to show rather than what the page was generated with.
     for (const item of document.querySelectorAll("#show .mitem")) {
       const want = item.dataset.show;
@@ -1996,7 +1902,7 @@
       for (const row of issueRows()) {
         const shown = row.dataset.state;
         if (!matches(row, true)) continue;
-        if (want === "all" || (want === "active" ? shown !== "done" : shown === want)) count += 1;
+        if (want === "all" || shown === want) count += 1;
       }
       const badge = item.querySelector(".n");
       if (badge) badge.textContent = String(count);
@@ -2035,11 +1941,16 @@
     const head = details.querySelector(":scope > summary .num") || details.querySelector(".num");
     return (details.classList.contains("prfold") ? "p:" : "n:") + (head ? head.textContent.replace("#", "") : "");
   };
-  const rememberFolds = () => write(KEY.folded, JSON.stringify([...state.folded]));
+  const rememberFolds = () => write(KEY.folds, JSON.stringify(state.folds));
 
+  // The filter's default for a node, unless the person has set it by hand. "auto" is
+  // the state the page last put the node in, which is how the toggle event below tells
+  // the page's own change from a click: it fires after the fact, for both.
   function applyFolds() {
     for (const details of document.querySelectorAll("details.node, details.prfold")) {
-      const open = !state.folded.has(foldKey(details));
+      const key = foldKey(details);
+      const open = Object.prototype.hasOwnProperty.call(state.folds, key) ? state.folds[key] === true : details.dataset.want === "1";
+      details.dataset.auto = open ? "1" : "0";
       if (details.open !== open) details.open = open;
     }
   }
@@ -2047,8 +1958,10 @@
   document.addEventListener("toggle", (event) => {
     const details = event.target;
     if (!details || !details.matches || !details.matches("details.node, details.prfold")) return;
-    if (details.open) state.folded.delete(foldKey(details));
-    else state.folded.add(foldKey(details));
+    const now = details.open ? "1" : "0";
+    if (details.dataset.auto === now) return;
+    details.dataset.auto = now;
+    state.folds[foldKey(details)] = details.open;
     rememberFolds();
   }, true);
 
@@ -2056,8 +1969,8 @@
     const button = document.getElementById(id);
     if (!button) continue;
     button.addEventListener("click", () => {
-      state.folded.clear();
-      if (!open) for (const details of document.querySelectorAll("details.node, details.prfold")) state.folded.add(foldKey(details));
+      state.folds = {};
+      for (const details of document.querySelectorAll("details.node, details.prfold")) state.folds[foldKey(details)] = open;
       rememberFolds();
       applyFolds();
     });
@@ -2066,23 +1979,14 @@
   /* ---------- the controls ---------- */
   function drawControls() {
     for (const item of document.querySelectorAll("#show .mitem")) item.classList.toggle("on", item.dataset.show === state.show);
-    const showValue = document.querySelector("#show .val");
-    if (showValue) showValue.textContent = SHOW_WORD[state.show] || "Active";
     for (const item of document.querySelectorAll("#sort .mitem")) item.classList.toggle("on", item.dataset.sort === state.sort);
     const sortValue = document.querySelector("#sort .val");
     if (sortValue) sortValue.textContent = SORT_WORD[state.sort] || SORT_WORD.needs;
-    for (const tab of document.querySelectorAll("#people .pm")) tab.classList.toggle("on", tab.dataset.mode === state.people.mode);
-    for (const list of document.querySelectorAll("#people .mlist")) list.hidden = list.dataset.mode !== state.people.mode;
-    for (const item of document.querySelectorAll("#people .mitem")) {
-      item.classList.toggle("on", (item.dataset.login || "") === (state.people.login || ""));
-    }
   }
 
   function closeMenus() {
     for (const details of document.querySelectorAll(".filters details[open]")) details.open = false;
   }
-
-  const savePeople = () => write(KEY.people, JSON.stringify(state.people));
 
   const search = document.querySelector(".search input");
   if (search) {
@@ -2091,12 +1995,13 @@
       state.search = search.value;
       write(KEY.search, state.search);
       applyFilter();
+      applyFolds();
     });
   }
 
   document.addEventListener("click", (event) => {
     const target = event.target;
-    const control = target.closest ? target.closest("[data-show], [data-sort], [data-mode], [data-login], #clearall") : null;
+    const control = target.closest ? target.closest("[data-show], [data-sort], #clearall") : null;
     if (!control) {
       // A click anywhere but a control closes an open menu -- unless it is the menu's
       // own summary being clicked, which the browser has just opened.
@@ -2106,12 +2011,10 @@
     event.preventDefault();
     if (control.id === "clearall") {
       state.search = "";
-      state.show = "active";
-      state.people = { mode: "author", login: "" };
+      state.show = "all";
       if (search) search.value = "";
       write(KEY.search, "");
       write(KEY.show, state.show);
-      savePeople();
     } else {
       if (control.dataset.show) {
         state.show = control.dataset.show;
@@ -2120,15 +2023,6 @@
       if (control.dataset.sort) {
         state.sort = control.dataset.sort;
         write(KEY.sort, state.sort);
-      }
-      if (control.dataset.mode) {
-        state.people.mode = control.dataset.mode;
-        savePeople();
-      }
-      if (control.hasAttribute("data-login")) {
-        const login = control.dataset.login || "";
-        state.people.login = state.people.login === login ? "" : login;
-        savePeople();
       }
     }
     closeMenus();
@@ -2179,17 +2073,11 @@
   function applyAll() {
     countTotals();
     applySort();
-    applyFolds();
     drawControls();
     applyFilter();
+    applyFolds();
   }
 
-  // A phone's first visit folds the pull-request groups; from then on the remembered
-  // set is the answer to what is open, and no default is applied over it.
-  if (rememberedFolds === null && matchMedia("(max-width: 900px)").matches) {
-    for (const details of document.querySelectorAll("details.prfold")) state.folded.add(foldKey(details));
-    rememberFolds();
-  }
   applyAll();
 
   /* ---------- keeping the page current without a reload ----------
