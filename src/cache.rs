@@ -309,7 +309,10 @@ mod tests {
 
     /// Run the start script against `root` and give back what it printed and what the command
     /// it hands over to (`echo`) saw as the job-started hook.
-    #[cfg(unix)]
+    ///
+    /// Linux only: the script runs in a Linux runner container and needs GNU `grep -P` and
+    /// `sed`; macOS's BSD tools lack `-P`, so the count there is 0.
+    #[cfg(target_os = "linux")]
     fn run_script(root: &Path, hook: &Path) -> (u32, String, String) {
         let script = start_script(root.to_str().unwrap(), hook.to_str().unwrap());
         let out = crate::proc::command("sh")
@@ -341,18 +344,18 @@ mod tests {
         )
     }
 
-    #[cfg(unix)]
+    #[cfg(target_os = "linux")]
     fn utf16(s: &str) -> Vec<u8> {
         s.encode_utf16().flat_map(u16::to_le_bytes).collect()
     }
 
     /// A stand-in for a worker dll: arbitrary bytes around the given UTF-16 strings.
-    #[cfg(unix)]
+    #[cfg(target_os = "linux")]
     fn fake_dll(parts: &[&[u8]]) -> Vec<u8> {
         parts.join(&0xffu8)
     }
 
-    #[cfg(unix)]
+    #[cfg(target_os = "linux")]
     #[test]
     fn every_occurrence_is_replaced_and_counted_and_nothing_else_changes() {
         let d = tempfile::tempdir().unwrap();
@@ -382,7 +385,7 @@ mod tests {
         assert_eq!(run_script(d.path(), &d.path().join("hook.sh")).0, 1);
     }
 
-    #[cfg(unix)]
+    #[cfg(target_os = "linux")]
     #[test]
     fn the_count_does_not_depend_on_the_runner_version() {
         let from = utf16(RESULTS_URL_VAR);
@@ -400,7 +403,7 @@ mod tests {
         }
     }
 
-    #[cfg(unix)]
+    #[cfg(target_os = "linux")]
     #[test]
     fn zero_replacements_report_zero_and_leave_a_job_warning_hook() {
         let d = tempfile::tempdir().unwrap();
