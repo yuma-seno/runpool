@@ -26,6 +26,8 @@ pub struct Pool {
     pub image: String,
     pub state: State,
     pub host: String,
+    /// Host folder of this pool's cache server (used only when one is configured).
+    pub cache_dir: std::path::PathBuf,
 }
 
 enum Outcome {
@@ -107,6 +109,19 @@ impl Pool {
         format!("{}-{}-", sanitize(&self.cfg.name_prefix), self.host)
     }
 
+    /// Extra `run` arguments of a runner: the shared network is joined when a cache server runs.
+    fn runner_args(&self) -> Vec<String> {
+        let mut args = run_extra_args(&self.image, &self.cfg.extra_args);
+        if crate::cache::enabled(&self.cfg).is_some()
+            && !args
+                .iter()
+                .any(|a| a == "--network" || a.starts_with("--network="))
+        {
+            args.extend(["--network".to_string(), crate::cache::NETWORK.to_string()]);
+        }
+        args
+    }
+
     fn runner_name(&self, slot: usize) -> String {
         format!("{}{}-{}", self.runner_prefix(), slot, rand_suffix())
     }
@@ -153,6 +168,18 @@ impl Pool {
 
     pub async fn run(self: Arc<Self>, rx: watch::Receiver<u8>) -> Result<()> {
         self.cleanup_orphans().await;
+        // A cache that does not start costs speed, not correctness: runners go on without it and
+        // `runpool doctor` reports it as down.
+        if let Some((c, image)) = crate::cache::enabled(&self.cfg) {
+            let dir = &self.cache_dir;
+            if let Err(e) = self
+                .engine
+                .start_cache(c, image, &self.cfg.display_name(), dir)
+                .await
+            {
+                tracing::error!(error = %e, "cache server did not start");
+            }
+        }
         tracing::info!(size = self.cfg.size, engine = self.engine.bin(), image = %self.image, "pool starting");
 
         let mut set = JoinSet::new();
@@ -191,6 +218,9 @@ impl Pool {
         }
         hb.abort();
         reaper.abort();
+        if crate::cache::enabled(&self.cfg).is_some() {
+            self.engine.stop_cache(&self.cfg.display_name()).await;
+        }
         self.state.flush();
         tracing::info!("pool stopped");
         Ok(())
@@ -270,7 +300,7 @@ impl Pool {
             &self.image,
             &c.jit_env,
             &jit.encoded_jit_config,
-            &run_extra_args(&self.image, &c.extra_args),
+            &self.runner_args(),
             c.command.as_deref(),
         ) {
             Ok(ch) => ch,
