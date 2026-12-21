@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "repo": "yuma-seno/runpool",
-  "generatedAt": "2026-12-21T05:31:00.304Z",
-  "runNumber": "168",
+  "generatedAt": "2026-12-21T05:33:50.973Z",
+  "runNumber": "167",
   "issues": [
     {
       "number": 122,
@@ -15,7 +15,7 @@
         "done": 0,
         "total": 0
       },
-      "updatedAt": "2026-12-21T05:30:59Z",
+      "updatedAt": "2026-12-21T05:33:30Z",
       "prs": []
     },
     {
@@ -36,8 +36,18 @@
             "done": 0,
             "total": 0
           },
-          "updatedAt": "2026-12-21T05:28:49Z",
-          "prs": []
+          "updatedAt": "2026-12-21T05:33:50Z",
+          "prs": [
+            {
+              "number": 123,
+              "title": "置き場コンテナの管理: 専用ネットワーク上で起動・停止・死活表示 (#118)",
+              "url": "https://github.com/yuma-seno/runpool/pull/123",
+              "state": "OPEN",
+              "draft": false,
+              "checks": "FAILURE",
+              "updatedAt": "2026-12-21T05:33:25Z"
+            }
+          ]
         },
         {
           "number": 120,
