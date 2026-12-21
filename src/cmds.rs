@@ -26,6 +26,8 @@ pub trait EngineProbe {
     async fn detect(&self, pref: &str) -> Result<String, String>;
     async fn running(&self, bin: &str) -> Result<(), String>;
     async fn has_image(&self, bin: &str, image: &str) -> bool;
+    /// Whether the cache server container of pool `pool` is running.
+    async fn cache_running(&self, bin: &str, pool: &str) -> bool;
 }
 
 pub struct RealEngine;
@@ -56,6 +58,9 @@ impl EngineProbe for RealEngine {
         Self::succeeds(bin, &["image", "inspect", image])
             .await
             .is_ok()
+    }
+    async fn cache_running(&self, bin: &str, pool: &str) -> bool {
+        crate::cache::running(bin, pool).await
     }
 }
 
@@ -150,6 +155,11 @@ pub async fn status<R: Resident>(
         );
         if let Some(e) = r["error"].as_str() {
             let _ = write!(human, " - ERR {e}");
+        }
+        match r["cache"].as_str() {
+            Some("up") => human.push_str(" | cache up"),
+            Some(_) => human.push_str(" | cache DOWN"),
+            None => {}
         }
         human.push('\n');
         if let Ok(slots) = serde_json::from_value::<Vec<state::SlotInfo>>(r["slots"].clone()) {
@@ -505,6 +515,20 @@ pub async fn doctor<R: Resident, E: EngineProbe>(env: &DoctorEnv<'_, R, E>) -> O
         }
     }
 
+    for r in repos.iter().filter(|r| crate::cache::enabled(r).is_some()) {
+        let id = r.display_name();
+        let up = match &bin {
+            Some(bin) => env.engine.cache_running(bin, &id).await,
+            None => false,
+        };
+        checks.push(check(
+            &format!("cache:{id}"),
+            up,
+            if up { "running" } else { "not running" },
+            "the cache server starts with the pool: start `runpool` (or reload it), then see `docker logs` of the container",
+        ));
+    }
+
     let all_ok = checks.iter().all(|c| c["ok"] == true);
     let mut human = String::new();
     for c in &checks {
@@ -607,6 +631,7 @@ mod tests {
         present: bool,
         running: bool,
         image: bool,
+        cache: bool,
     }
     impl EngineProbe for FakeEngine {
         async fn detect(&self, _: &str) -> Result<String, String> {
@@ -625,6 +650,9 @@ mod tests {
         }
         async fn has_image(&self, _: &str, _: &str) -> bool {
             self.image
+        }
+        async fn cache_running(&self, _: &str, _: &str) -> bool {
+            self.cache
         }
     }
 
@@ -750,6 +778,7 @@ mod tests {
             present: true,
             running: true,
             image: true,
+            cache: true,
         }
     }
 
@@ -808,6 +837,44 @@ mod tests {
     }
 
     #[tokio::test]
+    async fn doctor_shows_a_stopped_cache_server_and_exits_1() {
+        let cfg = format!("{CFG}[repo.cache]\nimage = \"srv\"\n");
+        let (d, p) = tmp_cfg(&cfg);
+        let store = MemoryStore::default();
+        let mut engine = good_engine();
+        engine.cache = false;
+        let o = doctor(&env(&store, d.path(), p, true, engine)).await;
+        let c = o.value["checks"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|c| c["name"] == "cache:a/b")
+            .expect("a cache check");
+        assert_eq!(c["ok"], false);
+        assert_eq!(c["detail"], "not running");
+        assert!(!c["hint"].as_str().unwrap().is_empty());
+        assert_eq!(o.exit, 1);
+    }
+
+    #[tokio::test]
+    async fn doctor_passes_a_running_cache_server_and_skips_pools_without_one() {
+        let (d, p) = tmp_cfg(&format!("{CFG}[repo.cache]\nimage = \"srv\"\n"));
+        let store = MemoryStore::default();
+        let o = doctor(&env(&store, d.path(), p, true, good_engine())).await;
+        let c = o.value["checks"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|c| c["name"] == "cache:a/b")
+            .unwrap()
+            .clone();
+        assert_eq!(c["ok"], true);
+        let (d, p) = tmp_cfg(CFG);
+        let o = doctor(&env(&store, d.path(), p, true, good_engine())).await;
+        assert!(!o.value.to_string().contains("cache:"));
+    }
+
+    #[tokio::test]
     async fn doctor_all_ok() {
         let (d, p) = tmp_cfg(CFG);
         let store = MemoryStore::default();
@@ -858,6 +925,7 @@ mod tests {
             present: true,
             running: false,
             image: false,
+            cache: true,
         };
         let o = doctor(&env(&store, d.path(), p, false, engine)).await;
         assert_eq!(o.exit, 1);
@@ -895,6 +963,7 @@ mod tests {
             present: false,
             running: false,
             image: false,
+            cache: true,
         };
         let o = doctor(&env(
             &store,

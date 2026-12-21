@@ -10,3 +10,9 @@ labels = ["self-hosted", "linux", "runpool"]
 dockerfile = "examples/Dockerfile"
 # With the default image runpool adds `--user runner --entrypoint /actions-runner/run.sh`
 # itself. Custom images must start run.sh with ACTIONS_RUNNER_INPUT_JITCONFIG set.
+
+# Optional: an Actions cache server run beside the pool (nothing starts without `image`).
+# [repo.cache]
+# image = "<cache server image>"
+# max_size_gb = 10   # default
+# cleanup_days = 7   # default: remove entries unused for 7 days

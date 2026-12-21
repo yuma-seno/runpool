@@ -1,5 +1,6 @@
 mod api;
 mod auth;
+mod cache;
 mod cmds;
 mod config;
 mod config_cmd;
@@ -364,8 +365,17 @@ async fn up(path: &std::path::Path, args: UpArgs) -> Result<()> {
         None => repo.image.clone(),
     };
 
+    let cache_dir = match cache::enabled(&repo) {
+        Some((c, _)) => cache::data_dir(
+            c,
+            state_path.parent().unwrap_or(std::path::Path::new(".")),
+            &repo.display_name(),
+        ),
+        None => Default::default(),
+    };
     let st = state::State::new(state_path, repo.size, engine.bin(), &image);
     let pool = Arc::new(pool::Pool {
+        cache_dir,
         host: pool::host_name(),
         cfg: repo,
         backoff,
