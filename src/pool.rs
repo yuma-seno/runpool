@@ -24,8 +24,10 @@ pub struct Pool {
     pub gh: GitHub,
     pub engine: Engine,
     pub image: String,
-    pub state: State,
+    pub state: Arc<State>,
     pub host: String,
+    /// Host folder of this pool's cache server (used only when one is configured).
+    pub cache_dir: std::path::PathBuf,
 }
 
 enum Outcome {
@@ -90,10 +92,15 @@ async fn wait_level(rx: &mut watch::Receiver<u8>, level: u8) {
     let _ = rx.wait_for(|v| *v >= level).await;
 }
 
-fn pipe_logs<R: AsyncRead + Unpin + Send + 'static>(r: R, slot: usize) {
+/// Forward a runner container's output to the log. With `state`, the start script's report of
+/// how many cache addresses it redirected is recorded on the slot.
+fn pipe_logs<R: AsyncRead + Unpin + Send + 'static>(r: R, slot: usize, state: Option<Arc<State>>) {
     tokio::spawn(async move {
         let mut lines = BufReader::new(r).lines();
         while let Ok(Some(line)) = lines.next_line().await {
+            if let (Some(n), Some(state)) = (crate::cache::parse_report(&line), &state) {
+                state.update(slot, |s| s.results_url_replaced = Some(n));
+            }
             tracing::info!(target: "runner", slot, "{line}");
         }
     });
@@ -105,6 +112,28 @@ const REAP_INTERVAL: Duration = Duration::from_secs(300);
 impl Pool {
     pub fn runner_prefix(&self) -> String {
         format!("{}-{}-", sanitize(&self.cfg.name_prefix), self.host)
+    }
+
+    /// `run` arguments and command of a runner: with a cache server it joins the shared network
+    /// and starts through the script that points it at the server.
+    fn runner_args(&self) -> (Vec<String>, Option<Vec<String>>) {
+        let mut args = run_extra_args(&self.image, &self.cfg.extra_args);
+        let Some((cache, _)) = crate::cache::enabled(&self.cfg) else {
+            return (args, self.cfg.command.clone());
+        };
+        if !args
+            .iter()
+            .any(|a| a == "--network" || a.starts_with("--network="))
+        {
+            args.extend(["--network".to_string(), crate::cache::NETWORK.to_string()]);
+        }
+        let (args, cmd) = crate::cache::route_runner(
+            cache,
+            &self.cfg.display_name(),
+            args,
+            self.cfg.command.as_deref(),
+        );
+        (args, Some(cmd))
     }
 
     fn runner_name(&self, slot: usize) -> String {
@@ -153,6 +182,18 @@ impl Pool {
 
     pub async fn run(self: Arc<Self>, rx: watch::Receiver<u8>) -> Result<()> {
         self.cleanup_orphans().await;
+        // A cache that does not start costs speed, not correctness: runners go on without it and
+        // `runpool doctor` reports it as down.
+        if let Some((c, image)) = crate::cache::enabled(&self.cfg) {
+            let dir = &self.cache_dir;
+            if let Err(e) = self
+                .engine
+                .start_cache(c, image, &self.cfg.display_name(), dir)
+                .await
+            {
+                tracing::error!(error = %e, "cache server did not start");
+            }
+        }
         tracing::info!(size = self.cfg.size, engine = self.engine.bin(), image = %self.image, "pool starting");
 
         let mut set = JoinSet::new();
@@ -191,6 +232,9 @@ impl Pool {
         }
         hb.abort();
         reaper.abort();
+        if crate::cache::enabled(&self.cfg).is_some() {
+            self.engine.stop_cache(&self.cfg.display_name()).await;
+        }
         self.state.flush();
         tracing::info!("pool stopped");
         Ok(())
@@ -250,6 +294,7 @@ impl Pool {
             s.phase = "registering".into();
             s.runner_name = Some(name.clone());
             s.runner_id = None;
+            s.results_url_replaced = None;
         });
 
         let jit = self
@@ -264,14 +309,16 @@ impl Pool {
         }
 
         let c = &self.cfg;
+        let (run_args, command) = self.runner_args();
+        let cached = crate::cache::enabled(c).is_some();
         let mut child = match self.engine.spawn_runner(
             &name,
             &c.display_name(),
             &self.image,
             &c.jit_env,
             &jit.encoded_jit_config,
-            &run_extra_args(&self.image, &c.extra_args),
-            c.command.as_deref(),
+            &run_args,
+            command.as_deref(),
         ) {
             Ok(ch) => ch,
             Err(e) => {
@@ -280,10 +327,10 @@ impl Pool {
             }
         };
         if let Some(o) = child.stdout.take() {
-            pipe_logs(o, slot);
+            pipe_logs(o, slot, cached.then(|| self.state.clone()));
         }
         if let Some(e) = child.stderr.take() {
-            pipe_logs(e, slot);
+            pipe_logs(e, slot, None);
         }
         self.state.update(slot, |s| {
             s.phase = "running".into();

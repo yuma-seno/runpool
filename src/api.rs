@@ -150,6 +150,10 @@ async fn list<F: PoolFactory>(State(api): Shared<F>) -> Result<Json<Value>, Daem
         // Repos that were removed but are still draining have no configuration to hold a token.
         if r.state != "draining" {
             v["token"] = token_status(&api, &r.id)?;
+            v["cache"] = match api.daemon.cache_up(&r.id).await {
+                Some(up) => json!(if up { "up" } else { "down" }),
+                None => Value::Null,
+            };
         }
         repos.push(v);
     }

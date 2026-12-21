@@ -45,6 +45,15 @@ extra_args = []
 # command = ["./run.sh"]
 # Name of the env var that receives the JIT config inside the container.
 jit_env = "ACTIONS_RUNNER_INPUT_JITCONFIG"
+
+# Run an Actions cache server beside this pool, on a network shared with its runners.
+# Nothing starts unless `image` is set.
+# [repo.cache]
+# image = "<cache server image>"
+# dir = "cache/owner-name"   # default: cache/<repo> under the state directory
+# port = 3000
+# max_size_gb = 10
+# cleanup_days = 7           # remove entries unused this long; 0 keeps them
 "#;
 
 /// One pool: the runners kept alive for a single repository (or organisation).
@@ -83,6 +92,41 @@ pub struct RepoConfig {
     pub token_env: String,
     #[serde(default = "default_api")]
     pub api_url: String,
+    /// Actions cache server run beside this pool; absent means none is started.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub cache: Option<CacheConfig>,
+}
+
+/// The cache server container of one pool. runpool hands the limits to the server as its own
+/// settings; the server does the cleaning.
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+#[serde(deny_unknown_fields)]
+pub struct CacheConfig {
+    /// Server image. Without it no cache container is started, and none is named here on purpose.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub image: Option<String>,
+    /// Host folder holding the cached data. Default: `cache/<repo>` under runpool's state directory.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub dir: Option<PathBuf>,
+    /// Port the server listens on inside the shared network.
+    #[serde(default = "default_cache_port")]
+    pub port: u16,
+    /// Entries are evicted beyond this total size.
+    #[serde(default = "default_cache_max_gb")]
+    pub max_size_gb: u64,
+    /// Entries unused for this many days are removed; 0 keeps them forever.
+    #[serde(default = "default_cache_cleanup_days")]
+    pub cleanup_days: u64,
+}
+
+fn default_cache_port() -> u16 {
+    3000
+}
+fn default_cache_max_gb() -> u64 {
+    10
+}
+fn default_cache_cleanup_days() -> u64 {
+    7
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
@@ -211,6 +255,7 @@ mod legacy {
                     jit_env: c.container.jit_env,
                     token_env: c.github.token_env,
                     api_url: c.github.api_url,
+                    cache: None,
                 }],
             }
         }
@@ -548,8 +593,21 @@ max_secs = 60
                 jit_env: "J".into(),
                 token_env: "MY_TOKEN".into(),
                 api_url: default_api(),
+                cache: None,
             }]
         );
+    }
+
+    #[test]
+    fn cache_defaults_are_10gb_and_7_days_and_it_is_off_without_an_image() {
+        let none = Config::parse("[[repo]]\nrepo = \"a/b\"\n").unwrap();
+        assert!(none.repos[0].cache.is_none());
+        let c = Config::parse("[[repo]]\nrepo = \"a/b\"\n[repo.cache]\nimage = \"x\"\n").unwrap();
+        let cache = c.repos[0].cache.clone().unwrap();
+        assert_eq!(cache.max_size_gb, 10);
+        assert_eq!(cache.cleanup_days, 7);
+        let bare = Config::parse("[[repo]]\nrepo = \"a/b\"\n[repo.cache]\n").unwrap();
+        assert_eq!(bare.repos[0].cache.as_ref().unwrap().image, None);
     }
 
     #[test]

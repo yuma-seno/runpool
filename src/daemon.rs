@@ -154,7 +154,11 @@ impl PoolFactory for RealPoolFactory {
             gh,
             engine,
             image,
-            state,
+            state: std::sync::Arc::new(state),
+            cache_dir: match crate::cache::enabled(repo) {
+                Some((c, _)) => crate::cache::data_dir(c, &self.state_dir, &repo.display_name()),
+                None => Default::default(),
+            },
         });
         let for_slots = pool.clone();
         let image = pool.image.clone();
@@ -385,6 +389,22 @@ impl<F: PoolFactory> Daemon<F> {
             }
         }
         out
+    }
+
+    /// Whether `id`'s cache server is running; `None` when it has none configured.
+    pub async fn cache_up(&self, id: &str) -> Option<bool> {
+        let (engine, enabled) = {
+            let g = self.inner.lock().await;
+            let r = find(&g.config, id)?;
+            (g.config.engine.clone(), crate::cache::enabled(r).is_some())
+        };
+        if !enabled {
+            return None;
+        }
+        Some(match crate::engine::Engine::detect(&engine).await {
+            Ok(e) => crate::cache::running(e.bin(), id).await,
+            Err(_) => false,
+        })
     }
 
     pub async fn repo(&self, id: &str) -> Result<(RepoStatus, RepoConfig), DaemonError> {
@@ -804,6 +824,7 @@ pub mod testing {
                             consecutive_failures: 0,
                             completed_jobs: 0,
                             last_error: None,
+                            results_url_replaced: None,
                         })
                         .collect()
                 },
