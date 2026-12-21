@@ -383,6 +383,7 @@ async fn up(path: &std::path::Path, args: UpArgs) -> Result<()> {
         engine,
         image,
         state: std::sync::Arc::new(st),
+        cache_up: Default::default(),
     });
 
     let (tx, rx) = watch::channel(pool::RUN);
