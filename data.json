@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "repo": "yuma-seno/runpool",
-  "generatedAt": "2026-12-21T05:25:50.423Z",
-  "runNumber": "165",
+  "generatedAt": "2026-12-21T05:25:58.680Z",
+  "runNumber": "166",
   "issues": [
     {
       "number": 116,
@@ -11,6 +11,20 @@
       "state": "running",
       "parent": null,
       "children": [
+        {
+          "number": 121,
+          "title": "確かめる（残り）: dll 置換のあとも ACTIONS_RESULTS_URL の値が残るか、artifact 転送の挙動",
+          "url": "https://github.com/yuma-seno/runpool/issues/121",
+          "state": "running",
+          "parent": 116,
+          "children": [],
+          "progress": {
+            "done": 0,
+            "total": 0
+          },
+          "updatedAt": "2026-12-21T05:25:57Z",
+          "prs": []
+        },
         {
           "number": 118,
           "title": "置き場コンテナの管理: runpool が専用ネットワークとキャッシュ置き場を起動・見守る",
@@ -23,20 +37,6 @@
             "total": 0
           },
           "updatedAt": "2026-12-21T05:25:49Z",
-          "prs": []
-        },
-        {
-          "number": 121,
-          "title": "確かめる（残り）: dll 置換のあとも ACTIONS_RESULTS_URL の値が残るか、artifact 転送の挙動",
-          "url": "https://github.com/yuma-seno/runpool/issues/121",
-          "state": "open",
-          "parent": 116,
-          "children": [],
-          "progress": {
-            "done": 0,
-            "total": 0
-          },
-          "updatedAt": "2026-12-21T05:25:14Z",
           "prs": []
         },
         {
