@@ -1,9 +1,37 @@
 {
   "schemaVersion": 1,
   "repo": "yuma-seno/runpool",
-  "generatedAt": "2026-12-21T16:05:34.037Z",
-  "runNumber": "184",
+  "generatedAt": "2026-12-21T16:06:51.477Z",
+  "runNumber": "187",
   "issues": [
+    {
+      "number": 130,
+      "title": "キャッシュ置き場: 専用ネットワーク作成が失敗すると runner が起動せず job が止まる",
+      "url": "https://github.com/yuma-seno/runpool/issues/130",
+      "state": "running",
+      "parent": null,
+      "children": [],
+      "progress": {
+        "done": 0,
+        "total": 0
+      },
+      "updatedAt": "2026-12-21T16:06:50Z",
+      "prs": []
+    },
+    {
+      "number": 129,
+      "title": "キャッシュ置き場: 未確認の四点を実機で確かめる（artifact 転送・podman・rootless の /data・0 件 warning と cache-redirect 表示）",
+      "url": "https://github.com/yuma-seno/runpool/issues/129",
+      "state": "running",
+      "parent": null,
+      "children": [],
+      "progress": {
+        "done": 0,
+        "total": 0
+      },
+      "updatedAt": "2026-12-21T16:06:49Z",
+      "prs": []
+    },
     {
       "number": 116,
       "title": "GitHub Actions のキャッシュをホストの中で受け、job をまたいで残す",
@@ -106,7 +134,7 @@
         "done": 4,
         "total": 5
       },
-      "updatedAt": "2026-12-21T16:05:15Z",
+      "updatedAt": "2026-12-21T16:06:30Z",
       "prs": [
         {
           "number": 126,
