@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "repo": "yuma-seno/runpool",
-  "generatedAt": "2026-12-21T08:26:04.141Z",
-  "runNumber": "180",
+  "generatedAt": "2026-12-21T08:44:44.713Z",
+  "runNumber": "181",
   "issues": [
     {
       "number": 116,
@@ -106,7 +106,7 @@
         "done": 4,
         "total": 5
       },
-      "updatedAt": "2026-12-21T08:06:41Z",
+      "updatedAt": "2026-12-21T08:35:45Z",
       "prs": [
         {
           "number": 126,
@@ -115,7 +115,7 @@
           "state": "OPEN",
           "draft": false,
           "checks": "FAILURE",
-          "updatedAt": "2026-12-21T08:25:59Z"
+          "updatedAt": "2026-12-21T08:44:42Z"
         }
       ]
     },
