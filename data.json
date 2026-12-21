@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "repo": "yuma-seno/runpool",
-  "generatedAt": "2026-12-21T06:35:39.309Z",
-  "runNumber": "172",
+  "generatedAt": "2026-12-21T06:37:06.686Z",
+  "runNumber": "173",
   "issues": [
     {
       "number": 116,
@@ -11,30 +11,6 @@
       "state": "running",
       "parent": null,
       "children": [
-        {
-          "number": 118,
-          "title": "置き場コンテナの管理: runpool が専用ネットワークとキャッシュ置き場を起動・見守る",
-          "url": "https://github.com/yuma-seno/runpool/issues/118",
-          "state": "running",
-          "parent": 116,
-          "children": [],
-          "progress": {
-            "done": 0,
-            "total": 0
-          },
-          "updatedAt": "2026-12-21T06:35:23Z",
-          "prs": [
-            {
-              "number": 123,
-              "title": "置き場コンテナの管理: 専用ネットワーク上で起動・停止・死活表示 (#118)",
-              "url": "https://github.com/yuma-seno/runpool/pull/123",
-              "state": "MERGED",
-              "draft": false,
-              "checks": "FAILURE",
-              "updatedAt": "2026-12-21T06:35:34Z"
-            }
-          ]
-        },
         {
           "number": 120,
           "title": "実機での検証: 外向き通信を絞り、コンテナを作り直した job で Bun のキャッシュが数秒で当たることを確かめる",
@@ -62,6 +38,30 @@
           },
           "updatedAt": "2026-12-21T05:07:11Z",
           "prs": []
+        },
+        {
+          "number": 118,
+          "title": "置き場コンテナの管理: runpool が専用ネットワークとキャッシュ置き場を起動・見守る",
+          "url": "https://github.com/yuma-seno/runpool/issues/118",
+          "state": "done",
+          "parent": 116,
+          "children": [],
+          "progress": {
+            "done": 0,
+            "total": 0
+          },
+          "updatedAt": "2026-12-21T06:37:04Z",
+          "prs": [
+            {
+              "number": 123,
+              "title": "置き場コンテナの管理: 専用ネットワーク上で起動・停止・死活表示 (#118)",
+              "url": "https://github.com/yuma-seno/runpool/pull/123",
+              "state": "MERGED",
+              "draft": false,
+              "checks": "FAILURE",
+              "updatedAt": "2026-12-21T06:35:34Z"
+            }
+          ]
         },
         {
           "number": 121,
@@ -93,10 +93,10 @@
         }
       ],
       "progress": {
-        "done": 2,
+        "done": 3,
         "total": 5
       },
-      "updatedAt": "2026-12-21T06:09:23Z",
+      "updatedAt": "2026-12-21T06:36:29Z",
       "prs": []
     },
     {
