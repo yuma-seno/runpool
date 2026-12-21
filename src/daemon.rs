@@ -159,6 +159,7 @@ impl PoolFactory for RealPoolFactory {
                 Some((c, _)) => crate::cache::data_dir(c, &self.state_dir, &repo.display_name()),
                 None => Default::default(),
             },
+            cache_up: Default::default(),
         });
         let for_slots = pool.clone();
         let image = pool.image.clone();

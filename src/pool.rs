@@ -5,6 +5,7 @@ use crate::engine::Engine;
 use crate::github::{retry_after_of, GitHub};
 use crate::state::State;
 use anyhow::{anyhow, Result};
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Arc;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 use tokio::io::{AsyncBufReadExt, AsyncRead, BufReader};
@@ -28,6 +29,9 @@ pub struct Pool {
     pub host: String,
     /// Host folder of this pool's cache server (used only when one is configured).
     pub cache_dir: std::path::PathBuf,
+    /// Set by `run` once the cache server started. Runners join the cache network only then:
+    /// with no network, `--network` would make every runner fail to start.
+    pub cache_up: AtomicBool,
 }
 
 enum Outcome {
@@ -92,6 +96,14 @@ async fn wait_level(rx: &mut watch::Receiver<u8>, level: u8) {
     let _ = rx.wait_for(|v| *v >= level).await;
 }
 
+/// The cache settings a runner joins, if any. Only a running server counts: with the network
+/// missing, `--network` would stop the runner from starting at all, so it runs without a cache.
+fn runner_cache(cfg: &RepoConfig, cache_up: bool) -> Option<&crate::config::CacheConfig> {
+    crate::cache::enabled(cfg)
+        .map(|(c, _)| c)
+        .filter(|_| cache_up)
+}
+
 /// Forward a runner container's output to the log. With `state`, the start script's report of
 /// how many cache addresses it redirected is recorded on the slot.
 fn pipe_logs<R: AsyncRead + Unpin + Send + 'static>(r: R, slot: usize, state: Option<Arc<State>>) {
@@ -114,11 +126,11 @@ impl Pool {
         format!("{}-{}-", sanitize(&self.cfg.name_prefix), self.host)
     }
 
-    /// `run` arguments and command of a runner: with a cache server it joins the shared network
-    /// and starts through the script that points it at the server.
+    /// `run` arguments and command of a runner: with a running cache server it joins the shared
+    /// network and starts through the script that points it at the server.
     fn runner_args(&self) -> (Vec<String>, Option<Vec<String>>) {
         let mut args = run_extra_args(&self.image, &self.cfg.extra_args);
-        let Some((cache, _)) = crate::cache::enabled(&self.cfg) else {
+        let Some(cache) = runner_cache(&self.cfg, self.cache_up.load(Ordering::Relaxed)) else {
             return (args, self.cfg.command.clone());
         };
         if !args
@@ -186,12 +198,13 @@ impl Pool {
         // `runpool doctor` reports it as down.
         if let Some((c, image)) = crate::cache::enabled(&self.cfg) {
             let dir = &self.cache_dir;
-            if let Err(e) = self
+            match self
                 .engine
                 .start_cache(c, image, &self.cfg.display_name(), dir)
                 .await
             {
-                tracing::error!(error = %e, "cache server did not start");
+                Ok(()) => self.cache_up.store(true, Ordering::Relaxed),
+                Err(e) => tracing::error!(error = %e, "cache server did not start"),
             }
         }
         tracing::info!(size = self.cfg.size, engine = self.engine.bin(), image = %self.image, "pool starting");
@@ -310,7 +323,7 @@ impl Pool {
 
         let c = &self.cfg;
         let (run_args, command) = self.runner_args();
-        let cached = crate::cache::enabled(c).is_some();
+        let cached = self.cache_up.load(Ordering::Relaxed);
         let mut child = match self.engine.spawn_runner(
             &name,
             &c.display_name(),
@@ -451,6 +464,19 @@ mod tests {
             run_extra_args("my/img:1", &v(&["--cpus=2"])),
             v(&["--cpus=2"])
         );
+    }
+
+    #[test]
+    fn runners_join_the_cache_only_when_its_server_is_up() {
+        let cfg = crate::config::Config::parse(
+            "[[repo]]\nrepo = \"a/b\"\n[repo.cache]\nimage = \"srv\"\n",
+        )
+        .unwrap();
+        let repo = &cfg.repos[0];
+        assert!(runner_cache(repo, false).is_none());
+        assert!(runner_cache(repo, true).is_some());
+        let plain = crate::config::Config::parse("[[repo]]\nrepo = \"a/b\"\n").unwrap();
+        assert!(runner_cache(&plain.repos[0], true).is_none());
     }
 
     #[test]
