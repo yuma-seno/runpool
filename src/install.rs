@@ -5,7 +5,7 @@
 //! `doctor`, `open`) are run as that command from the installed copy: the service
 //! registration records `current_exe`, so it has to be the copy that stays.
 
-use crate::{auth, config, pathenv, runtime};
+use crate::{auth, config, holders, pathenv, runtime};
 use anyhow::{bail, Context, Result};
 use serde_json::{json, Value};
 use std::path::{Path, PathBuf};
@@ -52,11 +52,14 @@ fn copy_exe(me: &Path, dest: &Path) -> Result<()> {
     std::fs::copy(me, &tmp).with_context(|| format!("cannot copy to {}", tmp.display()))?;
     #[cfg(unix)]
     std::fs::set_permissions(&tmp, std::os::unix::fs::PermissionsExt::from_mode(0o755))?;
-    std::fs::rename(&tmp, dest).with_context(|| format!("cannot replace {}", dest.display()))
+    std::fs::rename(&tmp, dest)
+        .inspect_err(|_| {
+            let _ = std::fs::remove_file(&tmp);
+        })
+        .with_context(|| format!("cannot replace {}", dest.display()))
 }
 
 /// What replacing the executable asks of the running system.
-#[allow(dead_code)]
 trait System {
     /// Run `exe args...`; returns whether it succeeded.
     fn run(&self, exe: &Path, args: &[&str]) -> Result<bool>;
@@ -65,9 +68,46 @@ trait System {
     fn terminate(&self, pid: u32);
 }
 
-/// Put `me` at `dest` and run `then`.
-// Not implemented yet: this is what `install` does today, so the tests show what is missing.
-#[allow(dead_code)]
+struct Host {
+    json: bool,
+}
+
+impl System for Host {
+    fn run(&self, exe: &Path, args: &[&str]) -> Result<bool> {
+        run_child(exe, args, self.json)
+    }
+    fn running(&self, exe: &Path) -> std::io::Result<Vec<u32>> {
+        holders::running(exe)
+    }
+    fn terminate(&self, pid: u32) {
+        holders::terminate(pid)
+    }
+}
+
+/// Terminate everything still running `exe` (the settings window, say), or say what remains.
+fn release(system: &dyn System, exe: &Path) -> Result<()> {
+    let list = || {
+        system
+            .running(exe)
+            .context("cannot list the running processes")
+    };
+    for pid in list()? {
+        system.terminate(pid);
+    }
+    let left: Vec<String> = list()?.iter().map(|p| format!("PID {p}")).collect();
+    if !left.is_empty() {
+        bail!(
+            "cannot replace {0}: still in use by {1} (running {0}); end it and run the install again",
+            exe.display(),
+            left.join(", ")
+        );
+    }
+    Ok(())
+}
+
+/// Put `me` at `dest` and run `then`. The resident process and everything else running `dest`
+/// is stopped first; if anything fails after that, a resident that `was_running` is started
+/// again.
 fn replace(
     system: &dyn System,
     me: &Path,
@@ -75,35 +115,54 @@ fn replace(
     was_running: bool,
     then: impl FnOnce() -> Result<()>,
 ) -> Result<()> {
-    let _ = (system, was_running);
-    if !same_file(me, dest) {
+    let swap = || {
+        if same_file(me, dest) {
+            // Nothing to replace. `runpool update` gets here while itself running `dest`.
+            return then();
+        }
+        // `me`, not `dest`: the installed copy may be too old to stop itself properly. A
+        // failure is not fatal, since `release` ends whatever is left.
+        if was_running && !system.run(me, &["service", "stop"])? {
+            eprintln!("warning: `service stop` failed; continuing");
+        }
+        release(system, dest)?;
         copy_exe(me, dest)?;
-    }
-    then()
+        then()
+    };
+    swap().map_err(|e| {
+        // The logon entry and its program must agree, so start the installed copy if any.
+        let exe = if dest.is_file() { dest } else { me };
+        if !was_running || matches!(system.run(exe, &["service", "start"]), Ok(true)) {
+            return e;
+        }
+        e.context("the resident process was stopped and could not be started again (run `runpool service start`)")
+    })
 }
 
-pub fn install(json: bool) -> Result<(Value, String)> {
+/// `was_running`: whether the resident process answered before anything was touched.
+pub fn install(was_running: bool, json: bool) -> Result<(Value, String)> {
     let me = std::env::current_exe().context("cannot locate this executable")?;
     let dir = bin_dir()?;
     let dest = dir.join(EXE_NAME);
     std::fs::create_dir_all(&dir).with_context(|| format!("cannot create {}", dir.display()))?;
-    let mut lines = Vec::new();
-    if same_file(&me, &dest) {
-        lines.push(format!("{} is already in place", dest.display()));
+    let mut lines = vec![if same_file(&me, &dest) {
+        format!("{} is already in place", dest.display())
     } else {
-        copy_exe(&me, &dest)?;
-        lines.push(format!("installed {}", dest.display()));
-    }
-    lines.push(pathenv::add(&dir)?);
-
-    if !run_child(&dest, &["service", "install"], json)? {
-        bail!("`service install` failed");
-    }
-    if !run_child(&dest, &["service", "start"], json)? {
-        bail!("`service start` failed");
-    }
-    // A missing Docker or Podman is shown, not installed, and does not fail the install.
-    run_child(&dest, &["doctor"], json)?;
+        format!("installed {}", dest.display())
+    }];
+    let host = Host { json };
+    replace(&host, &me, &dest, was_running, || {
+        lines.push(pathenv::add(&dir)?);
+        if !host.run(&dest, &["service", "install"])? {
+            bail!("`service install` failed");
+        }
+        if !host.run(&dest, &["service", "start"])? {
+            bail!("`service start` failed");
+        }
+        // A missing Docker or Podman is shown, not installed, and does not fail the install.
+        host.run(&dest, &["doctor"])?;
+        Ok(())
+    })?;
 
     if cfg!(target_os = "linux") {
         lines.push(
