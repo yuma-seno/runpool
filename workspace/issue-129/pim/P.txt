@@ -1,0 +1,1 @@
+podman --root /tmp/atomaton-workspace/cs --runroot /tmp/atomaton-workspace/cr --storage-driver vfs --cgroup-manager=cgroupfs
