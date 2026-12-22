@@ -55,6 +55,33 @@ fn copy_exe(me: &Path, dest: &Path) -> Result<()> {
     std::fs::rename(&tmp, dest).with_context(|| format!("cannot replace {}", dest.display()))
 }
 
+/// What replacing the executable asks of the running system.
+#[allow(dead_code)]
+trait System {
+    /// Run `exe args...`; returns whether it succeeded.
+    fn run(&self, exe: &Path, args: &[&str]) -> Result<bool>;
+    /// PIDs of the other processes running `exe`.
+    fn running(&self, exe: &Path) -> std::io::Result<Vec<u32>>;
+    fn terminate(&self, pid: u32);
+}
+
+/// Put `me` at `dest` and run `then`.
+// Not implemented yet: this is what `install` does today, so the tests show what is missing.
+#[allow(dead_code)]
+fn replace(
+    system: &dyn System,
+    me: &Path,
+    dest: &Path,
+    was_running: bool,
+    then: impl FnOnce() -> Result<()>,
+) -> Result<()> {
+    let _ = (system, was_running);
+    if !same_file(me, dest) {
+        copy_exe(me, dest)?;
+    }
+    then()
+}
+
 pub fn install(json: bool) -> Result<(Value, String)> {
     let me = std::env::current_exe().context("cannot locate this executable")?;
     let dir = bin_dir()?;
@@ -180,4 +207,138 @@ pub fn uninstall(purge_data: bool, json: bool) -> Result<(Value, String)> {
         ));
     }
     Ok((json!({"purged": purge_data}), lines.join("\n")))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::cell::RefCell;
+
+    /// Records what was asked of the system; `holders` run `dest` until terminated.
+    #[derive(Default)]
+    struct Fake {
+        calls: RefCell<Vec<String>>,
+        holders: RefCell<Vec<u32>>,
+        unkillable: Vec<u32>,
+        stop_fails: bool,
+    }
+
+    impl System for Fake {
+        fn run(&self, exe: &Path, args: &[&str]) -> Result<bool> {
+            let name = exe.file_name().unwrap().to_string_lossy().into_owned();
+            let installed = std::fs::read_to_string(exe).unwrap_or_default();
+            self.calls
+                .borrow_mut()
+                .push(format!("{name}({installed}) {}", args.join(" ")));
+            Ok(!(self.stop_fails && args == ["service", "stop"]))
+        }
+        fn running(&self, _exe: &Path) -> std::io::Result<Vec<u32>> {
+            Ok(self.holders.borrow().clone())
+        }
+        fn terminate(&self, pid: u32) {
+            self.calls.borrow_mut().push(format!("terminate {pid}"));
+            if !self.unkillable.contains(&pid) {
+                self.holders.borrow_mut().retain(|p| *p != pid);
+            }
+        }
+    }
+
+    struct Files {
+        _dir: tempfile::TempDir,
+        me: PathBuf,
+        dest: PathBuf,
+    }
+
+    fn files() -> Files {
+        let dir = tempfile::tempdir().unwrap();
+        let (me, dest) = (dir.path().join("new-exe"), dir.path().join("installed"));
+        std::fs::write(&me, "new").unwrap();
+        std::fs::write(&dest, "old").unwrap();
+        Files {
+            _dir: dir,
+            me,
+            dest,
+        }
+    }
+
+    fn read(path: &Path) -> String {
+        std::fs::read_to_string(path).unwrap()
+    }
+
+    #[test]
+    fn the_resident_and_its_children_are_stopped_before_the_executable_is_replaced() {
+        let f = files();
+        let system = Fake {
+            holders: RefCell::new(vec![7]),
+            ..Fake::default()
+        };
+        replace(&system, &f.me, &f.dest, true, || Ok(())).unwrap();
+        assert_eq!(
+            *system.calls.borrow(),
+            ["new-exe(new) service stop", "terminate 7"]
+        );
+        assert_eq!(read(&f.dest), "new");
+    }
+
+    #[test]
+    fn a_failed_stop_still_ends_the_processes_and_replaces() {
+        let f = files();
+        let system = Fake {
+            holders: RefCell::new(vec![7]),
+            stop_fails: true,
+            ..Fake::default()
+        };
+        replace(&system, &f.me, &f.dest, true, || Ok(())).unwrap();
+        assert!(system.calls.borrow().contains(&"terminate 7".to_string()));
+        assert_eq!(read(&f.dest), "new");
+    }
+
+    #[test]
+    fn a_process_that_cannot_be_ended_is_named_and_the_old_resident_comes_back() {
+        let f = files();
+        let system = Fake {
+            holders: RefCell::new(vec![7]),
+            unkillable: vec![7],
+            ..Fake::default()
+        };
+        let e = replace(&system, &f.me, &f.dest, true, || Ok(())).unwrap_err();
+        let message = format!("{e:#}");
+        assert!(message.contains("PID 7"), "{message}");
+        assert!(message.contains(&f.dest.display().to_string()), "{message}");
+        assert_eq!(read(&f.dest), "old");
+        assert_eq!(
+            system.calls.borrow().last().unwrap(),
+            "installed(old) service start"
+        );
+    }
+
+    #[test]
+    fn a_failure_after_the_replacement_starts_the_resident_again() {
+        let f = files();
+        let system = Fake::default();
+        replace(&system, &f.me, &f.dest, true, || bail!("boom")).unwrap_err();
+        assert_eq!(
+            system.calls.borrow().last().unwrap(),
+            "installed(new) service start"
+        );
+    }
+
+    #[test]
+    fn a_resident_that_was_not_running_is_neither_stopped_nor_started_on_failure() {
+        let f = files();
+        let system = Fake::default();
+        replace(&system, &f.me, &f.dest, false, || bail!("boom")).unwrap_err();
+        assert!(system.calls.borrow().is_empty());
+    }
+
+    #[test]
+    fn nothing_is_stopped_when_the_executable_is_already_in_place() {
+        let f = files();
+        let system = Fake {
+            holders: RefCell::new(vec![7]),
+            ..Fake::default()
+        };
+        replace(&system, &f.dest, &f.dest, true, || Ok(())).unwrap();
+        assert!(system.calls.borrow().is_empty());
+    }
 }
