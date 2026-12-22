@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "repo": "yuma-seno/runpool",
-  "generatedAt": "2026-12-22T15:51:37.110Z",
-  "runNumber": "191",
+  "generatedAt": "2026-12-22T15:54:59.503Z",
+  "runNumber": "192",
   "issues": [
     {
       "number": 129,
@@ -38,7 +38,7 @@
           "state": "OPEN",
           "draft": true,
           "checks": "FAILURE",
-          "updatedAt": "2026-12-22T15:50:44Z"
+          "updatedAt": "2026-12-22T15:54:57Z"
         }
       ]
     },
