@@ -839,7 +839,7 @@ pub fn registered_exe() -> Option<PathBuf> {
 }
 
 /// Whether the resident process answers on its localhost API.
-async fn probe_running() -> bool {
+pub async fn probe_running() -> bool {
     let Ok(dir) = RuntimeFiles::default_dir() else {
         return false;
     };

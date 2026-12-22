@@ -10,6 +10,7 @@ mod engine;
 mod github;
 #[cfg(feature = "gui")]
 mod gui;
+mod holders;
 mod install;
 mod logbuf;
 mod output;
@@ -261,7 +262,8 @@ fn real_main(cli: Cli, logs: Arc<logbuf::LogBuffer>) -> Result<()> {
             Ok(())
         }
         Some(Cmd::Install) => {
-            let (value, human) = install::install(cli.json)?;
+            let was_running = rt.block_on(service::probe_running());
+            let (value, human) = install::install(was_running, cli.json)?;
             output::print_ok(cli.json, &value, &human);
             Ok(())
         }

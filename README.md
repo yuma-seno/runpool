@@ -13,7 +13,7 @@ Every runner takes exactly one job, then its container is thrown away (`--rm`) a
 
 ## Install
 
-One line, no Rust toolchain needed. The installer downloads the archive for your platform from [Releases](https://github.com/yuma-seno/runpool/releases), verifies it against `SHA256SUMS`, and runs `runpool install`.
+One line, no Rust toolchain needed. The installer downloads the archive for your platform from [Releases](https://github.com/yuma-seno/runpool/releases), verifies it against `SHA256SUMS`, and runs `runpool install`. Running it over an existing install upgrades it: the resident process is stopped first (and on Windows any other process running the installed executable is ended), then started again.
 
 ```powershell
 # Windows
