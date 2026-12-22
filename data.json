@@ -1,21 +1,21 @@
 {
   "schemaVersion": 1,
   "repo": "yuma-seno/runpool",
-  "generatedAt": "2026-12-22T05:01:05.667Z",
+  "generatedAt": "2026-12-22T05:06:18.135Z",
   "runNumber": "77",
   "issues": [
     {
       "number": 129,
       "title": "キャッシュ置き場: 未確認の四点を実機で確かめる（artifact 転送・podman・rootless の /data・0 件 warning と cache-redirect 表示）",
       "url": "https://github.com/yuma-seno/runpool/issues/129",
-      "state": "running",
+      "state": "needs",
       "parent": null,
       "children": [],
       "progress": {
         "done": 0,
         "total": 0
       },
-      "updatedAt": "2026-12-22T05:01:04Z",
+      "updatedAt": "2026-12-22T05:06:16Z",
       "prs": []
     },
     {
