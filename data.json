@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "repo": "yuma-seno/runpool",
-  "generatedAt": "2026-12-23T22:05:25.539Z",
+  "generatedAt": "2026-12-23T23:04:37.636Z",
   "truncated": [],
   "issues": [
     {
@@ -2696,15 +2696,32 @@
   ],
   "unlinkedPrs": [
     {
+      "number": 146,
+      "title": "Take Atomaton v0.45.29 onto this tree",
+      "url": "https://github.com/yuma-seno/runpool/pull/146",
+      "state": "MERGED",
+      "turnState": "done",
+      "draft": false,
+      "checks": "SUCCESS",
+      "labels": [],
+      "updatedAt": "2026-12-23T22:25:27Z",
+      "author": {
+        "login": "github-actions",
+        "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
+      },
+      "commenters": [],
+      "issues": []
+    },
+    {
       "number": 145,
       "title": "定義から無くなった draft と mark_ready_for_review の呼び出しを外す",
       "url": "https://github.com/yuma-seno/runpool/pull/145",
-      "state": "OPEN",
-      "turnState": "open",
+      "state": "MERGED",
+      "turnState": "done",
       "draft": false,
-      "checks": "PENDING",
+      "checks": "SUCCESS",
       "labels": [],
-      "updatedAt": "2026-12-23T22:03:57Z",
+      "updatedAt": "2026-12-23T22:20:02Z",
       "author": {
         "login": "yuma-seno",
         "avatarUrl": "https://avatars.githubusercontent.com/u/118330057?u=21aaa84b2d2c2c5de74ac83557d30c7a94fff204&v=4"
