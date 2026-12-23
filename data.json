@@ -1,14 +1,29 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "repo": "yuma-seno/runpool",
-  "generatedAt": "2026-12-22T17:17:30.418Z",
-  "runNumber": "195",
+  "generatedAt": "2026-12-23T09:05:20.463Z",
+  "truncated": [],
   "issues": [
     {
       "number": 113,
       "title": "Windows: 旧版が常駐中だと 1 行インストールが os error 5 で失敗する",
       "url": "https://github.com/yuma-seno/runpool/issues/113",
       "state": "needs",
+      "subtreeState": "needs",
+      "labels": [
+        "atomaton/waiting-for-person"
+      ],
+      "author": {
+        "login": "yuma-seno",
+        "avatarUrl": "https://avatars.githubusercontent.com/u/118330057?u=21aaa84b2d2c2c5de74ac83557d30c7a94fff204&v=4"
+      },
+      "commenters": [
+        {
+          "login": "github-actions",
+          "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
+        }
+      ],
+      "agent": "engineer",
       "parent": null,
       "children": [],
       "progress": {
@@ -22,9 +37,25 @@
           "title": "Windows: install の前に常駐と子プロセスを止める (#113)",
           "url": "https://github.com/yuma-seno/runpool/pull/138",
           "state": "MERGED",
+          "turnState": "done",
           "draft": false,
-          "checks": "FAILURE",
-          "updatedAt": "2026-12-22T17:12:43Z"
+          "checks": "SUCCESS",
+          "labels": [],
+          "updatedAt": "2026-12-22T17:12:43Z",
+          "author": {
+            "login": "github-actions",
+            "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
+          },
+          "commenters": [
+            {
+              "login": "yuma-seno",
+              "avatarUrl": "https://avatars.githubusercontent.com/u/118330057?u=21aaa84b2d2c2c5de74ac83557d30c7a94fff204&v=4"
+            }
+          ],
+          "agent": "reviewer",
+          "issues": [
+            113
+          ]
         }
       ]
     },
@@ -33,6 +64,21 @@
       "title": "キャッシュ置き場: 未確認の四点を実機で確かめる（artifact 転送・podman・rootless の /data・0 件 warning と cache-redirect 表示）",
       "url": "https://github.com/yuma-seno/runpool/issues/129",
       "state": "needs",
+      "subtreeState": "needs",
+      "labels": [
+        "atomaton/waiting-for-person"
+      ],
+      "author": {
+        "login": "github-actions",
+        "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
+      },
+      "commenters": [
+        {
+          "login": "yuma-seno",
+          "avatarUrl": "https://avatars.githubusercontent.com/u/118330057?u=21aaa84b2d2c2c5de74ac83557d30c7a94fff204&v=4"
+        }
+      ],
+      "agent": "atomaton",
       "parent": null,
       "children": [],
       "progress": {
@@ -47,6 +93,13 @@
       "title": "runner の中で安全にコンテナを使えるようにする（土台を rootless podman にし、podman in podman）",
       "url": "https://github.com/yuma-seno/runpool/issues/136",
       "state": "open",
+      "subtreeState": "open",
+      "labels": [],
+      "author": {
+        "login": "yuma-seno",
+        "avatarUrl": "https://avatars.githubusercontent.com/u/118330057?u=21aaa84b2d2c2c5de74ac83557d30c7a94fff204&v=4"
+      },
+      "commenters": [],
       "parent": null,
       "children": [],
       "progress": {
@@ -61,6 +114,13 @@
       "title": "Roadmap v0.3-v0.5 (tracking, no agent)",
       "url": "https://github.com/yuma-seno/runpool/issues/6",
       "state": "open",
+      "subtreeState": "open",
+      "labels": [],
+      "author": {
+        "login": "yuma-seno",
+        "avatarUrl": "https://avatars.githubusercontent.com/u/118330057?u=21aaa84b2d2c2c5de74ac83557d30c7a94fff204&v=4"
+      },
+      "commenters": [],
       "parent": null,
       "children": [],
       "progress": {
@@ -75,6 +135,14 @@
       "title": "キャッシュ置き場: 専用ネットワーク作成が失敗すると runner が起動せず job が止まる",
       "url": "https://github.com/yuma-seno/runpool/issues/130",
       "state": "done",
+      "subtreeState": "done",
+      "labels": [],
+      "author": {
+        "login": "github-actions",
+        "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
+      },
+      "commenters": [],
+      "agent": "atomaton",
       "parent": null,
       "children": [],
       "progress": {
@@ -88,9 +156,20 @@
           "title": "fix: runners start without the cache network when the cache server is down (#130)",
           "url": "https://github.com/yuma-seno/runpool/pull/131",
           "state": "MERGED",
+          "turnState": "done",
           "draft": false,
-          "checks": "FAILURE",
-          "updatedAt": "2026-12-21T16:20:43Z"
+          "checks": "SUCCESS",
+          "labels": [],
+          "updatedAt": "2026-12-21T16:20:43Z",
+          "author": {
+            "login": "github-actions",
+            "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
+          },
+          "commenters": [],
+          "agent": "reviewer",
+          "issues": [
+            130
+          ]
         }
       ]
     },
@@ -99,6 +178,19 @@
       "title": "GitHub Actions のキャッシュをホストの中で受け、job をまたいで残す",
       "url": "https://github.com/yuma-seno/runpool/issues/116",
       "state": "done",
+      "subtreeState": "done",
+      "labels": [],
+      "author": {
+        "login": "yuma-seno",
+        "avatarUrl": "https://avatars.githubusercontent.com/u/118330057?u=21aaa84b2d2c2c5de74ac83557d30c7a94fff204&v=4"
+      },
+      "commenters": [
+        {
+          "login": "github-actions",
+          "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
+        }
+      ],
+      "agent": "atomaton",
       "parent": null,
       "children": [
         {
@@ -106,6 +198,15 @@
           "title": "実機での検証: 外向き通信を絞り、コンテナを作り直した job で Bun のキャッシュが数秒で当たることを確かめる",
           "url": "https://github.com/yuma-seno/runpool/issues/120",
           "state": "done",
+          "subtreeState": "done",
+          "labels": [
+            "atomaton/sub-issue"
+          ],
+          "author": {
+            "login": "github-actions",
+            "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
+          },
+          "commenters": [],
           "parent": 116,
           "children": [],
           "progress": {
@@ -120,6 +221,22 @@
           "title": "確かめる（残り）: dll 置換のあとも ACTIONS_RESULTS_URL の値が残るか、artifact 転送の挙動",
           "url": "https://github.com/yuma-seno/runpool/issues/121",
           "state": "done",
+          "subtreeState": "done",
+          "labels": [
+            "atomaton/sub-issue",
+            "atomaton/launched"
+          ],
+          "author": {
+            "login": "github-actions",
+            "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
+          },
+          "commenters": [
+            {
+              "login": "yuma-seno",
+              "avatarUrl": "https://avatars.githubusercontent.com/u/118330057?u=21aaa84b2d2c2c5de74ac83557d30c7a94fff204&v=4"
+            }
+          ],
+          "agent": "atomaton",
           "parent": 116,
           "children": [],
           "progress": {
@@ -134,6 +251,17 @@
           "title": "runner の向け先: 起動時に Runner.Worker.dll を書き換え、置き場の URL を渡す",
           "url": "https://github.com/yuma-seno/runpool/issues/119",
           "state": "done",
+          "subtreeState": "done",
+          "labels": [
+            "atomaton/sub-issue",
+            "atomaton/launched"
+          ],
+          "author": {
+            "login": "github-actions",
+            "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
+          },
+          "commenters": [],
+          "agent": "engineer",
           "parent": 116,
           "children": [],
           "progress": {
@@ -147,9 +275,20 @@
               "title": "Runner start: rewrite ACTIONS_RESULTS_URL in Runner.Worker.dll and point it at the pool cache",
               "url": "https://github.com/yuma-seno/runpool/pull/125",
               "state": "MERGED",
+              "turnState": "done",
               "draft": false,
-              "checks": "FAILURE",
-              "updatedAt": "2026-12-21T06:56:58Z"
+              "checks": "SUCCESS",
+              "labels": [],
+              "updatedAt": "2026-12-21T06:56:58Z",
+              "author": {
+                "login": "github-actions",
+                "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
+              },
+              "commenters": [],
+              "agent": "reviewer",
+              "issues": [
+                119
+              ]
             }
           ]
         },
@@ -158,6 +297,17 @@
           "title": "置き場コンテナの管理: runpool が専用ネットワークとキャッシュ置き場を起動・見守る",
           "url": "https://github.com/yuma-seno/runpool/issues/118",
           "state": "done",
+          "subtreeState": "done",
+          "labels": [
+            "atomaton/sub-issue",
+            "atomaton/launched"
+          ],
+          "author": {
+            "login": "github-actions",
+            "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
+          },
+          "commenters": [],
+          "agent": "engineer",
           "parent": 116,
           "children": [],
           "progress": {
@@ -171,9 +321,25 @@
               "title": "置き場コンテナの管理: 専用ネットワーク上で起動・停止・死活表示 (#118)",
               "url": "https://github.com/yuma-seno/runpool/pull/123",
               "state": "MERGED",
+              "turnState": "done",
               "draft": false,
-              "checks": "FAILURE",
-              "updatedAt": "2026-12-21T06:35:34Z"
+              "checks": "SUCCESS",
+              "labels": [],
+              "updatedAt": "2026-12-21T06:35:34Z",
+              "author": {
+                "login": "github-actions",
+                "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
+              },
+              "commenters": [
+                {
+                  "login": "yuma-seno",
+                  "avatarUrl": "https://avatars.githubusercontent.com/u/118330057?u=21aaa84b2d2c2c5de74ac83557d30c7a94fff204&v=4"
+                }
+              ],
+              "agent": "reviewer",
+              "issues": [
+                118
+              ]
             }
           ]
         },
@@ -182,6 +348,17 @@
           "title": "確かめる: runner の ACTIONS_RESULTS_URL 上書きと dll 書き換えの前提（コードは書かない）",
           "url": "https://github.com/yuma-seno/runpool/issues/117",
           "state": "done",
+          "subtreeState": "done",
+          "labels": [
+            "atomaton/sub-issue",
+            "atomaton/launched"
+          ],
+          "author": {
+            "login": "github-actions",
+            "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
+          },
+          "commenters": [],
+          "agent": "atomaton",
           "parent": 116,
           "children": [],
           "progress": {
@@ -203,9 +380,25 @@
           "title": "GitHub Actions キャッシュをホストの中の置き場で受ける（#116）",
           "url": "https://github.com/yuma-seno/runpool/pull/126",
           "state": "MERGED",
+          "turnState": "done",
           "draft": false,
-          "checks": "FAILURE",
-          "updatedAt": "2026-12-21T16:05:29Z"
+          "checks": "SUCCESS",
+          "labels": [],
+          "updatedAt": "2026-12-21T16:05:29Z",
+          "author": {
+            "login": "github-actions",
+            "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
+          },
+          "commenters": [
+            {
+              "login": "yuma-seno",
+              "avatarUrl": "https://avatars.githubusercontent.com/u/118330057?u=21aaa84b2d2c2c5de74ac83557d30c7a94fff204&v=4"
+            }
+          ],
+          "agent": "reviewer",
+          "issues": [
+            116
+          ]
         }
       ]
     },
@@ -214,6 +407,19 @@
       "title": "環境: runner ユーザーが docker.sock に入れず、コンテナを起動できない",
       "url": "https://github.com/yuma-seno/runpool/issues/122",
       "state": "done",
+      "subtreeState": "done",
+      "labels": [],
+      "author": {
+        "login": "github-actions",
+        "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
+      },
+      "commenters": [
+        {
+          "login": "yuma-seno",
+          "avatarUrl": "https://avatars.githubusercontent.com/u/118330057?u=21aaa84b2d2c2c5de74ac83557d30c7a94fff204&v=4"
+        }
+      ],
+      "agent": "atomaton",
       "parent": null,
       "children": [],
       "progress": {
@@ -228,6 +434,19 @@
       "title": "runpool を 1 行で入れて・更新して・消せるようにする（install / update / uninstall）。README の最初の手順を設定画面でのトークン入力に直す",
       "url": "https://github.com/yuma-seno/runpool/issues/101",
       "state": "done",
+      "subtreeState": "done",
+      "labels": [],
+      "author": {
+        "login": "yuma-seno",
+        "avatarUrl": "https://avatars.githubusercontent.com/u/118330057?u=21aaa84b2d2c2c5de74ac83557d30c7a94fff204&v=4"
+      },
+      "commenters": [
+        {
+          "login": "github-actions",
+          "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
+        }
+      ],
+      "agent": "atomaton",
       "parent": null,
       "children": [
         {
@@ -235,6 +454,17 @@
           "title": "D. README を直す（1 行で入れる → 設定画面でトークン、update / uninstall の節、ベータ表示）",
           "url": "https://github.com/yuma-seno/runpool/issues/109",
           "state": "done",
+          "subtreeState": "done",
+          "labels": [
+            "atomaton/sub-issue",
+            "atomaton/launched"
+          ],
+          "author": {
+            "login": "github-actions",
+            "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
+          },
+          "commenters": [],
+          "agent": "engineer",
           "parent": 101,
           "children": [],
           "progress": {
@@ -248,9 +478,20 @@
               "title": "README: 1-line install, settings-window token, update/uninstall, beta caveats",
               "url": "https://github.com/yuma-seno/runpool/pull/110",
               "state": "MERGED",
+              "turnState": "done",
               "draft": false,
-              "checks": "FAILURE",
-              "updatedAt": "2026-12-20T06:40:09Z"
+              "checks": "SUCCESS",
+              "labels": [],
+              "updatedAt": "2026-12-20T06:40:09Z",
+              "author": {
+                "login": "github-actions",
+                "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
+              },
+              "commenters": [],
+              "agent": "reviewer",
+              "issues": [
+                109
+              ]
             }
           ]
         },
@@ -259,6 +500,17 @@
           "title": "B. リポジトリ直下に install.sh と install.ps1 を置く（取得・検証・runpool install の実行だけ）",
           "url": "https://github.com/yuma-seno/runpool/issues/106",
           "state": "done",
+          "subtreeState": "done",
+          "labels": [
+            "atomaton/sub-issue",
+            "atomaton/launched"
+          ],
+          "author": {
+            "login": "github-actions",
+            "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
+          },
+          "commenters": [],
+          "agent": "engineer",
           "parent": 101,
           "children": [],
           "progress": {
@@ -272,9 +524,20 @@
               "title": "Add install.sh and install.ps1 one-line installers",
               "url": "https://github.com/yuma-seno/runpool/pull/108",
               "state": "MERGED",
+              "turnState": "done",
               "draft": false,
-              "checks": "FAILURE",
-              "updatedAt": "2026-12-20T06:29:14Z"
+              "checks": "SUCCESS",
+              "labels": [],
+              "updatedAt": "2026-12-20T06:29:14Z",
+              "author": {
+                "login": "github-actions",
+                "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
+              },
+              "commenters": [],
+              "agent": "reviewer",
+              "issues": [
+                106
+              ]
             }
           ]
         },
@@ -283,6 +546,17 @@
           "title": "A. runpool install / update / uninstall [--purge] を Rust サブコマンドとして作る",
           "url": "https://github.com/yuma-seno/runpool/issues/102",
           "state": "done",
+          "subtreeState": "done",
+          "labels": [
+            "atomaton/sub-issue",
+            "atomaton/launched"
+          ],
+          "author": {
+            "login": "github-actions",
+            "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
+          },
+          "commenters": [],
+          "agent": "engineer",
           "parent": 101,
           "children": [],
           "progress": {
@@ -296,9 +570,20 @@
               "title": "runpool install / update / uninstall [--purge] subcommands (tests first)",
               "url": "https://github.com/yuma-seno/runpool/pull/105",
               "state": "MERGED",
+              "turnState": "done",
               "draft": false,
-              "checks": "FAILURE",
-              "updatedAt": "2026-12-20T06:08:36Z"
+              "checks": "SUCCESS",
+              "labels": [],
+              "updatedAt": "2026-12-20T06:08:36Z",
+              "author": {
+                "login": "github-actions",
+                "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
+              },
+              "commenters": [],
+              "agent": "reviewer",
+              "issues": [
+                102
+              ]
             }
           ]
         },
@@ -307,6 +592,17 @@
           "title": "C. 設定画面で、リポジトリの追加に成功したらその行のトークン入力を自動で開く",
           "url": "https://github.com/yuma-seno/runpool/issues/103",
           "state": "done",
+          "subtreeState": "done",
+          "labels": [
+            "atomaton/sub-issue",
+            "atomaton/launched"
+          ],
+          "author": {
+            "login": "github-actions",
+            "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
+          },
+          "commenters": [],
+          "agent": "engineer",
           "parent": 101,
           "children": [],
           "progress": {
@@ -320,9 +616,20 @@
               "title": "設定画面: リポジトリ追加に成功したらトークン入力を自動で開く (tests)",
               "url": "https://github.com/yuma-seno/runpool/pull/104",
               "state": "MERGED",
+              "turnState": "done",
               "draft": false,
-              "checks": "FAILURE",
-              "updatedAt": "2026-12-20T05:57:21Z"
+              "checks": "SUCCESS",
+              "labels": [],
+              "updatedAt": "2026-12-20T05:57:21Z",
+              "author": {
+                "login": "github-actions",
+                "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
+              },
+              "commenters": [],
+              "agent": "reviewer",
+              "issues": [
+                103
+              ]
             }
           ]
         }
@@ -338,9 +645,20 @@
           "title": "runpool install / update / uninstall、1 行インストーラ、設定画面のトークン導線、README（#101）",
           "url": "https://github.com/yuma-seno/runpool/pull/111",
           "state": "MERGED",
+          "turnState": "done",
           "draft": false,
-          "checks": "PENDING",
-          "updatedAt": "2026-12-20T08:16:53Z"
+          "checks": "SUCCESS",
+          "labels": [],
+          "updatedAt": "2026-12-20T08:16:53Z",
+          "author": {
+            "login": "github-actions",
+            "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
+          },
+          "commenters": [],
+          "agent": "engineer",
+          "issues": [
+            101
+          ]
         }
       ]
     },
@@ -349,6 +667,19 @@
       "title": "v0.45.11 入れ替え後の動作確認",
       "url": "https://github.com/yuma-seno/runpool/issues/100",
       "state": "done",
+      "subtreeState": "done",
+      "labels": [],
+      "author": {
+        "login": "yuma-seno",
+        "avatarUrl": "https://avatars.githubusercontent.com/u/118330057?u=21aaa84b2d2c2c5de74ac83557d30c7a94fff204&v=4"
+      },
+      "commenters": [
+        {
+          "login": "github-actions",
+          "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
+        }
+      ],
+      "agent": "atomaton",
       "parent": null,
       "children": [],
       "progress": {
@@ -363,6 +694,19 @@
       "title": "Runner image: Node 20+ and a user-writable global npm prefix for Atomaton runs",
       "url": "https://github.com/yuma-seno/runpool/issues/94",
       "state": "done",
+      "subtreeState": "done",
+      "labels": [],
+      "author": {
+        "login": "yuma-seno",
+        "avatarUrl": "https://avatars.githubusercontent.com/u/118330057?u=21aaa84b2d2c2c5de74ac83557d30c7a94fff204&v=4"
+      },
+      "commenters": [
+        {
+          "login": "github-actions",
+          "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
+        }
+      ],
+      "agent": "engineer",
       "parent": null,
       "children": [],
       "progress": {
@@ -376,9 +720,20 @@
           "title": "Runner image: Node 24 and a runner-writable global npm prefix",
           "url": "https://github.com/yuma-seno/runpool/pull/99",
           "state": "MERGED",
+          "turnState": "done",
           "draft": false,
-          "checks": "FAILURE",
-          "updatedAt": "2026-12-19T18:25:42Z"
+          "checks": "SUCCESS",
+          "labels": [],
+          "updatedAt": "2026-12-19T18:25:42Z",
+          "author": {
+            "login": "github-actions",
+            "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
+          },
+          "commenters": [],
+          "agent": "reviewer",
+          "issues": [
+            94
+          ]
         }
       ]
     },
@@ -387,6 +742,19 @@
       "title": "Engineer environment cannot build container images (no Docker access, rootless podman fails)",
       "url": "https://github.com/yuma-seno/runpool/issues/98",
       "state": "done",
+      "subtreeState": "done",
+      "labels": [],
+      "author": {
+        "login": "github-actions",
+        "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
+      },
+      "commenters": [
+        {
+          "login": "yuma-seno",
+          "avatarUrl": "https://avatars.githubusercontent.com/u/118330057?u=21aaa84b2d2c2c5de74ac83557d30c7a94fff204&v=4"
+        }
+      ],
+      "agent": "atomaton",
       "parent": null,
       "children": [],
       "progress": {
@@ -401,6 +769,19 @@
       "title": "Atomaton 動作確認（全リポ入れ替え後）",
       "url": "https://github.com/yuma-seno/runpool/issues/95",
       "state": "done",
+      "subtreeState": "done",
+      "labels": [],
+      "author": {
+        "login": "yuma-seno",
+        "avatarUrl": "https://avatars.githubusercontent.com/u/118330057?u=21aaa84b2d2c2c5de74ac83557d30c7a94fff204&v=4"
+      },
+      "commenters": [
+        {
+          "login": "github-actions",
+          "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
+        }
+      ],
+      "agent": "atomaton",
       "parent": null,
       "children": [],
       "progress": {
@@ -414,9 +795,20 @@
           "title": "README に runpool の名前を追記（動作確認 #95）",
           "url": "https://github.com/yuma-seno/runpool/pull/96",
           "state": "MERGED",
+          "turnState": "done",
           "draft": false,
-          "checks": "FAILURE",
-          "updatedAt": "2026-12-19T16:13:47Z"
+          "checks": "SUCCESS",
+          "labels": [],
+          "updatedAt": "2026-12-19T16:13:47Z",
+          "author": {
+            "login": "github-actions",
+            "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
+          },
+          "commenters": [],
+          "agent": "reviewer",
+          "issues": [
+            95
+          ]
         }
       ]
     },
@@ -425,6 +817,19 @@
       "title": "Atomaton 動作確認（v0.45.10 入れ替え後）",
       "url": "https://github.com/yuma-seno/runpool/issues/97",
       "state": "done",
+      "subtreeState": "done",
+      "labels": [],
+      "author": {
+        "login": "yuma-seno",
+        "avatarUrl": "https://avatars.githubusercontent.com/u/118330057?u=21aaa84b2d2c2c5de74ac83557d30c7a94fff204&v=4"
+      },
+      "commenters": [
+        {
+          "login": "github-actions",
+          "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
+        }
+      ],
+      "agent": "atomaton",
       "parent": null,
       "children": [],
       "progress": {
@@ -439,6 +844,19 @@
       "title": "設定窓の続き：dockerfile の変更・解除、cargo deny、runpool open",
       "url": "https://github.com/yuma-seno/runpool/issues/59",
       "state": "done",
+      "subtreeState": "done",
+      "labels": [],
+      "author": {
+        "login": "yuma-seno",
+        "avatarUrl": "https://avatars.githubusercontent.com/u/118330057?u=21aaa84b2d2c2c5de74ac83557d30c7a94fff204&v=4"
+      },
+      "commenters": [
+        {
+          "login": "github-actions",
+          "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
+        }
+      ],
+      "agent": "engineer",
       "parent": null,
       "children": [
         {
@@ -446,6 +864,17 @@
           "title": "cargo deny によるライセンス検査を CI に追加",
           "url": "https://github.com/yuma-seno/runpool/issues/61",
           "state": "done",
+          "subtreeState": "done",
+          "labels": [
+            "atomaton/sub-issue",
+            "atomaton/launched"
+          ],
+          "author": {
+            "login": "github-actions",
+            "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
+          },
+          "commenters": [],
+          "agent": "engineer",
           "parent": 59,
           "children": [],
           "progress": {
@@ -459,9 +888,25 @@
               "title": "cargo deny によるライセンス検査を追加",
               "url": "https://github.com/yuma-seno/runpool/pull/62",
               "state": "MERGED",
+              "turnState": "done",
               "draft": false,
-              "checks": "FAILURE",
-              "updatedAt": "2026-12-16T16:36:17Z"
+              "checks": "SUCCESS",
+              "labels": [],
+              "updatedAt": "2026-12-16T16:36:17Z",
+              "author": {
+                "login": "github-actions",
+                "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
+              },
+              "commenters": [
+                {
+                  "login": "yuma-seno",
+                  "avatarUrl": "https://avatars.githubusercontent.com/u/118330057?u=21aaa84b2d2c2c5de74ac83557d30c7a94fff204&v=4"
+                }
+              ],
+              "agent": "reviewer",
+              "issues": [
+                61
+              ]
             }
           ]
         },
@@ -470,6 +915,17 @@
           "title": "設定窓：dockerfile の変更・解除、runpool open、追加後の更新失敗の穴",
           "url": "https://github.com/yuma-seno/runpool/issues/60",
           "state": "done",
+          "subtreeState": "done",
+          "labels": [
+            "atomaton/sub-issue",
+            "atomaton/launched"
+          ],
+          "author": {
+            "login": "github-actions",
+            "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
+          },
+          "commenters": [],
+          "agent": "engineer",
           "parent": 59,
           "children": [],
           "progress": {
@@ -483,9 +939,20 @@
               "title": "設定窓: dockerfile の変更・解除、runpool open、追加後の更新失敗の穴",
               "url": "https://github.com/yuma-seno/runpool/pull/63",
               "state": "MERGED",
+              "turnState": "done",
               "draft": false,
-              "checks": "FAILURE",
-              "updatedAt": "2026-12-16T16:32:42Z"
+              "checks": "SUCCESS",
+              "labels": [],
+              "updatedAt": "2026-12-16T16:32:42Z",
+              "author": {
+                "login": "github-actions",
+                "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
+              },
+              "commenters": [],
+              "agent": "reviewer",
+              "issues": [
+                60
+              ]
             }
           ]
         }
@@ -501,9 +968,20 @@
           "title": "設定窓の続き：dockerfile 編集、cargo deny、runpool open、追加後の更新失敗の穴",
           "url": "https://github.com/yuma-seno/runpool/pull/88",
           "state": "MERGED",
+          "turnState": "done",
           "draft": false,
-          "checks": "FAILURE",
-          "updatedAt": "2026-12-18T01:57:10Z"
+          "checks": "SUCCESS",
+          "labels": [],
+          "updatedAt": "2026-12-18T01:57:10Z",
+          "author": {
+            "login": "github-actions",
+            "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
+          },
+          "commenters": [],
+          "agent": "reviewer",
+          "issues": [
+            59
+          ]
         }
       ]
     },
@@ -512,6 +990,18 @@
       "title": "Restore the local changes v0.45.3 overwrote",
       "url": "https://github.com/yuma-seno/runpool/issues/87",
       "state": "done",
+      "subtreeState": "done",
+      "labels": [],
+      "author": {
+        "login": "github-actions",
+        "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
+      },
+      "commenters": [
+        {
+          "login": "yuma-seno",
+          "avatarUrl": "https://avatars.githubusercontent.com/u/118330057?u=21aaa84b2d2c2c5de74ac83557d30c7a94fff204&v=4"
+        }
+      ],
       "parent": null,
       "children": [],
       "progress": {
@@ -526,6 +1016,19 @@
       "title": "runpool init のテンプレートと examples が旧書式のまま",
       "url": "https://github.com/yuma-seno/runpool/issues/84",
       "state": "done",
+      "subtreeState": "done",
+      "labels": [],
+      "author": {
+        "login": "yuma-seno",
+        "avatarUrl": "https://avatars.githubusercontent.com/u/118330057?u=21aaa84b2d2c2c5de74ac83557d30c7a94fff204&v=4"
+      },
+      "commenters": [
+        {
+          "login": "github-actions",
+          "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
+        }
+      ],
+      "agent": "engineer",
       "parent": null,
       "children": [],
       "progress": {
@@ -539,9 +1042,20 @@
           "title": "runpool init のテンプレートと examples/runpool.toml を現行書式に更新",
           "url": "https://github.com/yuma-seno/runpool/pull/85",
           "state": "MERGED",
+          "turnState": "done",
           "draft": false,
-          "checks": "FAILURE",
-          "updatedAt": "2026-12-17T11:42:39Z"
+          "checks": "SUCCESS",
+          "labels": [],
+          "updatedAt": "2026-12-17T11:42:39Z",
+          "author": {
+            "login": "github-actions",
+            "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
+          },
+          "commenters": [],
+          "agent": "reviewer",
+          "issues": [
+            84
+          ]
         }
       ]
     },
@@ -550,6 +1064,19 @@
       "title": "フォルダ整理：一時ファイルの削除と、構成の見直し",
       "url": "https://github.com/yuma-seno/runpool/issues/80",
       "state": "done",
+      "subtreeState": "done",
+      "labels": [],
+      "author": {
+        "login": "yuma-seno",
+        "avatarUrl": "https://avatars.githubusercontent.com/u/118330057?u=21aaa84b2d2c2c5de74ac83557d30c7a94fff204&v=4"
+      },
+      "commenters": [
+        {
+          "login": "github-actions",
+          "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
+        }
+      ],
+      "agent": "atomaton",
       "parent": null,
       "children": [
         {
@@ -557,6 +1084,17 @@
           "title": "src/gui_model.rs を settings_model.rs に改名し、README に置き場所の規則を足す",
           "url": "https://github.com/yuma-seno/runpool/issues/81",
           "state": "done",
+          "subtreeState": "done",
+          "labels": [
+            "atomaton/sub-issue",
+            "atomaton/launched"
+          ],
+          "author": {
+            "login": "github-actions",
+            "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
+          },
+          "commenters": [],
+          "agent": "engineer",
           "parent": 80,
           "children": [],
           "progress": {
@@ -570,9 +1108,20 @@
               "title": "src/gui_model.rs を settings_model.rs に改名し、README に置き場所の規則を追記",
               "url": "https://github.com/yuma-seno/runpool/pull/82",
               "state": "MERGED",
+              "turnState": "done",
               "draft": false,
-              "checks": "FAILURE",
-              "updatedAt": "2026-12-17T11:05:35Z"
+              "checks": "SUCCESS",
+              "labels": [],
+              "updatedAt": "2026-12-17T11:05:35Z",
+              "author": {
+                "login": "github-actions",
+                "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
+              },
+              "commenters": [],
+              "agent": "reviewer",
+              "issues": [
+                81
+              ]
             }
           ]
         }
@@ -588,9 +1137,20 @@
           "title": "フォルダ整理：gui_model.rs を settings_model.rs に改名し、README に置き場所の規則を追記",
           "url": "https://github.com/yuma-seno/runpool/pull/83",
           "state": "MERGED",
+          "turnState": "done",
           "draft": false,
-          "checks": "FAILURE",
-          "updatedAt": "2026-12-17T11:19:10Z"
+          "checks": "SUCCESS",
+          "labels": [],
+          "updatedAt": "2026-12-17T11:19:10Z",
+          "author": {
+            "login": "github-actions",
+            "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
+          },
+          "commenters": [],
+          "agent": "reviewer",
+          "issues": [
+            80
+          ]
         }
       ]
     },
@@ -599,6 +1159,18 @@
       "title": "Restore the local changes v0.45.2 overwrote",
       "url": "https://github.com/yuma-seno/runpool/issues/79",
       "state": "done",
+      "subtreeState": "done",
+      "labels": [],
+      "author": {
+        "login": "github-actions",
+        "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
+      },
+      "commenters": [
+        {
+          "login": "yuma-seno",
+          "avatarUrl": "https://avatars.githubusercontent.com/u/118330057?u=21aaa84b2d2c2c5de74ac83557d30c7a94fff204&v=4"
+        }
+      ],
       "parent": null,
       "children": [],
       "progress": {
@@ -613,6 +1185,19 @@
       "title": "ランナーのイメージに setfacl（acl）と npm を足す",
       "url": "https://github.com/yuma-seno/runpool/issues/72",
       "state": "done",
+      "subtreeState": "done",
+      "labels": [],
+      "author": {
+        "login": "yuma-seno",
+        "avatarUrl": "https://avatars.githubusercontent.com/u/118330057?u=21aaa84b2d2c2c5de74ac83557d30c7a94fff204&v=4"
+      },
+      "commenters": [
+        {
+          "login": "github-actions",
+          "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
+        }
+      ],
+      "agent": "atomaton",
       "parent": null,
       "children": [],
       "progress": {
@@ -627,6 +1212,19 @@
       "title": "v0.3.0 をリリースする（設定窓の改善を配る）",
       "url": "https://github.com/yuma-seno/runpool/issues/76",
       "state": "done",
+      "subtreeState": "done",
+      "labels": [],
+      "author": {
+        "login": "yuma-seno",
+        "avatarUrl": "https://avatars.githubusercontent.com/u/118330057?u=21aaa84b2d2c2c5de74ac83557d30c7a94fff204&v=4"
+      },
+      "commenters": [
+        {
+          "login": "github-actions",
+          "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
+        }
+      ],
+      "agent": "engineer",
       "parent": null,
       "children": [],
       "progress": {
@@ -640,9 +1238,20 @@
           "title": "v0.3.0 にバージョンを上げる",
           "url": "https://github.com/yuma-seno/runpool/pull/77",
           "state": "MERGED",
+          "turnState": "done",
           "draft": false,
-          "checks": "FAILURE",
-          "updatedAt": "2026-12-17T06:12:31Z"
+          "checks": "SUCCESS",
+          "labels": [],
+          "updatedAt": "2026-12-17T06:12:31Z",
+          "author": {
+            "login": "github-actions",
+            "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
+          },
+          "commenters": [],
+          "agent": "reviewer",
+          "issues": [
+            76
+          ]
         }
       ]
     },
@@ -651,6 +1260,19 @@
       "title": "設定窓が見づらい・既存の設定を変更できない",
       "url": "https://github.com/yuma-seno/runpool/issues/69",
       "state": "done",
+      "subtreeState": "done",
+      "labels": [],
+      "author": {
+        "login": "yuma-seno",
+        "avatarUrl": "https://avatars.githubusercontent.com/u/118330057?u=21aaa84b2d2c2c5de74ac83557d30c7a94fff204&v=4"
+      },
+      "commenters": [
+        {
+          "login": "github-actions",
+          "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
+        }
+      ],
+      "agent": "atomaton",
       "parent": null,
       "children": [
         {
@@ -658,6 +1280,17 @@
           "title": "設定窓: 一覧とフォームの表示を見やすくする（案 1〜3・5・6）",
           "url": "https://github.com/yuma-seno/runpool/issues/73",
           "state": "done",
+          "subtreeState": "done",
+          "labels": [
+            "atomaton/sub-issue",
+            "atomaton/launched"
+          ],
+          "author": {
+            "login": "github-actions",
+            "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
+          },
+          "commenters": [],
+          "agent": "engineer",
           "parent": 69,
           "children": [],
           "progress": {
@@ -671,9 +1304,20 @@
               "title": "設定窓: 一覧とフォームの表示を見やすくする（案 1〜3・5・6）",
               "url": "https://github.com/yuma-seno/runpool/pull/74",
               "state": "MERGED",
+              "turnState": "done",
               "draft": false,
-              "checks": "FAILURE",
-              "updatedAt": "2026-12-17T04:47:18Z"
+              "checks": "SUCCESS",
+              "labels": [],
+              "updatedAt": "2026-12-17T04:47:18Z",
+              "author": {
+                "login": "github-actions",
+                "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
+              },
+              "commenters": [],
+              "agent": "reviewer",
+              "issues": [
+                73
+              ]
             }
           ]
         },
@@ -682,6 +1326,17 @@
           "title": "設定窓: 既存リポジトリの設定を Edit で変更できるようにする",
           "url": "https://github.com/yuma-seno/runpool/issues/70",
           "state": "done",
+          "subtreeState": "done",
+          "labels": [
+            "atomaton/sub-issue",
+            "atomaton/launched"
+          ],
+          "author": {
+            "login": "github-actions",
+            "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
+          },
+          "commenters": [],
+          "agent": "engineer",
           "parent": 69,
           "children": [],
           "progress": {
@@ -695,9 +1350,20 @@
               "title": "設定窓: 既存リポジトリの設定を Edit で変更できるようにする",
               "url": "https://github.com/yuma-seno/runpool/pull/71",
               "state": "MERGED",
+              "turnState": "done",
               "draft": false,
-              "checks": "FAILURE",
-              "updatedAt": "2026-12-17T04:32:45Z"
+              "checks": "SUCCESS",
+              "labels": [],
+              "updatedAt": "2026-12-17T04:32:45Z",
+              "author": {
+                "login": "github-actions",
+                "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
+              },
+              "commenters": [],
+              "agent": "reviewer",
+              "issues": [
+                70
+              ]
             }
           ]
         }
@@ -713,9 +1379,20 @@
           "title": "設定窓: 既存設定の編集（Edit）と表示改善",
           "url": "https://github.com/yuma-seno/runpool/pull/75",
           "state": "MERGED",
+          "turnState": "done",
           "draft": false,
-          "checks": "FAILURE",
-          "updatedAt": "2026-12-17T04:54:47Z"
+          "checks": "SUCCESS",
+          "labels": [],
+          "updatedAt": "2026-12-17T04:54:47Z",
+          "author": {
+            "login": "github-actions",
+            "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
+          },
+          "commenters": [],
+          "agent": "reviewer",
+          "issues": [
+            69
+          ]
         }
       ]
     },
@@ -724,6 +1401,18 @@
       "title": "Restore the local changes v0.44.1 overwrote",
       "url": "https://github.com/yuma-seno/runpool/issues/16",
       "state": "done",
+      "subtreeState": "done",
+      "labels": [],
+      "author": {
+        "login": "github-actions",
+        "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
+      },
+      "commenters": [
+        {
+          "login": "yuma-seno",
+          "avatarUrl": "https://avatars.githubusercontent.com/u/118330057?u=21aaa84b2d2c2c5de74ac83557d30c7a94fff204&v=4"
+        }
+      ],
       "parent": null,
       "children": [],
       "progress": {
@@ -738,6 +1427,18 @@
       "title": "Restore the local changes v0.45.0 overwrote",
       "url": "https://github.com/yuma-seno/runpool/issues/66",
       "state": "done",
+      "subtreeState": "done",
+      "labels": [],
+      "author": {
+        "login": "github-actions",
+        "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
+      },
+      "commenters": [
+        {
+          "login": "yuma-seno",
+          "avatarUrl": "https://avatars.githubusercontent.com/u/118330057?u=21aaa84b2d2c2c5de74ac83557d30c7a94fff204&v=4"
+        }
+      ],
       "parent": null,
       "children": [],
       "progress": {
@@ -752,6 +1453,18 @@
       "title": "Restore the local changes v0.45.1 overwrote",
       "url": "https://github.com/yuma-seno/runpool/issues/68",
       "state": "done",
+      "subtreeState": "done",
+      "labels": [],
+      "author": {
+        "login": "github-actions",
+        "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
+      },
+      "commenters": [
+        {
+          "login": "yuma-seno",
+          "avatarUrl": "https://avatars.githubusercontent.com/u/118330057?u=21aaa84b2d2c2c5de74ac83557d30c7a94fff204&v=4"
+        }
+      ],
       "parent": null,
       "children": [],
       "progress": {
@@ -766,6 +1479,19 @@
       "title": "v0.3b: settings window (egui, child process __settings) as a client of the local API",
       "url": "https://github.com/yuma-seno/runpool/issues/33",
       "state": "done",
+      "subtreeState": "done",
+      "labels": [],
+      "author": {
+        "login": "yuma-seno",
+        "avatarUrl": "https://avatars.githubusercontent.com/u/118330057?u=21aaa84b2d2c2c5de74ac83557d30c7a94fff204&v=4"
+      },
+      "commenters": [
+        {
+          "login": "github-actions",
+          "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
+        }
+      ],
+      "agent": "atomaton",
       "parent": null,
       "children": [
         {
@@ -773,6 +1499,17 @@
           "title": "v0.3b-3: egui settings window — `runpool __settings` run loop, screens and real API client (feature gui)",
           "url": "https://github.com/yuma-seno/runpool/issues/52",
           "state": "done",
+          "subtreeState": "done",
+          "labels": [
+            "atomaton/sub-issue",
+            "atomaton/launched"
+          ],
+          "author": {
+            "login": "github-actions",
+            "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
+          },
+          "commenters": [],
+          "agent": "engineer",
           "parent": 33,
           "children": [],
           "progress": {
@@ -786,18 +1523,40 @@
               "title": "Settings window: a refused add gives its form back even if a refresh reply comes first",
               "url": "https://github.com/yuma-seno/runpool/pull/57",
               "state": "MERGED",
+              "turnState": "done",
               "draft": false,
-              "checks": "FAILURE",
-              "updatedAt": "2026-12-16T16:12:25Z"
+              "checks": "SUCCESS",
+              "labels": [],
+              "updatedAt": "2026-12-16T16:12:25Z",
+              "author": {
+                "login": "github-actions",
+                "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
+              },
+              "commenters": [],
+              "agent": "reviewer",
+              "issues": [
+                52
+              ]
             },
             {
               "number": 56,
               "title": "v0.3b-3: egui settings window — `runpool __settings` (feature gui)",
               "url": "https://github.com/yuma-seno/runpool/pull/56",
               "state": "MERGED",
+              "turnState": "done",
               "draft": false,
-              "checks": "FAILURE",
-              "updatedAt": "2026-12-16T15:57:35Z"
+              "checks": "SUCCESS",
+              "labels": [],
+              "updatedAt": "2026-12-16T15:57:35Z",
+              "author": {
+                "login": "github-actions",
+                "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
+              },
+              "commenters": [],
+              "agent": "reviewer",
+              "issues": [
+                52
+              ]
             }
           ]
         },
@@ -806,6 +1565,17 @@
           "title": "v0.3b-1: local API — per-repo token status (stored/missing/last check) and runtime status for the settings window",
           "url": "https://github.com/yuma-seno/runpool/issues/34",
           "state": "done",
+          "subtreeState": "done",
+          "labels": [
+            "atomaton/sub-issue",
+            "atomaton/launched"
+          ],
+          "author": {
+            "login": "github-actions",
+            "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
+          },
+          "commenters": [],
+          "agent": "engineer",
           "parent": 33,
           "children": [],
           "progress": {
@@ -819,9 +1589,20 @@
               "title": "v0.3b-1: API token status and PUT /v1/repos/<id>/token",
               "url": "https://github.com/yuma-seno/runpool/pull/37",
               "state": "MERGED",
+              "turnState": "done",
               "draft": false,
-              "checks": "PENDING",
-              "updatedAt": "2026-12-16T15:31:04Z"
+              "checks": "SUCCESS",
+              "labels": [],
+              "updatedAt": "2026-12-16T15:31:04Z",
+              "author": {
+                "login": "github-actions",
+                "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
+              },
+              "commenters": [],
+              "agent": "reviewer",
+              "issues": [
+                34
+              ]
             }
           ]
         },
@@ -830,6 +1611,17 @@
           "title": "v0.3b-2: UI-free settings view-model with unit tests (src/gui_model or similar, no GUI deps)",
           "url": "https://github.com/yuma-seno/runpool/issues/35",
           "state": "done",
+          "subtreeState": "done",
+          "labels": [
+            "atomaton/sub-issue",
+            "atomaton/launched"
+          ],
+          "author": {
+            "login": "github-actions",
+            "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
+          },
+          "commenters": [],
+          "agent": "engineer",
           "parent": 33,
           "children": [],
           "progress": {
@@ -843,9 +1635,20 @@
               "title": "v0.3b-2: UI-free settings view-model (src/gui_model.rs)",
               "url": "https://github.com/yuma-seno/runpool/pull/36",
               "state": "MERGED",
+              "turnState": "done",
               "draft": false,
-              "checks": "FAILURE",
-              "updatedAt": "2026-12-16T11:31:21Z"
+              "checks": "SUCCESS",
+              "labels": [],
+              "updatedAt": "2026-12-16T11:31:21Z",
+              "author": {
+                "login": "github-actions",
+                "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
+              },
+              "commenters": [],
+              "agent": "reviewer",
+              "issues": [
+                35
+              ]
             }
           ]
         }
@@ -861,9 +1664,20 @@
           "title": "v0.3b: settings window (egui, child process __settings) as a client of the local API",
           "url": "https://github.com/yuma-seno/runpool/pull/58",
           "state": "MERGED",
+          "turnState": "done",
           "draft": false,
-          "checks": "FAILURE",
-          "updatedAt": "2026-12-16T16:19:51Z"
+          "checks": "SUCCESS",
+          "labels": [],
+          "updatedAt": "2026-12-16T16:19:51Z",
+          "author": {
+            "login": "github-actions",
+            "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
+          },
+          "commenters": [],
+          "agent": "reviewer",
+          "issues": [
+            33
+          ]
         }
       ]
     },
@@ -872,6 +1686,19 @@
       "title": "dockerfile まわりの小さな直し 3 点（README の確認コマンド・status の image 欄・repo set --dockerfile）",
       "url": "https://github.com/yuma-seno/runpool/issues/54",
       "state": "done",
+      "subtreeState": "done",
+      "labels": [],
+      "author": {
+        "login": "yuma-seno",
+        "avatarUrl": "https://avatars.githubusercontent.com/u/118330057?u=21aaa84b2d2c2c5de74ac83557d30c7a94fff204&v=4"
+      },
+      "commenters": [
+        {
+          "login": "github-actions",
+          "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
+        }
+      ],
+      "agent": "engineer",
       "parent": null,
       "children": [],
       "progress": {
@@ -885,9 +1712,20 @@
           "title": "Dockerfile fixes: status image tag, repo set --dockerfile, check command",
           "url": "https://github.com/yuma-seno/runpool/pull/55",
           "state": "MERGED",
+          "turnState": "done",
           "draft": false,
-          "checks": "FAILURE",
-          "updatedAt": "2026-12-16T15:56:35Z"
+          "checks": "SUCCESS",
+          "labels": [],
+          "updatedAt": "2026-12-16T15:56:35Z",
+          "author": {
+            "login": "github-actions",
+            "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
+          },
+          "commenters": [],
+          "agent": "reviewer",
+          "issues": [
+            54
+          ]
         }
       ]
     },
@@ -896,6 +1734,19 @@
       "title": "Runner image for Atomaton: add acl (setfacl) and npm, make /usr/local/bin writable, resident builds repo dockerfile",
       "url": "https://github.com/yuma-seno/runpool/issues/50",
       "state": "done",
+      "subtreeState": "done",
+      "labels": [],
+      "author": {
+        "login": "yuma-seno",
+        "avatarUrl": "https://avatars.githubusercontent.com/u/118330057?u=21aaa84b2d2c2c5de74ac83557d30c7a94fff204&v=4"
+      },
+      "commenters": [
+        {
+          "login": "github-actions",
+          "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
+        }
+      ],
+      "agent": "engineer",
       "parent": null,
       "children": [],
       "progress": {
@@ -909,18 +1760,40 @@
           "title": "Finish #50: resident-build tests, doctor shows failed build, npm note",
           "url": "https://github.com/yuma-seno/runpool/pull/53",
           "state": "MERGED",
+          "turnState": "done",
           "draft": false,
-          "checks": "FAILURE",
-          "updatedAt": "2026-12-16T15:40:30Z"
+          "checks": "SUCCESS",
+          "labels": [],
+          "updatedAt": "2026-12-16T15:40:30Z",
+          "author": {
+            "login": "github-actions",
+            "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
+          },
+          "commenters": [],
+          "agent": "reviewer",
+          "issues": [
+            50
+          ]
         },
         {
           "number": 51,
           "title": "Runner image for Atomaton: acl, npm, writable /usr/local/bin",
           "url": "https://github.com/yuma-seno/runpool/pull/51",
           "state": "MERGED",
+          "turnState": "done",
           "draft": false,
-          "checks": "FAILURE",
-          "updatedAt": "2026-12-16T15:30:43Z"
+          "checks": "SUCCESS",
+          "labels": [],
+          "updatedAt": "2026-12-16T15:30:43Z",
+          "author": {
+            "login": "github-actions",
+            "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
+          },
+          "commenters": [],
+          "agent": "reviewer",
+          "issues": [
+            50
+          ]
         }
       ]
     },
@@ -929,6 +1802,19 @@
       "title": "Tray menu: show slot counts per repo and in the status line",
       "url": "https://github.com/yuma-seno/runpool/issues/48",
       "state": "done",
+      "subtreeState": "done",
+      "labels": [],
+      "author": {
+        "login": "yuma-seno",
+        "avatarUrl": "https://avatars.githubusercontent.com/u/118330057?u=21aaa84b2d2c2c5de74ac83557d30c7a94fff204&v=4"
+      },
+      "commenters": [
+        {
+          "login": "github-actions",
+          "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
+        }
+      ],
+      "agent": "engineer",
       "parent": null,
       "children": [],
       "progress": {
@@ -942,9 +1828,20 @@
           "title": "Tray menu: show slot counts per repo and in the status line",
           "url": "https://github.com/yuma-seno/runpool/pull/49",
           "state": "MERGED",
+          "turnState": "done",
           "draft": false,
-          "checks": "FAILURE",
-          "updatedAt": "2026-12-16T14:58:47Z"
+          "checks": "SUCCESS",
+          "labels": [],
+          "updatedAt": "2026-12-16T14:58:47Z",
+          "author": {
+            "login": "github-actions",
+            "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
+          },
+          "commenters": [],
+          "agent": "reviewer",
+          "issues": [
+            48
+          ]
         }
       ]
     },
@@ -953,6 +1850,19 @@
       "title": "v0.1.1: default image must start from JIT config; fix README",
       "url": "https://github.com/yuma-seno/runpool/issues/3",
       "state": "done",
+      "subtreeState": "done",
+      "labels": [],
+      "author": {
+        "login": "yuma-seno",
+        "avatarUrl": "https://avatars.githubusercontent.com/u/118330057?u=21aaa84b2d2c2c5de74ac83557d30c7a94fff204&v=4"
+      },
+      "commenters": [
+        {
+          "login": "github-actions",
+          "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
+        }
+      ],
+      "agent": "engineer",
       "parent": null,
       "children": [],
       "progress": {
@@ -966,9 +1876,20 @@
           "title": "v0.1.1: default image starts from JIT config; fix docs",
           "url": "https://github.com/yuma-seno/runpool/pull/13",
           "state": "MERGED",
+          "turnState": "done",
           "draft": false,
-          "checks": "FAILURE",
-          "updatedAt": "2026-12-16T09:13:11Z"
+          "checks": "SUCCESS",
+          "labels": [],
+          "updatedAt": "2026-12-16T09:13:11Z",
+          "author": {
+            "login": "github-actions",
+            "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
+          },
+          "commenters": [],
+          "agent": "reviewer",
+          "issues": [
+            3
+          ]
         }
       ]
     },
@@ -977,6 +1898,19 @@
       "title": "Decide GUI/tray stack for the resident runpool process (egui + tray-icon)",
       "url": "https://github.com/yuma-seno/runpool/issues/5",
       "state": "done",
+      "subtreeState": "done",
+      "labels": [],
+      "author": {
+        "login": "yuma-seno",
+        "avatarUrl": "https://avatars.githubusercontent.com/u/118330057?u=21aaa84b2d2c2c5de74ac83557d30c7a94fff204&v=4"
+      },
+      "commenters": [
+        {
+          "login": "github-actions",
+          "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
+        }
+      ],
+      "agent": "architect",
       "parent": null,
       "children": [],
       "progress": {
@@ -991,6 +1925,19 @@
       "title": "Windows gui: engine detection fails after FreeConsole (docker --version spawned with inherited stdin)",
       "url": "https://github.com/yuma-seno/runpool/issues/46",
       "state": "done",
+      "subtreeState": "done",
+      "labels": [],
+      "author": {
+        "login": "yuma-seno",
+        "avatarUrl": "https://avatars.githubusercontent.com/u/118330057?u=21aaa84b2d2c2c5de74ac83557d30c7a94fff204&v=4"
+      },
+      "commenters": [
+        {
+          "login": "github-actions",
+          "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
+        }
+      ],
+      "agent": "atomaton",
       "parent": null,
       "children": [],
       "progress": {
@@ -1004,9 +1951,20 @@
           "title": "Fix engine detection after FreeConsole: null std handles by default",
           "url": "https://github.com/yuma-seno/runpool/pull/47",
           "state": "MERGED",
+          "turnState": "done",
           "draft": false,
-          "checks": "FAILURE",
-          "updatedAt": "2026-12-16T12:49:48Z"
+          "checks": "SUCCESS",
+          "labels": [],
+          "updatedAt": "2026-12-16T12:49:48Z",
+          "author": {
+            "login": "github-actions",
+            "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
+          },
+          "commenters": [],
+          "agent": "reviewer",
+          "issues": [
+            46
+          ]
         }
       ]
     },
@@ -1015,6 +1973,19 @@
       "title": "Windows tray: 'Open settings' fails with os error 50 (child started without std handles)",
       "url": "https://github.com/yuma-seno/runpool/issues/44",
       "state": "done",
+      "subtreeState": "done",
+      "labels": [],
+      "author": {
+        "login": "yuma-seno",
+        "avatarUrl": "https://avatars.githubusercontent.com/u/118330057?u=21aaa84b2d2c2c5de74ac83557d30c7a94fff204&v=4"
+      },
+      "commenters": [
+        {
+          "login": "github-actions",
+          "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
+        }
+      ],
+      "agent": "engineer",
       "parent": null,
       "children": [],
       "progress": {
@@ -1028,9 +1999,20 @@
           "title": "Tray: fix \"Open settings\" os error 50 on Windows (#44)",
           "url": "https://github.com/yuma-seno/runpool/pull/45",
           "state": "MERGED",
+          "turnState": "done",
           "draft": false,
-          "checks": "FAILURE",
-          "updatedAt": "2026-12-16T12:30:05Z"
+          "checks": "SUCCESS",
+          "labels": [],
+          "updatedAt": "2026-12-16T12:30:05Z",
+          "author": {
+            "login": "github-actions",
+            "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
+          },
+          "commenters": [],
+          "agent": "reviewer",
+          "issues": [
+            44
+          ]
         }
       ]
     },
@@ -1039,6 +2021,19 @@
       "title": "Windows gui: docker children open console windows and die at startup after FreeConsole",
       "url": "https://github.com/yuma-seno/runpool/issues/41",
       "state": "done",
+      "subtreeState": "done",
+      "labels": [],
+      "author": {
+        "login": "yuma-seno",
+        "avatarUrl": "https://avatars.githubusercontent.com/u/118330057?u=21aaa84b2d2c2c5de74ac83557d30c7a94fff204&v=4"
+      },
+      "commenters": [
+        {
+          "login": "github-actions",
+          "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
+        }
+      ],
+      "agent": "engineer",
       "parent": null,
       "children": [],
       "progress": {
@@ -1052,9 +2047,20 @@
           "title": "Windows gui: no console windows for children; detach console first",
           "url": "https://github.com/yuma-seno/runpool/pull/43",
           "state": "MERGED",
+          "turnState": "done",
           "draft": false,
-          "checks": "FAILURE",
-          "updatedAt": "2026-12-16T12:03:04Z"
+          "checks": "SUCCESS",
+          "labels": [],
+          "updatedAt": "2026-12-16T12:03:04Z",
+          "author": {
+            "login": "github-actions",
+            "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
+          },
+          "commenters": [],
+          "agent": "reviewer",
+          "issues": [
+            41
+          ]
         }
       ]
     },
@@ -1063,6 +2069,19 @@
       "title": "v0.3a: tray icon in the resident process (feature gui, one executable, Windows console handled)",
       "url": "https://github.com/yuma-seno/runpool/issues/32",
       "state": "done",
+      "subtreeState": "done",
+      "labels": [],
+      "author": {
+        "login": "yuma-seno",
+        "avatarUrl": "https://avatars.githubusercontent.com/u/118330057?u=21aaa84b2d2c2c5de74ac83557d30c7a94fff204&v=4"
+      },
+      "commenters": [
+        {
+          "login": "github-actions",
+          "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
+        }
+      ],
+      "agent": "engineer",
       "parent": null,
       "children": [],
       "progress": {
@@ -1076,9 +2095,20 @@
           "title": "v0.3a: tray icon in the resident process (feature gui)",
           "url": "https://github.com/yuma-seno/runpool/pull/40",
           "state": "MERGED",
+          "turnState": "done",
           "draft": false,
-          "checks": "FAILURE",
-          "updatedAt": "2026-12-16T11:49:33Z"
+          "checks": "SUCCESS",
+          "labels": [],
+          "updatedAt": "2026-12-16T11:49:33Z",
+          "author": {
+            "login": "github-actions",
+            "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
+          },
+          "commenters": [],
+          "agent": "reviewer",
+          "issues": [
+            32
+          ]
         }
       ]
     },
@@ -1087,6 +2117,14 @@
       "title": "Resident process panics at startup: \"Cannot start a runtime from within a runtime\" (zbus, auth::select_store)",
       "url": "https://github.com/yuma-seno/runpool/issues/38",
       "state": "done",
+      "subtreeState": "done",
+      "labels": [],
+      "author": {
+        "login": "github-actions",
+        "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
+      },
+      "commenters": [],
+      "agent": "atomaton",
       "parent": null,
       "children": [],
       "progress": {
@@ -1100,9 +2138,20 @@
           "title": "Fix resident startup panic: run select_store via spawn_blocking",
           "url": "https://github.com/yuma-seno/runpool/pull/39",
           "state": "MERGED",
+          "turnState": "done",
           "draft": false,
-          "checks": "FAILURE",
-          "updatedAt": "2026-12-16T11:42:15Z"
+          "checks": "SUCCESS",
+          "labels": [],
+          "updatedAt": "2026-12-16T11:42:15Z",
+          "author": {
+            "login": "github-actions",
+            "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
+          },
+          "commenters": [],
+          "agent": "reviewer",
+          "issues": [
+            38
+          ]
         }
       ]
     },
@@ -1111,6 +2160,19 @@
       "title": "Epic v0.2: daemon, multi-repo config, keyring, AI-friendly CLI",
       "url": "https://github.com/yuma-seno/runpool/issues/4",
       "state": "done",
+      "subtreeState": "done",
+      "labels": [],
+      "author": {
+        "login": "yuma-seno",
+        "avatarUrl": "https://avatars.githubusercontent.com/u/118330057?u=21aaa84b2d2c2c5de74ac83557d30c7a94fff204&v=4"
+      },
+      "commenters": [
+        {
+          "login": "github-actions",
+          "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
+        }
+      ],
+      "agent": "atomaton",
       "parent": null,
       "children": [
         {
@@ -1118,6 +2180,17 @@
           "title": "2e: `status`, `logs`, `doctor`, `config get/set/path/validate` with --json",
           "url": "https://github.com/yuma-seno/runpool/issues/11",
           "state": "done",
+          "subtreeState": "done",
+          "labels": [
+            "atomaton/sub-issue",
+            "atomaton/launched"
+          ],
+          "author": {
+            "login": "github-actions",
+            "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
+          },
+          "commenters": [],
+          "agent": "engineer",
           "parent": 4,
           "children": [],
           "progress": {
@@ -1131,9 +2204,20 @@
               "title": "2e: status, logs, doctor, config get/set/path/validate with --json",
               "url": "https://github.com/yuma-seno/runpool/pull/21",
               "state": "MERGED",
+              "turnState": "done",
               "draft": false,
-              "checks": "FAILURE",
-              "updatedAt": "2026-12-16T09:58:01Z"
+              "checks": "SUCCESS",
+              "labels": [],
+              "updatedAt": "2026-12-16T09:58:01Z",
+              "author": {
+                "login": "github-actions",
+                "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
+              },
+              "commenters": [],
+              "agent": "reviewer",
+              "issues": [
+                11
+              ]
             }
           ]
         },
@@ -1142,6 +2226,17 @@
           "title": "2f: `service install/uninstall/start/stop/status` per OS (Task Scheduler / launchd / systemd --user, +reserved `open`)",
           "url": "https://github.com/yuma-seno/runpool/issues/12",
           "state": "done",
+          "subtreeState": "done",
+          "labels": [
+            "atomaton/sub-issue",
+            "atomaton/launched"
+          ],
+          "author": {
+            "login": "github-actions",
+            "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
+          },
+          "commenters": [],
+          "agent": "engineer",
           "parent": 4,
           "children": [],
           "progress": {
@@ -1155,9 +2250,20 @@
               "title": "2f: `service install/uninstall/start/stop/status` per OS + reserved `open`",
               "url": "https://github.com/yuma-seno/runpool/pull/20",
               "state": "MERGED",
+              "turnState": "done",
               "draft": false,
-              "checks": "FAILURE",
-              "updatedAt": "2026-12-16T09:57:14Z"
+              "checks": "SUCCESS",
+              "labels": [],
+              "updatedAt": "2026-12-16T09:57:14Z",
+              "author": {
+                "login": "github-actions",
+                "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
+              },
+              "commenters": [],
+              "agent": "reviewer",
+              "issues": [
+                12
+              ]
             }
           ]
         },
@@ -1166,6 +2272,17 @@
           "title": "2d: `repo add/rm/list/show/set/enable/disable` commands (resident API or direct file)",
           "url": "https://github.com/yuma-seno/runpool/issues/10",
           "state": "done",
+          "subtreeState": "done",
+          "labels": [
+            "atomaton/sub-issue",
+            "atomaton/launched"
+          ],
+          "author": {
+            "login": "github-actions",
+            "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
+          },
+          "commenters": [],
+          "agent": "engineer",
           "parent": 4,
           "children": [],
           "progress": {
@@ -1179,9 +2296,20 @@
               "title": "repo add/rm/list/show/set/enable/disable (2d)",
               "url": "https://github.com/yuma-seno/runpool/pull/19",
               "state": "MERGED",
+              "turnState": "done",
               "draft": false,
-              "checks": "FAILURE",
-              "updatedAt": "2026-12-16T09:51:23Z"
+              "checks": "SUCCESS",
+              "labels": [],
+              "updatedAt": "2026-12-16T09:51:23Z",
+              "author": {
+                "login": "github-actions",
+                "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
+              },
+              "commenters": [],
+              "agent": "reviewer",
+              "issues": [
+                10
+              ]
             }
           ]
         },
@@ -1190,6 +2318,17 @@
           "title": "2b: resident process (`runpool` / `--headless`) + 127.0.0.1 HTTP API + local key-file auth",
           "url": "https://github.com/yuma-seno/runpool/issues/8",
           "state": "done",
+          "subtreeState": "done",
+          "labels": [
+            "atomaton/sub-issue",
+            "atomaton/launched"
+          ],
+          "author": {
+            "login": "github-actions",
+            "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
+          },
+          "commenters": [],
+          "agent": "engineer",
           "parent": 4,
           "children": [],
           "progress": {
@@ -1203,9 +2342,20 @@
               "title": "daemon: resident process + 127.0.0.1 API + local key auth (2b)",
               "url": "https://github.com/yuma-seno/runpool/pull/18",
               "state": "MERGED",
+              "turnState": "done",
               "draft": false,
-              "checks": "FAILURE",
-              "updatedAt": "2026-12-16T09:39:51Z"
+              "checks": "SUCCESS",
+              "labels": [],
+              "updatedAt": "2026-12-16T09:39:51Z",
+              "author": {
+                "login": "github-actions",
+                "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
+              },
+              "commenters": [],
+              "agent": "reviewer",
+              "issues": [
+                8
+              ]
             }
           ]
         },
@@ -1214,6 +2364,17 @@
           "title": "2c: keyring token storage + `token set/rm/status/check` + auth trait",
           "url": "https://github.com/yuma-seno/runpool/issues/9",
           "state": "done",
+          "subtreeState": "done",
+          "labels": [
+            "atomaton/sub-issue",
+            "atomaton/launched"
+          ],
+          "author": {
+            "login": "github-actions",
+            "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
+          },
+          "commenters": [],
+          "agent": "engineer",
           "parent": 4,
           "children": [],
           "progress": {
@@ -1227,9 +2388,20 @@
               "title": "2c: keyring token storage + token set/rm/status/check + auth trait",
               "url": "https://github.com/yuma-seno/runpool/pull/17",
               "state": "MERGED",
+              "turnState": "done",
               "draft": false,
-              "checks": "FAILURE",
-              "updatedAt": "2026-12-16T09:29:01Z"
+              "checks": "SUCCESS",
+              "labels": [],
+              "updatedAt": "2026-12-16T09:29:01Z",
+              "author": {
+                "login": "github-actions",
+                "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
+              },
+              "commenters": [],
+              "agent": "reviewer",
+              "issues": [
+                9
+              ]
             }
           ]
         },
@@ -1238,6 +2410,17 @@
           "title": "2a: config — multi-repo `[[repo]]` config.toml + legacy single-repo compatibility",
           "url": "https://github.com/yuma-seno/runpool/issues/7",
           "state": "done",
+          "subtreeState": "done",
+          "labels": [
+            "atomaton/sub-issue",
+            "atomaton/launched"
+          ],
+          "author": {
+            "login": "github-actions",
+            "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
+          },
+          "commenters": [],
+          "agent": "engineer",
           "parent": 4,
           "children": [],
           "progress": {
@@ -1251,9 +2434,20 @@
               "title": "config: multi-repo [[repo]] config.toml + legacy compatibility",
               "url": "https://github.com/yuma-seno/runpool/pull/14",
               "state": "MERGED",
+              "turnState": "done",
               "draft": false,
-              "checks": "FAILURE",
-              "updatedAt": "2026-12-16T09:15:34Z"
+              "checks": "SUCCESS",
+              "labels": [],
+              "updatedAt": "2026-12-16T09:15:34Z",
+              "author": {
+                "login": "github-actions",
+                "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
+              },
+              "commenters": [],
+              "agent": "reviewer",
+              "issues": [
+                7
+              ]
             }
           ]
         }
@@ -1269,9 +2463,20 @@
           "title": "Epic v0.2: resident process, multi-repo config, keyring tokens, AI-friendly CLI",
           "url": "https://github.com/yuma-seno/runpool/pull/22",
           "state": "MERGED",
+          "turnState": "done",
           "draft": false,
-          "checks": "FAILURE",
-          "updatedAt": "2026-12-16T10:04:30Z"
+          "checks": "SUCCESS",
+          "labels": [],
+          "updatedAt": "2026-12-16T10:04:30Z",
+          "author": {
+            "login": "github-actions",
+            "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
+          },
+          "commenters": [],
+          "agent": "reviewer",
+          "issues": [
+            4
+          ]
         }
       ]
     },
@@ -1280,6 +2485,19 @@
       "title": "service install: register the installed binary path, not the current exe; document Windows logon check",
       "url": "https://github.com/yuma-seno/runpool/issues/26",
       "state": "done",
+      "subtreeState": "done",
+      "labels": [],
+      "author": {
+        "login": "yuma-seno",
+        "avatarUrl": "https://avatars.githubusercontent.com/u/118330057?u=21aaa84b2d2c2c5de74ac83557d30c7a94fff204&v=4"
+      },
+      "commenters": [
+        {
+          "login": "github-actions",
+          "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
+        }
+      ],
+      "agent": "engineer",
       "parent": null,
       "children": [],
       "progress": {
@@ -1293,9 +2511,20 @@
           "title": "service: warn on build/temp install paths, show registered command, document logon check",
           "url": "https://github.com/yuma-seno/runpool/pull/29",
           "state": "MERGED",
+          "turnState": "done",
           "draft": false,
-          "checks": "FAILURE",
-          "updatedAt": "2026-12-16T10:31:11Z"
+          "checks": "SUCCESS",
+          "labels": [],
+          "updatedAt": "2026-12-16T10:31:11Z",
+          "author": {
+            "login": "github-actions",
+            "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
+          },
+          "commenters": [],
+          "agent": "reviewer",
+          "issues": [
+            26
+          ]
         }
       ]
     },
@@ -1304,6 +2533,19 @@
       "title": "Live changes: repo enable/disable/set apply immediately when the resident process runs; reap stale offline runners",
       "url": "https://github.com/yuma-seno/runpool/issues/25",
       "state": "done",
+      "subtreeState": "done",
+      "labels": [],
+      "author": {
+        "login": "yuma-seno",
+        "avatarUrl": "https://avatars.githubusercontent.com/u/118330057?u=21aaa84b2d2c2c5de74ac83557d30c7a94fff204&v=4"
+      },
+      "commenters": [
+        {
+          "login": "github-actions",
+          "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
+        }
+      ],
+      "agent": "engineer",
       "parent": null,
       "children": [],
       "progress": {
@@ -1317,9 +2559,20 @@
           "title": "Live repo enable/disable, periodic offline-runner reaping, up token store, lock-free pool start",
           "url": "https://github.com/yuma-seno/runpool/pull/30",
           "state": "MERGED",
+          "turnState": "done",
           "draft": false,
-          "checks": "FAILURE",
-          "updatedAt": "2026-12-16T10:31:50Z"
+          "checks": "SUCCESS",
+          "labels": [],
+          "updatedAt": "2026-12-16T10:31:50Z",
+          "author": {
+            "login": "github-actions",
+            "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
+          },
+          "commenters": [],
+          "agent": "reviewer",
+          "issues": [
+            25
+          ]
         }
       ]
     },
@@ -1328,6 +2581,19 @@
       "title": "service stop kills the resident process without draining; add a graceful shutdown",
       "url": "https://github.com/yuma-seno/runpool/issues/24",
       "state": "done",
+      "subtreeState": "done",
+      "labels": [],
+      "author": {
+        "login": "yuma-seno",
+        "avatarUrl": "https://avatars.githubusercontent.com/u/118330057?u=21aaa84b2d2c2c5de74ac83557d30c7a94fff204&v=4"
+      },
+      "commenters": [
+        {
+          "login": "github-actions",
+          "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
+        }
+      ],
+      "agent": "engineer",
       "parent": null,
       "children": [],
       "progress": {
@@ -1341,9 +2607,20 @@
           "title": "Graceful shutdown: POST /v1/shutdown, `runpool stop`, drain-first `service stop`",
           "url": "https://github.com/yuma-seno/runpool/pull/28",
           "state": "MERGED",
+          "turnState": "done",
           "draft": false,
-          "checks": "FAILURE",
-          "updatedAt": "2026-12-16T10:23:04Z"
+          "checks": "SUCCESS",
+          "labels": [],
+          "updatedAt": "2026-12-16T10:23:04Z",
+          "author": {
+            "login": "github-actions",
+            "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
+          },
+          "commenters": [],
+          "agent": "reviewer",
+          "issues": [
+            24
+          ]
         }
       ]
     },
@@ -1352,6 +2629,19 @@
       "title": "Bug: starting a pool removes other repos' containers that share name_prefix",
       "url": "https://github.com/yuma-seno/runpool/issues/23",
       "state": "done",
+      "subtreeState": "done",
+      "labels": [],
+      "author": {
+        "login": "yuma-seno",
+        "avatarUrl": "https://avatars.githubusercontent.com/u/118330057?u=21aaa84b2d2c2c5de74ac83557d30c7a94fff204&v=4"
+      },
+      "commenters": [
+        {
+          "login": "github-actions",
+          "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
+        }
+      ],
+      "agent": "engineer",
       "parent": null,
       "children": [],
       "progress": {
@@ -1365,9 +2655,20 @@
           "title": "Scope container cleanup per pool; add --name-prefix to repo add/set",
           "url": "https://github.com/yuma-seno/runpool/pull/27",
           "state": "MERGED",
+          "turnState": "done",
           "draft": false,
-          "checks": "FAILURE",
-          "updatedAt": "2026-12-16T10:22:14Z"
+          "checks": "SUCCESS",
+          "labels": [],
+          "updatedAt": "2026-12-16T10:22:14Z",
+          "author": {
+            "login": "github-actions",
+            "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
+          },
+          "commenters": [],
+          "agent": "reviewer",
+          "issues": [
+            23
+          ]
         }
       ]
     },
@@ -1376,6 +2677,13 @@
       "title": "Atomaton release v0.44.1 is available; .github/ is on v0.44.0",
       "url": "https://github.com/yuma-seno/runpool/issues/2",
       "state": "done",
+      "subtreeState": "done",
+      "labels": [],
+      "author": {
+        "login": "github-actions",
+        "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
+      },
+      "commenters": [],
       "parent": null,
       "children": [],
       "progress": {
@@ -1384,6 +2692,639 @@
       },
       "updatedAt": "2026-12-16T10:11:41Z",
       "prs": []
+    }
+  ],
+  "unlinkedPrs": [
+    {
+      "number": 141,
+      "title": "Take Atomaton v0.45.26 onto this tree",
+      "url": "https://github.com/yuma-seno/runpool/pull/141",
+      "state": "MERGED",
+      "turnState": "done",
+      "draft": false,
+      "checks": "SUCCESS",
+      "labels": [],
+      "updatedAt": "2026-12-23T08:51:36Z",
+      "author": {
+        "login": "github-actions",
+        "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
+      },
+      "commenters": [],
+      "issues": []
+    },
+    {
+      "number": 140,
+      "title": "Take Atomaton v0.45.25 onto this tree",
+      "url": "https://github.com/yuma-seno/runpool/pull/140",
+      "state": "CLOSED",
+      "turnState": "done",
+      "draft": false,
+      "checks": "SUCCESS",
+      "labels": [],
+      "updatedAt": "2026-12-23T08:51:36Z",
+      "author": {
+        "login": "github-actions",
+        "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
+      },
+      "commenters": [
+        {
+          "login": "yuma-seno",
+          "avatarUrl": "https://avatars.githubusercontent.com/u/118330057?u=21aaa84b2d2c2c5de74ac83557d30c7a94fff204&v=4"
+        }
+      ],
+      "issues": []
+    },
+    {
+      "number": 139,
+      "title": "Take Atomaton v0.45.24 onto this tree",
+      "url": "https://github.com/yuma-seno/runpool/pull/139",
+      "state": "MERGED",
+      "turnState": "done",
+      "draft": false,
+      "checks": "SUCCESS",
+      "labels": [],
+      "updatedAt": "2026-12-23T01:48:12Z",
+      "author": {
+        "login": "github-actions",
+        "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
+      },
+      "commenters": [],
+      "issues": []
+    },
+    {
+      "number": 137,
+      "title": "Take Atomaton v0.45.23 onto this tree",
+      "url": "https://github.com/yuma-seno/runpool/pull/137",
+      "state": "MERGED",
+      "turnState": "done",
+      "draft": false,
+      "checks": "SUCCESS",
+      "labels": [],
+      "updatedAt": "2026-12-22T12:22:42Z",
+      "author": {
+        "login": "yuma-seno",
+        "avatarUrl": "https://avatars.githubusercontent.com/u/118330057?u=21aaa84b2d2c2c5de74ac83557d30c7a94fff204&v=4"
+      },
+      "commenters": [
+        {
+          "login": "github-actions",
+          "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
+        }
+      ],
+      "issues": []
+    },
+    {
+      "number": 135,
+      "title": "Take Atomaton v0.45.22 onto this tree",
+      "url": "https://github.com/yuma-seno/runpool/pull/135",
+      "state": "MERGED",
+      "turnState": "done",
+      "draft": false,
+      "checks": "SUCCESS",
+      "labels": [],
+      "updatedAt": "2026-12-22T04:19:27Z",
+      "author": {
+        "login": "yuma-seno",
+        "avatarUrl": "https://avatars.githubusercontent.com/u/118330057?u=21aaa84b2d2c2c5de74ac83557d30c7a94fff204&v=4"
+      },
+      "commenters": [
+        {
+          "login": "github-actions",
+          "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
+        }
+      ],
+      "issues": []
+    },
+    {
+      "number": 134,
+      "title": "Take Atomaton v0.45.21 onto this tree",
+      "url": "https://github.com/yuma-seno/runpool/pull/134",
+      "state": "CLOSED",
+      "turnState": "done",
+      "draft": true,
+      "checks": "SUCCESS",
+      "labels": [],
+      "updatedAt": "2026-12-22T03:46:27Z",
+      "author": {
+        "login": "yuma-seno",
+        "avatarUrl": "https://avatars.githubusercontent.com/u/118330057?u=21aaa84b2d2c2c5de74ac83557d30c7a94fff204&v=4"
+      },
+      "commenters": [
+        {
+          "login": "github-actions",
+          "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
+        }
+      ],
+      "issues": []
+    },
+    {
+      "number": 133,
+      "title": "Take Atomaton v0.45.20 onto this tree",
+      "url": "https://github.com/yuma-seno/runpool/pull/133",
+      "state": "MERGED",
+      "turnState": "done",
+      "draft": false,
+      "checks": "SUCCESS",
+      "labels": [],
+      "updatedAt": "2026-12-21T22:18:54Z",
+      "author": {
+        "login": "yuma-seno",
+        "avatarUrl": "https://avatars.githubusercontent.com/u/118330057?u=21aaa84b2d2c2c5de74ac83557d30c7a94fff204&v=4"
+      },
+      "commenters": [
+        {
+          "login": "github-actions",
+          "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
+        }
+      ],
+      "issues": []
+    },
+    {
+      "number": 132,
+      "title": "Take Atomaton v0.45.19 onto this tree",
+      "url": "https://github.com/yuma-seno/runpool/pull/132",
+      "state": "MERGED",
+      "turnState": "done",
+      "draft": false,
+      "checks": "SUCCESS",
+      "labels": [],
+      "updatedAt": "2026-12-21T18:20:58Z",
+      "author": {
+        "login": "yuma-seno",
+        "avatarUrl": "https://avatars.githubusercontent.com/u/118330057?u=21aaa84b2d2c2c5de74ac83557d30c7a94fff204&v=4"
+      },
+      "commenters": [
+        {
+          "login": "github-actions",
+          "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
+        }
+      ],
+      "issues": []
+    },
+    {
+      "number": 128,
+      "title": "Take Atomaton v0.45.18 onto this tree",
+      "url": "https://github.com/yuma-seno/runpool/pull/128",
+      "state": "MERGED",
+      "turnState": "done",
+      "draft": false,
+      "checks": "SUCCESS",
+      "labels": [],
+      "updatedAt": "2026-12-21T11:18:34Z",
+      "author": {
+        "login": "yuma-seno",
+        "avatarUrl": "https://avatars.githubusercontent.com/u/118330057?u=21aaa84b2d2c2c5de74ac83557d30c7a94fff204&v=4"
+      },
+      "commenters": [
+        {
+          "login": "github-actions",
+          "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
+        }
+      ],
+      "issues": []
+    },
+    {
+      "number": 127,
+      "title": "Take Atomaton v0.45.17 onto this tree",
+      "url": "https://github.com/yuma-seno/runpool/pull/127",
+      "state": "MERGED",
+      "turnState": "done",
+      "draft": false,
+      "checks": "SUCCESS",
+      "labels": [],
+      "updatedAt": "2026-12-21T08:41:40Z",
+      "author": {
+        "login": "yuma-seno",
+        "avatarUrl": "https://avatars.githubusercontent.com/u/118330057?u=21aaa84b2d2c2c5de74ac83557d30c7a94fff204&v=4"
+      },
+      "commenters": [
+        {
+          "login": "github-actions",
+          "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
+        }
+      ],
+      "issues": []
+    },
+    {
+      "number": 124,
+      "title": "Take Atomaton v0.45.15 onto this tree",
+      "url": "https://github.com/yuma-seno/runpool/pull/124",
+      "state": "CLOSED",
+      "turnState": "done",
+      "draft": true,
+      "checks": "SUCCESS",
+      "labels": [],
+      "updatedAt": "2026-12-21T08:09:13Z",
+      "author": {
+        "login": "yuma-seno",
+        "avatarUrl": "https://avatars.githubusercontent.com/u/118330057?u=21aaa84b2d2c2c5de74ac83557d30c7a94fff204&v=4"
+      },
+      "commenters": [
+        {
+          "login": "github-actions",
+          "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
+        }
+      ],
+      "issues": []
+    },
+    {
+      "number": 115,
+      "title": "Take Atomaton v0.45.14 onto this tree",
+      "url": "https://github.com/yuma-seno/runpool/pull/115",
+      "state": "MERGED",
+      "turnState": "done",
+      "draft": false,
+      "checks": "SUCCESS",
+      "labels": [],
+      "updatedAt": "2026-12-20T16:23:59Z",
+      "author": {
+        "login": "yuma-seno",
+        "avatarUrl": "https://avatars.githubusercontent.com/u/118330057?u=21aaa84b2d2c2c5de74ac83557d30c7a94fff204&v=4"
+      },
+      "commenters": [
+        {
+          "login": "github-actions",
+          "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
+        }
+      ],
+      "issues": []
+    },
+    {
+      "number": 114,
+      "title": "Take Atomaton v0.45.13 onto this tree",
+      "url": "https://github.com/yuma-seno/runpool/pull/114",
+      "state": "MERGED",
+      "turnState": "done",
+      "draft": false,
+      "checks": "SUCCESS",
+      "labels": [],
+      "updatedAt": "2026-12-20T11:19:11Z",
+      "author": {
+        "login": "yuma-seno",
+        "avatarUrl": "https://avatars.githubusercontent.com/u/118330057?u=21aaa84b2d2c2c5de74ac83557d30c7a94fff204&v=4"
+      },
+      "commenters": [
+        {
+          "login": "github-actions",
+          "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
+        }
+      ],
+      "issues": []
+    },
+    {
+      "number": 112,
+      "title": "Release v0.4.0: バージョンを 0.4.0 に上げる",
+      "url": "https://github.com/yuma-seno/runpool/pull/112",
+      "state": "MERGED",
+      "turnState": "done",
+      "draft": false,
+      "checks": "SUCCESS",
+      "labels": [],
+      "updatedAt": "2026-12-20T08:26:39Z",
+      "author": {
+        "login": "yuma-seno",
+        "avatarUrl": "https://avatars.githubusercontent.com/u/118330057?u=21aaa84b2d2c2c5de74ac83557d30c7a94fff204&v=4"
+      },
+      "commenters": [
+        {
+          "login": "github-actions",
+          "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
+        }
+      ],
+      "issues": []
+    },
+    {
+      "number": 107,
+      "title": "Take Atomaton v0.45.12 onto this tree",
+      "url": "https://github.com/yuma-seno/runpool/pull/107",
+      "state": "MERGED",
+      "turnState": "done",
+      "draft": false,
+      "checks": "SUCCESS",
+      "labels": [],
+      "updatedAt": "2026-12-20T06:24:38Z",
+      "author": {
+        "login": "yuma-seno",
+        "avatarUrl": "https://avatars.githubusercontent.com/u/118330057?u=21aaa84b2d2c2c5de74ac83557d30c7a94fff204&v=4"
+      },
+      "commenters": [
+        {
+          "login": "github-actions",
+          "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
+        }
+      ],
+      "issues": []
+    },
+    {
+      "number": 93,
+      "title": "Take Atomaton v0.45.9 onto this tree",
+      "url": "https://github.com/yuma-seno/runpool/pull/93",
+      "state": "CLOSED",
+      "turnState": "done",
+      "draft": false,
+      "checks": "FAILURE",
+      "labels": [],
+      "updatedAt": "2026-12-19T16:05:07Z",
+      "author": {
+        "login": "yuma-seno",
+        "avatarUrl": "https://avatars.githubusercontent.com/u/118330057?u=21aaa84b2d2c2c5de74ac83557d30c7a94fff204&v=4"
+      },
+      "commenters": [
+        {
+          "login": "github-actions",
+          "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
+        }
+      ],
+      "issues": []
+    },
+    {
+      "number": 92,
+      "title": "Take Atomaton v0.45.8 onto this tree",
+      "url": "https://github.com/yuma-seno/runpool/pull/92",
+      "state": "MERGED",
+      "turnState": "done",
+      "draft": false,
+      "checks": "SUCCESS",
+      "labels": [],
+      "updatedAt": "2026-12-19T06:24:27Z",
+      "author": {
+        "login": "yuma-seno",
+        "avatarUrl": "https://avatars.githubusercontent.com/u/118330057?u=21aaa84b2d2c2c5de74ac83557d30c7a94fff204&v=4"
+      },
+      "commenters": [
+        {
+          "login": "github-actions",
+          "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
+        }
+      ],
+      "issues": []
+    },
+    {
+      "number": 91,
+      "title": "Take Atomaton v0.45.6 onto this tree",
+      "url": "https://github.com/yuma-seno/runpool/pull/91",
+      "state": "MERGED",
+      "turnState": "done",
+      "draft": false,
+      "checks": "SUCCESS",
+      "labels": [],
+      "updatedAt": "2026-12-18T12:20:28Z",
+      "author": {
+        "login": "yuma-seno",
+        "avatarUrl": "https://avatars.githubusercontent.com/u/118330057?u=21aaa84b2d2c2c5de74ac83557d30c7a94fff204&v=4"
+      },
+      "commenters": [
+        {
+          "login": "github-actions",
+          "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
+        }
+      ],
+      "issues": []
+    },
+    {
+      "number": 90,
+      "title": "Take Atomaton v0.45.5 onto this tree",
+      "url": "https://github.com/yuma-seno/runpool/pull/90",
+      "state": "MERGED",
+      "turnState": "done",
+      "draft": false,
+      "checks": "SUCCESS",
+      "labels": [],
+      "updatedAt": "2026-12-18T08:21:08Z",
+      "author": {
+        "login": "yuma-seno",
+        "avatarUrl": "https://avatars.githubusercontent.com/u/118330057?u=21aaa84b2d2c2c5de74ac83557d30c7a94fff204&v=4"
+      },
+      "commenters": [
+        {
+          "login": "github-actions",
+          "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
+        }
+      ],
+      "issues": []
+    },
+    {
+      "number": 89,
+      "title": "Take Atomaton v0.45.4 onto this tree",
+      "url": "https://github.com/yuma-seno/runpool/pull/89",
+      "state": "MERGED",
+      "turnState": "done",
+      "draft": false,
+      "checks": "SUCCESS",
+      "labels": [],
+      "updatedAt": "2026-12-18T07:19:04Z",
+      "author": {
+        "login": "yuma-seno",
+        "avatarUrl": "https://avatars.githubusercontent.com/u/118330057?u=21aaa84b2d2c2c5de74ac83557d30c7a94fff204&v=4"
+      },
+      "commenters": [
+        {
+          "login": "github-actions",
+          "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
+        }
+      ],
+      "issues": []
+    },
+    {
+      "number": 78,
+      "title": "Take Atomaton v0.45.2 onto this tree",
+      "url": "https://github.com/yuma-seno/runpool/pull/78",
+      "state": "CLOSED",
+      "turnState": "done",
+      "draft": false,
+      "checks": "FAILURE",
+      "labels": [],
+      "updatedAt": "2026-12-17T21:25:29Z",
+      "author": {
+        "login": "yuma-seno",
+        "avatarUrl": "https://avatars.githubusercontent.com/u/118330057?u=21aaa84b2d2c2c5de74ac83557d30c7a94fff204&v=4"
+      },
+      "commenters": [
+        {
+          "login": "github-actions",
+          "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
+        }
+      ],
+      "issues": []
+    },
+    {
+      "number": 86,
+      "title": "Take Atomaton v0.45.3 onto this tree",
+      "url": "https://github.com/yuma-seno/runpool/pull/86",
+      "state": "MERGED",
+      "turnState": "done",
+      "draft": false,
+      "checks": "SUCCESS",
+      "labels": [],
+      "updatedAt": "2026-12-17T21:16:23Z",
+      "author": {
+        "login": "yuma-seno",
+        "avatarUrl": "https://avatars.githubusercontent.com/u/118330057?u=21aaa84b2d2c2c5de74ac83557d30c7a94fff204&v=4"
+      },
+      "commenters": [
+        {
+          "login": "github-actions",
+          "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
+        }
+      ],
+      "issues": []
+    },
+    {
+      "number": 64,
+      "title": "Merge v0.45.0's definitions into this tree",
+      "url": "https://github.com/yuma-seno/runpool/pull/64",
+      "state": "CLOSED",
+      "turnState": "done",
+      "draft": false,
+      "checks": "SUCCESS",
+      "labels": [],
+      "updatedAt": "2026-12-17T06:05:01Z",
+      "author": {
+        "login": "yuma-seno",
+        "avatarUrl": "https://avatars.githubusercontent.com/u/118330057?u=21aaa84b2d2c2c5de74ac83557d30c7a94fff204&v=4"
+      },
+      "commenters": [
+        {
+          "login": "github-actions",
+          "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
+        }
+      ],
+      "agent": "engineer",
+      "issues": []
+    },
+    {
+      "number": 67,
+      "title": "Take Atomaton v0.45.1 onto this tree",
+      "url": "https://github.com/yuma-seno/runpool/pull/67",
+      "state": "MERGED",
+      "turnState": "done",
+      "draft": false,
+      "checks": "SUCCESS",
+      "labels": [],
+      "updatedAt": "2026-12-17T02:22:33Z",
+      "author": {
+        "login": "yuma-seno",
+        "avatarUrl": "https://avatars.githubusercontent.com/u/118330057?u=21aaa84b2d2c2c5de74ac83557d30c7a94fff204&v=4"
+      },
+      "commenters": [
+        {
+          "login": "github-actions",
+          "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
+        }
+      ],
+      "issues": []
+    },
+    {
+      "number": 65,
+      "title": "Take Atomaton v0.45.0 onto this tree",
+      "url": "https://github.com/yuma-seno/runpool/pull/65",
+      "state": "MERGED",
+      "turnState": "done",
+      "draft": false,
+      "checks": "SUCCESS",
+      "labels": [],
+      "updatedAt": "2026-12-17T01:25:18Z",
+      "author": {
+        "login": "yuma-seno",
+        "avatarUrl": "https://avatars.githubusercontent.com/u/118330057?u=21aaa84b2d2c2c5de74ac83557d30c7a94fff204&v=4"
+      },
+      "commenters": [
+        {
+          "login": "github-actions",
+          "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
+        }
+      ],
+      "agent": "reviewer",
+      "issues": []
+    },
+    {
+      "number": 42,
+      "title": "ci: gui feature in CI and in the Windows/macOS release builds",
+      "url": "https://github.com/yuma-seno/runpool/pull/42",
+      "state": "MERGED",
+      "turnState": "done",
+      "draft": false,
+      "checks": "SUCCESS",
+      "labels": [],
+      "updatedAt": "2026-12-16T12:00:58Z",
+      "author": {
+        "login": "yuma-seno",
+        "avatarUrl": "https://avatars.githubusercontent.com/u/118330057?u=21aaa84b2d2c2c5de74ac83557d30c7a94fff204&v=4"
+      },
+      "commenters": [
+        {
+          "login": "github-actions",
+          "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
+        }
+      ],
+      "issues": []
+    },
+    {
+      "number": 31,
+      "title": "release: 0.2.0",
+      "url": "https://github.com/yuma-seno/runpool/pull/31",
+      "state": "MERGED",
+      "turnState": "done",
+      "draft": false,
+      "checks": "SUCCESS",
+      "labels": [],
+      "updatedAt": "2026-12-16T11:11:45Z",
+      "author": {
+        "login": "yuma-seno",
+        "avatarUrl": "https://avatars.githubusercontent.com/u/118330057?u=21aaa84b2d2c2c5de74ac83557d30c7a94fff204&v=4"
+      },
+      "commenters": [
+        {
+          "login": "github-actions",
+          "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
+        }
+      ],
+      "issues": []
+    },
+    {
+      "number": 15,
+      "title": "Take Atomaton v0.44.1 onto this tree",
+      "url": "https://github.com/yuma-seno/runpool/pull/15",
+      "state": "MERGED",
+      "turnState": "done",
+      "draft": false,
+      "checks": "SUCCESS",
+      "labels": [],
+      "updatedAt": "2026-12-16T09:48:09Z",
+      "author": {
+        "login": "yuma-seno",
+        "avatarUrl": "https://avatars.githubusercontent.com/u/118330057?u=21aaa84b2d2c2c5de74ac83557d30c7a94fff204&v=4"
+      },
+      "commenters": [
+        {
+          "login": "github-actions",
+          "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
+        }
+      ],
+      "agent": "reviewer",
+      "issues": []
+    },
+    {
+      "number": 1,
+      "title": "ci: build macOS targets on macos-latest (macos-14 is not available)",
+      "url": "https://github.com/yuma-seno/runpool/pull/1",
+      "state": "MERGED",
+      "turnState": "done",
+      "draft": false,
+      "checks": "SUCCESS",
+      "labels": [],
+      "updatedAt": "2026-12-16T05:50:20Z",
+      "author": {
+        "login": "yuma-seno",
+        "avatarUrl": "https://avatars.githubusercontent.com/u/118330057?u=21aaa84b2d2c2c5de74ac83557d30c7a94fff204&v=4"
+      },
+      "commenters": [
+        {
+          "login": "github-actions",
+          "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
+        }
+      ],
+      "issues": []
     }
   ]
 }
