@@ -1,6 +1,6 @@
 [package]
 name = "runpool"
-version = "0.4.0"
+version = "0.5.0"
 edition = "2021"
 description = "Lightweight resident pool manager for ephemeral GitHub Actions self-hosted runners (Docker/Podman, JIT config)"
 license = "MIT"
