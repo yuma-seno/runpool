@@ -1,9 +1,9 @@
 {
   "schemaVersion": 2,
   "repo": "yuma-seno/runpool",
-  "generatedAt": "2026-12-24T18:51:24.148Z",
+  "generatedAt": "2026-12-24T18:51:44.939Z",
   "fullReadAt": "2026-12-24T18:05:44.248Z",
-  "runNumber": "201",
+  "runNumber": "88",
   "truncated": [],
   "issues": [
     {
@@ -69,7 +69,7 @@
           "state": "OPEN",
           "turnState": "open",
           "draft": false,
-          "checks": "NONE",
+          "checks": "PENDING",
           "labels": [],
           "updatedAt": "2026-12-24T18:51:18Z",
           "author": {
