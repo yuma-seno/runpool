@@ -62,6 +62,18 @@ checks:
         - cargo fmt --check
         - cargo clippy --all-targets -- -D warnings
         - cargo test --locked
+    # The cfg(windows) code (src/holders.rs and friends) is compiled and tested only
+    # here, on the same clippy and test commands as Linux. Windows builds are slower
+    # than Linux on a cold cache, hence the longer ceiling.
+    - name: test-windows
+      runs_on: windows-latest
+      timeout_minutes: 60
+      # Each command ends in ` #`, so a trailing CR from a Windows jq (which writes
+      # CRLF unless -b is given) is swallowed as part of the bash comment instead of
+      # being passed to cargo as an argument. Harmless where there is no CR.
+      commands:
+        - "cargo clippy --all-targets -- -D warnings #"
+        - "cargo test --locked #"
     # - name: test-macos
     #   runs_on: macos-latest
     #   commands: ["bun test"]
