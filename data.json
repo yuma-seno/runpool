@@ -1,17 +1,66 @@
 {
   "schemaVersion": 2,
   "repo": "yuma-seno/runpool",
-  "generatedAt": "2026-12-24T19:05:25.368Z",
+  "generatedAt": "2026-12-24T19:06:53.683Z",
   "fullReadAt": "2026-12-24T19:04:13.685Z",
-  "runNumber": "205",
+  "runNumber": "206",
   "truncated": [],
   "issues": [
+    {
+      "number": 158,
+      "title": "CI に Windows のジョブがなく、cfg(windows) のコードが PR で一度もコンパイル・テストされない",
+      "url": "https://github.com/yuma-seno/runpool/issues/158",
+      "state": "running",
+      "subtreeState": "running",
+      "labels": [
+        "atomaton/in-progress"
+      ],
+      "author": {
+        "login": "github-actions",
+        "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
+      },
+      "commenters": [],
+      "lastHumanComment": null,
+      "agent": "atomaton",
+      "parent": null,
+      "children": [],
+      "progress": {
+        "done": 0,
+        "total": 0
+      },
+      "updatedAt": "2026-12-24T18:53:03Z",
+      "prs": [
+        {
+          "number": 160,
+          "title": "ci: add a windows-latest check running clippy and test (#158)",
+          "url": "https://github.com/yuma-seno/runpool/pull/160",
+          "state": "OPEN",
+          "turnState": "running",
+          "draft": false,
+          "checks": "PENDING",
+          "labels": [
+            "atomaton/in-progress"
+          ],
+          "updatedAt": "2026-12-24T19:04:41Z",
+          "author": {
+            "login": "github-actions",
+            "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
+          },
+          "commenters": [],
+          "lastHumanComment": null,
+          "agent": "atomaton",
+          "issues": [
+            158
+          ]
+        }
+      ]
+    },
     {
       "number": 113,
       "title": "Windows: 旧版が常駐中だと 1 行インストールが os error 5 で失敗する",
       "url": "https://github.com/yuma-seno/runpool/issues/113",
       "state": "running",
-      "subtreeState": "needs",
+      "subtreeState": "running",
       "labels": [
         "atomaton/in-progress"
       ],
@@ -43,13 +92,13 @@
           "title": "Windows: irm | iex が戻らないのと、起動直後の doctor の FAIL を直す (#113)",
           "url": "https://github.com/yuma-seno/runpool/pull/159",
           "state": "OPEN",
-          "turnState": "needs",
+          "turnState": "running",
           "draft": false,
-          "checks": "PENDING",
+          "checks": "SUCCESS",
           "labels": [
-            "atomaton/waiting-for-person"
+            "atomaton/in-progress"
           ],
-          "updatedAt": "2026-12-24T19:03:48Z",
+          "updatedAt": "2026-12-24T19:06:50Z",
           "author": {
             "login": "github-actions",
             "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
@@ -109,55 +158,6 @@
           "agent": "reviewer",
           "issues": [
             113
-          ]
-        }
-      ]
-    },
-    {
-      "number": 158,
-      "title": "CI に Windows のジョブがなく、cfg(windows) のコードが PR で一度もコンパイル・テストされない",
-      "url": "https://github.com/yuma-seno/runpool/issues/158",
-      "state": "running",
-      "subtreeState": "running",
-      "labels": [
-        "atomaton/in-progress"
-      ],
-      "author": {
-        "login": "github-actions",
-        "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
-      },
-      "commenters": [],
-      "lastHumanComment": null,
-      "agent": "atomaton",
-      "parent": null,
-      "children": [],
-      "progress": {
-        "done": 0,
-        "total": 0
-      },
-      "updatedAt": "2026-12-24T18:53:03Z",
-      "prs": [
-        {
-          "number": 160,
-          "title": "ci: add a windows-latest check running clippy and test (#158)",
-          "url": "https://github.com/yuma-seno/runpool/pull/160",
-          "state": "OPEN",
-          "turnState": "running",
-          "draft": false,
-          "checks": "PENDING",
-          "labels": [
-            "atomaton/in-progress"
-          ],
-          "updatedAt": "2026-12-24T19:04:41Z",
-          "author": {
-            "login": "github-actions",
-            "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
-          },
-          "commenters": [],
-          "lastHumanComment": null,
-          "agent": "atomaton",
-          "issues": [
-            158
           ]
         }
       ]
