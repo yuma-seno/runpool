@@ -11,42 +11,42 @@
    Compiling yoke v0.8.4
    Compiling generic-array v0.14.7
    Compiling futures-sink v0.3.34
-   Compiling itoa v1.0.19
    Compiling parking v2.2.1
+   Compiling itoa v1.0.19
    Compiling slab v0.4.12
    Compiling zerovec v0.11.9
+   Compiling subtle v2.6.1
    Compiling hashbrown v0.17.2
    Compiling errno v0.3.15
    Compiling signal-hook-registry v1.4.9
    Compiling mio v1.2.6
    Compiling socket2 v0.6.7
    Compiling getrandom v0.2.17
-   Compiling equivalent v1.0.3
+   Compiling memchr v2.8.4
    Compiling serde v1.0.230
    Compiling tokio v1.54.2
-   Compiling memchr v2.8.4
-   Compiling subtle v2.6.1
+   Compiling equivalent v1.0.3
    Compiling indexmap v2.15.0
    Compiling crypto-common v0.1.7
-   Compiling smallvec v1.16.6
-   Compiling atomic-waker v1.1.2
    Compiling fastrand v2.5.0
-   Compiling futures-task v0.3.34
+   Compiling atomic-waker v1.1.2
+   Compiling smallvec v1.16.6
    Compiling bitflags v2.13.2
-   Compiling futures-util v0.3.34
+   Compiling futures-task v0.3.34
    Compiling tracing-core v0.1.37
+   Compiling futures-util v0.3.34
    Compiling once_cell v1.21.4
    Compiling crossbeam-utils v0.8.23
    Compiling tinystr v0.8.5
-   Compiling event-listener v5.4.2
    Compiling http v1.6.0
-   Compiling litemap v0.8.3
+   Compiling event-listener v5.4.2
    Compiling writeable v0.6.4
    Compiling utf_types v1.0.0
-   Compiling utf8_iter v1.1.0
-   Compiling http-body v1.1.0
+   Compiling litemap v0.8.3
    Compiling icu_locale_core v2.4.0
+   Compiling http-body v1.1.0
    Compiling toml_edit v0.25.21+spec-1.1.0
+   Compiling utf8_iter v1.1.0
    Compiling tracing v0.1.45
    Compiling event-listener-strategy v0.5.4
    Compiling concurrent-queue v2.5.0
@@ -54,29 +54,29 @@
    Compiling potential_utf v0.1.6
    Compiling zerotrie v0.2.5
    Compiling block-buffer v0.10.4
-   Compiling linux-raw-sys v0.12.1
    Compiling percent-encoding v2.3.2
+   Compiling linux-raw-sys v0.12.1
    Compiling icu_provider v2.4.0
    Compiling digest v0.10.7
    Compiling icu_collections v2.4.0
    Compiling proc-macro-crate v3.5.0
    Compiling futures-lite v2.7.0
    Compiling sync_wrapper v1.0.3
-   Compiling zeroize v1.9.2
-   Compiling rustix v1.1.6
    Compiling tower-service v0.3.3
+   Compiling zeroize v1.9.2
    Compiling rustls-pki-types v1.16.0
-   Compiling icu_normalizer_data v2.4.0
+   Compiling rustix v1.1.6
    Compiling zerocopy v0.8.66
    Compiling num-integer v0.1.47
+   Compiling icu_normalizer_data v2.4.0
    Compiling icu_properties_data v2.4.0
    Compiling block-padding v0.3.3
-   Compiling untrusted v0.9.0
    Compiling async-task v4.8.0
    Compiling try-lock v0.2.5
+   Compiling untrusted v0.9.0
    Compiling cpufeatures v0.2.17
-   Compiling want v0.3.2
    Compiling ring v0.17.14
+   Compiling want v0.3.2
    Compiling inout v0.1.4
    Compiling enumflags2 v0.7.12
    Compiling icu_properties v2.4.0
@@ -84,41 +84,41 @@
    Compiling httparse v1.10.1
    Compiling zvariant_derive v4.2.0
    Compiling form_urlencoded v1.2.3
-   Compiling ppv-lite86 v0.2.21
    Compiling async-channel v2.5.0
+   Compiling ppv-lite86 v0.2.21
    Compiling piper v0.2.5
    Compiling rand_core v0.6.4
-   Compiling static_assertions v1.1.0
    Compiling endi v1.1.1
-   Compiling tower-layer v0.3.3
+   Compiling static_assertions v1.1.0
    Compiling httpdate v1.0.4
-   Compiling rand_chacha v0.3.1
+   Compiling tower-layer v0.3.3
    Compiling zvariant v4.2.0
-   Compiling blocking v1.7.0
    Compiling hyper v1.13.1
-   Compiling idna_adapter v1.2.2
+   Compiling rand_chacha v0.3.1
+   Compiling blocking v1.7.0
    Compiling polling v3.12.0
+   Compiling idna_adapter v1.2.2
    Compiling rustls-webpki v0.103.17
    Compiling cipher v0.4.4
    Compiling memoffset v0.9.1
    Compiling num-bigint v0.4.8
    Compiling async-lock v3.5.0
    Compiling futures-channel v0.3.34
-   Compiling utf8parse v0.2.2
    Compiling log v0.4.35
-   Compiling ipnet v2.12.3
+   Compiling utf8parse v0.2.2
    Compiling base64 v0.23.1
-   Compiling async-fs v2.3.0
+   Compiling ipnet v2.12.3
    Compiling hyper-util v0.1.22
    Compiling zbus_names v3.0.0
    Compiling num-rational v0.4.2
    Compiling anstyle-parse v1.0.1
+   Compiling async-fs v2.3.0
    Compiling rustls v0.23.49
    Compiling nix v0.29.0
    Compiling async-io v2.6.0
    Compiling idna v1.1.0
-   Compiling zmij v1.0.23
    Compiling rand v0.8.8
+   Compiling zmij v1.0.23
    Compiling tower v0.5.3
    Compiling sha1 v0.10.7
    Compiling async-executor v1.14.1
@@ -130,41 +130,41 @@
    Compiling http-body-util v0.1.5
    Compiling xdg-home v1.3.0
    Compiling ordered-stream v0.2.0
-   Compiling regex-syntax v0.8.12
-   Compiling ryu v1.0.23
-   Compiling hex v0.4.3
    Compiling anstyle-query v1.1.6
-   Compiling anstyle v1.0.15
-   Compiling colorchoice v1.0.6
+   Compiling regex-syntax v0.8.12
    Compiling is_terminal_polyfill v1.70.2
+   Compiling anstyle v1.0.15
+   Compiling hex v0.4.3
+   Compiling ryu v1.0.23
+   Compiling colorchoice v1.0.6
    Compiling anstream v1.0.1
+   Compiling tokio-rustls v0.26.6
    Compiling regex-automata v0.4.19
    Compiling zbus v4.4.0
-   Compiling tokio-rustls v0.26.6
    Compiling serde_urlencoded v0.7.1
    Compiling num v0.4.3
    Compiling hkdf v0.12.4
    Compiling serde_json v1.0.157
    Compiling url v2.5.9
    Compiling getrandom v0.4.4
-   Compiling cbc v0.1.2
    Compiling aes v0.8.4
+   Compiling cbc v0.1.2
    Compiling sha2 v0.10.9
    Compiling webpki-roots v1.0.12
    Compiling serde_spanned v0.6.9
    Compiling toml_datetime v0.6.11
+   Compiling winnow v0.7.15
    Compiling lazy_static v1.5.1
+   Compiling mime v0.3.18
    Compiling toml_write v0.1.2
    Compiling option-ext v0.2.0
-   Compiling mime v0.3.18
-   Compiling winnow v0.7.15
    Compiling clap_lex v1.1.2
    Compiling strsim v0.11.1
-   Compiling axum-core v0.4.5
    Compiling clap_builder v4.6.10
+   Compiling dirs-sys v0.4.1
+   Compiling axum-core v0.4.5
    Compiling toml_edit v0.22.27
    Compiling secret-service v4.0.0
-   Compiling dirs-sys v0.4.1
    Compiling sharded-slab v0.1.7
    Compiling hyper-rustls v0.27.11
    Compiling tower-http v0.6.11
@@ -177,49 +177,231 @@
    Compiling nu-ansi-term v0.50.3
    Compiling base64 v0.22.1
    Compiling matchit v0.7.3
-   Compiling axum v0.7.9
    Compiling reqwest v0.12.28
+   Compiling axum v0.7.9
    Compiling tracing-subscriber v0.3.24
    Compiling tokio-stream v0.1.19
    Compiling self-replace v1.5.1
    Compiling anyhow v1.0.105
+   Compiling keyring v3.6.3
+   Compiling toml v0.8.23
    Compiling clap v4.6.10
    Compiling dirs v5.0.1
-   Compiling toml v0.8.23
-   Compiling keyring v3.6.3
    Compiling fs2 v0.4.3
    Compiling runpool v0.5.0 (/home/runner/work/runpool/runpool)
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 35.76s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 51.15s
      Running unittests src/main.rs (target/debug/deps/runpool-5ec4975d8d85eac8)
 
-running 12 tests
-test install::tests::a_resident_that_never_answers_still_gets_doctor_to_say_so ... ok
-test install::tests::a_process_that_cannot_be_ended_is_named_and_the_old_resident_comes_back ... ok
-test install::tests::doctor_runs_only_once_the_started_resident_answers ... FAILED
-test install::tests::nothing_is_stopped_when_the_executable_is_already_in_place ... ok
-test install::tests::a_resident_that_was_not_running_is_neither_stopped_nor_started_on_failure ... ok
+running 202 tests
+test api::tests::follow_streams_new_lines ... ok
+test api::tests::a_pool_that_fails_to_start_is_reported_not_fatal ... ok
+test api::tests::disable_and_enable_apply_unless_now_is_false ... ok
+test api::tests::health_and_logs_never_contain_the_key ... ok
+test api::tests::refuses_non_loopback_bind ... ok
+test api::tests::adding_and_removing_a_repo_changes_the_running_pools ... ok
+test api::tests::missing_or_wrong_key_is_401 ... ok
+test api::tests::reload_applies_the_file_and_shutdown_drains_everything ... ok
+test api::tests::token_route_needs_the_key_a_known_repo_and_a_token ... ok
+test api::tests::token_status_goes_from_missing_to_stored_and_never_shows_the_value ... ok
+test auth::tests::debug_redacts_value ... ok
+test auth::tests::file_store_roundtrip_and_mode ... ok
+test auth::tests::resolution_order_repo_default_env ... ok
+test cache::tests::a_failed_create_is_fine_only_when_the_network_exists_after_it ... ok
+test cache::tests::a_runner_starts_through_the_script_and_gets_the_cache_address ... ok
+test cache::tests::each_repo_gets_its_own_folder_unless_one_is_configured ... ok
+test api::tests::updating_a_repo_restarts_its_pool_with_the_new_settings ... ok
+test cache::tests::no_image_means_no_server ... ok
+test cache::tests::the_alias_is_as_long_as_the_name_it_replaces ... ok
+test cache::tests::every_occurrence_is_replaced_and_counted_and_nothing_else_changes ... ok
+test cache::tests::the_report_line_is_read_and_other_lines_are_not ... ok
+test cache::tests::the_server_gets_the_default_limits_and_a_name_the_runners_can_resolve ... ok
+test cache::tests::zero_replacements_report_zero_and_leave_a_job_warning_hook ... ok
+test cmds::tests::doctor_all_ok ... ok
+test cmds::tests::doctor_fails_when_a_runner_replaced_no_results_url ... ok
+test cmds::tests::doctor_flags_wide_key_file ... ok
+test cmds::tests::doctor_passes_a_running_cache_server_and_skips_pools_without_one ... ok
+test cmds::tests::doctor_passes_when_runners_replaced_the_results_url ... ok
+test cmds::tests::doctor_reports_every_failure_and_exits_1 ... ok
+test cmds::tests::doctor_says_when_the_resident_process_has_no_tray ... ok
+test cmds::tests::doctor_shows_a_stopped_cache_server_and_exits_1 ... ok
+test cmds::tests::doctor_surfaces_a_failed_image_build ... ok
+test cmds::tests::doctor_without_engine_or_config ... ok
+test cmds::tests::logs_tail_filter_and_not_running ... ok
+test cmds::tests::status_json_from_resident ... ok
+test cmds::tests::status_repo_filter_and_not_found ... ok
+test cache::tests::the_count_does_not_depend_on_the_runner_version ... ok
+test cmds::tests::status_unauthorized_is_exit_4 ... ok
+test cmds::tests::status_shows_a_runner_that_replaced_no_results_url ... ok
+test cmds::tests::status_without_config_is_exit_1 ... ok
+test cmds::tests::status_without_resident_reports_config ... ok
+test cmds::tests::status_without_resident_shows_up_state_file ... ok
+test config::tests::cache_defaults_are_10gb_and_7_days_and_it_is_off_without_an_image ... ok
+test config::tests::defaults ... ok
+test config::tests::dockerfile_parses ... ok
+test config::tests::example_config_parses_as_current_format ... ok
+test config::tests::legacy_minimal_uses_defaults ... ok
+test config::tests::legacy_maps_to_one_repo ... ok
+test config::tests::load_resolves_relative_paths_and_state_file ... ok
+test config::tests::parses_multi_repo ... ok
+test config::tests::save_refuses_invalid_config ... ok
+test config::tests::rejects_bad_values ... ok
+test config::tests::template_parses_as_current_format ... ok
+test config::tests::save_round_trips_atomically ... ok
+test config_cmd::tests::list_values_parse_as_toml ... ok
+test config_cmd::tests::path_reports_location ... ok
+test config_cmd::tests::get_keys ... ok
+test config_cmd::tests::set_refuses_legacy_layout ... ok
+test config_cmd::tests::set_dry_run_does_not_write ... ok
+test config_cmd::tests::set_rejects_invalid_and_leaves_file ... ok
+test config_cmd::tests::set_writes_and_is_idempotent ... ok
+test config_cmd::tests::validate_ok_and_invalid_exit_2 ... ok
+test daemon::tests::a_build_error_marks_the_pool_failed_with_the_message ... ok
+test daemon::tests::a_dockerfile_replaces_the_image_with_the_built_tag ... ok
+test daemon::tests::status_shows_the_built_tag_of_a_running_pool ... ok
+test daemon_client::tests::follow_logs_yields_each_line ... ok
+test daemon_client::tests::not_running_when_files_are_stale ... ok
+test daemon_client::tests::not_running_without_files ... ok
+test engine::tests::build_args_shape ... ok
+test engine::tests::local_tag_changes_with_content ... ok
+test engine::tests::run_args_never_contain_secret_value ... ok
+test engine::tests::run_args_with_command ... ok
+test engine::tests::same_prefix_different_pools_select_different_containers ... ok
+test github::tests::parses_jit_response ... ok
+test github::tests::url_building ... ok
 test install::tests::a_failed_stop_still_ends_the_processes_and_replaces ... ok
 test install::tests::a_failure_after_the_replacement_starts_the_resident_again ... ok
+test install::tests::a_process_that_cannot_be_ended_is_named_and_the_old_resident_comes_back ... ok
+test install::tests::a_resident_that_never_answers_still_gets_doctor_to_say_so ... ok
+test install::tests::a_resident_that_was_not_running_is_neither_stopped_nor_started_on_failure ... ok
+test install::tests::doctor_runs_only_once_the_started_resident_answers ... ok
+test install::tests::nothing_is_stopped_when_the_executable_is_already_in_place ... ok
 test install::tests::the_resident_and_its_children_are_stopped_before_the_executable_is_replaced ... ok
-test service::tests::uninstall_removes_and_is_idempotent ... ok
-test service::tests::status_reports_installed_and_running ... ok
+test logbuf::tests::keeps_only_the_newest_lines ... ok
+test logbuf::tests::layer_captures_events_with_fields ... ok
+test output::tests::error_json_shape ... ok
+test output::tests::plain_errors_exit_1 ... ok
+test pathenv::tests::on_path_matches_whole_entries ... ok
+test pathenv::tests::rc_add_appends_one_marked_line ... ok
+test pathenv::tests::rc_add_terminates_an_unterminated_last_line ... ok
+test pathenv::tests::rc_add_twice_changes_nothing ... ok
+test pathenv::tests::rc_files_are_edited_only_when_they_exist ... ok
+test pathenv::tests::rc_remove_deletes_only_the_marked_line ... ok
+test pathenv::tests::rc_remove_undoes_rc_add ... ok
+test pathenv::tests::rc_remove_without_a_marked_line_changes_nothing ... ok
+test pathenv::tests::win_path_add_does_not_double_a_trailing_separator ... ok
+test pathenv::tests::win_path_add_is_idempotent_and_ignores_case_and_trailing_slash ... ok
+test pathenv::tests::win_path_add_keeps_the_value_type ... ok
+test pathenv::tests::win_path_add_to_nothing_makes_an_expandable_value ... ok
+test pathenv::tests::win_path_remove_drops_only_that_entry_and_keeps_the_type ... ok
+test pool::tests::backoff_grows_and_caps ... ok
+test pool::tests::backoff_jitter_bounded ... ok
+test pool::tests::default_image_gets_user_and_entrypoint ... ok
+test pool::tests::other_images_are_untouched ... ok
+test pool::tests::rand_suffix_shape ... ok
+test pool::tests::runners_join_the_cache_only_when_its_server_is_up ... ok
+test pool::tests::sanitize_names ... ok
+test pool::tests::user_supplied_entrypoint_and_user_win ... ok
+test proc::tests::command_keeps_program_and_args ... ok
+test daemon::tests::pause_drains_every_pool_and_resume_starts_them_again ... ok
+test proc::tests::no_call_site_bypasses_the_helpers ... ok
+test repo::tests::a_rejected_key_exits_4 ... ok
+test repo::tests::add_creates_a_missing_config_file ... ok
+test proc::tests::std_handles_default_to_null ... ok
+test repo::tests::add_file_only_exits_3_and_saves ... ok
+test repo::tests::add_live_applies_immediately ... ok
+test repo::tests::add_is_idempotent_and_conflicts_on_different_settings ... ok
+test repo::tests::add_org_and_disabled ... ok
+test repo::tests::adding_a_public_repo_warns ... ok
+test repo::tests::dry_run_reports_a_diff_and_changes_nothing ... ok
+test repo::tests::enable_disable_file_only_exits_3 ... ok
+test repo::tests::invalid_values_exit_2 ... ok
+test repo::tests::list_and_show_both_paths ... ok
+test repo::tests::malformed_command_lines_exit_2 ... ok
+test repo::tests::enable_disable_live_applies_unless_no_apply ... ok
+test repo::tests::rm_file_only_exits_3 ... ok
+test repo::tests::rm_live_drains_and_is_idempotent ... ok
+test repo::tests::no_warning_for_private_repo_unknown_visibility_or_no_token ... ok
+test repo::tests::set_and_toggle_of_an_unknown_repo_is_not_found ... ok
+test runtime::tests::endpoint_round_trips_and_clear_removes_it ... ok
+test runtime::tests::key_file_is_user_only ... ok
+test runtime::tests::second_instance_cannot_take_the_lock ... ok
+test service::tests::build_and_temp_locations_are_flagged ... ok
+test service::tests::drained_stop_runs_no_os_command ... ok
+test service::tests::dry_run_shows_definition_and_applies_nothing ... ok
+test service::tests::failing_command_exits_1 ... ok
+test service::tests::golden_desktop_entry ... ok
+test service::tests::golden_plist ... ok
+test service::tests::golden_systemd_unit ... ok
+test service::tests::golden_task_xml ... ok
 test service::tests::install_is_idempotent ... ok
+test service::tests::linux_falls_back_to_xdg_without_systemd_user ... ok
+test service::tests::registered_command_round_trips_every_backend ... ok
+test service::tests::registration_problem_flags_a_different_running_binary ... ok
+test service::tests::start_stop_follow_running_state ... ok
+test service::tests::status_reports_installed_and_running ... ok
+test service::tests::status_shows_the_registered_command ... ok
+test service::tests::task_definition_is_utf16le_with_bom ... ok
+test service::tests::task_xml_quotes_and_escapes_arguments ... ok
+test service::tests::uninstall_removes_and_is_idempotent ... ok
 test service::tests::windows_install_registers_the_staged_xml_and_checks_the_task ... ok
+test service::tests::windows_task_file_is_decoded_from_utf16 ... ok
+test service::tests::xdg_starts_detached_and_cannot_stop ... ok
+test settings_model::tests::accepted_add_leaves_the_form_empty_and_a_refused_one_keeps_typing ... ok
+test settings_model::tests::accepted_add_names_the_repo_whose_token_input_opens ... ok
+test settings_model::tests::add_sends_clears_form_and_refreshes ... ok
+test settings_model::tests::api_error_is_surfaced_and_keeps_rows ... ok
+test settings_model::tests::down_resident_is_told_apart_from_other_errors ... ok
+test settings_model::tests::edit_can_empty_labels_and_switch_to_an_image ... ok
+test settings_model::tests::edit_reads_then_puts_the_config_with_only_edited_fields_changed ... ok
+test settings_model::tests::empty_token_sends_nothing ... ok
+test settings_model::tests::failed_refresh_after_an_accepted_add_does_not_give_the_form_back ... ok
+test settings_model::tests::invalid_add_sends_nothing ... ok
+test settings_model::tests::invalid_edit_sends_nothing ... ok
+test settings_model::tests::invalid_form_makes_no_command ... ok
+test settings_model::tests::missing_token_field_is_unknown ... ok
+test settings_model::tests::only_unset_tokens_need_attention ... ok
+test settings_model::tests::parses_rows ... ok
+test settings_model::tests::public_warning_from_row_or_add_response ... ok
+test settings_model::tests::public_warning_is_reported_once ... ok
+test settings_model::tests::refresh_interval_is_clamped_to_one_to_two_seconds ... ok
+test settings_model::tests::refused_add_does_not_open_a_token_input ... ok
+test settings_model::tests::refused_add_gives_the_form_back_even_after_a_refresh_reply ... ok
+test settings_model::tests::requests_have_expected_shape ... ok
+test settings_model::tests::state_tones_cover_daemon_states ... ok
+test settings_model::tests::token_cleared_even_when_submit_fails ... ok
+test settings_model::tests::token_command_moves_the_secret_out_of_the_model ... ok
+test settings_model::tests::token_is_sent_then_cleared_and_never_printed ... ok
+test settings_model::tests::unchanged_edit_is_accepted_and_a_refused_one_is_not ... ok
+test settings_model::tests::validates_add_input ... ok
+test settings_model::tests::worker_runs_commands_and_reports_a_snapshot ... ok
+test state::tests::roundtrip_and_update ... ok
+test token::tests::bad_arguments_exit_2 ... ok
+test token::tests::check_failures_exit_4 ... ok
+test repo::tests::set_live_and_file ... ok
+test token::tests::dry_run_changes_nothing ... ok
+test token::tests::rfc3339_formats_utc ... ok
+test token::tests::rm_reports_change_then_noop ... ok
+test token::tests::set_is_idempotent_and_never_echoes_value ... ok
+test token::tests::status_reports_presence_and_source_without_value ... ok
+test token::tests::status_warns_on_file_store ... ok
+test update::tests::a_higher_version_is_newer_and_a_lower_one_is_not ... ok
+test token::tests::check_ok_records_result ... ok
+test update::tests::a_malformed_version_is_an_error ... ok
+test update::tests::a_pre_release_is_older_than_its_release ... ok
+test update::tests::sha256sums_accepts_the_matching_hash ... ok
+test update::tests::sha256sums_rejects_a_different_hash ... ok
+test update::tests::sha256sums_rejects_a_missing_entry ... ok
+test update::tests::the_same_version_is_not_newer ... ok
+test update::tests::versions_compare_numerically_not_as_text ... ok
+test api::tests::other_requests_are_answered_while_a_pool_is_starting ... ok
+test api::tests::shutdown_requests_a_drain_and_a_force_without_ending_the_server ... ok
 
-failures:
+test result: ok. 202 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.68s
 
----- install::tests::doctor_runs_only_once_the_started_resident_answers stdout ----
+     Running tests/install_ps1.rs (target/debug/deps/install_ps1-96867a0f4151064b)
 
-thread 'install::tests::doctor_runs_only_once_the_started_resident_answers' (10260) panicked at src/install.rs:439:9:
-assertion `left == right` failed
-  left: ["installed(old) service install", "installed(old) service start", "installed(old) doctor"]
- right: ["installed(old) service install", "installed(old) service start", "answered", "installed(old) doctor"]
-note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+running 1 test
+test another_tar_first_on_path_does_not_stop_the_install ... ok
 
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.11s
 
-failures:
-    install::tests::doctor_runs_only_once_the_started_resident_answers
-
-test result: FAILED. 11 passed; 1 failed; 0 ignored; 0 measured; 190 filtered out; finished in 0.03s
-
-error: test failed, to rerun pass `--bin runpool`
