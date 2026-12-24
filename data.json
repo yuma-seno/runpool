@@ -1,9 +1,9 @@
 {
   "schemaVersion": 2,
   "repo": "yuma-seno/runpool",
-  "generatedAt": "2026-12-24T19:23:52.515Z",
+  "generatedAt": "2026-12-24T19:25:29.352Z",
   "fullReadAt": "2026-12-24T19:04:13.685Z",
-  "runNumber": "211",
+  "runNumber": "212",
   "truncated": [],
   "issues": [
     {
@@ -137,7 +137,7 @@
       "title": "CI に Windows のジョブがなく、cfg(windows) のコードが PR で一度もコンパイル・テストされない",
       "url": "https://github.com/yuma-seno/runpool/issues/158",
       "state": "running",
-      "subtreeState": "needs",
+      "subtreeState": "running",
       "labels": [
         "atomaton/in-progress"
       ],
@@ -161,13 +161,13 @@
           "title": "ci: add a windows-latest check running clippy and test (#158)",
           "url": "https://github.com/yuma-seno/runpool/pull/160",
           "state": "OPEN",
-          "turnState": "needs",
+          "turnState": "running",
           "draft": false,
           "checks": "SUCCESS",
           "labels": [
-            "atomaton/waiting-for-person"
+            "atomaton/in-progress"
           ],
-          "updatedAt": "2026-12-24T19:23:07Z",
+          "updatedAt": "2026-12-24T19:25:26Z",
           "author": {
             "login": "github-actions",
             "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
@@ -182,7 +182,6 @@
             "login": "yuma-seno",
             "at": "2026-12-24T19:23:07Z"
           },
-          "agent": "atomaton",
           "issues": [
             158
           ]
