@@ -263,7 +263,7 @@ fn real_main(cli: Cli, logs: Arc<logbuf::LogBuffer>) -> Result<()> {
         }
         Some(Cmd::Install) => {
             let was_running = rt.block_on(service::probe_running());
-            let (value, human) = install::install(was_running, cli.json)?;
+            let (value, human) = install::install(was_running, rt.handle(), cli.json)?;
             output::print_ok(cli.json, &value, &human);
             Ok(())
         }

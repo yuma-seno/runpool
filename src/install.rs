@@ -5,11 +5,13 @@
 //! `doctor`, `open`) are run as that command from the installed copy: the service
 //! registration records `current_exe`, so it has to be the copy that stays.
 
-use crate::{auth, config, holders, pathenv, runtime};
+use crate::{auth, config, holders, pathenv, runtime, service};
 use anyhow::{bail, Context, Result};
 use serde_json::{json, Value};
 use std::path::{Path, PathBuf};
 use std::process::Stdio;
+use std::time::Duration;
+use tokio::runtime::Handle;
 
 pub const EXE_NAME: &str = if cfg!(windows) {
     "runpool.exe"
@@ -67,18 +69,17 @@ trait System {
     fn running(&self, exe: &Path) -> std::io::Result<Vec<u32>>;
     fn terminate(&self, pid: u32);
     /// Whether the resident process answers.
-    #[allow(dead_code)] // Not asked yet: `bring_up` is what `install` does today.
     fn resident_answers(&self) -> bool;
     /// Wait a moment before asking again.
-    #[allow(dead_code)]
     fn pause(&self);
 }
 
-struct Host {
+struct Host<'a> {
+    rt: &'a Handle,
     json: bool,
 }
 
-impl System for Host {
+impl System for Host<'_> {
     fn run(&self, exe: &Path, args: &[&str]) -> Result<bool> {
         run_child(exe, args, self.json)
     }
@@ -89,10 +90,19 @@ impl System for Host {
         holders::terminate(pid)
     }
     fn resident_answers(&self) -> bool {
-        true
+        // Bounded: a stale endpoint file can name a port that accepts and never replies.
+        self.rt.block_on(async {
+            let probe = tokio::time::timeout(Duration::from_secs(1), service::probe_running());
+            probe.await.unwrap_or(false)
+        })
     }
-    fn pause(&self) {}
+    fn pause(&self) {
+        std::thread::sleep(Duration::from_millis(500));
+    }
 }
+
+/// How often the started resident is asked before `doctor` runs regardless.
+const ANSWER_ATTEMPTS: usize = 60;
 
 /// Register the installed executable, start it and show what `doctor` finds.
 fn bring_up(system: &dyn System, dest: &Path) -> Result<()> {
@@ -101,6 +111,14 @@ fn bring_up(system: &dyn System, dest: &Path) -> Result<()> {
     }
     if !system.run(dest, &["service", "start"])? {
         bail!("`service start` failed");
+    }
+    // `service start` returns before the resident listens, and `doctor` would report it as
+    // not running.
+    for _ in 0..ANSWER_ATTEMPTS {
+        if system.resident_answers() {
+            break;
+        }
+        system.pause();
     }
     // A missing Docker or Podman is shown, not installed, and does not fail the install.
     system.run(dest, &["doctor"])?;
@@ -163,7 +181,7 @@ fn replace(
 }
 
 /// `was_running`: whether the resident process answered before anything was touched.
-pub fn install(was_running: bool, json: bool) -> Result<(Value, String)> {
+pub fn install(was_running: bool, rt: &Handle, json: bool) -> Result<(Value, String)> {
     let me = std::env::current_exe().context("cannot locate this executable")?;
     let dir = bin_dir()?;
     let dest = dir.join(EXE_NAME);
@@ -173,7 +191,7 @@ pub fn install(was_running: bool, json: bool) -> Result<(Value, String)> {
     } else {
         format!("installed {}", dest.display())
     }];
-    let host = Host { json };
+    let host = Host { rt, json };
     replace(&host, &me, &dest, was_running, || {
         lines.push(pathenv::add(&dir)?);
         bring_up(&host, &dest)
@@ -187,7 +205,7 @@ pub fn install(was_running: bool, json: bool) -> Result<(Value, String)> {
             "to keep running after logout: `loginctl enable-linger \"$USER\"` (not run for you)"
                 .into(),
         );
-    } else if let Err(e) = crate::proc::command(&dest).arg("open").spawn() {
+    } else if let Err(e) = crate::proc::spawn_detached(&dest, "open") {
         lines.push(format!(
             "could not open the settings window: {e}; run `runpool open`"
         ));

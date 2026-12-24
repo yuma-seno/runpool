@@ -21,6 +21,61 @@ pub fn command<S: AsRef<std::ffi::OsStr>>(program: S) -> std::process::Command {
     c
 }
 
+/// Start `program arg` and leave it running, holding none of this process's handles.
+#[cfg(not(windows))]
+pub fn spawn_detached(program: &std::path::Path, arg: &str) -> std::io::Result<()> {
+    command(program).arg(arg).spawn().map(drop)
+}
+
+/// Start `program arg` and leave it running, holding none of this process's handles.
+///
+/// Not [`command`]: std lets the child inherit every inheritable handle, whatever its stdio is
+/// set to. A long-lived child then keeps the caller's output pipe open, and `irm ... | iex`
+/// waits for it. `arg` is passed unquoted.
+#[cfg(windows)]
+pub fn spawn_detached(program: &std::path::Path, arg: &str) -> std::io::Result<()> {
+    use std::os::windows::ffi::OsStrExt;
+    use windows_sys::Win32::Foundation::CloseHandle;
+    use windows_sys::Win32::System::Threading::{
+        CreateProcessW, PROCESS_INFORMATION, STARTUPINFOW,
+    };
+
+    let application: Vec<u16> = program.as_os_str().encode_wide().chain([0]).collect();
+    let mut line: Vec<u16> = std::iter::once(u16::from(b'"'))
+        .chain(program.as_os_str().encode_wide())
+        .chain(format!("\" {arg}\0").encode_utf16())
+        .collect();
+    // SAFETY: both structs are plain data for which all zeroes is valid.
+    let mut startup: STARTUPINFOW = unsafe { std::mem::zeroed() };
+    startup.cb = std::mem::size_of::<STARTUPINFOW>() as u32;
+    let mut process: PROCESS_INFORMATION = unsafe { std::mem::zeroed() };
+    // SAFETY: the strings are NUL-terminated and outlive the call, `line` is writable as the
+    // call requires, and the null pointers ask for the defaults.
+    let ok = unsafe {
+        CreateProcessW(
+            application.as_ptr(),
+            line.as_mut_ptr(),
+            std::ptr::null(),
+            std::ptr::null(),
+            0, // inherit no handles
+            CREATE_NO_WINDOW,
+            std::ptr::null(),
+            std::ptr::null(),
+            &startup,
+            &mut process,
+        )
+    };
+    if ok == 0 {
+        return Err(std::io::Error::last_os_error());
+    }
+    // SAFETY: the call succeeded, so both handles are open and ours to close.
+    unsafe {
+        CloseHandle(process.hThread);
+        CloseHandle(process.hProcess);
+    }
+    Ok(())
+}
+
 pub fn tokio_command<S: AsRef<std::ffi::OsStr>>(program: S) -> tokio::process::Command {
     let mut c = tokio::process::Command::new(program);
     c.stdin(Stdio::null())
