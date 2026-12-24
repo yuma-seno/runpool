@@ -1,0 +1,361 @@
+{
+  "url": "https://api.github.com/repos/yuma-seno/runpool/compare/local/defs-v0.45.35...main",
+  "html_url": "https://github.com/yuma-seno/runpool/compare/local/defs-v0.45.35...main",
+  "permalink_url": "https://github.com/yuma-seno/runpool/compare/yuma-seno:220c5ad...yuma-seno:af0cd65",
+  "diff_url": "https://github.com/yuma-seno/runpool/compare/local/defs-v0.45.35...main.diff",
+  "patch_url": "https://github.com/yuma-seno/runpool/compare/local/defs-v0.45.35...main.patch",
+  "base_commit": {
+    "sha": "220c5ad6f8246dc290d8486cdbda4aa25d1e8a21",
+    "node_id": "C_kwDOWVSQdtoAKDIyMGM1YWQ2ZjgyNDZkYzI5MGQ4NDg2Y2RiZGE0YWEyNWQxZThhMjE",
+    "commit": {
+      "author": {
+        "name": "yuma-seno",
+        "email": "yuma.seno.se@gmail.com",
+        "date": "2026-12-24T10:22:22Z"
+      },
+      "committer": {
+        "name": "yuma-seno",
+        "email": "yuma.seno.se@gmail.com",
+        "date": "2026-12-24T10:22:22Z"
+      },
+      "message": "reviewer の定義を配布版 v0.45.36 にそろえる（#2283 の分）\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
+      "tree": {
+        "sha": "59d70e226f0fb8b5b91d055f3c9fda58369da157",
+        "url": "https://api.github.com/repos/yuma-seno/runpool/git/trees/59d70e226f0fb8b5b91d055f3c9fda58369da157"
+      },
+      "url": "https://api.github.com/repos/yuma-seno/runpool/git/commits/220c5ad6f8246dc290d8486cdbda4aa25d1e8a21",
+      "comment_count": 0,
+      "verification": {
+        "verified": false,
+        "reason": "unsigned",
+        "signature": null,
+        "payload": null,
+        "verified_at": null
+      }
+    },
+    "url": "https://api.github.com/repos/yuma-seno/runpool/commits/220c5ad6f8246dc290d8486cdbda4aa25d1e8a21",
+    "html_url": "https://github.com/yuma-seno/runpool/commit/220c5ad6f8246dc290d8486cdbda4aa25d1e8a21",
+    "comments_url": "https://api.github.com/repos/yuma-seno/runpool/commits/220c5ad6f8246dc290d8486cdbda4aa25d1e8a21/comments",
+    "author": {
+      "login": "yuma-seno",
+      "id": 118330057,
+      "node_id": "U_kgDOBw2SyQ",
+      "avatar_url": "https://avatars.githubusercontent.com/u/118330057?v=4",
+      "gravatar_id": "",
+      "url": "https://api.github.com/users/yuma-seno",
+      "html_url": "https://github.com/yuma-seno",
+      "followers_url": "https://api.github.com/users/yuma-seno/followers",
+      "following_url": "https://api.github.com/users/yuma-seno/following{/other_user}",
+      "gists_url": "https://api.github.com/users/yuma-seno/gists{/gist_id}",
+      "starred_url": "https://api.github.com/users/yuma-seno/starred{/owner}{/repo}",
+      "subscriptions_url": "https://api.github.com/users/yuma-seno/subscriptions",
+      "organizations_url": "https://api.github.com/users/yuma-seno/orgs",
+      "repos_url": "https://api.github.com/users/yuma-seno/repos",
+      "events_url": "https://api.github.com/users/yuma-seno/events{/privacy}",
+      "received_events_url": "https://api.github.com/users/yuma-seno/received_events",
+      "type": "User",
+      "user_view_type": "public",
+      "site_admin": false
+    },
+    "committer": {
+      "login": "yuma-seno",
+      "id": 118330057,
+      "node_id": "U_kgDOBw2SyQ",
+      "avatar_url": "https://avatars.githubusercontent.com/u/118330057?v=4",
+      "gravatar_id": "",
+      "url": "https://api.github.com/users/yuma-seno",
+      "html_url": "https://github.com/yuma-seno",
+      "followers_url": "https://api.github.com/users/yuma-seno/followers",
+      "following_url": "https://api.github.com/users/yuma-seno/following{/other_user}",
+      "gists_url": "https://api.github.com/users/yuma-seno/gists{/gist_id}",
+      "starred_url": "https://api.github.com/users/yuma-seno/starred{/owner}{/repo}",
+      "subscriptions_url": "https://api.github.com/users/yuma-seno/subscriptions",
+      "organizations_url": "https://api.github.com/users/yuma-seno/orgs",
+      "repos_url": "https://api.github.com/users/yuma-seno/repos",
+      "events_url": "https://api.github.com/users/yuma-seno/events{/privacy}",
+      "received_events_url": "https://api.github.com/users/yuma-seno/received_events",
+      "type": "User",
+      "user_view_type": "public",
+      "site_admin": false
+    },
+    "parents": [
+      {
+        "sha": "9edde3228f6008cc99247ce0ec1e8920150774b4",
+        "url": "https://api.github.com/repos/yuma-seno/runpool/commits/9edde3228f6008cc99247ce0ec1e8920150774b4",
+        "html_url": "https://github.com/yuma-seno/runpool/commit/9edde3228f6008cc99247ce0ec1e8920150774b4"
+      }
+    ]
+  },
+  "merge_base_commit": {
+    "sha": "40bc7c40eb533b094af6cbbd22e3b42d8a0ff719",
+    "node_id": "C_kwDOWVSQdtoAKDQwYmM3YzQwZWI1MzNiMDk0YWY2Y2JiZDIyZTNiNDJkOGEwZmY3MTk",
+    "commit": {
+      "author": {
+        "name": "Yuma Seno",
+        "email": "yuma.seno.se@gmail.com",
+        "date": "2026-12-24T09:17:59Z"
+      },
+      "committer": {
+        "name": "GitHub",
+        "email": "noreply@github.com",
+        "date": "2026-12-24T09:17:59Z"
+      },
+      "message": "Merge pull request #152 from yuma-seno/atomaton/update-v0.45.35\n\nTake Atomaton v0.45.35 onto this tree",
+      "tree": {
+        "sha": "c52eeb42d5c765f95a52aa0145532ce5fb91519c",
+        "url": "https://api.github.com/repos/yuma-seno/runpool/git/trees/c52eeb42d5c765f95a52aa0145532ce5fb91519c"
+      },
+      "url": "https://api.github.com/repos/yuma-seno/runpool/git/commits/40bc7c40eb533b094af6cbbd22e3b42d8a0ff719",
+      "comment_count": 0,
+      "verification": {
+        "verified": true,
+        "reason": "valid",
+        "signature": "-----BEGIN PGP SIGNATURE-----\n\nwsFcBAABCAAQBQJrLONHCRC1aQ7uu5UhlAAAbdYQACxhR6i2+9+KtiNCsurDDHdu\n4iZvCvbizHc7g9eadQUTSN27hNmkFuT7yYyg3oQM2A/FyQuJZWEqg1SFfW9YZqAh\ntWH/O7DRQheZso9iI/i89H53T0Bqs51t7n3l6r5A604RegvzuoDcotPJSi1XXunA\n7Q7vIyrGF0doqbpG+gYZfdMytfegqh1LLChoPAsPlp2nVjGapwYOxS0ra39t+mmP\nHK6uuXSlEVEh9Wv/qdLt8WbuFLczSDIXnu1NILC6ptg6XZCjCEFxE/e8E9oFHihy\nIXEB2HcWXoNBbNZP1yVHwRJIoLo/0pEEq68zZzdIQ0Q1rYi0G/d3Ecal1dK57tv5\nKG+HVI6erJmujFJv9QjBMdK1p8VT5O0MrVwwcWpXvMW+jleOxFIb/RKlvb9nEp5Y\nnxyIEgDdL9hH0A1bz2u74HGTkf3nirngXeqZGfw9dLC1DGgqONCurUE92/Dh15Rt\nUTwOXaUH4AJer/k8jhyqR/GgsNSl09tJp9hurStJ2OayLq9W+BUZqJJzglBgzRCC\nDUVUVnsuNtM0Ae+cq3Vu+HdWd3NEXvT8qiUcih1hFpDIY1z7kHpBaZkMwxxLCgjo\nUo7ptvBocmIc8DFJsvWcwhGKxqcpjGwYPGaZZqm+nlACyNnx3CMw+zpM3o24lgCX\n9xuw0yuBSEA8Lkc+kp3T\n=0JS1\n-----END PGP SIGNATURE-----\n",
+        "payload": "tree c52eeb42d5c765f95a52aa0145532ce5fb91519c\nparent d26e3d00b3a2cb29b8121af23de52b854b8f5d18\nparent ac0c99b737c809180e13315fb7f80f0f556c57d4\nauthor Yuma Seno <yuma.seno.se@gmail.com> 1798103879 +0900\ncommitter GitHub <noreply@github.com> 1798103879 +0900\n\nMerge pull request #152 from yuma-seno/atomaton/update-v0.45.35\n\nTake Atomaton v0.45.35 onto this tree",
+        "verified_at": "2026-12-24T09:17:59Z"
+      }
+    },
+    "url": "https://api.github.com/repos/yuma-seno/runpool/commits/40bc7c40eb533b094af6cbbd22e3b42d8a0ff719",
+    "html_url": "https://github.com/yuma-seno/runpool/commit/40bc7c40eb533b094af6cbbd22e3b42d8a0ff719",
+    "comments_url": "https://api.github.com/repos/yuma-seno/runpool/commits/40bc7c40eb533b094af6cbbd22e3b42d8a0ff719/comments",
+    "author": {
+      "login": "yuma-seno",
+      "id": 118330057,
+      "node_id": "U_kgDOBw2SyQ",
+      "avatar_url": "https://avatars.githubusercontent.com/u/118330057?v=4",
+      "gravatar_id": "",
+      "url": "https://api.github.com/users/yuma-seno",
+      "html_url": "https://github.com/yuma-seno",
+      "followers_url": "https://api.github.com/users/yuma-seno/followers",
+      "following_url": "https://api.github.com/users/yuma-seno/following{/other_user}",
+      "gists_url": "https://api.github.com/users/yuma-seno/gists{/gist_id}",
+      "starred_url": "https://api.github.com/users/yuma-seno/starred{/owner}{/repo}",
+      "subscriptions_url": "https://api.github.com/users/yuma-seno/subscriptions",
+      "organizations_url": "https://api.github.com/users/yuma-seno/orgs",
+      "repos_url": "https://api.github.com/users/yuma-seno/repos",
+      "events_url": "https://api.github.com/users/yuma-seno/events{/privacy}",
+      "received_events_url": "https://api.github.com/users/yuma-seno/received_events",
+      "type": "User",
+      "user_view_type": "public",
+      "site_admin": false
+    },
+    "committer": {
+      "login": "web-flow",
+      "id": 19864447,
+      "node_id": "MDQ6VXNlcjE5ODY0NDQ3",
+      "avatar_url": "https://avatars.githubusercontent.com/u/19864447?v=4",
+      "gravatar_id": "",
+      "url": "https://api.github.com/users/web-flow",
+      "html_url": "https://github.com/web-flow",
+      "followers_url": "https://api.github.com/users/web-flow/followers",
+      "following_url": "https://api.github.com/users/web-flow/following{/other_user}",
+      "gists_url": "https://api.github.com/users/web-flow/gists{/gist_id}",
+      "starred_url": "https://api.github.com/users/web-flow/starred{/owner}{/repo}",
+      "subscriptions_url": "https://api.github.com/users/web-flow/subscriptions",
+      "organizations_url": "https://api.github.com/users/web-flow/orgs",
+      "repos_url": "https://api.github.com/users/web-flow/repos",
+      "events_url": "https://api.github.com/users/web-flow/events{/privacy}",
+      "received_events_url": "https://api.github.com/users/web-flow/received_events",
+      "type": "User",
+      "user_view_type": "public",
+      "site_admin": false
+    },
+    "parents": [
+      {
+        "sha": "d26e3d00b3a2cb29b8121af23de52b854b8f5d18",
+        "url": "https://api.github.com/repos/yuma-seno/runpool/commits/d26e3d00b3a2cb29b8121af23de52b854b8f5d18",
+        "html_url": "https://github.com/yuma-seno/runpool/commit/d26e3d00b3a2cb29b8121af23de52b854b8f5d18"
+      },
+      {
+        "sha": "ac0c99b737c809180e13315fb7f80f0f556c57d4",
+        "url": "https://api.github.com/repos/yuma-seno/runpool/commits/ac0c99b737c809180e13315fb7f80f0f556c57d4",
+        "html_url": "https://github.com/yuma-seno/runpool/commit/ac0c99b737c809180e13315fb7f80f0f556c57d4"
+      }
+    ]
+  },
+  "status": "diverged",
+  "ahead_by": 2,
+  "behind_by": 3,
+  "total_commits": 2,
+  "commits": [
+    {
+      "sha": "776b001a7447023388b630f571807e0bd50a7613",
+      "node_id": "C_kwDOWVSQdtoAKDc3NmIwMDFhNzQ0NzAyMzM4OGI2MzBmNTcxODA3ZTBiZDUwYTc2MTM",
+      "commit": {
+        "author": {
+          "name": "atomaton[bot]",
+          "email": "atomaton[bot]@users.noreply.github.com",
+          "date": "2026-12-24T10:11:15Z"
+        },
+        "committer": {
+          "name": "atomaton[bot]",
+          "email": "atomaton[bot]@users.noreply.github.com",
+          "date": "2026-12-24T10:11:15Z"
+        },
+        "message": "Take Atomaton v0.45.36 onto this tree\n\nThe delivery tree, overwritten by the update machinery from v0.45.35: 136 path(s) written, 0 removed. The definitions are not touched.\n\nAtomaton-Overwrite: v0.45.36\nAtomaton-From: v0.45.35",
+        "tree": {
+          "sha": "059bd2b0ac4748a1e3fd1dee584f24e939024b64",
+          "url": "https://api.github.com/repos/yuma-seno/runpool/git/trees/059bd2b0ac4748a1e3fd1dee584f24e939024b64"
+        },
+        "url": "https://api.github.com/repos/yuma-seno/runpool/git/commits/776b001a7447023388b630f571807e0bd50a7613",
+        "comment_count": 0,
+        "verification": {
+          "verified": false,
+          "reason": "unsigned",
+          "signature": null,
+          "payload": null,
+          "verified_at": null
+        }
+      },
+      "url": "https://api.github.com/repos/yuma-seno/runpool/commits/776b001a7447023388b630f571807e0bd50a7613",
+      "html_url": "https://github.com/yuma-seno/runpool/commit/776b001a7447023388b630f571807e0bd50a7613",
+      "comments_url": "https://api.github.com/repos/yuma-seno/runpool/commits/776b001a7447023388b630f571807e0bd50a7613/comments",
+      "author": null,
+      "committer": null,
+      "parents": [
+        {
+          "sha": "40bc7c40eb533b094af6cbbd22e3b42d8a0ff719",
+          "url": "https://api.github.com/repos/yuma-seno/runpool/commits/40bc7c40eb533b094af6cbbd22e3b42d8a0ff719",
+          "html_url": "https://github.com/yuma-seno/runpool/commit/40bc7c40eb533b094af6cbbd22e3b42d8a0ff719"
+        }
+      ]
+    },
+    {
+      "sha": "af0cd65930bfa3932241c712a2606d68f688f483",
+      "node_id": "C_kwDOWVSQdtoAKGFmMGNkNjU5MzBiZmEzOTMyMjQxYzcxMmEyNjA2ZDY4ZjY4OGY0ODM",
+      "commit": {
+        "author": {
+          "name": "Yuma Seno",
+          "email": "yuma.seno.se@gmail.com",
+          "date": "2026-12-24T10:19:14Z"
+        },
+        "committer": {
+          "name": "GitHub",
+          "email": "noreply@github.com",
+          "date": "2026-12-24T10:19:14Z"
+        },
+        "message": "Merge pull request #154 from yuma-seno/atomaton/update-v0.45.36\n\nTake Atomaton v0.45.36 onto this tree",
+        "tree": {
+          "sha": "059bd2b0ac4748a1e3fd1dee584f24e939024b64",
+          "url": "https://api.github.com/repos/yuma-seno/runpool/git/trees/059bd2b0ac4748a1e3fd1dee584f24e939024b64"
+        },
+        "url": "https://api.github.com/repos/yuma-seno/runpool/git/commits/af0cd65930bfa3932241c712a2606d68f688f483",
+        "comment_count": 0,
+        "verification": {
+          "verified": true,
+          "reason": "valid",
+          "signature": "-----BEGIN PGP SIGNATURE-----\n\nwsFcBAABCAAQBQJrLPGiCRC1aQ7uu5UhlAAAgDsQAKo9PCMk6Pg0tWURQL6C4zY8\nPf9tEkmYTd3EdePqzqQ4v4abpztONY1YyKM/ZeQvC9AltxZ3pguWGtOjdG26TJG2\nmlOsG97WiTFHzBM31xokbU1M8YCVFfJ6cGSbq9stMDlKE+OlbpiCRxhWEsEFgDq0\n7h115KEjgcQGYsDlzgAF5Nue+DWTBDwGCc54O5mCZ/4F2h5AbImNa7ERsJIBVCTe\nBVLaVumKSXceWkXUv+4fGlFPas0fhfNQ9SeSXQxOnBPmVV7k9pL8gBFoXAxwGz6A\niuLVWj52FAwnXpAzwdCs9JPj7PZ6JvjoMONf4JKtVEm42H1Ro0WXGtY7EOXWrPsZ\noK5aSmIQ8MpaK+WYD0DJtoMG7EjHdTIUU0tPjtec1N354Z0bNFZswkNQirpomW6b\nxWoJL2hWLOcaYpHZM9z9ZUBn82BWRZggB0X7Km4XQOfyu4WTXglwtXZRcmK6HEFD\nqNbZ0eAn9ZIDuFx9sCiD07ZowHEvdDoWErVqx29F6p91ttiC6dmeRxhiAl+cbboa\n8f0z24uk6UL0SUOwW8KhyG+vtzm3ZedPfO9+zjmTRXDplXwL2C09+O43B/Thk5Jp\nO9f/bWIFICySzlmTzalRFw3mUQ/PKlsJin5X25zQnRUtzaVVLDwnn+SOzKt4JvdL\nPX8oEbRNyy0S3JqPQGSR\n=TZCO\n-----END PGP SIGNATURE-----\n",
+          "payload": "tree 059bd2b0ac4748a1e3fd1dee584f24e939024b64\nparent 40bc7c40eb533b094af6cbbd22e3b42d8a0ff719\nparent 776b001a7447023388b630f571807e0bd50a7613\nauthor Yuma Seno <yuma.seno.se@gmail.com> 1798107554 +0900\ncommitter GitHub <noreply@github.com> 1798107554 +0900\n\nMerge pull request #154 from yuma-seno/atomaton/update-v0.45.36\n\nTake Atomaton v0.45.36 onto this tree",
+          "verified_at": "2026-12-24T10:19:15Z"
+        }
+      },
+      "url": "https://api.github.com/repos/yuma-seno/runpool/commits/af0cd65930bfa3932241c712a2606d68f688f483",
+      "html_url": "https://github.com/yuma-seno/runpool/commit/af0cd65930bfa3932241c712a2606d68f688f483",
+      "comments_url": "https://api.github.com/repos/yuma-seno/runpool/commits/af0cd65930bfa3932241c712a2606d68f688f483/comments",
+      "author": {
+        "login": "yuma-seno",
+        "id": 118330057,
+        "node_id": "U_kgDOBw2SyQ",
+        "avatar_url": "https://avatars.githubusercontent.com/u/118330057?v=4",
+        "gravatar_id": "",
+        "url": "https://api.github.com/users/yuma-seno",
+        "html_url": "https://github.com/yuma-seno",
+        "followers_url": "https://api.github.com/users/yuma-seno/followers",
+        "following_url": "https://api.github.com/users/yuma-seno/following{/other_user}",
+        "gists_url": "https://api.github.com/users/yuma-seno/gists{/gist_id}",
+        "starred_url": "https://api.github.com/users/yuma-seno/starred{/owner}{/repo}",
+        "subscriptions_url": "https://api.github.com/users/yuma-seno/subscriptions",
+        "organizations_url": "https://api.github.com/users/yuma-seno/orgs",
+        "repos_url": "https://api.github.com/users/yuma-seno/repos",
+        "events_url": "https://api.github.com/users/yuma-seno/events{/privacy}",
+        "received_events_url": "https://api.github.com/users/yuma-seno/received_events",
+        "type": "User",
+        "user_view_type": "public",
+        "site_admin": false
+      },
+      "committer": {
+        "login": "web-flow",
+        "id": 19864447,
+        "node_id": "MDQ6VXNlcjE5ODY0NDQ3",
+        "avatar_url": "https://avatars.githubusercontent.com/u/19864447?v=4",
+        "gravatar_id": "",
+        "url": "https://api.github.com/users/web-flow",
+        "html_url": "https://github.com/web-flow",
+        "followers_url": "https://api.github.com/users/web-flow/followers",
+        "following_url": "https://api.github.com/users/web-flow/following{/other_user}",
+        "gists_url": "https://api.github.com/users/web-flow/gists{/gist_id}",
+        "starred_url": "https://api.github.com/users/web-flow/starred{/owner}{/repo}",
+        "subscriptions_url": "https://api.github.com/users/web-flow/subscriptions",
+        "organizations_url": "https://api.github.com/users/web-flow/orgs",
+        "repos_url": "https://api.github.com/users/web-flow/repos",
+        "events_url": "https://api.github.com/users/web-flow/events{/privacy}",
+        "received_events_url": "https://api.github.com/users/web-flow/received_events",
+        "type": "User",
+        "user_view_type": "public",
+        "site_admin": false
+      },
+      "parents": [
+        {
+          "sha": "40bc7c40eb533b094af6cbbd22e3b42d8a0ff719",
+          "url": "https://api.github.com/repos/yuma-seno/runpool/commits/40bc7c40eb533b094af6cbbd22e3b42d8a0ff719",
+          "html_url": "https://github.com/yuma-seno/runpool/commit/40bc7c40eb533b094af6cbbd22e3b42d8a0ff719"
+        },
+        {
+          "sha": "776b001a7447023388b630f571807e0bd50a7613",
+          "url": "https://api.github.com/repos/yuma-seno/runpool/commits/776b001a7447023388b630f571807e0bd50a7613",
+          "html_url": "https://github.com/yuma-seno/runpool/commit/776b001a7447023388b630f571807e0bd50a7613"
+        }
+      ]
+    }
+  ],
+  "files": [
+    {
+      "sha": "61251bdf24e8d7af8f9dfaecf14eb93590796df0",
+      "filename": ".github/atomaton-release.json",
+      "status": "modified",
+      "additions": 1,
+      "deletions": 1,
+      "changes": 2,
+      "blob_url": "https://github.com/yuma-seno/runpool/blob/af0cd65930bfa3932241c712a2606d68f688f483/.github%2Fatomaton-release.json",
+      "raw_url": "https://github.com/yuma-seno/runpool/raw/af0cd65930bfa3932241c712a2606d68f688f483/.github%2Fatomaton-release.json",
+      "contents_url": "https://api.github.com/repos/yuma-seno/runpool/contents/.github%2Fatomaton-release.json?ref=af0cd65930bfa3932241c712a2606d68f688f483",
+      "patch": "@@ -1,5 +1,5 @@\n {\n-  \"version\": \"v0.45.35\",\n+  \"version\": \"v0.45.36\",\n   \"verify\": \".github/atomaton-runtime/scripts/validate-deliverable.ts\",\n   \"files\": [\n     \".github/atomaton-release.json\","
+    },
+    {
+      "sha": "41a8c1723f58a260fef08c518754635afe9afca0",
+      "filename": ".github/atomaton-runtime/config-declaration.json",
+      "status": "modified",
+      "additions": 1,
+      "deletions": 1,
+      "changes": 2,
+      "blob_url": "https://github.com/yuma-seno/runpool/blob/af0cd65930bfa3932241c712a2606d68f688f483/.github%2Fatomaton-runtime%2Fconfig-declaration.json",
+      "raw_url": "https://github.com/yuma-seno/runpool/raw/af0cd65930bfa3932241c712a2606d68f688f483/.github%2Fatomaton-runtime%2Fconfig-declaration.json",
+      "contents_url": "https://api.github.com/repos/yuma-seno/runpool/contents/.github%2Fatomaton-runtime%2Fconfig-declaration.json?ref=af0cd65930bfa3932241c712a2606d68f688f483",
+      "patch": "@@ -1,5 +1,5 @@\n {\n-  \"version\": \"v0.45.35\",\n+  \"version\": \"v0.45.36\",\n   \"schema\": {\n     \"children\": {\n       \"base_branch\": null,"
+    },
+    {
+      "sha": "05c81dc5dc05d92c175c3d899ade493e097a0bf4",
+      "filename": ".github/atomaton-runtime/scripts/resume-waiting-issue.ts",
+      "status": "modified",
+      "additions": 29,
+      "deletions": 21,
+      "changes": 50,
+      "blob_url": "https://github.com/yuma-seno/runpool/blob/af0cd65930bfa3932241c712a2606d68f688f483/.github%2Fatomaton-runtime%2Fscripts%2Fresume-waiting-issue.ts",
+      "raw_url": "https://github.com/yuma-seno/runpool/raw/af0cd65930bfa3932241c712a2606d68f688f483/.github%2Fatomaton-runtime%2Fscripts%2Fresume-waiting-issue.ts",
+      "contents_url": "https://api.github.com/repos/yuma-seno/runpool/contents/.github%2Fatomaton-runtime%2Fscripts%2Fresume-waiting-issue.ts?ref=af0cd65930bfa3932241c712a2606d68f688f483",
+      "patch": "@@ -5229,12 +5229,12 @@ function settle(repo, closed, reason, waiting) {\n     return false;\n   }\n   if (state.state !== \"open\") {\n-    console.log(`Waiting issue #${waiting} is not open (${state.state}). Nothing to do.`);\n+    console.error(`Waiting issue #${waiting} is not open (${state.state}). Nothing to do.`);\n     return true;\n   }\n   if (reason !== \"completed\") {\n     if (!parkedAwaiting(repo, waiting, closed)) {\n-      console.log(`#${waiting} is no longer waiting on #${closed}. Nothing to do.`);\n+      console.error(`#${waiting} is no longer waiting on #${closed}. Nothing to do.`);\n       return true;\n     }\n     const notify = resolveNotify(repo, waiting);\n@@ -5245,24 +5245,24 @@ function settle(repo, closed, reason, waiting) {\n `)))\n       return false;\n     applyTurnLabels(\"with-person\", repo, String(waiting));\n-    console.log(`#${waiting} was handed to a person: #${closed} was closed as ${reason}.`);\n+    console.error(`#${waiting} was handed to a person: #${closed} was closed as ${reason}.`);\n     return true;\n   }\n   if (heldFromAutoWake(repo, waiting)) {\n-    console.log(`#${waiting} is held by another environment issue or by a person. Left alone.`);\n+    console.error(`#${waiting} is held by another environment issue or by a person. Left alone.`);\n     return true;\n   }\n   if (listComments(repo, waiting).some((c) => RESUMED_BY_TAG.read(c.body ?? \"\") === closed)) {\n-    console.log(`#${waiting} was already resumed for #${closed}. Nothing to do.`);\n+    console.error(`#${waiting} was already resumed for #${closed}. Nothing to do.`);\n     return true;\n   }\n   const { agent } = getAgentIssueLauncher();\n   if (agent === \"\") {\n-    console.log(`agents.on_agent_issue names no agent, so #${waiting} was not resumed.`);\n+    console.error(`agents.on_agent_issue names no agent, so #${waiting} was not resumed.`);\n     return true;\n   }\n   const outcome = dispatchAgentOnResumedIssue(repo, waiting, agent, closed);\n-  console.log(`Resumed #${waiting} for #${closed}: ${outcome}`);\n+  console.error(`Resumed #${waiting} for #${closed}: ${outcome}`);\n   if (outcome === \"refused-working-children\") {\n     const noted = commentOn(repo, waiting, withLLMContext(\"include\", `${RESUMED_BY_TAG.write(closed)}\n Atomaton: #${closed}, which this issue was waiting for, was closed as completed. No agent was started, because sub-issues here are still working.`));\n@@ -5271,26 +5271,25 @@ Atomaton: #${closed}, which this issue was waiting for, was closed as completed.\n   }\n   return outcome !== \"failed\" && outcome !== \"unconfirmed\";\n }\n-function main() {\n-  const { values } = parseArgs({ args: Bun.argv.slice(2), options: { number: { type: \"string\" } } });\n-  if (!values.number) {\n-    console.error(\"usage: resume-waiting-issue.ts --number N\");\n-    process.exit(2);\n-  }\n-  const repo = process.env.GITHUB_REPOSITORY ?? \"\";\n-  const closed = Number(values.number);\n+function resumeWaiters(repo, closed) {\n   const read = ghRead(\"api\", `repos/${repo}/issues/${closed}`);\n   if (read.code !== 0) {\n     console.error(`::error::Could not read #${closed}: ${(read.stderr || read.stdout).trim()}`);\n-    process.exit(1);\n+    return false;\n   }\n   const issue = JSON.parse(read.stdout);\n-  const fromComments = listComments(repo, closed).filter((c) => actorOfUserType(c.user?.type) !== \"person\").map((c) => WAITING_ISSUE_TAG.readProse((c.body ?? \"\").split(`\n+  let fromComments;\n+  try {\n+    fromComments = listComments(repo, closed).filter((c) => actorOfUserType(c.user?.type) !== \"person\").map((c) => WAITING_ISSUE_TAG.readProse((c.body ?? \"\").split(`\n `)[0]));\n+  } catch (error) {\n+    console.error(`::error::Could not read who waits for #${closed}: ${error.message}`);\n+    return false;\n+  }\n   const waiters = new Set([WAITING_ISSUE_TAG.readProse(issue.body ?? \"\"), ...fromComments].filter((n) => n !== undefined));\n   if (waiters.size === 0) {\n-    console.log(`#${closed} names no waiting issue. Nothing to do.`);\n-    return;\n+    console.error(`#${closed} names no waiting issue. Nothing to do.`);\n+    return true;\n   }\n   let failed = false;\n   for (const waiting of waiters) {\n@@ -5302,11 +5301,20 @@ function main() {\n       failed = true;\n     }\n   }\n-  if (failed)\n+  return !failed;\n+}\n+function main() {\n+  const { values } = parseArgs({ args: Bun.argv.slice(2), options: { number: { type: \"string\" } } });\n+  if (!values.number) {\n+    console.error(\"usage: resume-waiting-issue.ts --number N\");\n+    process.exit(2);\n+  }\n+  if (!resumeWaiters(process.env.GITHUB_REPOSITORY ?? \"\", Number(values.number)))\n     process.exit(1);\n }\n if (import.meta.main)\n   main();\n export {\n-  ref\n+  ref,\n+  resumeWaiters\n };"
+    },
+    {
+      "sha": "2a9a7f9032af8fb017f8fe98f7838b0feb306e3a",
+      "filename": ".github/atomaton-runtime/tools/mcp/github.ts",
+      "status": "modified",
+      "additions": 110,
+      "deletions": 2,
+      "changes": 112,
+      "blob_url": "https://github.com/yuma-seno/runpool/blob/af0cd65930bfa3932241c712a2606d68f688f483/.github%2Fatomaton-runtime%2Ftools%2Fmcp%2Fgithub.ts",
+      "raw_url": "https://github.com/yuma-seno/runpool/raw/af0cd65930bfa3932241c712a2606d68f688f483/.github%2Fatomaton-runtime%2Ftools%2Fmcp%2Fgithub.ts",
+      "contents_url": "https://api.github.com/repos/yuma-seno/runpool/contents/.github%2Fatomaton-runtime%2Ftools%2Fmcp%2Fgithub.ts?ref=af0cd65930bfa3932241c712a2606d68f688f483",
+      "patch": "@@ -20912,6 +20912,10 @@ function stillOpen(repo, awaited) {\n function awaitedOpenOn(repo, number) {\n   return stillOpen(repo, readWaits(repo, number).awaited);\n }\n+function parkedAwaiting(repo, number, issue) {\n+  const { awaited, claimed } = readWaits(repo, number);\n+  return awaited.has(issue) && !claimed;\n+}\n function heldFromAutoWake(repo, number) {\n   const { awaited, unfixed } = readWaits(repo, number);\n   return unfixed || stillOpen(repo, awaited).length > 0;\n@@ -24867,6 +24871,15 @@ function filedIssueStartNote(outcome, agent) {\n       return `GitHub did not accept the start: a person can start it by commenting \\`/${agent}\\` on the issue.`;\n   }\n }\n+function dispatchAgentOnResumedIssue(repo, issue, agent, waitedFor) {\n+  return dispatchDirective(repo, issue, agent, {\n+    context: `#${waitedFor} was completed, so ${agent} was asked to resume waiting issue #${issue}`,\n+    directive: `${RESUMED_BY_TAG.write(waitedFor)}\n+` + `\\`${agent}\\` is asked to take up this issue again.\n+\n+` + `This issue was waiting for #${waitedFor}, which has been closed as completed. ` + \"Check that the change it made is in place, then continue the work that was held.\"\n+  });\n+}\n function dispatchDirective(repo, number, agent, request) {\n   const body = withLLMContext(\"include\", `${DISPATCH_TAG.write(agent)}\n ${DISPATCHES_TAG.write({ kind: \"self\" })}\n@@ -25207,12 +25220,105 @@ function applyTurnLabels(phase, repo, number, options = {}) {\n   throw new Error(`could not move the turn labels on #${number} to '${effective}': ${why}`);\n }\n \n+// src/entrypoints/machinery/lib/script-ref.ts\n+import { basename } from \"path\";\n+import { fileURLToPath } from \"url\";\n+function defineScript(importMetaUrl) {\n+  return { runtimePath: `${SCRIPTS_DIR}/${basename(fileURLToPath(importMetaUrl))}` };\n+}\n+\n+// src/entrypoints/machinery/resume-waiting-issue.ts\n+var ref = defineScript(import.meta.url);\n+function settle(repo, closed, reason, waiting) {\n+  const state = readTargetState(waiting, repo);\n+  if (!state.known) {\n+    console.error(`::error::Could not read waiting issue #${waiting}: ${state.why}`);\n+    return false;\n+  }\n+  if (state.state !== \"open\") {\n+    console.error(`Waiting issue #${waiting} is not open (${state.state}). Nothing to do.`);\n+    return true;\n+  }\n+  if (reason !== \"completed\") {\n+    if (!parkedAwaiting(repo, waiting, closed)) {\n+      console.error(`#${waiting} is no longer waiting on #${closed}. Nothing to do.`);\n+      return true;\n+    }\n+    const notify = resolveNotify(repo, waiting);\n+    const text = `${notify === \"\" ? \"\" : `@${notify} `}Atomaton: #${closed}, which this issue was waiting for, was closed ` + `as ${reason}, not completed. Nothing will resume this issue: it is yours to decide what happens next.`;\n+    const answers = openClaimOn(repo, waiting)?.ask ?? 0;\n+    const header = turnHeader({ ended: \"done\", audience: \"person\", answers });\n+    if (!commentOn(repo, waiting, [...header, UNFIXED_TAG.write(closed), text].join(`\n+`)))\n+      return false;\n+    applyTurnLabels(\"with-person\", repo, String(waiting));\n+    console.error(`#${waiting} was handed to a person: #${closed} was closed as ${reason}.`);\n+    return true;\n+  }\n+  if (heldFromAutoWake(repo, waiting)) {\n+    console.error(`#${waiting} is held by another environment issue or by a person. Left alone.`);\n+    return true;\n+  }\n+  if (listComments(repo, waiting).some((c) => RESUMED_BY_TAG.read(c.body ?? \"\") === closed)) {\n+    console.error(`#${waiting} was already resumed for #${closed}. Nothing to do.`);\n+    return true;\n+  }\n+  const { agent } = getAgentIssueLauncher();\n+  if (agent === \"\") {\n+    console.error(`agents.on_agent_issue names no agent, so #${waiting} was not resumed.`);\n+    return true;\n+  }\n+  const outcome = dispatchAgentOnResumedIssue(repo, waiting, agent, closed);\n+  console.error(`Resumed #${waiting} for #${closed}: ${outcome}`);\n+  if (outcome === \"refused-working-children\") {\n+    const noted = commentOn(repo, waiting, withLLMContext(\"include\", `${RESUMED_BY_TAG.write(closed)}\n+Atomaton: #${closed}, which this issue was waiting for, was closed as completed. No agent was started, because sub-issues here are still working.`));\n+    if (!noted)\n+      return false;\n+  }\n+  return outcome !== \"failed\" && outcome !== \"unconfirmed\";\n+}\n+function resumeWaiters(repo, closed) {\n+  const read = ghRead(\"api\", `repos/${repo}/issues/${closed}`);\n+  if (read.code !== 0) {\n+    console.error(`::error::Could not read #${closed}: ${(read.stderr || read.stdout).trim()}`);\n+    return false;\n+  }\n+  const issue = JSON.parse(read.stdout);\n+  let fromComments;\n+  try {\n+    fromComments = listComments(repo, closed).filter((c) => actorOfUserType(c.user?.type) !== \"person\").map((c) => WAITING_ISSUE_TAG.readProse((c.body ?? \"\").split(`\n+`)[0]));\n+  } catch (error) {\n+    console.error(`::error::Could not read who waits for #${closed}: ${error.message}`);\n+    return false;\n+  }\n+  const waiters = new Set([WAITING_ISSUE_TAG.readProse(issue.body ?? \"\"), ...fromComments].filter((n) => n !== undefined));\n+  if (waiters.size === 0) {\n+    console.error(`#${closed} names no waiting issue. Nothing to do.`);\n+    return true;\n+  }\n+  let failed = false;\n+  for (const waiting of waiters) {\n+    try {\n+      if (!settle(repo, closed, issue.state_reason ?? \"no reason\", waiting))\n+        failed = true;\n+    } catch (error) {\n+      console.error(`::error::Could not settle waiting issue #${waiting}: ${error.message}`);\n+      failed = true;\n+    }\n+  }\n+  return !failed;\n+}\n+if (false)\n+  ;\n+\n // src/domain/machinery/shipped-servers.ts\n import { readFileSync as readFileSync5 } from \"fs\";\n import { dirname, join as join2 } from \"path\";\n-import { fileURLToPath } from \"url\";\n+import { fileURLToPath as fileURLToPath2 } from \"url\";\n function defaultPath() {\n-  return join2(dirname(fileURLToPath(import.meta.url)), \"..\", \"..\", ...sourceOf(DEFAULTS_FILE).split(\"/\"));\n+  return join2(dirname(fileURLToPath2(import.meta.url)), \"..\", \"..\", ...sourceOf(DEFAULTS_FILE).split(\"/\"));\n }\n var cached2;\n function toolDefaults(path = defaultPath()) {\n@@ -25789,6 +25895,7 @@ function closeIssue(a) {\n   if (code)\n     mcpFail(stderr || stdout);\n   logOp(\"close_issue\", { number: num, closed: true });\n+  resumeWaiters(REPO, num);\n   return \"closed\";\n }\n async function closeIssueAndDispatch(a, options = {}) {\n@@ -25984,6 +26091,7 @@ ${summary}`;\n     const posted = commentOnDetailed(repo, issue, turnCommentBody({ ended: \"done\", audience: \"model\", body, ...endingIdentity() }));\n     mustSucceed(posted, `comment on issue #${issue}`);\n     mustSucceed(gh(\"issue\", \"close\", String(issue), \"--repo\", repo), `close issue #${issue}`);\n+    resumeWaiters(repo, issue);\n     commentId = commentIdFromUrl(posted.stdout);\n     console.error(`closed: issue=#${issue} (bot-authored)`);\n   }"
+    }
+  ]
+}
