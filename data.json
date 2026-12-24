@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "repo": "yuma-seno/runpool",
-  "generatedAt": "2026-12-24T18:36:25.376Z",
+  "generatedAt": "2026-12-24T18:37:48.550Z",
   "fullReadAt": "2026-12-24T18:05:44.248Z",
   "runNumber": "87",
   "truncated": [],
@@ -10,10 +10,10 @@
       "number": 113,
       "title": "Windows: 旧版が常駐中だと 1 行インストールが os error 5 で失敗する",
       "url": "https://github.com/yuma-seno/runpool/issues/113",
-      "state": "running",
-      "subtreeState": "running",
+      "state": "needs",
+      "subtreeState": "needs",
       "labels": [
-        "atomaton/in-progress"
+        "atomaton/waiting-for-person"
       ],
       "author": {
         "login": "yuma-seno",
@@ -29,13 +29,14 @@
         "login": "yuma-seno",
         "at": "2026-12-24T18:35:21Z"
       },
+      "agent": "atomaton",
       "parent": null,
       "children": [],
       "progress": {
         "done": 0,
         "total": 0
       },
-      "updatedAt": "2026-12-24T18:36:23Z",
+      "updatedAt": "2026-12-24T18:37:47Z",
       "prs": [
         {
           "number": 157,
