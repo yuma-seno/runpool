@@ -1,10 +1,11 @@
 {
   "schemaVersion": 1,
   "repo": "yuma-seno/runpool",
-  "fullReadAt": "2026-12-24T09:05:29.549Z",
+  "fullReadAt": "2026-12-24T10:04:24.034Z",
   "truncated": [],
   "issues": [
     {
+      "lastHumanComment": null,
       "number": 2,
       "title": "Atomaton release v0.44.1 is available; .github/ is on v0.44.0",
       "labels": [],
@@ -15,10 +16,14 @@
         "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
       },
       "commenters": [],
-      "readAt": "2026-12-24T09:05:29.549Z",
-      "parentReadAt": "2026-12-24T09:05:29.549Z"
+      "readAt": "2026-12-24T10:04:24.034Z",
+      "parentReadAt": "2026-12-24T10:04:24.034Z"
     },
     {
+      "lastHumanComment": {
+        "login": "yuma-seno",
+        "at": "2026-12-16T14:47:14Z"
+      },
       "number": 3,
       "title": "v0.1.1: default image must start from JIT config; fix README",
       "labels": [],
@@ -35,10 +40,14 @@
         }
       ],
       "agent": "engineer",
-      "readAt": "2026-12-24T09:05:29.549Z",
-      "parentReadAt": "2026-12-24T09:05:29.549Z"
+      "readAt": "2026-12-24T10:04:24.034Z",
+      "parentReadAt": "2026-12-24T10:04:24.034Z"
     },
     {
+      "lastHumanComment": {
+        "login": "yuma-seno",
+        "at": "2026-12-16T11:18:28Z"
+      },
       "number": 4,
       "title": "Epic v0.2: daemon, multi-repo config, keyring, AI-friendly CLI",
       "labels": [],
@@ -55,10 +64,14 @@
         }
       ],
       "agent": "atomaton",
-      "readAt": "2026-12-24T09:05:29.549Z",
-      "parentReadAt": "2026-12-24T09:05:29.549Z"
+      "readAt": "2026-12-24T10:04:24.034Z",
+      "parentReadAt": "2026-12-24T10:04:24.034Z"
     },
     {
+      "lastHumanComment": {
+        "login": "yuma-seno",
+        "at": "2026-12-16T14:47:11Z"
+      },
       "number": 5,
       "title": "Decide GUI/tray stack for the resident runpool process (egui + tray-icon)",
       "labels": [],
@@ -75,10 +88,11 @@
         }
       ],
       "agent": "architect",
-      "readAt": "2026-12-24T09:05:29.549Z",
-      "parentReadAt": "2026-12-24T09:05:29.549Z"
+      "readAt": "2026-12-24T10:04:24.034Z",
+      "parentReadAt": "2026-12-24T10:04:24.034Z"
     },
     {
+      "lastHumanComment": null,
       "number": 6,
       "title": "Roadmap v0.3-v0.5 (tracking, no agent)",
       "labels": [],
@@ -89,10 +103,11 @@
         "avatarUrl": "https://avatars.githubusercontent.com/u/118330057?u=21aaa84b2d2c2c5de74ac83557d30c7a94fff204&v=4"
       },
       "commenters": [],
-      "readAt": "2026-12-24T09:05:29.549Z",
-      "parentReadAt": "2026-12-24T09:05:29.549Z"
+      "readAt": "2026-12-24T10:04:24.034Z",
+      "parentReadAt": "2026-12-24T10:04:24.034Z"
     },
     {
+      "lastHumanComment": null,
       "number": 7,
       "title": "2a: config — multi-repo `[[repo]]` config.toml + legacy single-repo compatibility",
       "labels": [
@@ -107,11 +122,12 @@
       },
       "commenters": [],
       "agent": "engineer",
-      "readAt": "2026-12-24T09:05:29.549Z",
-      "parentReadAt": "2026-12-24T09:05:29.549Z",
+      "readAt": "2026-12-24T10:04:24.034Z",
+      "parentReadAt": "2026-12-24T10:04:24.034Z",
       "parentNumber": 4
     },
     {
+      "lastHumanComment": null,
       "number": 8,
       "title": "2b: resident process (`runpool` / `--headless`) + 127.0.0.1 HTTP API + local key-file auth",
       "labels": [
@@ -126,11 +142,12 @@
       },
       "commenters": [],
       "agent": "engineer",
-      "readAt": "2026-12-24T09:05:29.549Z",
-      "parentReadAt": "2026-12-24T09:05:29.549Z",
+      "readAt": "2026-12-24T10:04:24.034Z",
+      "parentReadAt": "2026-12-24T10:04:24.034Z",
       "parentNumber": 4
     },
     {
+      "lastHumanComment": null,
       "number": 9,
       "title": "2c: keyring token storage + `token set/rm/status/check` + auth trait",
       "labels": [
@@ -145,11 +162,12 @@
       },
       "commenters": [],
       "agent": "engineer",
-      "readAt": "2026-12-24T09:05:29.549Z",
-      "parentReadAt": "2026-12-24T09:05:29.549Z",
+      "readAt": "2026-12-24T10:04:24.034Z",
+      "parentReadAt": "2026-12-24T10:04:24.034Z",
       "parentNumber": 4
     },
     {
+      "lastHumanComment": null,
       "number": 10,
       "title": "2d: `repo add/rm/list/show/set/enable/disable` commands (resident API or direct file)",
       "labels": [
@@ -164,11 +182,12 @@
       },
       "commenters": [],
       "agent": "engineer",
-      "readAt": "2026-12-24T09:05:29.549Z",
-      "parentReadAt": "2026-12-24T09:05:29.549Z",
+      "readAt": "2026-12-24T10:04:24.034Z",
+      "parentReadAt": "2026-12-24T10:04:24.034Z",
       "parentNumber": 4
     },
     {
+      "lastHumanComment": null,
       "number": 11,
       "title": "2e: `status`, `logs`, `doctor`, `config get/set/path/validate` with --json",
       "labels": [
@@ -183,11 +202,12 @@
       },
       "commenters": [],
       "agent": "engineer",
-      "readAt": "2026-12-24T09:05:29.549Z",
-      "parentReadAt": "2026-12-24T09:05:29.549Z",
+      "readAt": "2026-12-24T10:04:24.034Z",
+      "parentReadAt": "2026-12-24T10:04:24.034Z",
       "parentNumber": 4
     },
     {
+      "lastHumanComment": null,
       "number": 12,
       "title": "2f: `service install/uninstall/start/stop/status` per OS (Task Scheduler / launchd / systemd --user, +reserved `open`)",
       "labels": [
@@ -202,11 +222,15 @@
       },
       "commenters": [],
       "agent": "engineer",
-      "readAt": "2026-12-24T09:05:29.549Z",
-      "parentReadAt": "2026-12-24T09:05:29.549Z",
+      "readAt": "2026-12-24T10:04:24.034Z",
+      "parentReadAt": "2026-12-24T10:04:24.034Z",
       "parentNumber": 4
     },
     {
+      "lastHumanComment": {
+        "login": "yuma-seno",
+        "at": "2026-12-17T04:37:54Z"
+      },
       "number": 16,
       "title": "Restore the local changes v0.44.1 overwrote",
       "labels": [],
@@ -222,10 +246,14 @@
           "avatarUrl": "https://avatars.githubusercontent.com/u/118330057?u=21aaa84b2d2c2c5de74ac83557d30c7a94fff204&v=4"
         }
       ],
-      "readAt": "2026-12-24T09:05:29.549Z",
-      "parentReadAt": "2026-12-24T09:05:29.549Z"
+      "readAt": "2026-12-24T10:04:24.034Z",
+      "parentReadAt": "2026-12-24T10:04:24.034Z"
     },
     {
+      "lastHumanComment": {
+        "login": "yuma-seno",
+        "at": "2026-12-16T10:38:51Z"
+      },
       "number": 23,
       "title": "Bug: starting a pool removes other repos' containers that share name_prefix",
       "labels": [],
@@ -242,10 +270,14 @@
         }
       ],
       "agent": "engineer",
-      "readAt": "2026-12-24T09:05:29.549Z",
-      "parentReadAt": "2026-12-24T09:05:29.549Z"
+      "readAt": "2026-12-24T10:04:24.034Z",
+      "parentReadAt": "2026-12-24T10:04:24.034Z"
     },
     {
+      "lastHumanComment": {
+        "login": "yuma-seno",
+        "at": "2026-12-16T10:38:53Z"
+      },
       "number": 24,
       "title": "service stop kills the resident process without draining; add a graceful shutdown",
       "labels": [],
@@ -262,10 +294,14 @@
         }
       ],
       "agent": "engineer",
-      "readAt": "2026-12-24T09:05:29.549Z",
-      "parentReadAt": "2026-12-24T09:05:29.549Z"
+      "readAt": "2026-12-24T10:04:24.034Z",
+      "parentReadAt": "2026-12-24T10:04:24.034Z"
     },
     {
+      "lastHumanComment": {
+        "login": "yuma-seno",
+        "at": "2026-12-16T10:38:55Z"
+      },
       "number": 25,
       "title": "Live changes: repo enable/disable/set apply immediately when the resident process runs; reap stale offline runners",
       "labels": [],
@@ -282,10 +318,14 @@
         }
       ],
       "agent": "engineer",
-      "readAt": "2026-12-24T09:05:29.549Z",
-      "parentReadAt": "2026-12-24T09:05:29.549Z"
+      "readAt": "2026-12-24T10:04:24.034Z",
+      "parentReadAt": "2026-12-24T10:04:24.034Z"
     },
     {
+      "lastHumanComment": {
+        "login": "yuma-seno",
+        "at": "2026-12-16T10:38:57Z"
+      },
       "number": 26,
       "title": "service install: register the installed binary path, not the current exe; document Windows logon check",
       "labels": [],
@@ -302,10 +342,14 @@
         }
       ],
       "agent": "engineer",
-      "readAt": "2026-12-24T09:05:29.549Z",
-      "parentReadAt": "2026-12-24T09:05:29.549Z"
+      "readAt": "2026-12-24T10:04:24.034Z",
+      "parentReadAt": "2026-12-24T10:04:24.034Z"
     },
     {
+      "lastHumanComment": {
+        "login": "yuma-seno",
+        "at": "2026-12-16T14:23:16Z"
+      },
       "number": 32,
       "title": "v0.3a: tray icon in the resident process (feature gui, one executable, Windows console handled)",
       "labels": [],
@@ -322,10 +366,14 @@
         }
       ],
       "agent": "engineer",
-      "readAt": "2026-12-24T09:05:29.549Z",
-      "parentReadAt": "2026-12-24T09:05:29.549Z"
+      "readAt": "2026-12-24T10:04:24.034Z",
+      "parentReadAt": "2026-12-24T10:04:24.034Z"
     },
     {
+      "lastHumanComment": {
+        "login": "yuma-seno",
+        "at": "2026-12-16T16:21:29Z"
+      },
       "number": 33,
       "title": "v0.3b: settings window (egui, child process __settings) as a client of the local API",
       "labels": [],
@@ -342,10 +390,11 @@
         }
       ],
       "agent": "atomaton",
-      "readAt": "2026-12-24T09:05:29.549Z",
-      "parentReadAt": "2026-12-24T09:05:29.549Z"
+      "readAt": "2026-12-24T10:04:24.034Z",
+      "parentReadAt": "2026-12-24T10:04:24.034Z"
     },
     {
+      "lastHumanComment": null,
       "number": 34,
       "title": "v0.3b-1: local API — per-repo token status (stored/missing/last check) and runtime status for the settings window",
       "labels": [
@@ -360,11 +409,12 @@
       },
       "commenters": [],
       "agent": "engineer",
-      "readAt": "2026-12-24T09:05:29.549Z",
-      "parentReadAt": "2026-12-24T09:05:29.549Z",
+      "readAt": "2026-12-24T10:04:24.034Z",
+      "parentReadAt": "2026-12-24T10:04:24.034Z",
       "parentNumber": 33
     },
     {
+      "lastHumanComment": null,
       "number": 35,
       "title": "v0.3b-2: UI-free settings view-model with unit tests (src/gui_model or similar, no GUI deps)",
       "labels": [
@@ -379,11 +429,12 @@
       },
       "commenters": [],
       "agent": "engineer",
-      "readAt": "2026-12-24T09:05:29.549Z",
-      "parentReadAt": "2026-12-24T09:05:29.549Z",
+      "readAt": "2026-12-24T10:04:24.034Z",
+      "parentReadAt": "2026-12-24T10:04:24.034Z",
       "parentNumber": 33
     },
     {
+      "lastHumanComment": null,
       "number": 38,
       "title": "Resident process panics at startup: \"Cannot start a runtime from within a runtime\" (zbus, auth::select_store)",
       "labels": [],
@@ -395,10 +446,14 @@
       },
       "commenters": [],
       "agent": "atomaton",
-      "readAt": "2026-12-24T09:05:29.549Z",
-      "parentReadAt": "2026-12-24T09:05:29.549Z"
+      "readAt": "2026-12-24T10:04:24.034Z",
+      "parentReadAt": "2026-12-24T10:04:24.034Z"
     },
     {
+      "lastHumanComment": {
+        "login": "yuma-seno",
+        "at": "2026-12-16T14:23:18Z"
+      },
       "number": 41,
       "title": "Windows gui: docker children open console windows and die at startup after FreeConsole",
       "labels": [],
@@ -415,10 +470,14 @@
         }
       ],
       "agent": "engineer",
-      "readAt": "2026-12-24T09:05:29.549Z",
-      "parentReadAt": "2026-12-24T09:05:29.549Z"
+      "readAt": "2026-12-24T10:04:24.034Z",
+      "parentReadAt": "2026-12-24T10:04:24.034Z"
     },
     {
+      "lastHumanComment": {
+        "login": "yuma-seno",
+        "at": "2026-12-16T14:23:21Z"
+      },
       "number": 44,
       "title": "Windows tray: 'Open settings' fails with os error 50 (child started without std handles)",
       "labels": [],
@@ -435,10 +494,14 @@
         }
       ],
       "agent": "engineer",
-      "readAt": "2026-12-24T09:05:29.549Z",
-      "parentReadAt": "2026-12-24T09:05:29.549Z"
+      "readAt": "2026-12-24T10:04:24.034Z",
+      "parentReadAt": "2026-12-24T10:04:24.034Z"
     },
     {
+      "lastHumanComment": {
+        "login": "yuma-seno",
+        "at": "2026-12-16T14:23:24Z"
+      },
       "number": 46,
       "title": "Windows gui: engine detection fails after FreeConsole (docker --version spawned with inherited stdin)",
       "labels": [],
@@ -455,10 +518,14 @@
         }
       ],
       "agent": "atomaton",
-      "readAt": "2026-12-24T09:05:29.549Z",
-      "parentReadAt": "2026-12-24T09:05:29.549Z"
+      "readAt": "2026-12-24T10:04:24.034Z",
+      "parentReadAt": "2026-12-24T10:04:24.034Z"
     },
     {
+      "lastHumanComment": {
+        "login": "yuma-seno",
+        "at": "2026-12-16T15:01:10Z"
+      },
       "number": 48,
       "title": "Tray menu: show slot counts per repo and in the status line",
       "labels": [],
@@ -475,10 +542,14 @@
         }
       ],
       "agent": "engineer",
-      "readAt": "2026-12-24T09:05:29.549Z",
-      "parentReadAt": "2026-12-24T09:05:29.549Z"
+      "readAt": "2026-12-24T10:04:24.034Z",
+      "parentReadAt": "2026-12-24T10:04:24.034Z"
     },
     {
+      "lastHumanComment": {
+        "login": "yuma-seno",
+        "at": "2026-12-16T15:45:46Z"
+      },
       "number": 50,
       "title": "Runner image for Atomaton: add acl (setfacl) and npm, make /usr/local/bin writable, resident builds repo dockerfile",
       "labels": [],
@@ -495,10 +566,14 @@
         }
       ],
       "agent": "engineer",
-      "readAt": "2026-12-24T09:05:29.549Z",
-      "parentReadAt": "2026-12-24T09:05:29.549Z"
+      "readAt": "2026-12-24T10:04:24.034Z",
+      "parentReadAt": "2026-12-24T10:04:24.034Z"
     },
     {
+      "lastHumanComment": {
+        "login": "yuma-seno",
+        "at": "2026-12-16T15:59:25Z"
+      },
       "number": 52,
       "title": "v0.3b-3: egui settings window — `runpool __settings` run loop, screens and real API client (feature gui)",
       "labels": [
@@ -513,11 +588,15 @@
       },
       "commenters": [],
       "agent": "engineer",
-      "readAt": "2026-12-24T09:05:29.549Z",
-      "parentReadAt": "2026-12-24T09:05:29.549Z",
+      "readAt": "2026-12-24T10:04:24.034Z",
+      "parentReadAt": "2026-12-24T10:04:24.034Z",
       "parentNumber": 33
     },
     {
+      "lastHumanComment": {
+        "login": "yuma-seno",
+        "at": "2026-12-16T15:57:38Z"
+      },
       "number": 54,
       "title": "dockerfile まわりの小さな直し 3 点（README の確認コマンド・status の image 欄・repo set --dockerfile）",
       "labels": [],
@@ -534,10 +613,14 @@
         }
       ],
       "agent": "engineer",
-      "readAt": "2026-12-24T09:05:29.549Z",
-      "parentReadAt": "2026-12-24T09:05:29.549Z"
+      "readAt": "2026-12-24T10:04:24.034Z",
+      "parentReadAt": "2026-12-24T10:04:24.034Z"
     },
     {
+      "lastHumanComment": {
+        "login": "yuma-seno",
+        "at": "2026-12-18T07:19:09Z"
+      },
       "number": 59,
       "title": "設定窓の続き：dockerfile の変更・解除、cargo deny、runpool open",
       "labels": [],
@@ -554,10 +637,11 @@
         }
       ],
       "agent": "engineer",
-      "readAt": "2026-12-24T09:05:29.549Z",
-      "parentReadAt": "2026-12-24T09:05:29.549Z"
+      "readAt": "2026-12-24T10:04:24.034Z",
+      "parentReadAt": "2026-12-24T10:04:24.034Z"
     },
     {
+      "lastHumanComment": null,
       "number": 60,
       "title": "設定窓：dockerfile の変更・解除、runpool open、追加後の更新失敗の穴",
       "labels": [
@@ -572,11 +656,15 @@
       },
       "commenters": [],
       "agent": "engineer",
-      "readAt": "2026-12-24T09:05:29.549Z",
-      "parentReadAt": "2026-12-24T09:05:29.549Z",
+      "readAt": "2026-12-24T10:04:24.034Z",
+      "parentReadAt": "2026-12-24T10:04:24.034Z",
       "parentNumber": 59
     },
     {
+      "lastHumanComment": {
+        "login": "yuma-seno",
+        "at": "2026-12-18T01:40:27Z"
+      },
       "number": 61,
       "title": "cargo deny によるライセンス検査を CI に追加",
       "labels": [
@@ -591,11 +679,15 @@
       },
       "commenters": [],
       "agent": "engineer",
-      "readAt": "2026-12-24T09:05:29.549Z",
-      "parentReadAt": "2026-12-24T09:05:29.549Z",
+      "readAt": "2026-12-24T10:04:24.034Z",
+      "parentReadAt": "2026-12-24T10:04:24.034Z",
       "parentNumber": 59
     },
     {
+      "lastHumanComment": {
+        "login": "yuma-seno",
+        "at": "2026-12-17T04:37:52Z"
+      },
       "number": 66,
       "title": "Restore the local changes v0.45.0 overwrote",
       "labels": [],
@@ -611,10 +703,14 @@
           "avatarUrl": "https://avatars.githubusercontent.com/u/118330057?u=21aaa84b2d2c2c5de74ac83557d30c7a94fff204&v=4"
         }
       ],
-      "readAt": "2026-12-24T09:05:29.549Z",
-      "parentReadAt": "2026-12-24T09:05:29.549Z"
+      "readAt": "2026-12-24T10:04:24.034Z",
+      "parentReadAt": "2026-12-24T10:04:24.034Z"
     },
     {
+      "lastHumanComment": {
+        "login": "yuma-seno",
+        "at": "2026-12-17T04:37:50Z"
+      },
       "number": 68,
       "title": "Restore the local changes v0.45.1 overwrote",
       "labels": [],
@@ -630,10 +726,14 @@
           "avatarUrl": "https://avatars.githubusercontent.com/u/118330057?u=21aaa84b2d2c2c5de74ac83557d30c7a94fff204&v=4"
         }
       ],
-      "readAt": "2026-12-24T09:05:29.549Z",
-      "parentReadAt": "2026-12-24T09:05:29.549Z"
+      "readAt": "2026-12-24T10:04:24.034Z",
+      "parentReadAt": "2026-12-24T10:04:24.034Z"
     },
     {
+      "lastHumanComment": {
+        "login": "yuma-seno",
+        "at": "2026-12-17T08:07:29Z"
+      },
       "number": 69,
       "title": "設定窓が見づらい・既存の設定を変更できない",
       "labels": [],
@@ -650,10 +750,11 @@
         }
       ],
       "agent": "atomaton",
-      "readAt": "2026-12-24T09:05:29.549Z",
-      "parentReadAt": "2026-12-24T09:05:29.549Z"
+      "readAt": "2026-12-24T10:04:24.034Z",
+      "parentReadAt": "2026-12-24T10:04:24.034Z"
     },
     {
+      "lastHumanComment": null,
       "number": 70,
       "title": "設定窓: 既存リポジトリの設定を Edit で変更できるようにする",
       "labels": [
@@ -668,11 +769,15 @@
       },
       "commenters": [],
       "agent": "engineer",
-      "readAt": "2026-12-24T09:05:29.549Z",
-      "parentReadAt": "2026-12-24T09:05:29.549Z",
+      "readAt": "2026-12-24T10:04:24.034Z",
+      "parentReadAt": "2026-12-24T10:04:24.034Z",
       "parentNumber": 69
     },
     {
+      "lastHumanComment": {
+        "login": "yuma-seno",
+        "at": "2026-12-17T08:15:10Z"
+      },
       "number": 72,
       "title": "ランナーのイメージに setfacl（acl）と npm を足す",
       "labels": [],
@@ -689,10 +794,11 @@
         }
       ],
       "agent": "atomaton",
-      "readAt": "2026-12-24T09:05:29.549Z",
-      "parentReadAt": "2026-12-24T09:05:29.549Z"
+      "readAt": "2026-12-24T10:04:24.034Z",
+      "parentReadAt": "2026-12-24T10:04:24.034Z"
     },
     {
+      "lastHumanComment": null,
       "number": 73,
       "title": "設定窓: 一覧とフォームの表示を見やすくする（案 1〜3・5・6）",
       "labels": [
@@ -707,11 +813,15 @@
       },
       "commenters": [],
       "agent": "engineer",
-      "readAt": "2026-12-24T09:05:29.549Z",
-      "parentReadAt": "2026-12-24T09:05:29.549Z",
+      "readAt": "2026-12-24T10:04:24.034Z",
+      "parentReadAt": "2026-12-24T10:04:24.034Z",
       "parentNumber": 69
     },
     {
+      "lastHumanComment": {
+        "login": "yuma-seno",
+        "at": "2026-12-17T08:07:26Z"
+      },
       "number": 76,
       "title": "v0.3.0 をリリースする（設定窓の改善を配る）",
       "labels": [],
@@ -728,10 +838,14 @@
         }
       ],
       "agent": "engineer",
-      "readAt": "2026-12-24T09:05:29.549Z",
-      "parentReadAt": "2026-12-24T09:05:29.549Z"
+      "readAt": "2026-12-24T10:04:24.034Z",
+      "parentReadAt": "2026-12-24T10:04:24.034Z"
     },
     {
+      "lastHumanComment": {
+        "login": "yuma-seno",
+        "at": "2026-12-17T09:00:42Z"
+      },
       "number": 79,
       "title": "Restore the local changes v0.45.2 overwrote",
       "labels": [],
@@ -747,10 +861,14 @@
           "avatarUrl": "https://avatars.githubusercontent.com/u/118330057?u=21aaa84b2d2c2c5de74ac83557d30c7a94fff204&v=4"
         }
       ],
-      "readAt": "2026-12-24T09:05:29.549Z",
-      "parentReadAt": "2026-12-24T09:05:29.549Z"
+      "readAt": "2026-12-24T10:04:24.034Z",
+      "parentReadAt": "2026-12-24T10:04:24.034Z"
     },
     {
+      "lastHumanComment": {
+        "login": "yuma-seno",
+        "at": "2026-12-17T11:22:35Z"
+      },
       "number": 80,
       "title": "フォルダ整理：一時ファイルの削除と、構成の見直し",
       "labels": [],
@@ -767,10 +885,11 @@
         }
       ],
       "agent": "atomaton",
-      "readAt": "2026-12-24T09:05:29.549Z",
-      "parentReadAt": "2026-12-24T09:05:29.549Z"
+      "readAt": "2026-12-24T10:04:24.034Z",
+      "parentReadAt": "2026-12-24T10:04:24.034Z"
     },
     {
+      "lastHumanComment": null,
       "number": 81,
       "title": "src/gui_model.rs を settings_model.rs に改名し、README に置き場所の規則を足す",
       "labels": [
@@ -785,11 +904,15 @@
       },
       "commenters": [],
       "agent": "engineer",
-      "readAt": "2026-12-24T09:05:29.549Z",
-      "parentReadAt": "2026-12-24T09:05:29.549Z",
+      "readAt": "2026-12-24T10:04:24.034Z",
+      "parentReadAt": "2026-12-24T10:04:24.034Z",
       "parentNumber": 80
     },
     {
+      "lastHumanComment": {
+        "login": "yuma-seno",
+        "at": "2026-12-17T11:44:47Z"
+      },
       "number": 84,
       "title": "runpool init のテンプレートと examples が旧書式のまま",
       "labels": [],
@@ -806,10 +929,14 @@
         }
       ],
       "agent": "engineer",
-      "readAt": "2026-12-24T09:05:29.549Z",
-      "parentReadAt": "2026-12-24T09:05:29.549Z"
+      "readAt": "2026-12-24T10:04:24.034Z",
+      "parentReadAt": "2026-12-24T10:04:24.034Z"
     },
     {
+      "lastHumanComment": {
+        "login": "yuma-seno",
+        "at": "2026-12-17T22:01:02Z"
+      },
       "number": 87,
       "title": "Restore the local changes v0.45.3 overwrote",
       "labels": [],
@@ -825,10 +952,14 @@
           "avatarUrl": "https://avatars.githubusercontent.com/u/118330057?u=21aaa84b2d2c2c5de74ac83557d30c7a94fff204&v=4"
         }
       ],
-      "readAt": "2026-12-24T09:05:29.549Z",
-      "parentReadAt": "2026-12-24T09:05:29.549Z"
+      "readAt": "2026-12-24T10:04:24.034Z",
+      "parentReadAt": "2026-12-24T10:04:24.034Z"
     },
     {
+      "lastHumanComment": {
+        "login": "yuma-seno",
+        "at": "2026-12-19T19:00:02Z"
+      },
       "number": 94,
       "title": "Runner image: Node 20+ and a user-writable global npm prefix for Atomaton runs",
       "labels": [],
@@ -845,10 +976,14 @@
         }
       ],
       "agent": "engineer",
-      "readAt": "2026-12-24T09:05:29.549Z",
-      "parentReadAt": "2026-12-24T09:05:29.549Z"
+      "readAt": "2026-12-24T10:04:24.034Z",
+      "parentReadAt": "2026-12-24T10:04:24.034Z"
     },
     {
+      "lastHumanComment": {
+        "login": "yuma-seno",
+        "at": "2026-12-19T17:54:04Z"
+      },
       "number": 95,
       "title": "Atomaton 動作確認（全リポ入れ替え後）",
       "labels": [],
@@ -865,10 +1000,14 @@
         }
       ],
       "agent": "atomaton",
-      "readAt": "2026-12-24T09:05:29.549Z",
-      "parentReadAt": "2026-12-24T09:05:29.549Z"
+      "readAt": "2026-12-24T10:04:24.034Z",
+      "parentReadAt": "2026-12-24T10:04:24.034Z"
     },
     {
+      "lastHumanComment": {
+        "login": "yuma-seno",
+        "at": "2026-12-19T17:54:02Z"
+      },
       "number": 97,
       "title": "Atomaton 動作確認（v0.45.10 入れ替え後）",
       "labels": [],
@@ -885,10 +1024,14 @@
         }
       ],
       "agent": "atomaton",
-      "readAt": "2026-12-24T09:05:29.549Z",
-      "parentReadAt": "2026-12-24T09:05:29.549Z"
+      "readAt": "2026-12-24T10:04:24.034Z",
+      "parentReadAt": "2026-12-24T10:04:24.034Z"
     },
     {
+      "lastHumanComment": {
+        "login": "yuma-seno",
+        "at": "2026-12-19T18:14:17Z"
+      },
       "number": 98,
       "title": "Engineer environment cannot build container images (no Docker access, rootless podman fails)",
       "labels": [],
@@ -905,10 +1048,14 @@
         }
       ],
       "agent": "atomaton",
-      "readAt": "2026-12-24T09:05:29.549Z",
-      "parentReadAt": "2026-12-24T09:05:29.549Z"
+      "readAt": "2026-12-24T10:04:24.034Z",
+      "parentReadAt": "2026-12-24T10:04:24.034Z"
     },
     {
+      "lastHumanComment": {
+        "login": "yuma-seno",
+        "at": "2026-12-19T23:02:05Z"
+      },
       "number": 100,
       "title": "v0.45.11 入れ替え後の動作確認",
       "labels": [],
@@ -925,10 +1072,14 @@
         }
       ],
       "agent": "atomaton",
-      "readAt": "2026-12-24T09:05:29.549Z",
-      "parentReadAt": "2026-12-24T09:05:29.549Z"
+      "readAt": "2026-12-24T10:04:24.034Z",
+      "parentReadAt": "2026-12-24T10:04:24.034Z"
     },
     {
+      "lastHumanComment": {
+        "login": "yuma-seno",
+        "at": "2026-12-20T12:55:23Z"
+      },
       "number": 101,
       "title": "runpool を 1 行で入れて・更新して・消せるようにする（install / update / uninstall）。README の最初の手順を設定画面でのトークン入力に直す",
       "labels": [],
@@ -945,10 +1096,11 @@
         }
       ],
       "agent": "atomaton",
-      "readAt": "2026-12-24T09:05:29.549Z",
-      "parentReadAt": "2026-12-24T09:05:29.549Z"
+      "readAt": "2026-12-24T10:04:24.034Z",
+      "parentReadAt": "2026-12-24T10:04:24.034Z"
     },
     {
+      "lastHumanComment": null,
       "number": 102,
       "title": "A. runpool install / update / uninstall [--purge] を Rust サブコマンドとして作る",
       "labels": [
@@ -963,11 +1115,12 @@
       },
       "commenters": [],
       "agent": "engineer",
-      "readAt": "2026-12-24T09:05:29.549Z",
-      "parentReadAt": "2026-12-24T09:05:29.549Z",
+      "readAt": "2026-12-24T10:04:24.034Z",
+      "parentReadAt": "2026-12-24T10:04:24.034Z",
       "parentNumber": 101
     },
     {
+      "lastHumanComment": null,
       "number": 103,
       "title": "C. 設定画面で、リポジトリの追加に成功したらその行のトークン入力を自動で開く",
       "labels": [
@@ -982,11 +1135,12 @@
       },
       "commenters": [],
       "agent": "engineer",
-      "readAt": "2026-12-24T09:05:29.549Z",
-      "parentReadAt": "2026-12-24T09:05:29.549Z",
+      "readAt": "2026-12-24T10:04:24.034Z",
+      "parentReadAt": "2026-12-24T10:04:24.034Z",
       "parentNumber": 101
     },
     {
+      "lastHumanComment": null,
       "number": 106,
       "title": "B. リポジトリ直下に install.sh と install.ps1 を置く（取得・検証・runpool install の実行だけ）",
       "labels": [
@@ -1001,11 +1155,12 @@
       },
       "commenters": [],
       "agent": "engineer",
-      "readAt": "2026-12-24T09:05:29.549Z",
-      "parentReadAt": "2026-12-24T09:05:29.549Z",
+      "readAt": "2026-12-24T10:04:24.034Z",
+      "parentReadAt": "2026-12-24T10:04:24.034Z",
       "parentNumber": 101
     },
     {
+      "lastHumanComment": null,
       "number": 109,
       "title": "D. README を直す（1 行で入れる → 設定画面でトークン、update / uninstall の節、ベータ表示）",
       "labels": [
@@ -1020,11 +1175,15 @@
       },
       "commenters": [],
       "agent": "engineer",
-      "readAt": "2026-12-24T09:05:29.549Z",
-      "parentReadAt": "2026-12-24T09:05:29.549Z",
+      "readAt": "2026-12-24T10:04:24.034Z",
+      "parentReadAt": "2026-12-24T10:04:24.034Z",
       "parentNumber": 101
     },
     {
+      "lastHumanComment": {
+        "login": "yuma-seno",
+        "at": "2026-12-22T15:33:49Z"
+      },
       "number": 113,
       "title": "Windows: 旧版が常駐中だと 1 行インストールが os error 5 で失敗する",
       "labels": [
@@ -1043,10 +1202,14 @@
         }
       ],
       "agent": "engineer",
-      "readAt": "2026-12-24T09:05:29.549Z",
-      "parentReadAt": "2026-12-24T09:05:29.549Z"
+      "readAt": "2026-12-24T10:04:24.034Z",
+      "parentReadAt": "2026-12-24T10:04:24.034Z"
     },
     {
+      "lastHumanComment": {
+        "login": "yuma-seno",
+        "at": "2026-12-21T16:06:58Z"
+      },
       "number": 116,
       "title": "GitHub Actions のキャッシュをホストの中で受け、job をまたいで残す",
       "labels": [],
@@ -1063,10 +1226,11 @@
         }
       ],
       "agent": "atomaton",
-      "readAt": "2026-12-24T09:05:29.549Z",
-      "parentReadAt": "2026-12-24T09:05:29.549Z"
+      "readAt": "2026-12-24T10:04:24.034Z",
+      "parentReadAt": "2026-12-24T10:04:24.034Z"
     },
     {
+      "lastHumanComment": null,
       "number": 117,
       "title": "確かめる: runner の ACTIONS_RESULTS_URL 上書きと dll 書き換えの前提（コードは書かない）",
       "labels": [
@@ -1081,11 +1245,12 @@
       },
       "commenters": [],
       "agent": "atomaton",
-      "readAt": "2026-12-24T09:05:29.549Z",
-      "parentReadAt": "2026-12-24T09:05:29.549Z",
+      "readAt": "2026-12-24T10:04:24.034Z",
+      "parentReadAt": "2026-12-24T10:04:24.034Z",
       "parentNumber": 116
     },
     {
+      "lastHumanComment": null,
       "number": 118,
       "title": "置き場コンテナの管理: runpool が専用ネットワークとキャッシュ置き場を起動・見守る",
       "labels": [
@@ -1100,11 +1265,12 @@
       },
       "commenters": [],
       "agent": "engineer",
-      "readAt": "2026-12-24T09:05:29.549Z",
-      "parentReadAt": "2026-12-24T09:05:29.549Z",
+      "readAt": "2026-12-24T10:04:24.034Z",
+      "parentReadAt": "2026-12-24T10:04:24.034Z",
       "parentNumber": 116
     },
     {
+      "lastHumanComment": null,
       "number": 119,
       "title": "runner の向け先: 起動時に Runner.Worker.dll を書き換え、置き場の URL を渡す",
       "labels": [
@@ -1119,11 +1285,12 @@
       },
       "commenters": [],
       "agent": "engineer",
-      "readAt": "2026-12-24T09:05:29.549Z",
-      "parentReadAt": "2026-12-24T09:05:29.549Z",
+      "readAt": "2026-12-24T10:04:24.034Z",
+      "parentReadAt": "2026-12-24T10:04:24.034Z",
       "parentNumber": 116
     },
     {
+      "lastHumanComment": null,
       "number": 120,
       "title": "実機での検証: 外向き通信を絞り、コンテナを作り直した job で Bun のキャッシュが数秒で当たることを確かめる",
       "labels": [
@@ -1136,11 +1303,15 @@
         "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
       },
       "commenters": [],
-      "readAt": "2026-12-24T09:05:29.549Z",
-      "parentReadAt": "2026-12-24T09:05:29.549Z",
+      "readAt": "2026-12-24T10:04:24.034Z",
+      "parentReadAt": "2026-12-24T10:04:24.034Z",
       "parentNumber": 116
     },
     {
+      "lastHumanComment": {
+        "login": "yuma-seno",
+        "at": "2026-12-21T16:07:00Z"
+      },
       "number": 121,
       "title": "確かめる（残り）: dll 置換のあとも ACTIONS_RESULTS_URL の値が残るか、artifact 転送の挙動",
       "labels": [
@@ -1160,11 +1331,15 @@
         }
       ],
       "agent": "atomaton",
-      "readAt": "2026-12-24T09:05:29.549Z",
-      "parentReadAt": "2026-12-24T09:05:29.549Z",
+      "readAt": "2026-12-24T10:04:24.034Z",
+      "parentReadAt": "2026-12-24T10:04:24.034Z",
       "parentNumber": 116
     },
     {
+      "lastHumanComment": {
+        "login": "yuma-seno",
+        "at": "2026-12-21T05:54:37Z"
+      },
       "number": 122,
       "title": "環境: runner ユーザーが docker.sock に入れず、コンテナを起動できない",
       "labels": [],
@@ -1181,10 +1356,14 @@
         }
       ],
       "agent": "atomaton",
-      "readAt": "2026-12-24T09:05:29.549Z",
-      "parentReadAt": "2026-12-24T09:05:29.549Z"
+      "readAt": "2026-12-24T10:04:24.034Z",
+      "parentReadAt": "2026-12-24T10:04:24.034Z"
     },
     {
+      "lastHumanComment": {
+        "login": "yuma-seno",
+        "at": "2026-12-24T04:41:46Z"
+      },
       "number": 129,
       "title": "キャッシュ置き場: 未確認の四点を実機で確かめる（artifact 転送・podman・rootless の /data・0 件 warning と cache-redirect 表示）",
       "labels": [],
@@ -1201,10 +1380,11 @@
         }
       ],
       "agent": "atomaton",
-      "readAt": "2026-12-24T09:05:29.549Z",
-      "parentReadAt": "2026-12-24T09:05:29.549Z"
+      "readAt": "2026-12-24T10:04:24.034Z",
+      "parentReadAt": "2026-12-24T10:04:24.034Z"
     },
     {
+      "lastHumanComment": null,
       "number": 130,
       "title": "キャッシュ置き場: 専用ネットワーク作成が失敗すると runner が起動せず job が止まる",
       "labels": [],
@@ -1216,10 +1396,11 @@
       },
       "commenters": [],
       "agent": "atomaton",
-      "readAt": "2026-12-24T09:05:29.549Z",
-      "parentReadAt": "2026-12-24T09:05:29.549Z"
+      "readAt": "2026-12-24T10:04:24.034Z",
+      "parentReadAt": "2026-12-24T10:04:24.034Z"
     },
     {
+      "lastHumanComment": null,
       "number": 136,
       "title": "runner の中で安全にコンテナを使えるようにする（土台を rootless podman にし、podman in podman）",
       "labels": [],
@@ -1230,8 +1411,8 @@
         "avatarUrl": "https://avatars.githubusercontent.com/u/118330057?u=21aaa84b2d2c2c5de74ac83557d30c7a94fff204&v=4"
       },
       "commenters": [],
-      "readAt": "2026-12-24T09:05:29.549Z",
-      "parentReadAt": "2026-12-24T09:05:29.549Z"
+      "readAt": "2026-12-24T10:04:24.034Z",
+      "parentReadAt": "2026-12-24T10:04:24.034Z"
     }
   ],
   "prs": [
@@ -1254,7 +1435,7 @@
         }
       ],
       "issues": [],
-      "readAt": "2026-12-24T09:05:29.549Z"
+      "readAt": "2026-12-24T10:04:24.034Z"
     },
     {
       "number": 13,
@@ -1273,7 +1454,7 @@
       "issues": [
         3
       ],
-      "readAt": "2026-12-24T09:05:29.549Z"
+      "readAt": "2026-12-24T10:04:24.034Z"
     },
     {
       "number": 14,
@@ -1292,7 +1473,7 @@
       "issues": [
         7
       ],
-      "readAt": "2026-12-24T09:05:29.549Z"
+      "readAt": "2026-12-24T10:04:24.034Z"
     },
     {
       "number": 15,
@@ -1314,7 +1495,7 @@
       ],
       "agent": "reviewer",
       "issues": [],
-      "readAt": "2026-12-24T09:05:29.549Z"
+      "readAt": "2026-12-24T10:04:24.034Z"
     },
     {
       "number": 17,
@@ -1333,7 +1514,7 @@
       "issues": [
         9
       ],
-      "readAt": "2026-12-24T09:05:29.549Z"
+      "readAt": "2026-12-24T10:04:24.034Z"
     },
     {
       "number": 18,
@@ -1352,7 +1533,7 @@
       "issues": [
         8
       ],
-      "readAt": "2026-12-24T09:05:29.549Z"
+      "readAt": "2026-12-24T10:04:24.034Z"
     },
     {
       "number": 19,
@@ -1371,7 +1552,7 @@
       "issues": [
         10
       ],
-      "readAt": "2026-12-24T09:05:29.549Z"
+      "readAt": "2026-12-24T10:04:24.034Z"
     },
     {
       "number": 20,
@@ -1390,7 +1571,7 @@
       "issues": [
         12
       ],
-      "readAt": "2026-12-24T09:05:29.549Z"
+      "readAt": "2026-12-24T10:04:24.034Z"
     },
     {
       "number": 21,
@@ -1409,7 +1590,7 @@
       "issues": [
         11
       ],
-      "readAt": "2026-12-24T09:05:29.549Z"
+      "readAt": "2026-12-24T10:04:24.034Z"
     },
     {
       "number": 22,
@@ -1428,7 +1609,7 @@
       "issues": [
         4
       ],
-      "readAt": "2026-12-24T09:05:29.549Z"
+      "readAt": "2026-12-24T10:04:24.034Z"
     },
     {
       "number": 27,
@@ -1447,7 +1628,7 @@
       "issues": [
         23
       ],
-      "readAt": "2026-12-24T09:05:29.549Z"
+      "readAt": "2026-12-24T10:04:24.034Z"
     },
     {
       "number": 28,
@@ -1466,7 +1647,7 @@
       "issues": [
         24
       ],
-      "readAt": "2026-12-24T09:05:29.549Z"
+      "readAt": "2026-12-24T10:04:24.034Z"
     },
     {
       "number": 29,
@@ -1485,7 +1666,7 @@
       "issues": [
         26
       ],
-      "readAt": "2026-12-24T09:05:29.549Z"
+      "readAt": "2026-12-24T10:04:24.034Z"
     },
     {
       "number": 30,
@@ -1504,7 +1685,7 @@
       "issues": [
         25
       ],
-      "readAt": "2026-12-24T09:05:29.549Z"
+      "readAt": "2026-12-24T10:04:24.034Z"
     },
     {
       "number": 31,
@@ -1525,7 +1706,7 @@
         }
       ],
       "issues": [],
-      "readAt": "2026-12-24T09:05:29.549Z"
+      "readAt": "2026-12-24T10:04:24.034Z"
     },
     {
       "number": 36,
@@ -1544,7 +1725,7 @@
       "issues": [
         35
       ],
-      "readAt": "2026-12-24T09:05:29.549Z"
+      "readAt": "2026-12-24T10:04:24.034Z"
     },
     {
       "number": 37,
@@ -1563,7 +1744,7 @@
       "issues": [
         34
       ],
-      "readAt": "2026-12-24T09:05:29.549Z"
+      "readAt": "2026-12-24T10:04:24.034Z"
     },
     {
       "number": 39,
@@ -1582,7 +1763,7 @@
       "issues": [
         38
       ],
-      "readAt": "2026-12-24T09:05:29.549Z"
+      "readAt": "2026-12-24T10:04:24.034Z"
     },
     {
       "number": 40,
@@ -1601,7 +1782,7 @@
       "issues": [
         32
       ],
-      "readAt": "2026-12-24T09:05:29.549Z"
+      "readAt": "2026-12-24T10:04:24.034Z"
     },
     {
       "number": 42,
@@ -1622,7 +1803,7 @@
         }
       ],
       "issues": [],
-      "readAt": "2026-12-24T09:05:29.549Z"
+      "readAt": "2026-12-24T10:04:24.034Z"
     },
     {
       "number": 43,
@@ -1641,7 +1822,7 @@
       "issues": [
         41
       ],
-      "readAt": "2026-12-24T09:05:29.549Z"
+      "readAt": "2026-12-24T10:04:24.034Z"
     },
     {
       "number": 45,
@@ -1660,7 +1841,7 @@
       "issues": [
         44
       ],
-      "readAt": "2026-12-24T09:05:29.549Z"
+      "readAt": "2026-12-24T10:04:24.034Z"
     },
     {
       "number": 47,
@@ -1679,7 +1860,7 @@
       "issues": [
         46
       ],
-      "readAt": "2026-12-24T09:05:29.549Z"
+      "readAt": "2026-12-24T10:04:24.034Z"
     },
     {
       "number": 49,
@@ -1698,7 +1879,7 @@
       "issues": [
         48
       ],
-      "readAt": "2026-12-24T09:05:29.549Z"
+      "readAt": "2026-12-24T10:04:24.034Z"
     },
     {
       "number": 51,
@@ -1717,7 +1898,7 @@
       "issues": [
         50
       ],
-      "readAt": "2026-12-24T09:05:29.549Z"
+      "readAt": "2026-12-24T10:04:24.034Z"
     },
     {
       "number": 53,
@@ -1736,7 +1917,7 @@
       "issues": [
         50
       ],
-      "readAt": "2026-12-24T09:05:29.549Z"
+      "readAt": "2026-12-24T10:04:24.034Z"
     },
     {
       "number": 55,
@@ -1755,7 +1936,7 @@
       "issues": [
         54
       ],
-      "readAt": "2026-12-24T09:05:29.549Z"
+      "readAt": "2026-12-24T10:04:24.034Z"
     },
     {
       "number": 56,
@@ -1774,7 +1955,7 @@
       "issues": [
         52
       ],
-      "readAt": "2026-12-24T09:05:29.549Z"
+      "readAt": "2026-12-24T10:04:24.034Z"
     },
     {
       "number": 57,
@@ -1793,7 +1974,7 @@
       "issues": [
         52
       ],
-      "readAt": "2026-12-24T09:05:29.549Z"
+      "readAt": "2026-12-24T10:04:24.034Z"
     },
     {
       "number": 58,
@@ -1812,7 +1993,7 @@
       "issues": [
         33
       ],
-      "readAt": "2026-12-24T09:05:29.549Z"
+      "readAt": "2026-12-24T10:04:24.034Z"
     },
     {
       "number": 62,
@@ -1836,7 +2017,7 @@
       "issues": [
         61
       ],
-      "readAt": "2026-12-24T09:05:29.549Z"
+      "readAt": "2026-12-24T10:04:24.034Z"
     },
     {
       "number": 63,
@@ -1855,7 +2036,7 @@
       "issues": [
         60
       ],
-      "readAt": "2026-12-24T09:05:29.549Z"
+      "readAt": "2026-12-24T10:04:24.034Z"
     },
     {
       "number": 64,
@@ -1877,7 +2058,7 @@
       ],
       "agent": "engineer",
       "issues": [],
-      "readAt": "2026-12-24T09:05:29.549Z"
+      "readAt": "2026-12-24T10:04:24.034Z"
     },
     {
       "number": 65,
@@ -1899,7 +2080,7 @@
       ],
       "agent": "reviewer",
       "issues": [],
-      "readAt": "2026-12-24T09:05:29.549Z"
+      "readAt": "2026-12-24T10:04:24.034Z"
     },
     {
       "number": 67,
@@ -1920,7 +2101,7 @@
         }
       ],
       "issues": [],
-      "readAt": "2026-12-24T09:05:29.549Z"
+      "readAt": "2026-12-24T10:04:24.034Z"
     },
     {
       "number": 71,
@@ -1939,7 +2120,7 @@
       "issues": [
         70
       ],
-      "readAt": "2026-12-24T09:05:29.549Z"
+      "readAt": "2026-12-24T10:04:24.034Z"
     },
     {
       "number": 74,
@@ -1958,7 +2139,7 @@
       "issues": [
         73
       ],
-      "readAt": "2026-12-24T09:05:29.549Z"
+      "readAt": "2026-12-24T10:04:24.034Z"
     },
     {
       "number": 75,
@@ -1977,7 +2158,7 @@
       "issues": [
         69
       ],
-      "readAt": "2026-12-24T09:05:29.549Z"
+      "readAt": "2026-12-24T10:04:24.034Z"
     },
     {
       "number": 77,
@@ -1996,7 +2177,7 @@
       "issues": [
         76
       ],
-      "readAt": "2026-12-24T09:05:29.549Z"
+      "readAt": "2026-12-24T10:04:24.034Z"
     },
     {
       "number": 78,
@@ -2017,7 +2198,7 @@
         }
       ],
       "issues": [],
-      "readAt": "2026-12-24T09:05:29.549Z"
+      "readAt": "2026-12-24T10:04:24.034Z"
     },
     {
       "number": 82,
@@ -2036,7 +2217,7 @@
       "issues": [
         81
       ],
-      "readAt": "2026-12-24T09:05:29.549Z"
+      "readAt": "2026-12-24T10:04:24.034Z"
     },
     {
       "number": 83,
@@ -2055,7 +2236,7 @@
       "issues": [
         80
       ],
-      "readAt": "2026-12-24T09:05:29.549Z"
+      "readAt": "2026-12-24T10:04:24.034Z"
     },
     {
       "number": 85,
@@ -2074,7 +2255,7 @@
       "issues": [
         84
       ],
-      "readAt": "2026-12-24T09:05:29.549Z"
+      "readAt": "2026-12-24T10:04:24.034Z"
     },
     {
       "number": 86,
@@ -2095,7 +2276,7 @@
         }
       ],
       "issues": [],
-      "readAt": "2026-12-24T09:05:29.549Z"
+      "readAt": "2026-12-24T10:04:24.034Z"
     },
     {
       "number": 88,
@@ -2114,7 +2295,7 @@
       "issues": [
         59
       ],
-      "readAt": "2026-12-24T09:05:29.549Z"
+      "readAt": "2026-12-24T10:04:24.034Z"
     },
     {
       "number": 89,
@@ -2135,7 +2316,7 @@
         }
       ],
       "issues": [],
-      "readAt": "2026-12-24T09:05:29.549Z"
+      "readAt": "2026-12-24T10:04:24.034Z"
     },
     {
       "number": 90,
@@ -2156,7 +2337,7 @@
         }
       ],
       "issues": [],
-      "readAt": "2026-12-24T09:05:29.549Z"
+      "readAt": "2026-12-24T10:04:24.034Z"
     },
     {
       "number": 91,
@@ -2177,7 +2358,7 @@
         }
       ],
       "issues": [],
-      "readAt": "2026-12-24T09:05:29.549Z"
+      "readAt": "2026-12-24T10:04:24.034Z"
     },
     {
       "number": 92,
@@ -2198,7 +2379,7 @@
         }
       ],
       "issues": [],
-      "readAt": "2026-12-24T09:05:29.549Z"
+      "readAt": "2026-12-24T10:04:24.034Z"
     },
     {
       "number": 93,
@@ -2219,7 +2400,7 @@
         }
       ],
       "issues": [],
-      "readAt": "2026-12-24T09:05:29.549Z"
+      "readAt": "2026-12-24T10:04:24.034Z"
     },
     {
       "number": 96,
@@ -2238,7 +2419,7 @@
       "issues": [
         95
       ],
-      "readAt": "2026-12-24T09:05:29.549Z"
+      "readAt": "2026-12-24T10:04:24.034Z"
     },
     {
       "number": 99,
@@ -2257,7 +2438,7 @@
       "issues": [
         94
       ],
-      "readAt": "2026-12-24T09:05:29.549Z"
+      "readAt": "2026-12-24T10:04:24.034Z"
     },
     {
       "number": 104,
@@ -2276,7 +2457,7 @@
       "issues": [
         103
       ],
-      "readAt": "2026-12-24T09:05:29.549Z"
+      "readAt": "2026-12-24T10:04:24.034Z"
     },
     {
       "number": 105,
@@ -2295,7 +2476,7 @@
       "issues": [
         102
       ],
-      "readAt": "2026-12-24T09:05:29.549Z"
+      "readAt": "2026-12-24T10:04:24.034Z"
     },
     {
       "number": 107,
@@ -2316,7 +2497,7 @@
         }
       ],
       "issues": [],
-      "readAt": "2026-12-24T09:05:29.549Z"
+      "readAt": "2026-12-24T10:04:24.034Z"
     },
     {
       "number": 108,
@@ -2335,7 +2516,7 @@
       "issues": [
         106
       ],
-      "readAt": "2026-12-24T09:05:29.549Z"
+      "readAt": "2026-12-24T10:04:24.034Z"
     },
     {
       "number": 110,
@@ -2354,7 +2535,7 @@
       "issues": [
         109
       ],
-      "readAt": "2026-12-24T09:05:29.549Z"
+      "readAt": "2026-12-24T10:04:24.034Z"
     },
     {
       "number": 111,
@@ -2373,7 +2554,7 @@
       "issues": [
         101
       ],
-      "readAt": "2026-12-24T09:05:29.549Z"
+      "readAt": "2026-12-24T10:04:24.034Z"
     },
     {
       "number": 112,
@@ -2394,7 +2575,7 @@
         }
       ],
       "issues": [],
-      "readAt": "2026-12-24T09:05:29.549Z"
+      "readAt": "2026-12-24T10:04:24.034Z"
     },
     {
       "number": 114,
@@ -2415,7 +2596,7 @@
         }
       ],
       "issues": [],
-      "readAt": "2026-12-24T09:05:29.549Z"
+      "readAt": "2026-12-24T10:04:24.034Z"
     },
     {
       "number": 115,
@@ -2436,7 +2617,7 @@
         }
       ],
       "issues": [],
-      "readAt": "2026-12-24T09:05:29.549Z"
+      "readAt": "2026-12-24T10:04:24.034Z"
     },
     {
       "number": 123,
@@ -2460,7 +2641,7 @@
       "issues": [
         118
       ],
-      "readAt": "2026-12-24T09:05:29.549Z"
+      "readAt": "2026-12-24T10:04:24.034Z"
     },
     {
       "number": 124,
@@ -2481,7 +2662,7 @@
         }
       ],
       "issues": [],
-      "readAt": "2026-12-24T09:05:29.549Z"
+      "readAt": "2026-12-24T10:04:24.034Z"
     },
     {
       "number": 125,
@@ -2500,7 +2681,7 @@
       "issues": [
         119
       ],
-      "readAt": "2026-12-24T09:05:29.549Z"
+      "readAt": "2026-12-24T10:04:24.034Z"
     },
     {
       "number": 126,
@@ -2524,7 +2705,7 @@
       "issues": [
         116
       ],
-      "readAt": "2026-12-24T09:05:29.549Z"
+      "readAt": "2026-12-24T10:04:24.034Z"
     },
     {
       "number": 127,
@@ -2545,7 +2726,7 @@
         }
       ],
       "issues": [],
-      "readAt": "2026-12-24T09:05:29.549Z"
+      "readAt": "2026-12-24T10:04:24.034Z"
     },
     {
       "number": 128,
@@ -2566,7 +2747,7 @@
         }
       ],
       "issues": [],
-      "readAt": "2026-12-24T09:05:29.549Z"
+      "readAt": "2026-12-24T10:04:24.034Z"
     },
     {
       "number": 131,
@@ -2585,7 +2766,7 @@
       "issues": [
         130
       ],
-      "readAt": "2026-12-24T09:05:29.549Z"
+      "readAt": "2026-12-24T10:04:24.034Z"
     },
     {
       "number": 132,
@@ -2606,7 +2787,7 @@
         }
       ],
       "issues": [],
-      "readAt": "2026-12-24T09:05:29.549Z"
+      "readAt": "2026-12-24T10:04:24.034Z"
     },
     {
       "number": 133,
@@ -2627,7 +2808,7 @@
         }
       ],
       "issues": [],
-      "readAt": "2026-12-24T09:05:29.549Z"
+      "readAt": "2026-12-24T10:04:24.034Z"
     },
     {
       "number": 134,
@@ -2648,7 +2829,7 @@
         }
       ],
       "issues": [],
-      "readAt": "2026-12-24T09:05:29.549Z"
+      "readAt": "2026-12-24T10:04:24.034Z"
     },
     {
       "number": 135,
@@ -2669,7 +2850,7 @@
         }
       ],
       "issues": [],
-      "readAt": "2026-12-24T09:05:29.549Z"
+      "readAt": "2026-12-24T10:04:24.034Z"
     },
     {
       "number": 137,
@@ -2690,7 +2871,7 @@
         }
       ],
       "issues": [],
-      "readAt": "2026-12-24T09:05:29.549Z"
+      "readAt": "2026-12-24T10:04:24.034Z"
     },
     {
       "number": 138,
@@ -2714,7 +2895,7 @@
       "issues": [
         113
       ],
-      "readAt": "2026-12-24T09:05:29.549Z"
+      "readAt": "2026-12-24T10:04:24.034Z"
     },
     {
       "number": 139,
@@ -2730,7 +2911,7 @@
       },
       "commenters": [],
       "issues": [],
-      "readAt": "2026-12-24T09:05:29.549Z"
+      "readAt": "2026-12-24T10:04:24.034Z"
     },
     {
       "number": 140,
@@ -2751,7 +2932,7 @@
         }
       ],
       "issues": [],
-      "readAt": "2026-12-24T09:05:29.549Z"
+      "readAt": "2026-12-24T10:04:24.034Z"
     },
     {
       "number": 141,
@@ -2767,7 +2948,7 @@
       },
       "commenters": [],
       "issues": [],
-      "readAt": "2026-12-24T09:05:29.549Z"
+      "readAt": "2026-12-24T10:04:24.034Z"
     },
     {
       "number": 142,
@@ -2783,7 +2964,7 @@
       },
       "commenters": [],
       "issues": [],
-      "readAt": "2026-12-24T09:05:29.549Z"
+      "readAt": "2026-12-24T10:04:24.034Z"
     },
     {
       "number": 143,
@@ -2804,7 +2985,7 @@
         }
       ],
       "issues": [],
-      "readAt": "2026-12-24T09:05:29.549Z"
+      "readAt": "2026-12-24T10:04:24.034Z"
     },
     {
       "number": 144,
@@ -2820,7 +3001,7 @@
       },
       "commenters": [],
       "issues": [],
-      "readAt": "2026-12-24T09:05:29.549Z"
+      "readAt": "2026-12-24T10:04:24.034Z"
     },
     {
       "number": 145,
@@ -2841,7 +3022,7 @@
         }
       ],
       "issues": [],
-      "readAt": "2026-12-24T09:05:29.549Z"
+      "readAt": "2026-12-24T10:04:24.034Z"
     },
     {
       "number": 146,
@@ -2857,7 +3038,7 @@
       },
       "commenters": [],
       "issues": [],
-      "readAt": "2026-12-24T09:05:29.549Z"
+      "readAt": "2026-12-24T10:04:24.034Z"
     },
     {
       "number": 147,
@@ -2873,7 +3054,7 @@
       },
       "commenters": [],
       "issues": [],
-      "readAt": "2026-12-24T09:05:29.549Z"
+      "readAt": "2026-12-24T10:04:24.034Z"
     },
     {
       "number": 148,
@@ -2889,7 +3070,7 @@
       },
       "commenters": [],
       "issues": [],
-      "readAt": "2026-12-24T09:05:29.549Z"
+      "readAt": "2026-12-24T10:04:24.034Z"
     },
     {
       "number": 149,
@@ -2905,7 +3086,7 @@
       },
       "commenters": [],
       "issues": [],
-      "readAt": "2026-12-24T09:05:29.549Z"
+      "readAt": "2026-12-24T10:04:24.034Z"
     },
     {
       "number": 150,
@@ -2921,7 +3102,7 @@
       },
       "commenters": [],
       "issues": [],
-      "readAt": "2026-12-24T09:05:29.549Z"
+      "readAt": "2026-12-24T10:04:24.034Z"
     },
     {
       "number": 151,
@@ -2937,7 +3118,44 @@
       },
       "commenters": [],
       "issues": [],
-      "readAt": "2026-12-24T09:05:29.549Z"
+      "readAt": "2026-12-24T10:04:24.034Z"
+    },
+    {
+      "number": 152,
+      "title": "Take Atomaton v0.45.35 onto this tree",
+      "state": "MERGED",
+      "draft": false,
+      "checks": "SUCCESS",
+      "labels": [],
+      "updatedAt": "2026-12-24T09:18:02Z",
+      "author": {
+        "login": "github-actions",
+        "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
+      },
+      "commenters": [],
+      "issues": [],
+      "readAt": "2026-12-24T10:04:24.034Z"
+    },
+    {
+      "number": 153,
+      "title": "定義の複製を配布版 v0.45.35 にそろえる（atomaton・designer・engineer・reviewer）",
+      "state": "OPEN",
+      "draft": false,
+      "checks": "SUCCESS",
+      "labels": [],
+      "updatedAt": "2026-12-24T10:04:04Z",
+      "author": {
+        "login": "yuma-seno",
+        "avatarUrl": "https://avatars.githubusercontent.com/u/118330057?u=21aaa84b2d2c2c5de74ac83557d30c7a94fff204&v=4"
+      },
+      "commenters": [
+        {
+          "login": "github-actions",
+          "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
+        }
+      ],
+      "issues": [],
+      "readAt": "2026-12-24T10:04:24.034Z"
     }
   ]
 }
