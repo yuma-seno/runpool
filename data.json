@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "repo": "yuma-seno/runpool",
-  "generatedAt": "2026-12-24T18:08:46.701Z",
+  "generatedAt": "2026-12-24T18:12:13.243Z",
   "fullReadAt": "2026-12-24T18:05:44.248Z",
   "runNumber": "85",
   "truncated": [],
@@ -36,8 +36,28 @@
         "done": 0,
         "total": 0
       },
-      "updatedAt": "2026-12-24T18:08:44Z",
+      "updatedAt": "2026-12-24T18:11:55Z",
       "prs": [
+        {
+          "number": 157,
+          "title": "Windows: install.ps1 が Git の tar を選んで展開に失敗するのを直す (#113)",
+          "url": "https://github.com/yuma-seno/runpool/pull/157",
+          "state": "OPEN",
+          "turnState": "open",
+          "draft": false,
+          "checks": "NONE",
+          "labels": [],
+          "updatedAt": "2026-12-24T18:11:52Z",
+          "author": {
+            "login": "github-actions",
+            "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
+          },
+          "commenters": [],
+          "lastHumanComment": null,
+          "issues": [
+            113
+          ]
+        },
         {
           "number": 138,
           "title": "Windows: install の前に常駐と子プロセスを止める (#113)",
