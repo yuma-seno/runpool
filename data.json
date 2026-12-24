@@ -1,60 +1,10 @@
 {
   "schemaVersion": 2,
   "repo": "yuma-seno/runpool",
-  "generatedAt": "2026-12-24T21:03:49.957Z",
+  "generatedAt": "2026-12-24T21:39:04.406Z",
   "fullReadAt": "2026-12-24T21:03:49.957Z",
   "truncated": [],
   "issues": [
-    {
-      "number": 158,
-      "title": "CI に Windows のジョブがなく、cfg(windows) のコードが PR で一度もコンパイル・テストされない",
-      "url": "https://github.com/yuma-seno/runpool/issues/158",
-      "state": "needs",
-      "subtreeState": "needs",
-      "labels": [
-        "atomaton/waiting-for-person"
-      ],
-      "author": {
-        "login": "github-actions",
-        "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
-      },
-      "commenters": [],
-      "lastHumanComment": null,
-      "agent": "atomaton",
-      "parent": null,
-      "children": [],
-      "progress": {
-        "done": 0,
-        "total": 0
-      },
-      "updatedAt": "2026-12-24T19:36:09Z",
-      "prs": [
-        {
-          "number": 160,
-          "title": "ci: add a windows-latest check running clippy and test (#158)",
-          "url": "https://github.com/yuma-seno/runpool/pull/160",
-          "state": "MERGED",
-          "turnState": "done",
-          "draft": false,
-          "checks": "SUCCESS",
-          "labels": [],
-          "updatedAt": "2026-12-24T19:33:47Z",
-          "author": {
-            "login": "github-actions",
-            "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
-          },
-          "commenters": [],
-          "lastHumanComment": {
-            "login": "yuma-seno",
-            "at": "2026-12-24T19:23:07Z"
-          },
-          "agent": "reviewer",
-          "issues": [
-            158
-          ]
-        }
-      ]
-    },
     {
       "number": 136,
       "title": "runner の中で安全にコンテナを使えるようにする（土台を rootless podman にし、podman in podman）",
@@ -98,6 +48,64 @@
       },
       "updatedAt": "2026-12-20T11:32:58Z",
       "prs": []
+    },
+    {
+      "number": 158,
+      "title": "CI に Windows のジョブがなく、cfg(windows) のコードが PR で一度もコンパイル・テストされない",
+      "url": "https://github.com/yuma-seno/runpool/issues/158",
+      "state": "done",
+      "subtreeState": "done",
+      "labels": [
+        "atomaton/waiting-for-person"
+      ],
+      "author": {
+        "login": "github-actions",
+        "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
+      },
+      "commenters": [
+        {
+          "login": "yuma-seno",
+          "avatarUrl": "https://avatars.githubusercontent.com/u/118330057?u=21aaa84b2d2c2c5de74ac83557d30c7a94fff204&v=4"
+        }
+      ],
+      "lastHumanComment": {
+        "login": "yuma-seno",
+        "at": "2026-12-24T21:38:35Z"
+      },
+      "agent": "atomaton",
+      "parent": null,
+      "children": [],
+      "progress": {
+        "done": 0,
+        "total": 0
+      },
+      "updatedAt": "2026-12-24T21:38:35Z",
+      "prs": [
+        {
+          "number": 160,
+          "title": "ci: add a windows-latest check running clippy and test (#158)",
+          "url": "https://github.com/yuma-seno/runpool/pull/160",
+          "state": "MERGED",
+          "turnState": "done",
+          "draft": false,
+          "checks": "SUCCESS",
+          "labels": [],
+          "updatedAt": "2026-12-24T19:33:47Z",
+          "author": {
+            "login": "github-actions",
+            "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
+          },
+          "commenters": [],
+          "lastHumanComment": {
+            "login": "yuma-seno",
+            "at": "2026-12-24T19:23:07Z"
+          },
+          "agent": "reviewer",
+          "issues": [
+            158
+          ]
+        }
+      ]
     },
     {
       "number": 113,
@@ -3052,6 +3060,24 @@
     }
   ],
   "unlinkedPrs": [
+    {
+      "number": 162,
+      "title": "Take Atomaton v0.45.39 onto this tree",
+      "url": "https://github.com/yuma-seno/runpool/pull/162",
+      "state": "MERGED",
+      "turnState": "done",
+      "draft": false,
+      "checks": "SUCCESS",
+      "labels": [],
+      "updatedAt": "2026-12-24T21:16:36Z",
+      "author": {
+        "login": "github-actions",
+        "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
+      },
+      "commenters": [],
+      "lastHumanComment": null,
+      "issues": []
+    },
     {
       "number": 156,
       "title": "Take Atomaton v0.45.38 onto this tree",
