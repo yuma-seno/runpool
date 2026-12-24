@@ -1,9 +1,9 @@
 {
   "schemaVersion": 2,
   "repo": "yuma-seno/runpool",
-  "generatedAt": "2026-12-24T18:51:44.939Z",
+  "generatedAt": "2026-12-24T18:53:19.627Z",
   "fullReadAt": "2026-12-24T18:05:44.248Z",
-  "runNumber": "88",
+  "runNumber": "201",
   "truncated": [],
   "issues": [
     {
@@ -21,14 +21,36 @@
       },
       "commenters": [],
       "lastHumanComment": null,
+      "agent": "atomaton",
       "parent": null,
       "children": [],
       "progress": {
         "done": 0,
         "total": 0
       },
-      "updatedAt": "2026-12-24T18:51:22Z",
-      "prs": []
+      "updatedAt": "2026-12-24T18:53:03Z",
+      "prs": [
+        {
+          "number": 160,
+          "title": "ci: add a windows-latest check running clippy and test (#158)",
+          "url": "https://github.com/yuma-seno/runpool/pull/160",
+          "state": "OPEN",
+          "turnState": "open",
+          "draft": false,
+          "checks": "NONE",
+          "labels": [],
+          "updatedAt": "2026-12-24T18:53:01Z",
+          "author": {
+            "login": "github-actions",
+            "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
+          },
+          "commenters": [],
+          "lastHumanComment": null,
+          "issues": [
+            158
+          ]
+        }
+      ]
     },
     {
       "number": 113,
