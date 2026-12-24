@@ -1334,15 +1334,15 @@
     {
       "path": "sessions/issue-113/engineer.json",
       "agent": "engineer",
-      "messages": 138,
-      "calls": 50,
+      "messages": 144,
+      "calls": 51,
       "failed": 0,
       "refused": 1,
       "skills": [],
       "reported": true,
       "tools": {
         "edit": 2,
-        "bash": 27,
+        "bash": 28,
         "commit_and_push": 6,
         "create_pr": 3,
         "update_pr": 3,
@@ -1357,7 +1357,7 @@
       },
       "acts": {
         "edit": 15,
-        "other": 12
+        "other": 13
       },
       "runs": [
         {
@@ -1530,6 +1530,21 @@
             },
             "shell": {
               "bash": 5
+            }
+          },
+          "loop_recoveries": 0
+        },
+        {
+          "started": "2026-12-24T19:09:57Z",
+          "ended": "2026-12-24T19:10:09Z",
+          "seconds": 12,
+          "ended_because": "completed",
+          "messages": 144,
+          "compactions": 0,
+          "iterations": 2,
+          "server_calls": {
+            "shell": {
+              "bash": 1
             }
           },
           "loop_recoveries": 0
@@ -2985,8 +3000,8 @@
     {
       "path": "sessions/issue-158/reviewer.json",
       "agent": "reviewer",
-      "messages": 53,
-      "calls": 23,
+      "messages": 62,
+      "calls": 26,
       "failed": 1,
       "refused": 0,
       "skills": [
@@ -2994,15 +3009,16 @@
       ],
       "reported": true,
       "tools": {
-        "check_merge_readiness": 1,
-        "read": 4,
+        "check_merge_readiness": 2,
+        "read": 5,
         "grep": 9,
         "glob": 1,
         "list": 2,
         "delegate_readonly": 1,
         "search_public_issues": 2,
         "fetch": 2,
-        "load_skill": 1
+        "load_skill": 1,
+        "get_pr_diff": 1
       },
       "acts": {},
       "runs": [
@@ -3032,6 +3048,25 @@
             },
             "web": {
               "fetch": 2
+            }
+          },
+          "loop_recoveries": 0
+        },
+        {
+          "started": "2026-12-24T19:10:03Z",
+          "ended": "2026-12-24T19:10:17Z",
+          "seconds": 14,
+          "ended_because": "completed",
+          "messages": 62,
+          "compactions": 0,
+          "iterations": 3,
+          "server_calls": {
+            "files_readonly": {
+              "read": 1
+            },
+            "github": {
+              "check_merge_readiness": 1,
+              "get_pr_diff": 1
             }
           },
           "loop_recoveries": 0
