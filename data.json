@@ -1,8 +1,8 @@
 {
   "schemaVersion": 2,
   "repo": "yuma-seno/runpool",
-  "generatedAt": "2026-12-24T05:05:11.774Z",
-  "fullReadAt": "2026-12-24T05:05:11.774Z",
+  "generatedAt": "2026-12-24T06:07:17.854Z",
+  "fullReadAt": "2026-12-24T06:07:17.854Z",
   "truncated": [],
   "issues": [
     {
@@ -2694,6 +2694,23 @@
     }
   ],
   "unlinkedPrs": [
+    {
+      "number": 150,
+      "title": "Take Atomaton v0.45.33 onto this tree",
+      "url": "https://github.com/yuma-seno/runpool/pull/150",
+      "state": "MERGED",
+      "turnState": "done",
+      "draft": false,
+      "checks": "SUCCESS",
+      "labels": [],
+      "updatedAt": "2026-12-24T05:20:28Z",
+      "author": {
+        "login": "github-actions",
+        "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
+      },
+      "commenters": [],
+      "issues": []
+    },
     {
       "number": 149,
       "title": "Take Atomaton v0.45.32 onto this tree",
