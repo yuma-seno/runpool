@@ -1,11 +1,35 @@
 {
   "schemaVersion": 2,
   "repo": "yuma-seno/runpool",
-  "generatedAt": "2026-12-24T18:46:31.750Z",
+  "generatedAt": "2026-12-24T18:51:24.148Z",
   "fullReadAt": "2026-12-24T18:05:44.248Z",
-  "runNumber": "88",
+  "runNumber": "201",
   "truncated": [],
   "issues": [
+    {
+      "number": 158,
+      "title": "CI に Windows のジョブがなく、cfg(windows) のコードが PR で一度もコンパイル・テストされない",
+      "url": "https://github.com/yuma-seno/runpool/issues/158",
+      "state": "running",
+      "subtreeState": "running",
+      "labels": [
+        "atomaton/in-progress"
+      ],
+      "author": {
+        "login": "github-actions",
+        "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
+      },
+      "commenters": [],
+      "lastHumanComment": null,
+      "parent": null,
+      "children": [],
+      "progress": {
+        "done": 0,
+        "total": 0
+      },
+      "updatedAt": "2026-12-24T18:51:22Z",
+      "prs": []
+    },
     {
       "number": 113,
       "title": "Windows: 旧版が常駐中だと 1 行インストールが os error 5 で失敗する",
@@ -29,15 +53,35 @@
         "login": "yuma-seno",
         "at": "2026-12-24T18:45:13Z"
       },
-      "agent": "atomaton",
+      "agent": "engineer",
       "parent": null,
       "children": [],
       "progress": {
         "done": 0,
         "total": 0
       },
-      "updatedAt": "2026-12-24T18:46:29Z",
+      "updatedAt": "2026-12-24T18:51:21Z",
       "prs": [
+        {
+          "number": 159,
+          "title": "Windows: irm | iex が戻らないのと、起動直後の doctor の FAIL を直す (#113)",
+          "url": "https://github.com/yuma-seno/runpool/pull/159",
+          "state": "OPEN",
+          "turnState": "open",
+          "draft": false,
+          "checks": "NONE",
+          "labels": [],
+          "updatedAt": "2026-12-24T18:51:18Z",
+          "author": {
+            "login": "github-actions",
+            "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
+          },
+          "commenters": [],
+          "lastHumanComment": null,
+          "issues": [
+            113
+          ]
+        },
         {
           "number": 157,
           "title": "Windows: install.ps1 が Git の tar を選んで展開に失敗するのを直す (#113)",
