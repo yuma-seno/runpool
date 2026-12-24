@@ -1,9 +1,9 @@
 {
   "schemaVersion": 2,
   "repo": "yuma-seno/runpool",
-  "generatedAt": "2026-12-24T18:12:13.243Z",
+  "generatedAt": "2026-12-24T18:16:09.455Z",
   "fullReadAt": "2026-12-24T18:05:44.248Z",
-  "runNumber": "85",
+  "runNumber": "197",
   "truncated": [],
   "issues": [
     {
@@ -43,11 +43,13 @@
           "title": "Windows: install.ps1 が Git の tar を選んで展開に失敗するのを直す (#113)",
           "url": "https://github.com/yuma-seno/runpool/pull/157",
           "state": "OPEN",
-          "turnState": "open",
+          "turnState": "running",
           "draft": false,
-          "checks": "NONE",
-          "labels": [],
-          "updatedAt": "2026-12-24T18:11:52Z",
+          "checks": "FAILURE",
+          "labels": [
+            "atomaton/in-progress"
+          ],
+          "updatedAt": "2026-12-24T18:15:51Z",
           "author": {
             "login": "github-actions",
             "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
