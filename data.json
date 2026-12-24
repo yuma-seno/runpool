@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "repo": "yuma-seno/runpool",
-  "generatedAt": "2026-12-24T10:46:43.081Z",
+  "generatedAt": "2026-12-24T10:49:02.204Z",
   "fullReadAt": "2026-12-24T10:04:24.034Z",
   "runNumber": "196",
   "truncated": [],
@@ -2881,13 +2881,13 @@
       "title": "定義の複製を配布版 v0.45.36 にそろえる（6 ファイル）",
       "url": "https://github.com/yuma-seno/runpool/pull/153",
       "state": "OPEN",
-      "turnState": "running",
+      "turnState": "needs",
       "draft": false,
       "checks": "SUCCESS",
       "labels": [
-        "atomaton/in-progress"
+        "atomaton/waiting-for-person"
       ],
-      "updatedAt": "2026-12-24T10:46:38Z",
+      "updatedAt": "2026-12-24T10:48:58Z",
       "author": {
         "login": "yuma-seno",
         "avatarUrl": "https://avatars.githubusercontent.com/u/118330057?u=21aaa84b2d2c2c5de74ac83557d30c7a94fff204&v=4"
@@ -2898,6 +2898,7 @@
           "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
         }
       ],
+      "agent": "reviewer",
       "issues": []
     },
     {
