@@ -1,8 +1,8 @@
 {
   "schemaVersion": 2,
   "repo": "yuma-seno/runpool",
-  "generatedAt": "2026-12-24T21:39:04.406Z",
-  "fullReadAt": "2026-12-24T21:03:49.957Z",
+  "generatedAt": "2026-12-24T22:04:12.330Z",
+  "fullReadAt": "2026-12-24T22:04:12.330Z",
   "truncated": [],
   "issues": [
     {
@@ -55,9 +55,7 @@
       "url": "https://github.com/yuma-seno/runpool/issues/158",
       "state": "done",
       "subtreeState": "done",
-      "labels": [
-        "atomaton/waiting-for-person"
-      ],
+      "labels": [],
       "author": {
         "login": "github-actions",
         "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
@@ -79,7 +77,7 @@
         "done": 0,
         "total": 0
       },
-      "updatedAt": "2026-12-24T21:38:35Z",
+      "updatedAt": "2026-12-24T21:39:16Z",
       "prs": [
         {
           "number": 160,
