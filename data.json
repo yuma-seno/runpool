@@ -1,9 +1,9 @@
 {
   "schemaVersion": 2,
   "repo": "yuma-seno/runpool",
-  "generatedAt": "2026-12-24T19:14:26.608Z",
+  "generatedAt": "2026-12-24T19:16:00.985Z",
   "fullReadAt": "2026-12-24T19:04:13.685Z",
-  "runNumber": "209",
+  "runNumber": "89",
   "truncated": [],
   "issues": [
     {
@@ -36,8 +36,28 @@
         "done": 0,
         "total": 0
       },
-      "updatedAt": "2026-12-24T19:13:38Z",
+      "updatedAt": "2026-12-24T19:15:40Z",
       "prs": [
+        {
+          "number": 161,
+          "title": "版を 0.5.1 に上げる (#113)",
+          "url": "https://github.com/yuma-seno/runpool/pull/161",
+          "state": "OPEN",
+          "turnState": "open",
+          "draft": false,
+          "checks": "PENDING",
+          "labels": [],
+          "updatedAt": "2026-12-24T19:15:37Z",
+          "author": {
+            "login": "github-actions",
+            "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
+          },
+          "commenters": [],
+          "lastHumanComment": null,
+          "issues": [
+            113
+          ]
+        },
         {
           "number": 159,
           "title": "Windows: irm | iex が戻らないのと、起動直後の doctor の FAIL を直す (#113)",
