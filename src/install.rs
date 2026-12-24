@@ -66,6 +66,12 @@ trait System {
     /// PIDs of the other processes running `exe`.
     fn running(&self, exe: &Path) -> std::io::Result<Vec<u32>>;
     fn terminate(&self, pid: u32);
+    /// Whether the resident process answers.
+    #[allow(dead_code)] // Not asked yet: `bring_up` is what `install` does today.
+    fn resident_answers(&self) -> bool;
+    /// Wait a moment before asking again.
+    #[allow(dead_code)]
+    fn pause(&self);
 }
 
 struct Host {
@@ -82,6 +88,23 @@ impl System for Host {
     fn terminate(&self, pid: u32) {
         holders::terminate(pid)
     }
+    fn resident_answers(&self) -> bool {
+        true
+    }
+    fn pause(&self) {}
+}
+
+/// Register the installed executable, start it and show what `doctor` finds.
+fn bring_up(system: &dyn System, dest: &Path) -> Result<()> {
+    if !system.run(dest, &["service", "install"])? {
+        bail!("`service install` failed");
+    }
+    if !system.run(dest, &["service", "start"])? {
+        bail!("`service start` failed");
+    }
+    // A missing Docker or Podman is shown, not installed, and does not fail the install.
+    system.run(dest, &["doctor"])?;
+    Ok(())
 }
 
 /// Terminate everything still running `exe` (the settings window, say), or say what remains.
@@ -153,15 +176,7 @@ pub fn install(was_running: bool, json: bool) -> Result<(Value, String)> {
     let host = Host { json };
     replace(&host, &me, &dest, was_running, || {
         lines.push(pathenv::add(&dir)?);
-        if !host.run(&dest, &["service", "install"])? {
-            bail!("`service install` failed");
-        }
-        if !host.run(&dest, &["service", "start"])? {
-            bail!("`service start` failed");
-        }
-        // A missing Docker or Podman is shown, not installed, and does not fail the install.
-        host.run(&dest, &["doctor"])?;
-        Ok(())
+        bring_up(&host, &dest)
     })?;
 
     if cfg!(target_os = "linux") {
@@ -271,7 +286,7 @@ pub fn uninstall(purge_data: bool, json: bool) -> Result<(Value, String)> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use std::cell::RefCell;
+    use std::cell::{Cell, RefCell};
 
     /// Records what was asked of the system; `holders` run `dest` until terminated.
     #[derive(Default)]
@@ -280,6 +295,8 @@ mod tests {
         holders: RefCell<Vec<u32>>,
         unkillable: Vec<u32>,
         stop_fails: bool,
+        /// How many times the resident stays silent before it answers.
+        silent_for: Cell<usize>,
     }
 
     impl System for Fake {
@@ -300,6 +317,16 @@ mod tests {
                 self.holders.borrow_mut().retain(|p| *p != pid);
             }
         }
+        fn resident_answers(&self) -> bool {
+            let left = self.silent_for.get();
+            if left == 0 {
+                self.calls.borrow_mut().push("answered".into());
+                return true;
+            }
+            self.silent_for.set(left - 1);
+            false
+        }
+        fn pause(&self) {}
     }
 
     struct Files {
@@ -399,5 +426,38 @@ mod tests {
         };
         replace(&system, &f.dest, &f.dest, true, || Ok(())).unwrap();
         assert!(system.calls.borrow().is_empty());
+    }
+
+    #[test]
+    fn doctor_runs_only_once_the_started_resident_answers() {
+        let f = files();
+        let system = Fake {
+            silent_for: Cell::new(3),
+            ..Fake::default()
+        };
+        bring_up(&system, &f.dest).unwrap();
+        assert_eq!(
+            *system.calls.borrow(),
+            [
+                "installed(old) service install",
+                "installed(old) service start",
+                "answered",
+                "installed(old) doctor"
+            ]
+        );
+    }
+
+    #[test]
+    fn a_resident_that_never_answers_still_gets_doctor_to_say_so() {
+        let f = files();
+        let system = Fake {
+            silent_for: Cell::new(usize::MAX),
+            ..Fake::default()
+        };
+        bring_up(&system, &f.dest).unwrap();
+        assert_eq!(
+            system.calls.borrow().last().unwrap(),
+            "installed(old) doctor"
+        );
     }
 }
