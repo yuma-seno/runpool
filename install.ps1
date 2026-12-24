@@ -23,7 +23,8 @@ try {
     $name = $name.Trim().TrimStart('*')
     Get-Asset $name "$tmp\$name"
     if ((Get-FileHash -Algorithm SHA256 "$tmp\$name").Hash -ne $want) { throw "runpool: SHA-256 mismatch for $name" }
-    tar.exe -xf "$tmp\$name" -C $tmp
+    # Not the bare name: Git for Windows puts a GNU tar on PATH that reads `C:\...` as a remote host.
+    & "$env:SystemRoot\System32\tar.exe" -xf "$tmp\$name" -C $tmp
     if ($LASTEXITCODE) { throw 'runpool: tar.exe could not extract the archive' }
     & "$tmp\$($name -replace '\.zip$', '')\runpool.exe" install
     if ($LASTEXITCODE) { throw 'runpool: install failed' }
