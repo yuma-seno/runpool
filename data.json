@@ -1,9 +1,9 @@
 {
   "schemaVersion": 2,
   "repo": "yuma-seno/runpool",
-  "generatedAt": "2026-12-24T18:53:19.627Z",
+  "generatedAt": "2026-12-24T18:55:40.852Z",
   "fullReadAt": "2026-12-24T18:05:44.248Z",
-  "runNumber": "201",
+  "runNumber": "202",
   "truncated": [],
   "issues": [
     {
@@ -37,7 +37,7 @@
           "state": "OPEN",
           "turnState": "open",
           "draft": false,
-          "checks": "NONE",
+          "checks": "PENDING",
           "labels": [],
           "updatedAt": "2026-12-24T18:53:01Z",
           "author": {
@@ -89,11 +89,13 @@
           "title": "Windows: irm | iex が戻らないのと、起動直後の doctor の FAIL を直す (#113)",
           "url": "https://github.com/yuma-seno/runpool/pull/159",
           "state": "OPEN",
-          "turnState": "open",
+          "turnState": "running",
           "draft": false,
-          "checks": "PENDING",
-          "labels": [],
-          "updatedAt": "2026-12-24T18:51:18Z",
+          "checks": "FAILURE",
+          "labels": [
+            "atomaton/in-progress"
+          ],
+          "updatedAt": "2026-12-24T18:55:22Z",
           "author": {
             "login": "github-actions",
             "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
