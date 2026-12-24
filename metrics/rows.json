@@ -2989,8 +2989,8 @@
     {
       "path": "sessions/issue-158/atomaton.json",
       "agent": "atomaton",
-      "messages": 44,
-      "calls": 16,
+      "messages": 60,
+      "calls": 21,
       "failed": 0,
       "refused": 0,
       "skills": [],
@@ -3003,7 +3003,11 @@
         "commit_and_push": 2,
         "create_pr": 1,
         "merge_base_into_branch": 1,
-        "check_merge_readiness": 1
+        "check_merge_readiness": 1,
+        "get_branch": 1,
+        "list_workflow_runs": 2,
+        "get_check_runs": 1,
+        "get_workflow_run": 1
       },
       "acts": {
         "other": 6
@@ -3066,6 +3070,24 @@
             "github": {
               "check_merge_readiness": 1,
               "merge_base_into_branch": 1
+            }
+          },
+          "loop_recoveries": 0
+        },
+        {
+          "started": "2026-12-24T19:35:22Z",
+          "ended": "2026-12-24T19:35:41Z",
+          "seconds": 19,
+          "ended_because": "completed",
+          "messages": 60,
+          "compactions": 0,
+          "iterations": 4,
+          "server_calls": {
+            "github": {
+              "get_branch": 1,
+              "get_check_runs": 1,
+              "get_workflow_run": 1,
+              "list_workflow_runs": 2
             }
           },
           "loop_recoveries": 0
