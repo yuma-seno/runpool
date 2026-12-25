@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "repo": "yuma-seno/runpool",
-  "generatedAt": "2026-12-25T08:33:34.092Z",
+  "generatedAt": "2026-12-25T08:34:54.622Z",
   "fullReadAt": "2026-12-25T08:05:42.733Z",
   "runNumber": "93",
   "truncated": [],
@@ -10,10 +10,10 @@
       "number": 164,
       "title": "README の Install 節に、インストーラーが読む環境変数の表を置く",
       "url": "https://github.com/yuma-seno/runpool/issues/164",
-      "state": "running",
-      "subtreeState": "running",
+      "state": "needs",
+      "subtreeState": "needs",
       "labels": [
-        "atomaton/in-progress"
+        "atomaton/waiting-for-person"
       ],
       "author": {
         "login": "yuma-seno",
@@ -36,7 +36,7 @@
         "done": 0,
         "total": 0
       },
-      "updatedAt": "2026-12-25T08:33:27Z",
+      "updatedAt": "2026-12-25T08:34:52Z",
       "prs": []
     },
     {
