@@ -1,8 +1,8 @@
 {
   "schemaVersion": 2,
   "repo": "yuma-seno/runpool",
-  "generatedAt": "2026-12-25T13:04:08.008Z",
-  "fullReadAt": "2026-12-25T13:04:08.008Z",
+  "generatedAt": "2026-12-25T14:04:54.290Z",
+  "fullReadAt": "2026-12-25T14:04:54.290Z",
   "truncated": [],
   "issues": [
     {
@@ -3091,6 +3091,42 @@
     }
   ],
   "unlinkedPrs": [
+    {
+      "number": 168,
+      "title": "Take Atomaton v0.45.44 onto this tree",
+      "url": "https://github.com/yuma-seno/runpool/pull/168",
+      "state": "OPEN",
+      "turnState": "open",
+      "draft": false,
+      "checks": "SUCCESS",
+      "labels": [],
+      "updatedAt": "2026-12-25T14:04:10Z",
+      "author": {
+        "login": "github-actions",
+        "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
+      },
+      "commenters": [],
+      "lastHumanComment": null,
+      "issues": []
+    },
+    {
+      "number": 167,
+      "title": "Take Atomaton v0.45.42 onto this tree",
+      "url": "https://github.com/yuma-seno/runpool/pull/167",
+      "state": "MERGED",
+      "turnState": "done",
+      "draft": false,
+      "checks": "SUCCESS",
+      "labels": [],
+      "updatedAt": "2026-12-25T13:16:35Z",
+      "author": {
+        "login": "github-actions",
+        "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
+      },
+      "commenters": [],
+      "lastHumanComment": null,
+      "issues": []
+    },
     {
       "number": 166,
       "title": "Take Atomaton v0.45.41 onto this tree",
