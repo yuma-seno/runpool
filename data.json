@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "repo": "yuma-seno/runpool",
-  "generatedAt": "2026-12-25T16:19:45.070Z",
+  "generatedAt": "2026-12-25T16:23:32.037Z",
   "fullReadAt": "2026-12-25T16:05:24.017Z",
   "runNumber": "97",
   "truncated": [],
@@ -10,10 +10,10 @@
       "number": 136,
       "title": "runner の中で安全にコンテナを使えるようにする（土台を rootless podman にし、podman in podman）",
       "url": "https://github.com/yuma-seno/runpool/issues/136",
-      "state": "running",
-      "subtreeState": "running",
+      "state": "needs",
+      "subtreeState": "needs",
       "labels": [
-        "atomaton/in-progress"
+        "atomaton/waiting-for-person"
       ],
       "author": {
         "login": "yuma-seno",
@@ -29,13 +29,14 @@
         "login": "yuma-seno",
         "at": "2026-12-25T16:18:43Z"
       },
+      "agent": "atomaton",
       "parent": null,
       "children": [],
       "progress": {
         "done": 0,
         "total": 0
       },
-      "updatedAt": "2026-12-25T16:19:43Z",
+      "updatedAt": "2026-12-25T16:23:30Z",
       "prs": []
     },
     {
