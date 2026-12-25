@@ -31,21 +31,21 @@
 
 agents:
   architect:
-    vision: false
+    vision: true
     models:
       - { provider: antigravity, model: gemini-4-neon-high, context_limit: 512000 }
       - { provider: claude-code, model: opus, context_limit: 200000 }
       - { provider: orcarouter, model: anthropic/claude-sonnet-5.6, context_limit: 200000, extra_headers: { X-OrcaRouter-Session-Id: atomaton-architect } }
       - { provider: openrouter, model: anthropic/claude-sonnet-5.6, context_limit: 200000 }
   atomaton:
-    vision: false
+    vision: true
     models:
       - { provider: antigravity, model: gemini-helium-high, context_limit: 512000 }
       - { provider: claude-code, model: haiku, context_limit: 200000 }
       - { provider: orcarouter, model: deepseek/deepseek-v4.1-flash-1214, context_limit: 200000, extra_headers: { X-OrcaRouter-Session-Id: atomaton-atomaton } }
       - { provider: openrouter, model: deepseek/deepseek-v4.1-flash-1214, context_limit: 200000 }
   auditor:
-    vision: false
+    vision: true
     models:
       - { provider: antigravity, model: gemini-helium-high, context_limit: 512000 }
       - { provider: claude-code, model: sonnet, context_limit: 200000 }
