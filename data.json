@@ -1,9 +1,9 @@
 {
   "schemaVersion": 2,
   "repo": "yuma-seno/runpool",
-  "generatedAt": "2026-12-25T14:19:36.161Z",
+  "generatedAt": "2026-12-25T14:21:40.612Z",
   "fullReadAt": "2026-12-25T14:04:54.290Z",
-  "runNumber": "215",
+  "runNumber": "216",
   "truncated": [],
   "issues": [
     {
@@ -36,26 +36,27 @@
         "done": 0,
         "total": 0
       },
-      "updatedAt": "2026-12-25T14:13:31Z",
+      "updatedAt": "2026-12-25T14:21:33Z",
       "prs": [
         {
           "number": 169,
           "title": "README: Install 節にインストーラーの環境変数表を置く (#164)",
           "url": "https://github.com/yuma-seno/runpool/pull/169",
-          "state": "OPEN",
-          "turnState": "running",
+          "state": "MERGED",
+          "turnState": "done",
           "draft": false,
           "checks": "SUCCESS",
           "labels": [
             "atomaton/in-progress"
           ],
-          "updatedAt": "2026-12-25T14:19:32Z",
+          "updatedAt": "2026-12-25T14:21:19Z",
           "author": {
             "login": "github-actions",
             "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
           },
           "commenters": [],
           "lastHumanComment": null,
+          "agent": "reviewer",
           "issues": [
             164
           ]
