@@ -1,18 +1,19 @@
 {
   "schemaVersion": 2,
   "repo": "yuma-seno/runpool",
-  "generatedAt": "2026-12-25T08:05:42.733Z",
+  "generatedAt": "2026-12-25T08:33:34.092Z",
   "fullReadAt": "2026-12-25T08:05:42.733Z",
+  "runNumber": "93",
   "truncated": [],
   "issues": [
     {
       "number": 164,
       "title": "README の Install 節に、インストーラーが読む環境変数の表を置く",
       "url": "https://github.com/yuma-seno/runpool/issues/164",
-      "state": "needs",
-      "subtreeState": "needs",
+      "state": "running",
+      "subtreeState": "running",
       "labels": [
-        "atomaton/waiting-for-person"
+        "atomaton/in-progress"
       ],
       "author": {
         "login": "yuma-seno",
@@ -24,7 +25,10 @@
           "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
         }
       ],
-      "lastHumanComment": null,
+      "lastHumanComment": {
+        "login": "yuma-seno",
+        "at": "2026-12-25T08:32:29Z"
+      },
       "agent": "atomaton",
       "parent": null,
       "children": [],
@@ -32,7 +36,7 @@
         "done": 0,
         "total": 0
       },
-      "updatedAt": "2026-12-25T03:50:16Z",
+      "updatedAt": "2026-12-25T08:33:27Z",
       "prs": []
     },
     {
@@ -3088,6 +3092,24 @@
     }
   ],
   "unlinkedPrs": [
+    {
+      "number": 166,
+      "title": "Take Atomaton v0.45.41 onto this tree",
+      "url": "https://github.com/yuma-seno/runpool/pull/166",
+      "state": "MERGED",
+      "turnState": "done",
+      "draft": false,
+      "checks": "SUCCESS",
+      "labels": [],
+      "updatedAt": "2026-12-25T08:21:17Z",
+      "author": {
+        "login": "github-actions",
+        "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
+      },
+      "commenters": [],
+      "lastHumanComment": null,
+      "issues": []
+    },
     {
       "number": 165,
       "title": "Take Atomaton v0.45.40 onto this tree",
