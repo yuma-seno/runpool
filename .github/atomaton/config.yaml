@@ -57,11 +57,17 @@ checks:
       commands:
         - mkdir -p /tmp/cargo-deny && curl -sSfL https://github.com/EmbarkStudios/cargo-deny/releases/download/0.22.3/cargo-deny-0.22.3-x86_64-unknown-linux-musl.tar.gz | tar -xz -C /tmp/cargo-deny
         - '"$(find /tmp/cargo-deny -name cargo-deny -type f | head -1)" check licenses'
+    # Formatting does not depend on the platform, so it is checked here only. Every
+    # platform runs clippy and test twice: the default build, and with `gui` on (the
+    # tray icon, src/gui/), whose dependencies differ per platform. Linux needs no
+    # extra packages for `gui`.
     - name: test
       commands:
         - cargo fmt --check
         - cargo clippy --all-targets -- -D warnings
         - cargo test --locked
+        - cargo clippy --all-targets --features gui -- -D warnings
+        - cargo test --locked --features gui
     # The cfg(windows) code (src/holders.rs and friends) is compiled and tested only
     # here, on the same clippy and test commands as Linux. Windows builds are slower
     # than Linux on a cold cache, hence the longer ceiling.
@@ -74,9 +80,17 @@ checks:
       commands:
         - "cargo clippy --all-targets -- -D warnings #"
         - "cargo test --locked #"
-    # - name: test-macos
-    #   runs_on: macos-latest
-    #   commands: ["bun test"]
+        - "cargo clippy --all-targets --features gui -- -D warnings #"
+        - "cargo test --locked --features gui #"
+    # The cfg(target_os = "macos") code (src/service.rs, src/gui/ and friends) is
+    # compiled and tested only here, on the same clippy and test commands as Linux.
+    - name: test-macos
+      runs_on: macos-latest
+      commands:
+        - cargo clippy --all-targets -- -D warnings
+        - cargo test --locked
+        - cargo clippy --all-targets --features gui -- -D warnings
+        - cargo test --locked --features gui
     # Naming some runs them in the DEFAULT BRANCH's tree and hands the job those
     # secrets and no others, so a relative path below is the file that is already
     # merged. The pull request arrives as a path to read at $ATOMATON_PR_TREE — data,
