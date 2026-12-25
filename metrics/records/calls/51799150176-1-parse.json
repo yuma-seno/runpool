@@ -1,1 +1,0 @@
-{"runId":"51799150176","attempt":"1","workflow":"Atomaton Manual Comment","job":"parse","at":"2026-12-25T14:23:48.191Z","counts":{"api repos/:repo/issues/comments/:n":1,"api repos/:repo/issues/:n/comments":1,"api repos/:repo/collaborators/yuma-seno/permission":1}}
