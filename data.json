@@ -1,10 +1,40 @@
 {
   "schemaVersion": 2,
   "repo": "yuma-seno/runpool",
-  "generatedAt": "2026-12-25T03:05:27.329Z",
+  "generatedAt": "2026-12-25T03:48:44.570Z",
   "fullReadAt": "2026-12-25T03:05:27.329Z",
+  "runNumber": "32",
   "truncated": [],
   "issues": [
+    {
+      "number": 164,
+      "title": "README の Install 節に、インストーラーが読む環境変数の表を置く",
+      "url": "https://github.com/yuma-seno/runpool/issues/164",
+      "state": "running",
+      "subtreeState": "running",
+      "labels": [
+        "atomaton/in-progress"
+      ],
+      "author": {
+        "login": "yuma-seno",
+        "avatarUrl": "https://avatars.githubusercontent.com/u/118330057?u=21aaa84b2d2c2c5de74ac83557d30c7a94fff204&v=4"
+      },
+      "commenters": [
+        {
+          "login": "github-actions",
+          "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
+        }
+      ],
+      "lastHumanComment": null,
+      "parent": null,
+      "children": [],
+      "progress": {
+        "done": 0,
+        "total": 0
+      },
+      "updatedAt": "2026-12-25T03:48:43Z",
+      "prs": []
+    },
     {
       "number": 136,
       "title": "runner の中で安全にコンテナを使えるようにする（土台を rootless podman にし、podman in podman）",
@@ -3058,6 +3088,29 @@
     }
   ],
   "unlinkedPrs": [
+    {
+      "number": 163,
+      "title": "Atomaton の実行体を Antigravity に切り替える",
+      "url": "https://github.com/yuma-seno/runpool/pull/163",
+      "state": "MERGED",
+      "turnState": "done",
+      "draft": false,
+      "checks": "SUCCESS",
+      "labels": [],
+      "updatedAt": "2026-12-25T03:14:40Z",
+      "author": {
+        "login": "yuma-seno",
+        "avatarUrl": "https://avatars.githubusercontent.com/u/118330057?u=21aaa84b2d2c2c5de74ac83557d30c7a94fff204&v=4"
+      },
+      "commenters": [
+        {
+          "login": "github-actions",
+          "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
+        }
+      ],
+      "lastHumanComment": null,
+      "issues": []
+    },
     {
       "number": 162,
       "title": "Take Atomaton v0.45.39 onto this tree",
