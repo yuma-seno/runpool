@@ -1,8 +1,8 @@
 {
   "schemaVersion": 2,
   "repo": "yuma-seno/runpool",
-  "generatedAt": "2026-12-25T15:04:10.079Z",
-  "fullReadAt": "2026-12-25T15:04:10.079Z",
+  "generatedAt": "2026-12-25T16:05:24.017Z",
+  "fullReadAt": "2026-12-25T16:05:24.017Z",
   "truncated": [],
   "issues": [
     {
@@ -3111,6 +3111,52 @@
     }
   ],
   "unlinkedPrs": [
+    {
+      "number": 171,
+      "title": "Antigravity のモデルを役割ごとに分ける",
+      "url": "https://github.com/yuma-seno/runpool/pull/171",
+      "state": "OPEN",
+      "turnState": "open",
+      "draft": false,
+      "checks": "PENDING",
+      "labels": [],
+      "updatedAt": "2026-12-25T16:04:15Z",
+      "author": {
+        "login": "yuma-seno",
+        "avatarUrl": "https://avatars.githubusercontent.com/u/118330057?u=21aaa84b2d2c2c5de74ac83557d30c7a94fff204&v=4"
+      },
+      "commenters": [
+        {
+          "login": "github-actions",
+          "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
+        }
+      ],
+      "lastHumanComment": null,
+      "issues": []
+    },
+    {
+      "number": 170,
+      "title": "CI の検査を Atomaton の checks に 1 本化し、ci.yml を消す",
+      "url": "https://github.com/yuma-seno/runpool/pull/170",
+      "state": "MERGED",
+      "turnState": "done",
+      "draft": false,
+      "checks": "SUCCESS",
+      "labels": [],
+      "updatedAt": "2026-12-25T15:19:13Z",
+      "author": {
+        "login": "yuma-seno",
+        "avatarUrl": "https://avatars.githubusercontent.com/u/118330057?u=21aaa84b2d2c2c5de74ac83557d30c7a94fff204&v=4"
+      },
+      "commenters": [
+        {
+          "login": "github-actions",
+          "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
+        }
+      ],
+      "lastHumanComment": null,
+      "issues": []
+    },
     {
       "number": 168,
       "title": "Take Atomaton v0.45.44 onto this tree",
