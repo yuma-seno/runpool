@@ -1,9 +1,8 @@
 {
   "schemaVersion": 2,
   "repo": "yuma-seno/runpool",
-  "generatedAt": "2026-12-25T16:23:32.037Z",
-  "fullReadAt": "2026-12-25T16:05:24.017Z",
-  "runNumber": "97",
+  "generatedAt": "2026-12-25T17:04:30.438Z",
+  "fullReadAt": "2026-12-25T17:04:30.438Z",
   "truncated": [],
   "issues": [
     {
@@ -3123,6 +3122,75 @@
     }
   ],
   "unlinkedPrs": [
+    {
+      "number": 174,
+      "title": "Atomaton の models.yaml を役割別の形にそろえる",
+      "url": "https://github.com/yuma-seno/runpool/pull/174",
+      "state": "OPEN",
+      "turnState": "open",
+      "draft": false,
+      "checks": "PENDING",
+      "labels": [],
+      "updatedAt": "2026-12-25T17:04:18Z",
+      "author": {
+        "login": "yuma-seno",
+        "avatarUrl": "https://avatars.githubusercontent.com/u/118330057?u=21aaa84b2d2c2c5de74ac83557d30c7a94fff204&v=4"
+      },
+      "commenters": [
+        {
+          "login": "github-actions",
+          "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
+        }
+      ],
+      "lastHumanComment": null,
+      "issues": []
+    },
+    {
+      "number": 173,
+      "title": "全役で画像を読めるようにする",
+      "url": "https://github.com/yuma-seno/runpool/pull/173",
+      "state": "MERGED",
+      "turnState": "done",
+      "draft": false,
+      "checks": "SUCCESS",
+      "labels": [],
+      "updatedAt": "2026-12-25T17:00:19Z",
+      "author": {
+        "login": "yuma-seno",
+        "avatarUrl": "https://avatars.githubusercontent.com/u/118330057?u=21aaa84b2d2c2c5de74ac83557d30c7a94fff204&v=4"
+      },
+      "commenters": [
+        {
+          "login": "github-actions",
+          "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
+        }
+      ],
+      "lastHumanComment": null,
+      "issues": []
+    },
+    {
+      "number": 172,
+      "title": "orcarouter・openrouter の予備行を足す",
+      "url": "https://github.com/yuma-seno/runpool/pull/172",
+      "state": "MERGED",
+      "turnState": "done",
+      "draft": false,
+      "checks": "SUCCESS",
+      "labels": [],
+      "updatedAt": "2026-12-25T16:50:25Z",
+      "author": {
+        "login": "yuma-seno",
+        "avatarUrl": "https://avatars.githubusercontent.com/u/118330057?u=21aaa84b2d2c2c5de74ac83557d30c7a94fff204&v=4"
+      },
+      "commenters": [
+        {
+          "login": "github-actions",
+          "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
+        }
+      ],
+      "lastHumanComment": null,
+      "issues": []
+    },
     {
       "number": 171,
       "title": "Antigravity のモデルを役割ごとに分ける",
