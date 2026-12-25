@@ -1,0 +1,930 @@
+[Skip to content](#rhdc-main-content)Menu
+
+Explore Red Hat
+
+ AI
+
+-
+
+### Overview
+
+- [AI news](/en/blog/channel/artificial-intelligence)
+
+- [Technical blog](https://developers.redhat.com/blog?op=Search&field_tax_product_target_id%5B37288%5D=37288)
+
+- [Live AI events](/en/events/ai)
+
+- [Inference explained](/en/artificial-intelligence/inference)
+
+- [See our approach](/en/artificial-intelligence)
+
+-
+
+### Products
+
+- [Red Hat AI Enterprise](/en/products/ai/enterprise)
+
+- [Red Hat AI Inference](/en/products/ai/inference)
+
+- [Red Hat OpenShift AI](/en/products/ai/openshift-ai)
+
+- [Explore Red Hat AI](/en/products/ai)
+
+-
+
+### Engage & learn
+
+- [Learning hub](https://docs.redhat.com/en/learn/ai)
+
+- [AI topics](/en/topics/ai)
+
+- [AI partners](https://catalog.redhat.com/categories/ai#ai-partners)
+
+- [Services for AI](/en/services/consulting/red-hat-consulting-for-ai)
+
+ Hybrid cloud
+
+-
+
+### Platform solutions
+
+- [Artificial intelligence](/en/hybrid-cloud-solutions/ai)Build, deploy, and monitor AI models and apps.
+
+- [Linux standardization](/en/hybrid-cloud-solutions/linux-standardization)Get consistency across operating environments.
+
+- [Application development](/en/hybrid-cloud-solutions/application-development)Simplify the way you build, deploy, and manage apps.
+
+- [Automation](/en/hybrid-cloud-solutions/automation)Scale automation and unite tech, teams, and environments.
+
+-
+
+### Use cases
+
+- [Virtualization](/en/hybrid-cloud-solutions/virtualization)Modernize operations for virtualized and containerized workloads.
+
+- [Digital sovereignty](/en/products/digital-sovereignty)Control and protect critical infrastructure.
+
+- [Security](/en/solutions/security-and-compliance-approach)Code, build, deploy, and monitor security-focused software.
+
+- [Edge computing](/en/products/edge)Deploy workloads closer to the source with edge technology.
+
+- [Explore solutions](/en/hybrid-cloud-solutions)
+
+-
+
+### Solutions by industry
+
+- [Automotive](/en/solutions/automotive)
+
+- [Financial services](/en/solutions/financial-services)
+
+- [Healthcare](/en/solutions/healthcare)
+
+- [Industrial sector](/en/solutions/industrial-sector)
+
+- [Media and entertainment](/en/solutions/media-entertainment)
+
+- [Public sector (Global)](/en/solutions/public-sector)
+
+- [Public sector (U.S.)](/en/solutions/public-sector/us)
+
+- [Telecommunications](/en/solutions/telecommunications)
+
+### [Discover cloud technologies](/en/hybrid-cloud-console)
+
+Learn how to use our cloud products and solutions at your own pace in the Red Hat® Hybrid Cloud Console.
+
+ Products
+
+-
+
+### Platforms
+
+- [Red Hat AI](/en/products/ai)Develop and deploy AI solutions across the hybrid cloud.
+
+New version
+
+- [Red Hat Enterprise Linux](/en/technologies/linux-platforms/enterprise-linux)Support hybrid cloud innovation on a flexible operating system.
+
+- [Red Hat OpenShift](/en/technologies/cloud-computing/openshift)Build, modernize, and deploy apps at scale.
+
+New version
+
+- [Red Hat Ansible Automation Platform](/en/technologies/management/ansible)Implement enterprise-wide automation.
+
+-
+
+### Featured
+
+- [Lightwell](/en/lightwell)
+
+- [Red Hat AI Enterprise](/en/products/ai/enterprise)
+
+- [Red Hat OpenShift Virtualization Engine](/en/technologies/cloud-computing/openshift/virtualization-engine)
+
+- [Red Hat Desktop](/en/products/desktop)
+
+- [See all products](/en/products)
+
+-
+
+### Try & buy
+
+- [Start a trial](/en/products/trials)
+
+- [Buy online](https://www.redhat.com/en/store)
+
+- [Integrate with major cloud providers](/en/partners/certified-cloud-and-service-providers)
+
+-
+
+### Services & support
+
+- [Consulting](/en/services/consulting)
+
+- [Product support](/en/services/support)
+
+- [Services for AI](/en/services/consulting/red-hat-consulting-for-ai)
+
+- [Technical Account Management](/en/services/support/technical-account-management)
+
+- [Explore services](/en/services)
+
+ Training
+
+-
+
+### Training & certification
+
+- [Courses and exams](/en/services/training/all-courses-exams)
+
+- [Certifications](/en/services/certifications)
+
+- [Skills assessments](/en/services/skills-assessment)
+
+- [Red Hat Academy](/en/services/training/red-hat-academy)
+
+- [Learning subscription](/en/services/training/learning-subscription)
+
+- [Explore training](/en/services/training-and-certification)
+
+-
+
+### Featured
+
+- [Red Hat Certified System Administrator exam](/en/services/training/ex200-red-hat-certified-system-administrator-rhcsa-exam)
+
+- [Red Hat System Administration I](/en/services/training/rh124-red-hat-system-administration-i)
+
+- [Red Hat Learning Subscription trial (No cost)](/en/services/training/learning-subscription/trial)
+
+- [Red Hat Certified Engineer exam](/en/services/training/ex294-red-hat-certified-engineer-rhce-exam-red-hat-enterprise-linux)
+
+- [Red Hat Certified OpenShift Administrator exam](/en/services/training/red-hat-certified-openshift-administrator-exam)
+
+-
+
+### Services
+
+- [Consulting](/en/services/consulting)
+
+- [Partner training](https://connect.redhat.com/en/training)
+
+- [Product support](/en/services/support)
+
+- [Services for AI](/en/services/consulting/red-hat-consulting-for-ai)
+
+- [Technical Account Management](/en/services/support/technical-account-management)
+
+ Learn
+
+-
+
+### Build your skills
+
+- [Documentation](https://docs.redhat.com/en)
+
+- [Hands-on labs](/en/interactive-labs)
+
+- [Red Hat learning hub](https://docs.redhat.com/en/learn)
+
+- [Interactive demos](/en/interactive-experiences)
+
+- [Training and certification](/en/services/training-and-certification)
+
+-
+
+### More ways to learn
+
+- [Blog](/en/blog)
+
+- [Events and webinars](/en/events)
+
+- [Podcasts and video series](/en/red-hat-original-series)
+
+- [Red Hat TV](https://tv.redhat.com/)
+
+- [Resource library](/en/resources)
+
+### [For developers](https://developers.redhat.com/)
+
+Discover resources and tools to help you build, deliver, and manage cloud-native applications and services.
+
+ Partners
+
+-
+
+### For customers
+
+- [Our partners](/en/partners)
+
+- [Red Hat Ecosystem Catalog](https://catalog.redhat.com/)
+
+- [Find a partner](https://catalog.redhat.com/partners)
+
+-
+
+### For partners
+
+- [Partner Connect](https://connect.redhat.com)
+
+- [Become a partner](https://connect.redhat.com/en/benefits-of-being-a-partner)
+
+- [Training](https://connect.redhat.com/en/training)
+
+- [Support](https://connect.redhat.com/en/support)
+
+- [Access the partner portal](https://connect.redhat.com/partner-admin/dashboard)
+
+### [Build solutions powered by trusted partners](https://catalog.redhat.com/en/solutions)
+
+Find solutions from our collaborative community of experts and technologies in the Red Hat® Ecosystem Catalog.
+
+[Console](/en/hybrid-cloud-console)[Docs](https://docs.redhat.com/en)[Support](https://access.redhat.com/)
+
+ Search
+
+### I'd like to:
+
+- [Start a trial](/en/products/trials)
+
+- [Buy a learning subscription](/en/services/training/learning-subscription/how-to-buy)
+
+- [Manage subscriptions](https://access.redhat.com/management)
+
+- [Contact sales](/en/contact)
+
+- [Contact customer service](/en/contact/customer-service)
+
+- [See Red Hat jobs](/en/jobs)
+
+### Help me find:
+
+- [Documentation](https://docs.redhat.com/en)
+
+- [Developer resources](https://developers.redhat.com/)
+
+- [Tech topics](/en/topics)
+
+- [Architecture center](https://www.redhat.com/architect/portfolio/)
+
+- [Security updates](https://access.redhat.com/security/security-updates/cve)
+
+- [Customer support](https://access.redhat.com/support)
+
+### I want to learn more about:
+
+- [AI](/en/topics/ai)
+
+- [Application modernization](/en/topics/application-modernization)
+
+- [Automation](/en/topics/automation)
+
+- [Cloud-native applications](/en/topics/cloud-native-apps)
+
+- [Linux](/en/topics/linux)
+
+- [Virtualization](/en/topics/virtualization)
+
+New For you
+
+### Recommended
+
+*We'll recommend resources you may like as you browse. Try these suggestions for now.*
+
+- [Product trial center](/en/products/trials)
+
+- [Courses and exams](/en/services/training/all-courses-exams)
+
+- [All products](/en/products)
+
+- [Tech topics](/en/topics)
+
+- [Resource library](/en/resources)
+
+Log in
+
+### Get more with a Red Hat account
+
+- Console access
+
+- Event registration
+
+- Training & trials
+
+- World-class support
+
+[Explore more account benefits](/en/account)[Log in or register](https://sso.redhat.com)
+
+*A subscription may be required for some services.*
+
+Change page language
+
+[Contact us](/en/contact)
+
+ [Red Hat Blog](/en/blog)
+
+-
+
+ [By product](#)
+
+-
+ [Lightwell](https://www.redhat.com/en/blog/channel/lightwell)
+
+-
+ [Red Hat AI](/en/blog/channel/red-hat-ai)
+
+-
+ [Red Hat Ansible Automation Platform](/en/blog/channel/red-hat-ansible-automation)
+
+-
+ [Red Hat Enterprise Linux](/en/blog/channel/red-hat-enterprise-linux)
+
+-
+ [Red Hat OpenShift](/en/blog/channel/red-hat-openshift)
+
+ [More products](/en/blog/products)
+
+-
+
+ [By topic](#)
+
+-
+ [AI](/en/blog/channel/artificial-intelligence)
+
+-
+ [Virtualization](/en/blog/channel/red-hat-virtualization)
+
+-
+ [Digital sovereignty](/en/blog/channel/digital-sovereignty)
+
+-
+ [Applications](/en/blog/channel/applications)
+
+-
+ [Automation](/en/blog/channel/management-and-automation)
+
+-
+ [Cloud services](/en/blog/channel/cloud-services)
+
+-
+ [Edge computing](/en/blog/channel/edge-computing)
+
+-
+ [Infrastructure](/en/blog/channel/infrastructure)
+
+-
+ [Open hybrid cloud](/en/blog/channel/hybrid-cloud-infrastructure)
+
+-
+ [Original shows](/en/red-hat-original-series)
+
+-
+ [Security](/en/blog/channel/security)
+
+ [All topics](/en/blog/channels)
+
+-
+
+ [Podcasts](#)
+
+-
+ [Technically Speaking with Chris Wright](/en/technically-speaking)
+
+-
+ [Code Comments](/en/code-comments-podcast)
+
+-
+ [Command Line Heroes](/en/command-line-heroes)
+
+-
+ [Compiler](/en/compiler-podcast)
+
+-
+
+ [More blogs](#)
+
+-
+ [Red Hat Developer blog](https://developers.redhat.com/blog)
+
+# How to use Podman inside of a container
+
+July 1, 2021*7*-minute read[Linux](/en/blog?f[0]=taxonomy_topic_tid:27061#rhdc-search-listing), [Containers](/en/blog?f[0]=taxonomy_topic_tid:9001#rhdc-search-listing)
+
+ [image: Dan Walsh author photo]
+
+ [Dan Walsh](/en/authors/dan-walsh)
+
+ Senior Distinguished Engineer
+
+ [image: Urvashi Mohnani]
+
+ [Urvashi Mohnani](/en/authors/urvashi-mohnani)
+
+Share
+
+ Subscribe to RSS
+
+- [Back to all posts](/en/blog)
+
+ One of the most asked about topics to folks working on upstream container technologies is running [Podman](https://podman.io/) within a container. Most of this has historically been related to Docker in Docker (DIND), but now, people also want to run Podman in Podman (PINP) or Podman in Docker (PIND).
+
+But Podman can be run in multiple ways, rootful and rootless. We end up with people wanting to run various combinations of rootful and rootless Podman:
+
+- Rootful Podman in rootful Podman
+
+- Rootless Podman in rootful Podman
+
+- Rootful Podman in rootless Podman
+
+- Rootless Podman in rootless Podman
+
+You get the picture.
+
+This blog will attempt to cover each combination, starting with a discussion of privileges. We'll start with the PINP scenario here in part one. In part two of the series, we'll cover similar ground but do so within the [context of Kubernetes](/sysadmin/podman-inside-kubernetes). Be sure to read both articles for a complete picture.
+
+## Container engines require privileges
+
+In order to run a container engine like Podman within a container, the first thing you need to understand is that you need a fair amount of privilege.
+
+- Containers require multiple UIDs. Most container images need more than one UID to work. For example, you might have an image with most of the files owned by root, but some owned by the apache user (UID=60).
+
+- Container engines mount file systems and use the system call clone to create user namespaces.
+
+Note: You might need a newer version of Podman. Examples in this blog were run with Podman 3.2.
+
+### Our test image
+
+For the examples in this blog, we'll use the `quay.io/podman/stable` image, which was built with the idea of finding the best way to run Podman within a container. You can examine how we build this image from the Dockerfile and `containers.conf` image in the [github.com repo](https://github.com/containers/podman/tree/master/contrib/podmanimage/stable).
+
+```
+
+# stable/Dockerfile
+#
+# Build a Podman container image from the latest
+# stable version of Podman on the Fedoras Updates System.
+# https://bodhi.fedoraproject.org/updates/?search=podman
+# This image can be used to create a secured container
+# that runs safely with privileges within the container.
+#
+FROM registry.fedoraproject.org/fedora:latest
+
+# Don't include container-selinux and remove
+# directories used by yum that are just taking
+# up space.
+RUN dnf -y update; yum -y reinstall shadow-utils; \
+yum -y install podman fuse-overlayfs --exclude container-selinux; \
+rm -rf /var/cache /var/log/dnf* /var/log/yum.*
+
+RUN useradd podman; \
+echo podman:10000:5000 > /etc/subuid; \
+echo podman:10000:5000 > /etc/subgid;
+
+VOLUME /var/lib/containers
+VOLUME /home/podman/.local/share/containers
+
+ADD https://raw.githubusercontent.com/containers/libpod/master/contrib/podmanimage/stable/containers.conf /etc/containers/containers.conf
+ADD https://raw.githubusercontent.com/containers/libpod/master/contrib/podmanimage/stable/podman-containers.conf /home/podman/.config/containers/containers.conf
+
+RUN chown podman:podman -R /home/podman
+
+# chmod containers.conf and adjust storage.conf to enable Fuse storage.
+RUN chmod 644 /etc/containers/containers.conf; sed -i -e 's|^#mount_program|mount_program|g' -e '/additionalimage.*/a "/var/lib/shared",' -e 's|^mountopt[[:space:]]*=.*$|mountopt = "nodev,fsync=0"|g' /etc/containers/storage.conf
+RUN mkdir -p /var/lib/shared/overlay-images /var/lib/shared/overlay-layers /var/lib/shared/vfs-images /var/lib/shared/vfs-layers; touch /var/lib/shared/overlay-images/images.lock; touch /var/lib/shared/overlay-layers/layers.lock; touch /var/lib/shared/vfs-images/images.lock; touch /var/lib/shared/vfs-layers/layers.lock
+
+ENV _CONTAINERS_USERNS_CONFIGURED=""
+
+```
+
+Let’s examine the Dockerfile.
+
+```
+
+FROM registry.fedoraproject.org/fedora:latest
+
+# Don't include container-selinux and remove
+# directories used by yum that are just taking
+# up space.
+RUN dnf -y update; yum -y reinstall shadow-utils; \
+yum -y install podman fuse-overlayfs --exclude container-selinux; \
+rm -rf /var/cache /var/log/dnf* /var/log/yum.*
+
+```
+
+First pull fedora latest, and then update to the latest packages. Note it reinstalls `shadow-utils`, since there is a known issue in the `shadow-utils` install on the Fedora image where the `filecaps` on `newsubuid` and `newsubgid` are not set. Reinstalling `shadow-utils` fixes the problem. Next, install Podman as well as the `fuse-overlayfs`. We don’t install `container-selinux` because it is not needed within the container.
+
+```
+
+RUN useradd podman; \
+echo podman:10000:5000 > /etc/subuid; \
+echo podman:10000:5000 > /etc/subgid;
+
+```
+
+Next I create a user `podman` and set up the `/etc/subuid` and `/etc/subgid` files to use 5000 UIDs. This is used to set up User Namespace within the container. 5000 is an arbitrary number and potentially too small. We picked this number because it is smaller than the 65k allocated to rootless users. If you were only running the container as root, 65k would have been a better number.
+
+```
+
+VOLUME /var/lib/containers
+VOLUME /home/podman/.local/share/containers
+
+```
+
+Since we can run rootfull and rootless containers with this image we create two volumes. Rootfull Podman uses `/var/lib/containers` for it’s container storage and rootless uses `/home/podman/.local/share/containers`. Overlay over overlay is often denied by the kernel, so this creates non overlay volumes to be used within the container.
+
+```
+
+ADD https://raw.githubusercontent.com/containers/libpod/master/contrib/podmanimage/stable/containers.conf /etc/containers/containers.conf
+ADD https://raw.githubusercontent.com/containers/libpod/master/contrib/podmanimage/stable/podman-containers.conf /home/podman/.config/containers/containers.conf
+
+```
+
+I have pre-configured two `containers.conf` files to make sure containers run easier in each mode.
+
+The image is set up to run with fuse-overlayfs by default. In certain cases, you could run the kernel's overlay file system for rootful mode, and you'll soon be able to do this in rootless mode. However, for now, we use fuse-overlayfs as our container storage within the container. Other people have used VFS storage driver, but this is not that efficient.
+
+### The --privileged flag
+
+The easiest way to run Podman inside of a container is to use the `--privileged` flag.
+
+#### Rootful Podman in rootful Podman with --privileged
+
+```
+
+# podman run --privileged quay.io/podman/stable podman run ubi8 echo hello
+Resolved "ubi8-minimal" as an alias (/etc/containers/registries.conf.d/shortnames.conf)
+Trying to pull registry.access.redhat.com/ubi8:latest...
+Getting image source signatures
+Copying blob sha256:a591faa84ab05242a17131e396a336da172b0e1ec66d921c9f130b7c4c24586d
+Copying blob sha256:76b9354adec626b01ffb0faae4a217cebd616661fd90c4b54ba4415f53392fb8
+Copying config sha256:dc080723f596f2407300cca2c19a17accad89edcf39f7b8b33e6472dd41e30f1
+Writing manifest to image destination
+Storing signatures
+hello
+```
+
+To save time, since I will be doing a lot of experiments, I created a directory on my host `./mycontainers`, which I will volume mount into the container to be used and not have to pull the image each time.
+
+```
+
+# podman run --privileged -v ./mycontainers:/var/lib/containers quay.io/podman/stable podman run ubi8 echo hello
+hello
+```
+
+#### Rootless Podman in rootful Podman with --privileged
+
+The `quay.io/podman/stable` image is set up with a **podman** user that you can use to run rootless containers.
+
+```
+
+# podman run --user podman --privileged quay.io/podman/stable podman run ubi8 echo hello
+Resolved "ubi8" as an alias (/etc/containers/registries.conf.d/shortnames.conf)
+...
+hello
+```
+
+Note in this case, the Podman running inside the container is running as the user **podman**. This is because the containerized Podman uses the user namespace to create a confined container within the privileged container.
+
+#### Running rootless Podman in Docker with --privileged
+
+Similar to rootful Podman, you can also run rootless Podman within Docker with the `--privileged` option.
+
+```
+
+# docker run --privileged quay.io/podman/stable podman run ubi8 echo hello
+```
+
+Rootless Podman with Docker
+
+```
+
+# docker run --user podman --privileged quay.io/podman/stable podman run ubi8 echo hello
+Resolved "ubi8" as an alias (/etc/containers/registries.conf.d/shortnames.conf)
+...
+hello
+```
+
+## Can we do this more securely?
+
+Notice that even though we ran the outer containers `--privileged` above, the inner containers are running in locked-down mode. The rootless Podman running within the container is really locked down and would have a very difficult time escaping. Given that, I am not a fan of using the `--privileged` flag. I believe we can do better from a security perspective.
+
+### Running without the --privileged flag
+
+Let's look at how we can remove the `--privileged` flag for better security.
+
+#### Rootful Podman in rootful Podman without --privileged
+
+```
+
+# podman run --cap-add=sys_admin,mknod --device=/dev/fuse --security-opt label=disable quay.io/podman/stable podman run ubi8-minimal echo hello
+hello
+```
+
+We can eliminate the `--privileged` flag from rootful Podman but still have to disable some security features to make rootful Podman within the container work.
+
+- Capabilities: `--cap-add=sys_admin,mknod` We need to add two Linux capabilities.
+
+- **CAP_SYS_ADMIN** is required for the Podman running as root inside of the container to mount the required file systems.
+
+- **CAP_MKNOD** is required for Podman running as root inside of the container to create the devices in `/dev`. (Note that Docker allows this by default).
+
+- Devices: The `--device /dev/fuse` flag must use fuse-overlayfs inside the container. This option tells Podman on the host to add `/dev/fuse` to the container so that containerized Podman can use it.
+
+- Disable SELinux: The `--security-opt label=disable` option tells the host's Podman to disable SElinux separation for the container. SELinux does not allow containerized processes to mount all of the file systems required to run inside a container.
+
+#### Rootful Podman in Docker without --privileged
+
+```
+
+# docker run --cap-add=sys_admin --cap-add mknod --device=/dev/fuse --security-opt seccomp=unconfined --security-opt label=disable quay.io/podman/stable podman run ubi8-minimal echo hello
+hello
+```
+
+- Note Docker does not support the comma separate `--cap-add` command, so I had to add **sys_admin** and **mknod** separately
+
+- Still needed `--device /dev/fuse`, since container defaults to `/dev/fuse`
+
+- Docker always creates builtin volumes as owned by root:root, so we need to create a volume to mount for Podman in the container to be able to use for storage.
+
+- As always, I need to disable SELinux separation
+
+- Also need to disable `seccomp`, since Docker has a slightly stricter `seccomp` policy than Podman. You could just use a Podman security policy by using`--seccomp=/usr/share/containers/seccomp.json`
+
+```
+
+# docker run --cap-add=sys_admin --cap-add mknod --device=/dev/fuse --security-opt seccomp=/usr/share/containers/seccomp.json --security-opt label=disable quay.io/podman/stable podman run ubi8-minimal echo hello
+hello
+```
+
+#### Rootless Podman in rootful Podman without --privileged
+
+Run *non*-privileged container with Podman inside using a non-root user using the user namespace.
+
+```
+
+# podman run --user podman --security-opt label=disable --security-opt unmask=ALL --device /dev/fuse -ti quay.io/podman/stable podman run -ti docker.io/busybox echo hello
+hello
+```
+
+- Note that unlike the rooful within rootful case before, we don't have to add the dangerous security capabilities **sys_admin** and **mknod**
+
+- In this case, I am running with `--user podman`, which automatically causes the Podman within the container to run within the user namespace
+
+- Still disabling SELinux since it blocks the mounting
+
+- Still need `--device /dev/fuse` to use fuse-overlayfs within the container
+
+#### Podman-remote in rootful Podman with a leaked Podman socket from the host
+
+```
+
+# podman run -v /run:/run --security-opt label=disable quay.io/podman/stable podman --remote run busybox echo hi
+hi
+```
+
+In this case, we are leaking the `/run` directory from the host into the container. This allows `podman --remote` to communicate with the Podman socket on the host and start the container on the host OS. This is often how people execute Docker In Docker, especially Docker builds. You could also execute Podman builds this way and take advantage of images previously pulled to the system.
+
+Note, however, this is extremely insecure. The processes within the container can totally take over the host machine.
+
+- You still need to disable SELinux separation because SELinux would block the container processes from using sockets leaked in `/run`.
+
+- The `podman --remote` flag is added to tell Podman to work in remote mode. Note you could also just install the `podman-remote` executable into a container and use this.
+
+***[ Getting started with containers? Check out this free course. [Deploying containerized applications: A technical overview.](https://www.redhat.com/en/services/training/do080-deploying-containerized-applications-technical-overview?intcmp=701f20000012ngPAAQ) ]***
+
+#### Podman-remote in Docker with a leaked Podman socket from the host
+
+```
+
+# docker run -v /run:/run --security-opt label=disable quay.io/podman/stable podman --remote run busybox echo hi
+hi
+```
+
+The same example works for a Docker container.
+
+This example shows a fully locked down container—other than SELinux being disabled—with the Podman socket leaked into the container. SELinux would block this access, as it should.
+
+```
+
+# /bin/podman run --security-opt=label=disable -v /run/podman:/run/podman quay.io/podman/stable podman --remote run alpine echo hi
+hi
+```
+
+#### Rootless Podman with containerized rootful Podman
+
+```
+
+$ podman run --privileged quay.io/podman/stable podman run ubi8 echo hello
+Resolved "ubi8" as an alias (/etc/containers/registries.conf.d/shortnames.conf)
+..
+hello
+```
+
+#### Rootless Podman running rootless Podman
+
+```
+
+$ podman run --security-opt label=disable --user podman --device /dev/fuse quay.io/podman/stable podman run alpine echo hello
+```
+
+## Final thoughts
+
+Now you have some context for Podman in Podman options, using both rootful and rootless modes. in various combinations. You also have a better sense of the necessary privileges and the considerations surrounding the `--privileged` flag.
+
+Part two in this series looks at the use of [Podman and Kubernetes](/sysadmin/podman-inside-kubernetes). The article covers similar territory but within the context of Kubernetes.
+
+***[ Want to test your sysadmin skills? [Take a skills assessment today](https://www.redhat.com/rhtapps/assessment/?intcmp=701f20000012ngPAAQ). ]***
+
+### About the authors
+
+[### Dan Walsh Senior Distinguished Engineer](/en/authors/dan-walsh)
+
+Daniel Walsh has worked in the computer security field for over 30 years. Dan is a Senior Distinguished Engineer at Red Hat. He joined Red Hat in August 2001. Dan leads the Red Hat Container Engineering team since August 2013, but has been working on container technology for several years.
+
+Dan helped developed sVirt, Secure Virtualization as well as the SELinux Sandbox back in RHEL6 an early desktop container tool. Previously, Dan worked Netect/Bindview's on Vulnerability Assessment Products and at Digital Equipment Corporation working on the Athena Project, AltaVista Firewall/Tunnel (VPN) Products. Dan has a BA in Mathematics from the College of the Holy Cross and a MS in Computer Science from Worcester Polytechnic Institute.
+
+ [More from this author](/en/authors/dan-walsh)
+
+[### Urvashi Mohnani](/en/authors/urvashi-mohnani)
+
+## Browse by channel
+
+ [Explore all channels](/en/blog/channels)
+
+ [image: automation icon]
+
+### [Automation](/en/blog/channel/management-and-automation)
+
+ The latest on IT automation for tech, teams, and environments
+
+ [image: AI icon]
+
+### [Artificial intelligence](/en/blog/channel/artificial-intelligence)
+
+ Updates on the platforms that free customers to run AI workloads anywhere
+
+ [image: open hybrid cloud icon]
+
+### [Open hybrid cloud](/en/blog/channel/hybrid-cloud-infrastructure)
+
+ Explore how we build a more flexible future with hybrid cloud
+
+ [image: security icon]
+
+### [Security](/en/blog/channel/security)
+
+ The latest on how we reduce risks across environments and technologies
+
+ [image: edge icon]
+
+### [Edge computing](/en/blog/channel/edge-computing)
+
+ Updates on the platforms that simplify operations at the edge
+
+ [image: Infrastructure icon]
+
+### [Infrastructure](/en/blog/channel/infrastructure)
+
+ The latest on the world’s leading enterprise Linux platform
+
+ [image: application development icon]
+
+### [Applications](/en/blog/channel/applications)
+
+ Inside our solutions to the toughest application challenges
+
+ [image: Virtualization icon]
+
+### [Virtualization](/en/blog/channel/red-hat-virtualization)
+
+ The future of enterprise virtualization for your workloads on-premise or across clouds
+
+### Platforms
+
+- [Red Hat AI](/en/products/ai)
+
+- [Red Hat Enterprise Linux](/en/technologies/linux-platforms/enterprise-linux)
+
+- [Red Hat OpenShift](/en/technologies/cloud-computing/openshift)
+
+- [Red Hat Ansible Automation Platform](/en/technologies/management/ansible)
+
+- [See all products](/en/products)
+
+### Tools
+
+- [Training and certification](/en/services/training-and-certification)
+
+- [My account](https://www.redhat.com/wapps/ugc/protected/personalInfo.html)
+
+- [Customer support](https://access.redhat.com)
+
+- [Developer resources](https://developers.redhat.com/)
+
+- [Find a partner](https://catalog.redhat.com/partners)
+
+- [Red Hat Ecosystem Catalog](https://catalog.redhat.com/)
+
+- [Documentation](https://docs.redhat.com/en)
+
+### Try, buy, & sell
+
+- [Product trial center](/en/products/trials)
+
+- [Red Hat Store](https://www.redhat.com/en/store)
+
+- [Buy online (Japan)](https://www.redhat.com/en/about/japan-buy)
+
+- [Console](/en/hybrid-cloud-console)
+
+### Communicate
+
+- [Contact sales](/en/contact/sales)
+
+- [Contact customer service](/en/contact/customer-service)
+
+- [Contact training](/en/services/training-and-certification/contact-us)
+
+- [Social](/en/about/social)
+
+###
+ About Red Hat
+
+ Red Hat is an open hybrid cloud technology leader, delivering a consistent, comprehensive foundation for transformative IT and artificial intelligence (AI) applications in the enterprise. As a [trusted adviser to the Fortune 500](/en/about), Red Hat offers cloud, developer, Linux, automation, and application platform technologies, as well as [award-winning](https://access.redhat.com/recognition) services.
+
+-
+ [Our company](/en/about)
+
+-
+ [How we work](/en/about/our-culture)
+
+-
+ [Customer success stories](/en/success-stories)
+
+-
+ [Newsroom](/en/about/newsroom)
+
+-
+ [Open source commitments](/en/about/open-source)
+
+-
+ [Our social impact](/en/about/community-social-responsibility)
+
+-
+ [Jobs](/en/jobs)
+
+Change page language
+
+### Red Hat legal and privacy links
+
+- [About Red Hat](/en/about)
+
+- [Jobs](/en/jobs)
+
+- [Events](/en/events)
+
+- [Locations](/en/about/office-locations)
+
+- [Contact Red Hat](/en/contact)
+
+- [Red Hat Blog](/en/blog)
+
+- [Inclusion at Red Hat](/en/about/our-culture/inclusion)
+
+- [Cool Stuff Store](https://coolstuff.redhat.com/)
+
+- [Red Hat Summit](https://www.redhat.com/en/summit)
+
+### Red Hat legal and privacy links
+
+- [Privacy statement](/en/about/privacy-policy)
+
+- [Terms of use](/en/about/terms-use)
+
+- [All policies and guidelines](/en/about/all-policies-guidelines)
+
+- [Digital accessibility](/en/about/digital-accessibility)
+
+-
+
+&copy; 2026 Red Hat
