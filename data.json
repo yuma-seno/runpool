@@ -1,30 +1,41 @@
 {
   "schemaVersion": 2,
   "repo": "yuma-seno/runpool",
-  "generatedAt": "2026-12-25T16:05:24.017Z",
+  "generatedAt": "2026-12-25T16:19:45.070Z",
   "fullReadAt": "2026-12-25T16:05:24.017Z",
+  "runNumber": "97",
   "truncated": [],
   "issues": [
     {
       "number": 136,
       "title": "runner の中で安全にコンテナを使えるようにする（土台を rootless podman にし、podman in podman）",
       "url": "https://github.com/yuma-seno/runpool/issues/136",
-      "state": "open",
-      "subtreeState": "open",
-      "labels": [],
+      "state": "running",
+      "subtreeState": "running",
+      "labels": [
+        "atomaton/in-progress"
+      ],
       "author": {
         "login": "yuma-seno",
         "avatarUrl": "https://avatars.githubusercontent.com/u/118330057?u=21aaa84b2d2c2c5de74ac83557d30c7a94fff204&v=4"
       },
-      "commenters": [],
-      "lastHumanComment": null,
+      "commenters": [
+        {
+          "login": "github-actions",
+          "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
+        }
+      ],
+      "lastHumanComment": {
+        "login": "yuma-seno",
+        "at": "2026-12-25T16:18:43Z"
+      },
       "parent": null,
       "children": [],
       "progress": {
         "done": 0,
         "total": 0
       },
-      "updatedAt": "2026-12-22T05:26:44Z",
+      "updatedAt": "2026-12-25T16:19:43Z",
       "prs": []
     },
     {
@@ -3115,12 +3126,12 @@
       "number": 171,
       "title": "Antigravity のモデルを役割ごとに分ける",
       "url": "https://github.com/yuma-seno/runpool/pull/171",
-      "state": "OPEN",
-      "turnState": "open",
+      "state": "MERGED",
+      "turnState": "done",
       "draft": false,
-      "checks": "PENDING",
+      "checks": "SUCCESS",
       "labels": [],
-      "updatedAt": "2026-12-25T16:04:15Z",
+      "updatedAt": "2026-12-25T16:12:32Z",
       "author": {
         "login": "yuma-seno",
         "avatarUrl": "https://avatars.githubusercontent.com/u/118330057?u=21aaa84b2d2c2c5de74ac83557d30c7a94fff204&v=4"
