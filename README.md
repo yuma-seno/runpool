@@ -25,9 +25,12 @@ irm https://raw.githubusercontent.com/yuma-seno/runpool/main/install.ps1 | iex
 curl -fsSL https://raw.githubusercontent.com/yuma-seno/runpool/main/install.sh | sh
 ```
 
-Set `RUNPOOL_VERSION` (a tag such as `vX.Y.Z`) to pin a release instead of the latest.
+The installers read these environment variables (`install.sh` and `install.ps1` read the same two; the source is `install.sh:7` and `install.ps1:10-11`):
 
-`RUNPOOL_RELEASE_URL` means two different things: for `runpool update` it is where the releases/latest-style JSON is fetched from, and for the installers (`install.sh` / `install.ps1`) it is the directory that holds the archives and `SHA256SUMS`.
+| Variable | Meaning | Default |
+|---|---|---|
+| `RUNPOOL_VERSION` | Release tag to install, such as `vX.Y.Z`. | unset: the latest release (`.../releases/latest/download`) |
+| `RUNPOOL_RELEASE_URL` | Directory or URL holding the archive and `SHA256SUMS`, replacing GitHub Releases. Takes precedence over `RUNPOOL_VERSION`. A local absolute path works in `install.sh`, which turns it into `file://`. (`runpool update` reads a different thing from this variable: the release JSON, `src/update.rs:15`.) | unset: GitHub Releases, using `RUNPOOL_VERSION` if set, otherwise the latest release |
 
 ### Manual download
 
