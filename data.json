@@ -1,11 +1,35 @@
 {
   "schemaVersion": 2,
   "repo": "yuma-seno/runpool",
-  "generatedAt": "2026-12-26T15:56:55.947Z",
+  "generatedAt": "2026-12-26T15:57:00.377Z",
   "fullReadAt": "2026-12-26T15:04:06.975Z",
-  "runNumber": "217",
+  "runNumber": "218",
   "truncated": [],
   "issues": [
+    {
+      "number": 182,
+      "title": "環境: 作業環境の rootless podman では、非 root の USER を持つコンテナが起動できない（保存先の default ACL で / が other 権限なしになる）",
+      "url": "https://github.com/yuma-seno/runpool/issues/182",
+      "state": "running",
+      "subtreeState": "running",
+      "labels": [
+        "atomaton/in-progress"
+      ],
+      "author": {
+        "login": "github-actions",
+        "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
+      },
+      "commenters": [],
+      "lastHumanComment": null,
+      "parent": null,
+      "children": [],
+      "progress": {
+        "done": 0,
+        "total": 0
+      },
+      "updatedAt": "2026-12-26T15:56:58Z",
+      "prs": []
+    },
     {
       "number": 136,
       "title": "runner の中で安全にコンテナを使えるようにする（土台を rootless podman にし、podman in podman）",
@@ -59,28 +83,6 @@
           ]
         }
       ]
-    },
-    {
-      "number": 182,
-      "title": "環境: 作業環境の rootless podman では、非 root の USER を持つコンテナが起動できない（保存先の default ACL で / が other 権限なしになる）",
-      "url": "https://github.com/yuma-seno/runpool/issues/182",
-      "state": "open",
-      "subtreeState": "open",
-      "labels": [],
-      "author": {
-        "login": "github-actions",
-        "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
-      },
-      "commenters": [],
-      "lastHumanComment": null,
-      "parent": null,
-      "children": [],
-      "progress": {
-        "done": 0,
-        "total": 0
-      },
-      "updatedAt": "2026-12-26T15:56:52Z",
-      "prs": []
     },
     {
       "number": 6,
