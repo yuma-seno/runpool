@@ -19,6 +19,21 @@ base_branch: ""
 environment:
   setup_commands:
     - rustup toolchain install 1.95.0 --profile minimal --component rustfmt --component clippy
+    # Rootless podman defaults to storage under the runner's tool cache, whose default
+    # ACL denies `other`. Image layers inherit it and a non-root container cannot exec
+    # anything (#182). Move it to /var/tmp. The other lines repeat the distro's
+    # defaults, because this file replaces /usr/share/containers/storage.conf.
+    - |
+      if [ "$(uname -s)" = Linux ] && [ -d /etc/containers ] && [ ! -e /etc/containers/storage.conf ]; then
+        printf '%s\n' \
+          '[storage]' \
+          'driver = "overlay"' \
+          'runroot = "/run/containers/storage"' \
+          'graphroot = "/var/lib/containers/storage"' \
+          'rootless_storage_path = "/var/tmp/containers-storage-$UID"' \
+          '[storage.options.overlay]' \
+          'mountopt = "nodev"' | sudo tee /etc/containers/storage.conf >/dev/null
+      fi
   # Rebuilds of the environment one piece of work may ask for. The refusal goes
   # to the agent, which carries on -- unlike the counters under `chain`.
   max_reloads: 3
