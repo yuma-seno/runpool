@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "repo": "yuma-seno/runpool",
-  "generatedAt": "2026-12-26T15:46:17.901Z",
+  "generatedAt": "2026-12-26T15:56:55.947Z",
   "fullReadAt": "2026-12-26T15:04:06.975Z",
   "runNumber": "217",
   "truncated": [],
@@ -29,14 +29,57 @@
         "login": "yuma-seno",
         "at": "2026-12-26T15:42:02Z"
       },
-      "agent": "atomaton",
+      "agent": "engineer",
       "parent": null,
       "children": [],
       "progress": {
         "done": 0,
         "total": 0
       },
-      "updatedAt": "2026-12-26T15:46:03Z",
+      "updatedAt": "2026-12-26T15:56:36Z",
+      "prs": [
+        {
+          "number": 183,
+          "title": "runner イメージの例で、ジョブが非 root の podman を使えるようにする",
+          "url": "https://github.com/yuma-seno/runpool/pull/183",
+          "state": "OPEN",
+          "turnState": "open",
+          "draft": false,
+          "checks": "NONE",
+          "labels": [],
+          "updatedAt": "2026-12-26T15:56:32Z",
+          "author": {
+            "login": "github-actions",
+            "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
+          },
+          "commenters": [],
+          "lastHumanComment": null,
+          "issues": [
+            136
+          ]
+        }
+      ]
+    },
+    {
+      "number": 182,
+      "title": "環境: 作業環境の rootless podman では、非 root の USER を持つコンテナが起動できない（保存先の default ACL で / が other 権限なしになる）",
+      "url": "https://github.com/yuma-seno/runpool/issues/182",
+      "state": "open",
+      "subtreeState": "open",
+      "labels": [],
+      "author": {
+        "login": "github-actions",
+        "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
+      },
+      "commenters": [],
+      "lastHumanComment": null,
+      "parent": null,
+      "children": [],
+      "progress": {
+        "done": 0,
+        "total": 0
+      },
+      "updatedAt": "2026-12-26T15:56:52Z",
       "prs": []
     },
     {
