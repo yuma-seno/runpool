@@ -1,9 +1,9 @@
 {
   "schemaVersion": 2,
   "repo": "yuma-seno/runpool",
-  "generatedAt": "2026-12-26T16:15:06.080Z",
+  "generatedAt": "2026-12-26T16:16:25.779Z",
   "fullReadAt": "2026-12-26T16:08:10.060Z",
-  "runNumber": "221",
+  "runNumber": "222",
   "truncated": [],
   "issues": [
     {
@@ -94,11 +94,11 @@
           "state": "OPEN",
           "turnState": "running",
           "draft": false,
-          "checks": "NONE",
+          "checks": "PENDING",
           "labels": [
             "atomaton/in-progress"
           ],
-          "updatedAt": "2026-12-26T16:14:41Z",
+          "updatedAt": "2026-12-26T16:16:02Z",
           "author": {
             "login": "github-actions",
             "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
