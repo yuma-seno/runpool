@@ -1,43 +1,11 @@
 {
   "schemaVersion": 2,
   "repo": "yuma-seno/runpool",
-  "generatedAt": "2026-12-26T17:28:09.023Z",
+  "generatedAt": "2026-12-26T17:28:47.775Z",
   "fullReadAt": "2026-12-26T17:05:35.894Z",
+  "runNumber": "101",
   "truncated": [],
   "issues": [
-    {
-      "number": 186,
-      "title": "公開のリポジトリの job も、安全に runpool の runner で動かせるようにする",
-      "url": "https://github.com/yuma-seno/runpool/issues/186",
-      "state": "needs",
-      "subtreeState": "needs",
-      "labels": [
-        "atomaton/waiting-for-person"
-      ],
-      "author": {
-        "login": "yuma-seno",
-        "avatarUrl": "https://avatars.githubusercontent.com/u/118330057?u=21aaa84b2d2c2c5de74ac83557d30c7a94fff204&v=4"
-      },
-      "commenters": [
-        {
-          "login": "github-actions",
-          "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
-        }
-      ],
-      "lastHumanComment": {
-        "login": "yuma-seno",
-        "at": "2026-12-26T17:27:44Z"
-      },
-      "agent": "architect",
-      "parent": null,
-      "children": [],
-      "progress": {
-        "done": 0,
-        "total": 0
-      },
-      "updatedAt": "2026-12-26T17:25:41Z",
-      "prs": []
-    },
     {
       "number": 136,
       "title": "runner の中で安全にコンテナを使えるようにする（土台を rootless podman にし、podman in podman）",
@@ -92,6 +60,39 @@
           ]
         }
       ]
+    },
+    {
+      "number": 186,
+      "title": "公開のリポジトリの job も、安全に runpool の runner で動かせるようにする",
+      "url": "https://github.com/yuma-seno/runpool/issues/186",
+      "state": "running",
+      "subtreeState": "running",
+      "labels": [
+        "atomaton/in-progress"
+      ],
+      "author": {
+        "login": "yuma-seno",
+        "avatarUrl": "https://avatars.githubusercontent.com/u/118330057?u=21aaa84b2d2c2c5de74ac83557d30c7a94fff204&v=4"
+      },
+      "commenters": [
+        {
+          "login": "github-actions",
+          "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
+        }
+      ],
+      "lastHumanComment": {
+        "login": "yuma-seno",
+        "at": "2026-12-26T17:27:44Z"
+      },
+      "agent": "architect",
+      "parent": null,
+      "children": [],
+      "progress": {
+        "done": 0,
+        "total": 0
+      },
+      "updatedAt": "2026-12-26T17:28:46Z",
+      "prs": []
     },
     {
       "number": 6,
