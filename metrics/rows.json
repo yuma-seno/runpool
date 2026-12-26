@@ -2987,9 +2987,9 @@
       ]
     },
     {
-      "path": "sessions/issue-136/atomaton.json",
+      "path": "sessions/issue-136/archive/atomaton-1.json",
       "agent": "atomaton",
-      "messages": 141,
+      "messages": 143,
       "calls": 68,
       "failed": 6,
       "refused": 0,
@@ -3038,6 +3038,73 @@
             },
             "web": {
               "fetch": 8
+            }
+          },
+          "loop_recoveries": 0
+        }
+      ]
+    },
+    {
+      "path": "sessions/issue-136/atomaton.json",
+      "agent": "atomaton",
+      "messages": 53,
+      "calls": 23,
+      "failed": 0,
+      "refused": 0,
+      "skills": [],
+      "reported": true,
+      "tools": {
+        "grep": 6,
+        "read": 9,
+        "fetch": 6,
+        "get_issue_comments": 1,
+        "get_issue_family": 1
+      },
+      "acts": {},
+      "runs": [
+        {
+          "started": "2026-12-25T16:20:29Z",
+          "ended": "2026-12-25T16:23:03Z",
+          "seconds": 154,
+          "ended_because": "completed",
+          "messages": 141,
+          "compactions": 0,
+          "iterations": 19,
+          "server_calls": {
+            "files": {
+              "grep": 9,
+              "list": 3,
+              "read": 30
+            },
+            "github": {
+              "get_issue": 2,
+              "get_issue_comments": 5,
+              "list_issues": 2
+            },
+            "github_public": {
+              "search_public_issues": 6
+            },
+            "search": {
+              "search_issues": 2
+            },
+            "web": {
+              "fetch": 8
+            }
+          },
+          "loop_recoveries": 0
+        },
+        {
+          "started": "2026-12-26T15:43:38Z",
+          "ended": "2026-12-26T15:44:51Z",
+          "seconds": 73,
+          "ended_because": "completed",
+          "messages": 53,
+          "compactions": 1,
+          "iterations": 3,
+          "server_calls": {
+            "github": {
+              "get_issue_comments": 1,
+              "get_issue_family": 1
             }
           },
           "loop_recoveries": 0
