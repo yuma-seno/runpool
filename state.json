@@ -1488,7 +1488,10 @@
       "parentReadAt": "2026-12-26T17:05:35.894Z"
     },
     {
-      "lastHumanComment": null,
+      "lastHumanComment": {
+        "login": "yuma-seno",
+        "at": "2026-12-26T17:27:44Z"
+      },
       "number": 186,
       "title": "公開のリポジトリの job も、安全に runpool の runner で動かせるようにする",
       "labels": [

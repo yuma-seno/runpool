@@ -1,9 +1,8 @@
 {
   "schemaVersion": 2,
   "repo": "yuma-seno/runpool",
-  "generatedAt": "2026-12-26T17:25:43.336Z",
+  "generatedAt": "2026-12-26T17:28:09.023Z",
   "fullReadAt": "2026-12-26T17:05:35.894Z",
-  "runNumber": "33",
   "truncated": [],
   "issues": [
     {
@@ -25,7 +24,10 @@
           "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
         }
       ],
-      "lastHumanComment": null,
+      "lastHumanComment": {
+        "login": "yuma-seno",
+        "at": "2026-12-26T17:27:44Z"
+      },
       "agent": "architect",
       "parent": null,
       "children": [],
