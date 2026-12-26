@@ -1,9 +1,9 @@
 {
   "schemaVersion": 2,
   "repo": "yuma-seno/runpool",
-  "generatedAt": "2026-12-26T16:28:34.389Z",
+  "generatedAt": "2026-12-26T16:29:18.293Z",
   "fullReadAt": "2026-12-26T16:08:10.060Z",
-  "runNumber": "224",
+  "runNumber": "225",
   "truncated": [],
   "issues": [
     {
@@ -83,7 +83,7 @@
         "done": 0,
         "total": 0
       },
-      "updatedAt": "2026-12-26T16:28:24Z",
+      "updatedAt": "2026-12-26T16:29:11Z",
       "prs": [
         {
           "number": 184,
@@ -92,7 +92,7 @@
           "state": "MERGED",
           "turnState": "done",
           "draft": false,
-          "checks": "PENDING",
+          "checks": "SUCCESS",
           "labels": [],
           "updatedAt": "2026-12-26T16:27:54Z",
           "author": {
