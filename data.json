@@ -1,68 +1,19 @@
 {
   "schemaVersion": 2,
   "repo": "yuma-seno/runpool",
-  "generatedAt": "2026-12-26T16:27:09.795Z",
+  "generatedAt": "2026-12-26T16:28:34.389Z",
   "fullReadAt": "2026-12-26T16:08:10.060Z",
   "runNumber": "224",
   "truncated": [],
   "issues": [
     {
-      "number": 182,
-      "title": "環境: 作業環境の rootless podman では、非 root の USER を持つコンテナが起動できない（保存先の default ACL で / が other 権限なしになる）",
-      "url": "https://github.com/yuma-seno/runpool/issues/182",
-      "state": "running",
-      "subtreeState": "needs",
-      "labels": [
-        "atomaton/in-progress"
-      ],
-      "author": {
-        "login": "github-actions",
-        "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
-      },
-      "commenters": [],
-      "lastHumanComment": null,
-      "agent": "atomaton",
-      "parent": null,
-      "children": [],
-      "progress": {
-        "done": 0,
-        "total": 0
-      },
-      "updatedAt": "2026-12-26T16:01:04Z",
-      "prs": [
-        {
-          "number": 184,
-          "title": "fix: rootless podman の保存先を default ACL のない /var/tmp へ移す",
-          "url": "https://github.com/yuma-seno/runpool/pull/184",
-          "state": "OPEN",
-          "turnState": "needs",
-          "draft": false,
-          "checks": "SUCCESS",
-          "labels": [
-            "atomaton/waiting-for-person"
-          ],
-          "updatedAt": "2026-12-26T16:15:02Z",
-          "author": {
-            "login": "github-actions",
-            "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
-          },
-          "commenters": [],
-          "lastHumanComment": null,
-          "agent": "reviewer",
-          "issues": [
-            182
-          ]
-        }
-      ]
-    },
-    {
       "number": 136,
       "title": "runner の中で安全にコンテナを使えるようにする（土台を rootless podman にし、podman in podman）",
       "url": "https://github.com/yuma-seno/runpool/issues/136",
-      "state": "running",
-      "subtreeState": "running",
+      "state": "needs",
+      "subtreeState": "needs",
       "labels": [
-        "atomaton/in-progress"
+        "atomaton/waiting-for-person"
       ],
       "author": {
         "login": "yuma-seno",
@@ -85,7 +36,7 @@
         "done": 0,
         "total": 0
       },
-      "updatedAt": "2026-12-26T16:26:53Z",
+      "updatedAt": "2026-12-26T16:28:32Z",
       "prs": [
         {
           "number": 183,
@@ -106,6 +57,53 @@
           "agent": "reviewer",
           "issues": [
             136
+          ]
+        }
+      ]
+    },
+    {
+      "number": 182,
+      "title": "環境: 作業環境の rootless podman では、非 root の USER を持つコンテナが起動できない（保存先の default ACL で / が other 権限なしになる）",
+      "url": "https://github.com/yuma-seno/runpool/issues/182",
+      "state": "running",
+      "subtreeState": "running",
+      "labels": [
+        "atomaton/in-progress"
+      ],
+      "author": {
+        "login": "github-actions",
+        "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
+      },
+      "commenters": [],
+      "lastHumanComment": null,
+      "agent": "atomaton",
+      "parent": null,
+      "children": [],
+      "progress": {
+        "done": 0,
+        "total": 0
+      },
+      "updatedAt": "2026-12-26T16:28:24Z",
+      "prs": [
+        {
+          "number": 184,
+          "title": "fix: rootless podman の保存先を default ACL のない /var/tmp へ移す",
+          "url": "https://github.com/yuma-seno/runpool/pull/184",
+          "state": "MERGED",
+          "turnState": "done",
+          "draft": false,
+          "checks": "PENDING",
+          "labels": [],
+          "updatedAt": "2026-12-26T16:27:54Z",
+          "author": {
+            "login": "github-actions",
+            "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
+          },
+          "commenters": [],
+          "lastHumanComment": null,
+          "agent": "reviewer",
+          "issues": [
+            182
           ]
         }
       ]
