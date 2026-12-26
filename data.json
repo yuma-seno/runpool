@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "repo": "yuma-seno/runpool",
-  "generatedAt": "2026-12-26T16:29:18.293Z",
+  "generatedAt": "2026-12-26T16:31:05.029Z",
   "fullReadAt": "2026-12-26T16:08:10.060Z",
   "runNumber": "225",
   "truncated": [],
@@ -62,14 +62,34 @@
       ]
     },
     {
+      "number": 6,
+      "title": "Roadmap v0.3-v0.5 (tracking, no agent)",
+      "url": "https://github.com/yuma-seno/runpool/issues/6",
+      "state": "open",
+      "subtreeState": "open",
+      "labels": [],
+      "author": {
+        "login": "yuma-seno",
+        "avatarUrl": "https://avatars.githubusercontent.com/u/118330057?u=21aaa84b2d2c2c5de74ac83557d30c7a94fff204&v=4"
+      },
+      "commenters": [],
+      "lastHumanComment": null,
+      "parent": null,
+      "children": [],
+      "progress": {
+        "done": 0,
+        "total": 0
+      },
+      "updatedAt": "2026-12-20T11:32:58Z",
+      "prs": []
+    },
+    {
       "number": 182,
       "title": "環境: 作業環境の rootless podman では、非 root の USER を持つコンテナが起動できない（保存先の default ACL で / が other 権限なしになる）",
       "url": "https://github.com/yuma-seno/runpool/issues/182",
-      "state": "running",
-      "subtreeState": "running",
-      "labels": [
-        "atomaton/in-progress"
-      ],
+      "state": "done",
+      "subtreeState": "done",
+      "labels": [],
       "author": {
         "login": "github-actions",
         "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
@@ -83,7 +103,7 @@
         "done": 0,
         "total": 0
       },
-      "updatedAt": "2026-12-26T16:29:11Z",
+      "updatedAt": "2026-12-26T16:31:03Z",
       "prs": [
         {
           "number": 184,
@@ -107,28 +127,6 @@
           ]
         }
       ]
-    },
-    {
-      "number": 6,
-      "title": "Roadmap v0.3-v0.5 (tracking, no agent)",
-      "url": "https://github.com/yuma-seno/runpool/issues/6",
-      "state": "open",
-      "subtreeState": "open",
-      "labels": [],
-      "author": {
-        "login": "yuma-seno",
-        "avatarUrl": "https://avatars.githubusercontent.com/u/118330057?u=21aaa84b2d2c2c5de74ac83557d30c7a94fff204&v=4"
-      },
-      "commenters": [],
-      "lastHumanComment": null,
-      "parent": null,
-      "children": [],
-      "progress": {
-        "done": 0,
-        "total": 0
-      },
-      "updatedAt": "2026-12-20T11:32:58Z",
-      "prs": []
     },
     {
       "number": 164,
