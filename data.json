@@ -1,9 +1,8 @@
 {
   "schemaVersion": 2,
   "repo": "yuma-seno/runpool",
-  "generatedAt": "2026-12-26T16:01:23.912Z",
-  "fullReadAt": "2026-12-26T15:04:06.975Z",
-  "runNumber": "218",
+  "generatedAt": "2026-12-26T16:08:10.060Z",
+  "fullReadAt": "2026-12-26T16:08:10.060Z",
   "truncated": [],
   "issues": [
     {
@@ -35,11 +34,13 @@
           "title": "fix: rootless podman の保存先を default ACL のない /var/tmp へ移す",
           "url": "https://github.com/yuma-seno/runpool/pull/184",
           "state": "OPEN",
-          "turnState": "open",
+          "turnState": "running",
           "draft": false,
-          "checks": "NONE",
-          "labels": [],
-          "updatedAt": "2026-12-26T16:01:01Z",
+          "checks": "PENDING",
+          "labels": [
+            "atomaton/in-progress"
+          ],
+          "updatedAt": "2026-12-26T16:06:21Z",
           "author": {
             "login": "github-actions",
             "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
@@ -89,11 +90,13 @@
           "title": "runner イメージの例で、ジョブが非 root の podman を使えるようにする",
           "url": "https://github.com/yuma-seno/runpool/pull/183",
           "state": "OPEN",
-          "turnState": "open",
+          "turnState": "running",
           "draft": false,
-          "checks": "PENDING",
-          "labels": [],
-          "updatedAt": "2026-12-26T15:56:32Z",
+          "checks": "SUCCESS",
+          "labels": [
+            "atomaton/in-progress"
+          ],
+          "updatedAt": "2026-12-26T16:05:29Z",
           "author": {
             "login": "github-actions",
             "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
