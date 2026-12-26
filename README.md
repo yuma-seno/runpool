@@ -141,7 +141,7 @@ The JIT config is exposed to the container as `$ACTIONS_RUNNER_INPUT_JITCONFIG` 
 
 ## Containers inside jobs
 
-`examples/Dockerfile` lets jobs run containers with rootless Podman inside the runner (`podman build`, `podman run`; `docker` is a link to `podman`). The engine outside must be rootless Podman too. Neither `--privileged` nor `SYS_ADMIN` is used.
+`examples/Dockerfile` lets jobs run containers with rootless Podman inside the runner (`podman build`, `podman run`; `docker` is a link to `podman`, and the Docker CLI stays at `/usr/bin/docker`). The engine outside must be rootless Podman too. Neither `--privileged` nor `SYS_ADMIN` is used.
 
 ```toml
 engine = "podman"                  # top level
@@ -208,11 +208,13 @@ The resident process has one `engine` for all repositories, but `runpool up` run
    labels = ["self-hosted", "linux", "runpool", "podman"]   # keep the labels your workflows use
    dockerfile = "image/Dockerfile"
    extra_args = ["--security-opt", "label=disable", "--device", "/dev/fuse"]
-   # copy your [repo.cache] section here, without `dir`
+   # no [repo.cache] here
    ```
 
+   Leave `[repo.cache]` out: the cache container is named after the repository only, so once the resident process is on Podman too, the two pools would remove each other's. Jobs run without a cache on this pool; they do not fail.
+
 3. `runpool up -c $env:APPDATA\runpool-podman\config.toml`, then run the check above. It reads the token `runpool token set` stored. Leave it running.
-4. Stop it with Ctrl+C (it drains), set `size = 4`, and start it again. For several repositories, run one `up` per repository (`--repo OWNER/REPO`), each with its own `[[repo]]` entry.
+4. Stop it with Ctrl+C (it drains), set `size = 4`, and start it again. For several repositories, run one `up` per repository (`--repo OWNER/REPO`), each with its own `[[repo]]` entry. These share one state file, so `runpool status` may not show all of them; jobs are not affected.
 5. Drain the resident process: `runpool service stop --timeout 86400` (`runpool stop --timeout 86400` if you started it by hand). **The default timeout is 60 seconds, after which running jobs are killed.** The `up` pool takes new jobs meanwhile.
 6. Point the resident configuration at Podman, for each repository, then start it again (`runpool service start`):
 
@@ -224,6 +226,7 @@ The resident process has one `engine` for all repositories, but `runpool up` run
 
    `--extra-arg` replaces the current list, so repeat any argument you already had. Add the `podman` label to `labels` if the check workflow should still run.
 7. When `runpool status` shows the pool running, stop the `up` pool with Ctrl+C.
+8. If you use `[repo.cache]`, run `runpool doctor` and check that `cache:OWNER/REPO` passes. `cache-redirect:OWNER/REPO` appears once runners have reported, and should pass too.
 
 To go back, run the same steps with `engine` set to `docker`.
 
