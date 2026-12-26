@@ -1,18 +1,19 @@
 {
   "schemaVersion": 2,
   "repo": "yuma-seno/runpool",
-  "generatedAt": "2026-12-26T15:42:21.881Z",
+  "generatedAt": "2026-12-26T15:42:59.368Z",
   "fullReadAt": "2026-12-26T15:04:06.975Z",
+  "runNumber": "100",
   "truncated": [],
   "issues": [
     {
       "number": 136,
       "title": "runner の中で安全にコンテナを使えるようにする（土台を rootless podman にし、podman in podman）",
       "url": "https://github.com/yuma-seno/runpool/issues/136",
-      "state": "needs",
-      "subtreeState": "needs",
+      "state": "running",
+      "subtreeState": "running",
       "labels": [
-        "atomaton/waiting-for-person"
+        "atomaton/in-progress"
       ],
       "author": {
         "login": "yuma-seno",
@@ -35,7 +36,7 @@
         "done": 0,
         "total": 0
       },
-      "updatedAt": "2026-12-25T16:23:30Z",
+      "updatedAt": "2026-12-26T15:42:57Z",
       "prs": []
     },
     {
@@ -3122,6 +3123,24 @@
     }
   ],
   "unlinkedPrs": [
+    {
+      "number": 181,
+      "title": "Take Atomaton v0.45.48 onto this tree",
+      "url": "https://github.com/yuma-seno/runpool/pull/181",
+      "state": "MERGED",
+      "turnState": "done",
+      "draft": false,
+      "checks": "SUCCESS",
+      "labels": [],
+      "updatedAt": "2026-12-26T15:20:35Z",
+      "author": {
+        "login": "github-actions",
+        "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
+      },
+      "commenters": [],
+      "lastHumanComment": null,
+      "issues": []
+    },
     {
       "number": 180,
       "title": "Take Atomaton v0.45.47 onto this tree",
