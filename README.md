@@ -127,7 +127,7 @@ A complete sample is `examples/runpool.toml`.
 or `runpool up --dockerfile path/to/Dockerfile`. The tag is derived from the Dockerfile's content, so edits rebuild and unchanged files hit the layer cache.
 `examples/Dockerfile` is a thin layer on top of the default image that also sets `USER runner` and `ENTRYPOINT ["/actions-runner/run.sh"]`. For an image closer to GitHub-hosted `ubuntu-latest`, base your Dockerfile on `catthehacker/ubuntu:full-*` (very large, ~20 GB) plus the [actions/runner](https://github.com/actions/runner) release tarball.
 
-**Images for jobs that use external tools (e.g. Atomaton).** Those jobs need `setfacl`, Node 24 and a global npm prefix (`/usr/local`) that the non-root `runner` user can write. `examples/Dockerfile` adds `acl` and Node 24 (official checksummed tarball) and makes `/usr/local/bin` and `/usr/local/lib/node_modules` writable by `runner`; point `dockerfile` at it (or a copy). A resident `runpool` builds the Dockerfile when a pool starts and when its configuration changes; a failed build marks the pool `failed` with the build error in `status`. `runpool repo set <repo> --dockerfile <path>` sets it without editing the file (the path is stored absolute).
+**Images for jobs that use external tools (e.g. Atomaton).** Those jobs need `setfacl`, Node 24 and a global npm prefix (`/usr/local`) that the non-root `runner` user can write. `examples/Dockerfile` adds `acl` and Node 24 (official checksummed tarball) and makes `/usr/local/bin` and `/usr/local/lib/node_modules` writable by `runner`. It also sets up rootless Podman (see [Containers inside jobs](#containers-inside-jobs)); point `dockerfile` at it (or a copy). A resident `runpool` builds the Dockerfile when a pool starts and when its configuration changes; a failed build marks the pool `failed` with the build error in `status`. `runpool repo set <repo> --dockerfile <path>` sets it without editing the file (the path is stored absolute).
 
 To check the tools inside the image, run a loop, because under `sh` (dash) `command -v a b c` looks only at the first name: `docker run --rm --entrypoint sh <image> -c 'for c in setfacl npm node; do command -v $c; done'`. Use `type -a node` to see every location of one command (`command -v -a` is not portable).
 
@@ -138,6 +138,97 @@ Safety notes for such images:
 - Do not pass tokens into the container. runpool gives it only the one-time JIT config.
 
 The JIT config is exposed to the container as `$ACTIONS_RUNNER_INPUT_JITCONFIG` (change with `jit_env`). If your image needs a different entry command, set `command = [...]`.
+
+## Containers inside jobs
+
+`examples/Dockerfile` lets jobs run containers with rootless Podman inside the runner (`podman build`, `podman run`; `docker` is a link to `podman`, and the Docker CLI stays at `/usr/bin/docker`). The engine outside must be rootless Podman too. Neither `--privileged` nor `SYS_ADMIN` is used.
+
+```toml
+engine = "podman"                  # top level
+
+[[repo]]
+repo = "OWNER/REPO"
+dockerfile = "image/Dockerfile"    # a copy of examples/Dockerfile, relative to this file's folder
+extra_args = ["--security-opt", "label=disable", "--device", "/dev/fuse"]
+```
+
+`label=disable` turns SELinux separation off for the runner container; `/dev/fuse` is for the inner image storage. Without them the runner still starts and jobs that use no containers work, but running a container fails. Docker as the outer engine has not been tried: do not add privileges to make it work.
+
+Limits:
+
+- **Run containers as `runner`, never as root.** Do not use `sudo podman` or `sudo docker`: inner root cannot run containers, even with `SYS_ADMIN`.
+- **Inner containers share the runner's network.** Reach a server at `127.0.0.1:<its own port>`. `-p` does not remap ports, two containers cannot listen on the same port, and a container cannot be started on a network made with `docker network create`.
+- **No resource limits** on inner containers (cgroups are off). Limit the runner itself through `extra_args`.
+- **`services:` and `container:` in a workflow do not work**: the runner puts them on a network of their own. Start the container in a step instead, for example `docker run -d -e POSTGRES_PASSWORD=x postgres:16-alpine`.
+- **Docker actions (`uses: docker://...` or an action with a Dockerfile) do not work**: the runner mounts `/var/run/docker.sock`, which does not exist.
+- **Compose** needs Podman's API socket and `network_mode: host` on every service:
+
+  ```sh
+  nohup podman system service -t 0 unix:///tmp/podman.sock >/tmp/podman-service.log 2>&1 &
+  export DOCKER_HOST=unix:///tmp/podman.sock
+  sleep 2; docker compose up -d
+  ```
+
+- **Nothing is kept between jobs.** Inner images are removed with the runner container, so every job pulls and builds again (mind Docker Hub's pull limits).
+- A short image name such as `postgres` is looked up on Docker Hub.
+
+### Check it on Windows
+
+With the settings above in a runpool configuration and `labels = ["self-hosted", "linux", "runpool", "podman"]`, run this workflow (`workflow_dispatch`, from the default branch):
+
+```yaml
+name: runpool podman check
+on: workflow_dispatch
+jobs:
+  check:
+    runs-on: [self-hosted, podman]
+    steps:
+      - run: |
+          mkdir -p check && cd check
+          printf 'FROM docker.io/library/alpine\nRUN echo built > /x\nCMD ["cat", "/x"]\n' > Dockerfile
+          podman build -t check .
+          podman run --rm check                                      # prints: built
+          docker run --rm docker.io/library/alpine echo docker-ok    # prints: docker-ok
+```
+
+### Move from Docker to Podman without stopping jobs
+
+The resident process has one `engine` for all repositories, but `runpool up` runs a second pool beside it. Use that pool to carry the jobs while the resident process is switched. Commands are for PowerShell.
+
+1. Install Podman, then `podman machine init` and `podman machine start` (rootless is the default). Docker Desktop can stay running; give the two VMs enough memory between them.
+2. Write `config.toml` in a new folder `%APPDATA%\runpool-podman`, and put a copy of `examples/Dockerfile` in `image\` below it. A separate folder keeps its state file and cache data apart; the Dockerfile's own folder is the build context, so keep nothing else there. The different `name_prefix` stops one side from deleting the other's offline registrations.
+
+   ```toml
+   engine = "podman"
+
+   [[repo]]
+   repo = "OWNER/REPO"
+   size = 1
+   name_prefix = "runpool-podman"
+   labels = ["self-hosted", "linux", "runpool", "podman"]   # keep the labels your workflows use
+   dockerfile = "image/Dockerfile"
+   extra_args = ["--security-opt", "label=disable", "--device", "/dev/fuse"]
+   # no [repo.cache] here
+   ```
+
+   Leave `[repo.cache]` out: the cache container is named after the repository only, so once the resident process is on Podman too, the two pools would remove each other's. Jobs run without a cache on this pool; they do not fail.
+
+3. `runpool up -c $env:APPDATA\runpool-podman\config.toml`, then run the check above. It reads the token `runpool token set` stored. Leave it running.
+4. Stop it with Ctrl+C (it drains), set `size = 4`, and start it again. For several repositories, run one `up` per repository (`--repo OWNER/REPO`), each with its own `[[repo]]` entry. These share one state file, so `runpool status` may not show all of them; jobs are not affected.
+5. Drain the resident process: `runpool service stop --timeout 86400` (`runpool stop --timeout 86400` if you started it by hand). **The default timeout is 60 seconds, after which running jobs are killed.** The `up` pool takes new jobs meanwhile.
+6. Point the resident configuration at Podman, for each repository, then start it again (`runpool service start`):
+
+   ```powershell
+   runpool config set engine podman
+   Copy-Item -Recurse $env:APPDATA\runpool-podman\image $env:APPDATA\runpool\image
+   runpool repo set OWNER/REPO --dockerfile $env:APPDATA\runpool\image\Dockerfile --extra-arg=--security-opt --extra-arg=label=disable --extra-arg=--device --extra-arg=/dev/fuse
+   ```
+
+   `--extra-arg` replaces the current list, so repeat any argument you already had. Add the `podman` label to `labels` if the check workflow should still run.
+7. When `runpool status` shows the pool running, stop the `up` pool with Ctrl+C.
+8. If you use `[repo.cache]`, run `runpool doctor` and check that `cache:OWNER/REPO` passes. `cache-redirect:OWNER/REPO` appears once runners have reported, and should pass too.
+
+To go back, run the same steps with `engine` set to `docker`.
 
 ## Commands
 
