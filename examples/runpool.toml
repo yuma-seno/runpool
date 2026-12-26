@@ -10,6 +10,9 @@ labels = ["self-hosted", "linux", "runpool"]
 dockerfile = "examples/Dockerfile"
 # With the default image runpool adds `--user runner --entrypoint /actions-runner/run.sh`
 # itself. Custom images must start run.sh with ACTIONS_RUNNER_INPUT_JITCONFIG set.
+# For containers inside jobs (rootless Podman), set `engine = "podman"` above and uncomment this.
+# See README, "Containers inside jobs".
+# extra_args = ["--security-opt", "label=disable", "--device", "/dev/fuse"]
 
 # Optional: an Actions cache server run beside the pool (nothing starts without `image`).
 # [repo.cache]
