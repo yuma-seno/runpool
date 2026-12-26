@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "repo": "yuma-seno/runpool",
-  "generatedAt": "2026-12-26T15:57:00.377Z",
+  "generatedAt": "2026-12-26T16:01:23.912Z",
   "fullReadAt": "2026-12-26T15:04:06.975Z",
   "runNumber": "218",
   "truncated": [],
@@ -21,14 +21,36 @@
       },
       "commenters": [],
       "lastHumanComment": null,
+      "agent": "atomaton",
       "parent": null,
       "children": [],
       "progress": {
         "done": 0,
         "total": 0
       },
-      "updatedAt": "2026-12-26T15:56:58Z",
-      "prs": []
+      "updatedAt": "2026-12-26T16:01:04Z",
+      "prs": [
+        {
+          "number": 184,
+          "title": "fix: rootless podman の保存先を default ACL のない /var/tmp へ移す",
+          "url": "https://github.com/yuma-seno/runpool/pull/184",
+          "state": "OPEN",
+          "turnState": "open",
+          "draft": false,
+          "checks": "NONE",
+          "labels": [],
+          "updatedAt": "2026-12-26T16:01:01Z",
+          "author": {
+            "login": "github-actions",
+            "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
+          },
+          "commenters": [],
+          "lastHumanComment": null,
+          "issues": [
+            182
+          ]
+        }
+      ]
     },
     {
       "number": 136,
@@ -69,7 +91,7 @@
           "state": "OPEN",
           "turnState": "open",
           "draft": false,
-          "checks": "NONE",
+          "checks": "PENDING",
           "labels": [],
           "updatedAt": "2026-12-26T15:56:32Z",
           "author": {
