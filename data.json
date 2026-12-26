@@ -1,8 +1,8 @@
 {
   "schemaVersion": 2,
   "repo": "yuma-seno/runpool",
-  "generatedAt": "2026-12-26T04:05:18.664Z",
-  "fullReadAt": "2026-12-26T04:05:18.664Z",
+  "generatedAt": "2026-12-26T05:04:15.583Z",
+  "fullReadAt": "2026-12-26T05:04:15.583Z",
   "truncated": [],
   "issues": [
     {
@@ -3122,6 +3122,24 @@
     }
   ],
   "unlinkedPrs": [
+    {
+      "number": 180,
+      "title": "Take Atomaton v0.45.47 onto this tree",
+      "url": "https://github.com/yuma-seno/runpool/pull/180",
+      "state": "MERGED",
+      "turnState": "done",
+      "draft": false,
+      "checks": "SUCCESS",
+      "labels": [],
+      "updatedAt": "2026-12-26T04:42:29Z",
+      "author": {
+        "login": "github-actions",
+        "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
+      },
+      "commenters": [],
+      "lastHumanComment": null,
+      "issues": []
+    },
     {
       "number": 179,
       "title": "reviewer と engineer を Claude 先頭にする",
