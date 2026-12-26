@@ -1,9 +1,9 @@
 {
   "schemaVersion": 2,
   "repo": "yuma-seno/runpool",
-  "generatedAt": "2026-12-26T16:13:01.981Z",
+  "generatedAt": "2026-12-26T16:15:04.454Z",
   "fullReadAt": "2026-12-26T16:08:10.060Z",
-  "runNumber": "221",
+  "runNumber": "220",
   "truncated": [],
   "issues": [
     {
@@ -11,7 +11,7 @@
       "title": "環境: 作業環境の rootless podman では、非 root の USER を持つコンテナが起動できない（保存先の default ACL で / が other 権限なしになる）",
       "url": "https://github.com/yuma-seno/runpool/issues/182",
       "state": "running",
-      "subtreeState": "running",
+      "subtreeState": "needs",
       "labels": [
         "atomaton/in-progress"
       ],
@@ -35,19 +35,20 @@
           "title": "fix: rootless podman の保存先を default ACL のない /var/tmp へ移す",
           "url": "https://github.com/yuma-seno/runpool/pull/184",
           "state": "OPEN",
-          "turnState": "running",
+          "turnState": "needs",
           "draft": false,
           "checks": "SUCCESS",
           "labels": [
-            "atomaton/in-progress"
+            "atomaton/waiting-for-person"
           ],
-          "updatedAt": "2026-12-26T16:12:52Z",
+          "updatedAt": "2026-12-26T16:15:02Z",
           "author": {
             "login": "github-actions",
             "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
           },
           "commenters": [],
           "lastHumanComment": null,
+          "agent": "reviewer",
           "issues": [
             182
           ]
@@ -93,18 +94,18 @@
           "state": "OPEN",
           "turnState": "running",
           "draft": false,
-          "checks": "SUCCESS",
+          "checks": "NONE",
           "labels": [
             "atomaton/in-progress"
           ],
-          "updatedAt": "2026-12-26T16:12:26Z",
+          "updatedAt": "2026-12-26T16:14:41Z",
           "author": {
             "login": "github-actions",
             "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
           },
           "commenters": [],
           "lastHumanComment": null,
-          "agent": "reviewer",
+          "agent": "engineer",
           "issues": [
             136
           ]
