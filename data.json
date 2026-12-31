@@ -1,9 +1,9 @@
 {
   "schemaVersion": 2,
   "repo": "yuma-seno/runpool",
-  "generatedAt": "2026-12-31T14:10:37.284Z",
+  "generatedAt": "2026-12-31T14:18:17.216Z",
   "fullReadAt": "2026-12-31T14:05:19.116Z",
-  "runNumber": "107",
+  "runNumber": "270",
   "truncated": [],
   "issues": [
     {
@@ -73,9 +73,9 @@
               "state": "OPEN",
               "turnState": "open",
               "draft": false,
-              "checks": "PENDING",
+              "checks": "FAILURE",
               "labels": [],
-              "updatedAt": "2026-12-31T14:10:10Z",
+              "updatedAt": "2026-12-31T14:18:02Z",
               "author": {
                 "login": "github-actions",
                 "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
@@ -127,11 +127,13 @@
               "title": "README に隔離の仕組みと限界、公開前の実機確認の手順を書く (#196)",
               "url": "https://github.com/yuma-seno/runpool/pull/202",
               "state": "OPEN",
-              "turnState": "open",
+              "turnState": "running",
               "draft": false,
-              "checks": "PENDING",
-              "labels": [],
-              "updatedAt": "2026-12-31T14:08:59Z",
+              "checks": "SUCCESS",
+              "labels": [
+                "atomaton/in-progress"
+              ],
+              "updatedAt": "2026-12-31T14:18:14Z",
               "author": {
                 "login": "github-actions",
                 "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
