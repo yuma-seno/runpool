@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "repo": "yuma-seno/runpool",
-  "generatedAt": "2026-12-31T14:54:52.851Z",
+  "generatedAt": "2026-12-31T14:56:52.754Z",
   "fullReadAt": "2026-12-31T14:05:19.116Z",
   "runNumber": "281",
   "truncated": [],
@@ -29,17 +29,15 @@
         "login": "yuma-seno",
         "at": "2026-12-31T09:12:06Z"
       },
-      "agent": "atomaton",
       "parent": null,
       "children": [
         {
           "number": 196,
           "title": "README に隔離の仕組みと限界、公開前の実機確認の手順を書く",
           "url": "https://github.com/yuma-seno/runpool/issues/196",
-          "state": "running",
-          "subtreeState": "running",
+          "state": "done",
+          "subtreeState": "done",
           "labels": [
-            "atomaton/in-progress",
             "atomaton/sub-issue",
             "atomaton/launched"
           ],
@@ -59,7 +57,7 @@
             "done": 0,
             "total": 0
           },
-          "updatedAt": "2026-12-31T14:54:43Z",
+          "updatedAt": "2026-12-31T14:56:50Z",
           "prs": [
             {
               "number": 202,
@@ -331,10 +329,10 @@
         }
       ],
       "progress": {
-        "done": 5,
+        "done": 6,
         "total": 6
       },
-      "updatedAt": "2026-12-31T14:39:31Z",
+      "updatedAt": "2026-12-31T14:56:13Z",
       "prs": []
     },
     {
