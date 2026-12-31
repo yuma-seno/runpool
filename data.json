@@ -1,9 +1,9 @@
 {
   "schemaVersion": 2,
   "repo": "yuma-seno/runpool",
-  "generatedAt": "2026-12-31T12:45:30.391Z",
+  "generatedAt": "2026-12-31T12:47:01.664Z",
   "fullReadAt": "2026-12-31T12:06:19.545Z",
-  "runNumber": "269",
+  "runNumber": "268",
   "truncated": [],
   "issues": [
     {
@@ -11,7 +11,7 @@
       "title": "公開のリポジトリの job も、安全に runpool の runner で動かせるようにする",
       "url": "https://github.com/yuma-seno/runpool/issues/186",
       "state": "running",
-      "subtreeState": "running",
+      "subtreeState": "needs",
       "labels": [
         "atomaton/in-progress"
       ],
@@ -32,6 +32,33 @@
       "agent": "atomaton",
       "parent": null,
       "children": [
+        {
+          "number": 196,
+          "title": "README に隔離の仕組みと限界、公開前の実機確認の手順を書く",
+          "url": "https://github.com/yuma-seno/runpool/issues/196",
+          "state": "needs",
+          "subtreeState": "needs",
+          "labels": [
+            "atomaton/waiting-for-person",
+            "atomaton/sub-issue",
+            "atomaton/launched"
+          ],
+          "author": {
+            "login": "github-actions",
+            "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
+          },
+          "commenters": [],
+          "lastHumanComment": null,
+          "agent": "engineer",
+          "parent": 186,
+          "children": [],
+          "progress": {
+            "done": 0,
+            "total": 0
+          },
+          "updatedAt": "2026-12-31T12:46:59Z",
+          "prs": []
+        },
         {
           "number": 201,
           "title": "D-Bus セッションの無い Linux で runpool up が keyring の参照中に panic する",
@@ -56,32 +83,6 @@
             "total": 0
           },
           "updatedAt": "2026-12-31T12:45:28Z",
-          "prs": []
-        },
-        {
-          "number": 196,
-          "title": "README に隔離の仕組みと限界、公開前の実機確認の手順を書く",
-          "url": "https://github.com/yuma-seno/runpool/issues/196",
-          "state": "running",
-          "subtreeState": "running",
-          "labels": [
-            "atomaton/in-progress",
-            "atomaton/sub-issue",
-            "atomaton/launched"
-          ],
-          "author": {
-            "login": "github-actions",
-            "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
-          },
-          "commenters": [],
-          "lastHumanComment": null,
-          "parent": 186,
-          "children": [],
-          "progress": {
-            "done": 0,
-            "total": 0
-          },
-          "updatedAt": "2026-12-31T12:45:18Z",
           "prs": []
         },
         {
