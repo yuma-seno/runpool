@@ -75,20 +75,20 @@ runpool is beta. These have not been confirmed on a real machine:
 3. **Linux** (the release has no settings window):
 
    ```sh
-   runpool repo add <owner/repo>
+   runpool repo add <owner/repo> --disabled
    runpool token set <owner/repo>     # prompts for the token
+   runpool repo enable <owner/repo>   # keep 4 runners alive
    ```
 
-4. Check and use it:
+4. Check it (the installer already started the resident process; if it is not running, `runpool service start`):
 
    ```sh
-   runpool up                         # keep 4 runners alive
-   runpool status                     # from another terminal
+   runpool status
    ```
 
 In your workflow: `runs-on: [self-hosted, runpool]` (any label set in `labels`).
 
-Alternatives: `runpool init` writes a template `runpool.toml` you can edit by hand, and the `GITHUB_TOKEN` environment variable (`export GITHUB_TOKEN=github_pat_...`) supplies the token without storing it.
+Alternatives: `runpool init` writes a template `runpool.toml` you can edit by hand and run with `runpool up`, and the `GITHUB_TOKEN` environment variable (`export GITHUB_TOKEN=github_pat_...`) supplies the token without storing it.
 
 ### Update and uninstall
 
@@ -175,7 +175,7 @@ Every repository becomes `strict`. **These setups stop starting until you change
 | The memory or process limit does not take effect | Run under a user that is given those cgroup controllers, or set `custom` |
 | Less than 10 GiB free for the engine | Free space, or lower `min_free_disk_gb` |
 
-In the old `[github]` layout, put these keys under `[container]`.
+In the old `[github]` layout, `[container]` takes only `engine`, `isolation`, `nested_containers` and `extra_args`. To change `min_free_disk_gb` or another [limit](#limits-of-a-strict-runner), rewrite the file in the `[[repo]]` layout: an unknown key under `[container]` stops the whole file from loading.
 
 These start, but jobs may fail or behave differently:
 
@@ -255,7 +255,13 @@ It also stops the job when it cannot judge it: no `jq`, or a missing or unreadab
 
 ### Checks before enabling a public repository
 
-Use a **new public repository made for this test**, with no secrets, registered with the default `strict` settings and `labels = ["self-hosted", "runpool", "runpool-check"]` (no other runner may have `runpool-check`). Remove its entry and delete the repository afterwards. Keep the output of `runpool up` (or `runpool.log`) open.
+Use a **new public repository made for this test**, with no secrets, registered with the default `strict` settings and the labels below (no other runner may have `runpool-check`). Remove its entry and delete the repository afterwards. Use the resident process, and keep `runpool logs -f` open. Add the test repository like this:
+
+```sh
+runpool repo add OWNER/REPO --label self-hosted --label runpool --label runpool-check --disabled
+runpool token set OWNER/REPO
+runpool repo enable OWNER/REPO
+```
 
 #### 1. A fork pull request is stopped
 
@@ -299,7 +305,7 @@ Then fork the repository to another account or organisation, open a pull request
 - The job does not succeed.
 - Its log on GitHub shows `runpool: stopping this job: the head repository is ...`.
 - The log has no `RUNPOOL-CHECK-` line, no `Initialize containers` step and no `Post Run actions/checkout` step.
-- In runpool's output, the runner that took the `steps` job (its name is in the job's `Set up job` log) ends and is replaced in under 5 minutes. A longer life means the `sleep` ran.
+- In `runpool logs`, find `runner container started` with the name of the runner that took the `steps` job (the name is in the job's `Set up job` log). The next `runner container started` with the same `slot` follows less than 5 minutes after the job started. A longer wait means the `sleep` ran.
 
 If the reason is missing from the log, or GitHub shows the job as running for a long time, that is a fail: report it.
 
@@ -353,11 +359,11 @@ A target only proves something if it listens on port **80 or 443** (other ports 
 
 On every kind of machine you will use (Linux; Windows and macOS with `podman machine`):
 
-1. Install, `runpool repo add`, `runpool token set`, then `runpool up` or `runpool service start`.
+1. Install, then add the test repository with the three commands above. If the resident process is not running, `runpool service start` (or run `runpool` by hand in another terminal).
 2. `runpool doctor` shows `isolation:OWNER/REPO` as `strict` and passing.
 3. The repository's **Settings → Actions → Runners** lists the runners as idle.
 4. Run the wall check above. It is green, and afterwards a new runner is idle in the list.
-5. `runpool stop` (or `runpool service stop`): the runners disappear from the list and `podman ps -a` shows no runner or `-net` container.
+5. `runpool service stop --timeout 86400` (`runpool stop --timeout 86400` if you started it by hand): the runners disappear from the list and `podman ps -a` shows no runner or `-net` container. This stops every repository on the machine after its running jobs end; start it again afterwards (`runpool service start`).
 
 **Pass**: every step behaves as written. A `limit does not take effect` error in `runpool status` means runpool refuses to run on that machine, as it should; do not use it for `strict` repositories.
 
