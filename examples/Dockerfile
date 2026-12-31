@@ -30,7 +30,7 @@ RUN chown runner /usr/local/bin /usr/local/lib/node_modules
 # Only the non-root `runner` can run containers: podman as root fails inside, even with SYS_ADMIN.
 # - newuidmap/newgidmap get file capabilities instead of setuid root: setuid cannot write the id map
 #   of a user namespace owned by `runner` when the outer container is itself rootless.
-# - subuid/subgid stay within ids 0-65536, all that a rootless outer engine maps into this container,
+# - subuid/subgid stay within ids 0-65535, all that a rootless outer engine maps into this container,
 #   and skip `runner`'s own uid (1001) and gid (121).
 # - containers.conf follows quay.io/podman/stable: share the runner's namespaces (inner containers use
 #   the runner's network), no cgroups, and bind /proc, which cannot be mounted anew here.
@@ -43,8 +43,8 @@ RUN apt-get update \
  && chmod u-s /usr/bin/newuidmap /usr/bin/newgidmap \
  && setcap cap_setuid+ep /usr/bin/newuidmap \
  && setcap cap_setgid+ep /usr/bin/newgidmap \
- && printf 'runner:1:1000\nrunner:1002:64535\n' > /etc/subuid \
- && printf 'runner:1:120\nrunner:122:65415\n' > /etc/subgid \
+ && printf 'runner:1:1000\nrunner:1002:64534\n' > /etc/subuid \
+ && printf 'runner:1:120\nrunner:122:65414\n' > /etc/subgid \
  && printf '%s\n' '[containers]' 'netns="host"' 'userns="host"' 'ipcns="host"' 'utsns="host"' \
       'cgroupns="host"' 'cgroups="disabled"' 'log_driver="k8s-file"' 'volumes=["/proc:/proc"]' 'default_sysctls=[]' \
       '[engine]' 'cgroup_manager="cgroupfs"' 'events_logger="file"' 'runtime="crun"' > /etc/containers/containers.conf \

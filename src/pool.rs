@@ -4,7 +4,9 @@ use crate::config::{Backoff, RepoConfig};
 use crate::engine::Engine;
 use crate::github::{retry_after_of, GitHub};
 use crate::state::State;
+use crate::wall::Wall;
 use anyhow::{anyhow, Result};
+use sha2::{Digest, Sha256};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Arc;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
@@ -67,6 +69,19 @@ pub fn host_name() -> String {
     sanitize(&h)
 }
 
+/// A name for `pool` in engine object names and folders that no other pool shares: `sanitize`
+/// alone reads `a-b/c` and `a/b-c` the same. Short enough that a prefixed container name is
+/// still a DNS label.
+pub fn slug(pool: &str) -> String {
+    let hash = Sha256::digest(pool);
+    let mut readable = sanitize(pool);
+    readable.truncate(40);
+    format!(
+        "{readable}-{:02x}{:02x}{:02x}{:02x}",
+        hash[0], hash[1], hash[2], hash[3]
+    )
+}
+
 fn rand_suffix() -> String {
     let n = SystemTime::now()
         .duration_since(UNIX_EPOCH)
@@ -127,7 +142,8 @@ impl Pool {
     }
 
     /// `run` arguments, command and job-started hook of a runner: with a running cache server it
-    /// joins the shared network and starts through the script that points it at the server.
+    /// starts through the script that points it at the server, and a `custom` one joins the
+    /// server's network (a `strict` one gets its network from its [`Wall`]).
     fn runner_args(&self) -> (Vec<String>, Option<Vec<String>>, Option<String>) {
         let mut args = run_extra_args(&self.image, &self.cfg.extra_args);
         if self.cfg.nested_containers {
@@ -151,11 +167,12 @@ impl Pool {
         let Some(cache) = cache else {
             return (args, self.cfg.command.clone(), hook);
         };
-        if !args
+        let has_network = args
             .iter()
-            .any(|a| a == "--network" || a.starts_with("--network="))
-        {
-            args.extend(["--network".to_string(), crate::cache::NETWORK.to_string()]);
+            .any(|a| a == "--network" || a.starts_with("--network="));
+        if !self.cfg.is_strict() && !has_network {
+            let network = crate::wall::network_name(&self.cfg.display_name());
+            args.extend(["--network".to_string(), network]);
         }
         let (args, cmd) = crate::cache::route_runner(
             cache,
@@ -167,8 +184,16 @@ impl Pool {
     }
 
     /// Start the container of one registered runner; its output is the child's.
-    async fn spawn(&self, name: &str, jit: &str) -> Result<tokio::process::Child> {
-        let (run_args, command, hook) = self.runner_args();
+    async fn spawn(
+        &self,
+        name: &str,
+        jit: &str,
+        wall: Option<&Wall>,
+    ) -> Result<tokio::process::Child> {
+        let (mut run_args, command, hook) = self.runner_args();
+        if let Some(wall) = wall {
+            run_args.extend(wall.runner_args());
+        }
         self.engine
             .spawn_runner(
                 name,
@@ -345,11 +370,36 @@ impl Pool {
             s.results_url_replaced = None;
         });
 
+        // Raised before anything is registered: without its rules there is no runner.
+        let wall = if self.cfg.is_strict() {
+            let pool = self.cfg.display_name();
+            let cache = runner_cache(&self.cfg, self.cache_up.load(Ordering::Relaxed))
+                .map(|c| (crate::cache::container_name(&pool), c.port));
+            let cache = cache.as_ref().map(|(name, port)| (name.as_str(), *port));
+            Some(Wall::raise(&self.engine, &name, &pool, cache).await?)
+        } else {
+            None
+        };
+        let outcome = self.run_runner(slot, rx, &name, wall.as_ref()).await;
+        if let Some(wall) = wall {
+            wall.remove(&self.engine).await;
+        }
+        outcome
+    }
+
+    /// Register a runner, run its container until it ends, and drop the registration.
+    async fn run_runner(
+        &self,
+        slot: usize,
+        rx: &mut watch::Receiver<u8>,
+        name: &str,
+        wall: Option<&Wall>,
+    ) -> Result<Outcome> {
         crate::isolation::ensure_private(&self.cfg, &self.engine, &self.gh).await?;
 
         let jit = self
             .gh
-            .generate_jit(&name, &self.cfg.labels, self.cfg.runner_group_id)
+            .generate_jit(name, &self.cfg.labels, self.cfg.runner_group_id)
             .await?;
         let id = jit.runner.id;
 
@@ -359,7 +409,7 @@ impl Pool {
         }
 
         let cached = self.cache_up.load(Ordering::Relaxed);
-        let mut child = match self.spawn(&name, &jit.encoded_jit_config).await {
+        let mut child = match self.spawn(name, &jit.encoded_jit_config, wall).await {
             Ok(ch) => ch,
             Err(e) => {
                 let _ = self.gh.delete_runner(id).await;
@@ -392,7 +442,7 @@ impl Pool {
                     }
                     if level >= FORCE && !stopped {
                         stopped = true;
-                        self.engine.stop(&name).await;
+                        self.engine.stop(name).await;
                     }
                 }
                 _ = tick.tick(), if level >= DRAIN && !stopped => {
@@ -400,7 +450,7 @@ impl Pool {
                     if let Ok(r) = self.gh.get_runner(id).await {
                         if !r.busy {
                             stopped = true;
-                            self.engine.stop(&name).await;
+                            self.engine.stop(name).await;
                         }
                     }
                 }
@@ -538,17 +588,254 @@ mod tests {
 
     const JIT: &str = "POST /repos/a/b/actions/runners/generate-jitconfig";
 
+    /// `custom`, so that no engine is needed on the way to the registration.
+    const VISIBILITY_CHECKED: &str = "isolation = \"custom\"\nnested_containers = true\n";
+
     #[tokio::test]
     async fn a_public_repo_using_nested_containers_is_never_registered() {
-        let (err, asked) = register("nested_containers = true\n", Visibility::Public).await;
+        let (err, asked) = register(VISIBILITY_CHECKED, Visibility::Public).await;
         assert!(err.contains("is public"), "{err}");
         assert_eq!(asked, ["GET /repos/a/b"]);
     }
 
     #[tokio::test]
     async fn a_private_repo_is_looked_up_right_before_registering() {
-        let (_, asked) = register("nested_containers = true\n", Visibility::Private).await;
+        let (_, asked) = register(VISIBILITY_CHECKED, Visibility::Private).await;
         assert_eq!(asked, ["GET /repos/a/b", JIT]);
+    }
+
+    /// One job of a pool of `a/b` on a stand-in engine; `marker` is a file that changes how
+    /// the stand-in behaves (see tests/fake-engine.sh).
+    #[cfg(unix)]
+    struct OneJob {
+        ok: bool,
+        /// The engine's calls, one per line, in order.
+        calls: Vec<String>,
+        rules: String,
+        asked: Vec<String>,
+        prefix: String,
+    }
+
+    #[cfg(unix)]
+    impl OneJob {
+        async fn run(entry: &str, cache_up: bool, marker: Option<&str>) -> Self {
+            let cfg = crate::config::Config::parse(&format!("[[repo]]\nrepo = \"a/b\"\n{entry}"))
+                .unwrap()
+                .repos
+                .remove(0);
+            let fake = FakeGitHub::registering().await;
+            let dir = tempfile::tempdir().unwrap();
+            let bin = dir.path().join("engine");
+            std::os::unix::fs::symlink(
+                concat!(env!("CARGO_MANIFEST_DIR"), "/tests/fake-engine.sh"),
+                &bin,
+            )
+            .unwrap();
+            if let Some(m) = marker {
+                std::fs::write(dir.path().join(m), "").unwrap();
+            }
+            let mut pool = pool_of(cfg.clone(), fake.client(&cfg), dir.path());
+            pool.engine = Engine::fake(bin.to_str().unwrap(), Some(true));
+            pool.cache_up.store(cache_up, Ordering::Relaxed);
+            let (_tx, mut rx) = watch::channel(RUN);
+            let ok = matches!(pool.run_once(0, &mut rx).await, Ok(Outcome::Job));
+            let read = |f: &str| std::fs::read_to_string(dir.path().join(f)).unwrap_or_default();
+            Self {
+                ok,
+                calls: read("calls").lines().map(String::from).collect(),
+                rules: read("rules"),
+                asked: fake.requests(),
+                prefix: pool.runner_prefix(),
+            }
+        }
+
+        fn at(&self, what: &str, is: impl Fn(&str) -> bool) -> usize {
+            self.calls
+                .iter()
+                .position(|c| is(c))
+                .unwrap_or_else(|| panic!("no {what} in {:#?}", self.calls))
+        }
+
+        fn helper(&self) -> usize {
+            self.at("helper", |c| c.starts_with("run -d "))
+        }
+
+        /// The call that makes the runner's container: `create` when a hook is copied into it
+        /// before it starts, `run` otherwise.
+        fn runner(&self) -> Option<&String> {
+            self.calls.iter().find(|c| is_runner(c))
+        }
+
+        fn runner_at(&self) -> usize {
+            self.at("runner", is_runner)
+        }
+
+        fn helper_name(&self) -> String {
+            after(&self.calls[self.helper()], "--name")
+        }
+
+        fn helper_is_removed_after(&self, call: usize) -> bool {
+            let name = self.helper_name();
+            self.calls[call + 1..]
+                .iter()
+                .any(|c| c.starts_with("rm ") && c.split(' ').any(|w| w == name))
+        }
+    }
+
+    #[cfg(unix)]
+    fn is_runner(call: &str) -> bool {
+        call.starts_with("run --rm --name ") || call.starts_with("create --rm --name ")
+    }
+
+    /// The word following `flag` in a recorded call.
+    #[cfg(unix)]
+    fn after(call: &str, flag: &str) -> String {
+        let mut words = call.split(' ');
+        words
+            .find(|w| *w == flag)
+            .and_then(|_| words.next())
+            .unwrap_or_else(|| panic!("no {flag} in {call}"))
+            .to_string()
+    }
+
+    #[cfg(unix)]
+    #[tokio::test]
+    async fn a_strict_runner_starts_only_after_its_rules_are_confirmed() {
+        let job = OneJob::run("", false, None).await;
+        assert!(job.ok, "{:#?}", job.calls);
+        let load = job.at("rule load", |c| c.contains("nft -f"));
+        let confirm = job.at("rule listing", |c| c.contains("nft list"));
+        let runner = job.runner_at();
+        assert!(job.helper() < load && load < confirm && confirm < runner);
+        let hook = job.at("hook copy", |c| c.starts_with("cp "));
+        let start = job.at("start", |c| c.starts_with("start --attach "));
+        assert!(runner < hook && hook < start, "{:#?}", job.calls);
+    }
+
+    #[cfg(unix)]
+    #[tokio::test]
+    async fn the_runner_lives_in_the_helpers_namespaces_and_cannot_change_the_rules() {
+        let job = OneJob::run("", false, None).await;
+        let helper = &job.calls[job.helper()];
+        let name = job.helper_name();
+        assert_eq!(after(helper, "--network"), crate::wall::network_name("a/b"));
+        assert!(helper.contains(" --userns=nomap "), "{helper}");
+        assert!(helper.contains(" --cap-drop all "), "{helper}");
+        assert!(helper.contains(" --cap-add NET_ADMIN "), "{helper}");
+        let runner = job.runner().expect("a runner");
+        assert!(
+            runner.contains(&format!(" --network container:{name} ")),
+            "{runner}"
+        );
+        assert!(
+            runner.contains(&format!(" --userns=container:{name} ")),
+            "{runner}"
+        );
+        assert!(runner.contains(" --cap-drop NET_ADMIN "), "{runner}");
+        assert!(runner.contains(" --cap-drop NET_RAW "), "{runner}");
+        assert_eq!(runner.matches("--network").count(), 1, "{runner}");
+    }
+
+    #[cfg(unix)]
+    #[tokio::test]
+    async fn the_hosts_addresses_and_the_runners_resolver_reach_the_rules() {
+        let job = OneJob::run("", false, None).await;
+        assert!(job.rules.contains("203.0.113.7"), "{}", job.rules);
+        assert!(job.rules.contains("10.89.0.1"), "{}", job.rules);
+    }
+
+    /// Startup cleanup finds leftovers by name prefix and pool label.
+    #[cfg(unix)]
+    #[tokio::test]
+    async fn the_helper_is_removed_with_its_runner_and_can_be_found_after_a_crash() {
+        let job = OneJob::run("", false, None).await;
+        let start = job.at("start", |c| c.starts_with("start --attach "));
+        assert!(job.helper_is_removed_after(start), "{:#?}", job.calls);
+        assert!(job.helper_name().starts_with(&job.prefix));
+        assert!(job.calls[job.helper()].contains("--label runpool.pool=a/b "));
+    }
+
+    #[cfg(unix)]
+    #[tokio::test]
+    async fn no_runner_starts_when_the_rules_are_not_in_place() {
+        for marker in ["fail-load", "drop-rules"] {
+            let job = OneJob::run("", false, Some(marker)).await;
+            assert!(!job.ok, "{marker}");
+            assert_eq!(job.runner(), None, "{marker}");
+            assert!(job.asked.is_empty(), "{marker}: {:?}", job.asked);
+            let load = job.at("rule load", |c| c.contains("nft -f"));
+            assert!(
+                job.helper_is_removed_after(load),
+                "{marker}: {:#?}",
+                job.calls
+            );
+        }
+    }
+
+    #[cfg(unix)]
+    #[tokio::test]
+    async fn a_strict_runner_without_a_cache_still_gets_its_network_made() {
+        let job = OneJob::run("", false, None).await;
+        let network = crate::wall::network_name("a/b");
+        let made = job.at("network", |c| c == format!("network create {network}"));
+        assert!(made < job.helper(), "{:#?}", job.calls);
+    }
+
+    #[cfg(unix)]
+    #[tokio::test]
+    async fn a_missing_helper_image_is_built_before_the_helper_starts() {
+        let job = OneJob::run("", false, Some("no-image")).await;
+        let built = job.at("build", |c| c.starts_with("build -t runpool-net-helper:"));
+        assert!(built < job.helper(), "{:#?}", job.calls);
+    }
+
+    #[cfg(unix)]
+    #[tokio::test]
+    async fn a_strict_runner_reaches_its_own_repositorys_cache() {
+        let job = OneJob::run("[repo.cache]\nimage = \"srv\"\n", true, None).await;
+        let url = crate::cache::results_url(
+            crate::config::Config::parse("[[repo]]\nrepo = \"a/b\"\n[repo.cache]\n")
+                .unwrap()
+                .repos[0]
+                .cache
+                .as_ref()
+                .unwrap(),
+            "a/b",
+        );
+        let host = crate::cache::container_name("a/b");
+        assert!(job.calls[job.helper()].contains(&format!("--add-host {host}:10.89.0.2 ")));
+        assert!(
+            job.rules
+                .contains("ip daddr 10.89.0.2 tcp dport 3000 accept"),
+            "{}",
+            job.rules
+        );
+        let runner = job.runner().expect("a runner");
+        assert!(
+            runner.contains(&format!("ACTIONS_RESULTS_URL={url} ")),
+            "{runner}"
+        );
+        assert_eq!(runner.matches("--network").count(), 1, "{runner}");
+    }
+
+    #[cfg(unix)]
+    #[tokio::test]
+    async fn a_custom_runner_has_no_helper_and_joins_its_own_repositorys_cache_network() {
+        let job = OneJob::run(
+            "isolation = \"custom\"\n[repo.cache]\nimage = \"srv\"\n",
+            true,
+            None,
+        )
+        .await;
+        assert!(job.ok, "{:#?}", job.calls);
+        assert!(!job
+            .calls
+            .iter()
+            .any(|c| c.starts_with("run -d ") || c.contains("nft")));
+        let runner = job.runner().expect("a runner");
+        assert_eq!(after(runner, "--network"), crate::wall::network_name("a/b"));
+        assert!(!runner.contains("--userns"), "{runner}");
+        assert!(!runner.contains("--cap-drop"), "{runner}");
     }
 
     #[test]
@@ -609,7 +896,7 @@ mod tests {
             let mut pool = pool_of(cfg, gh, dir.path());
             pool.engine = Engine::fake(engine.to_str().unwrap(), Some(true));
             pool.cache_up.store(cache_up, Ordering::SeqCst);
-            let result = match pool.spawn("r1", "secret-jit").await {
+            let result = match pool.spawn("r1", "secret-jit", None).await {
                 Ok(mut child) => {
                     child.wait().await.unwrap();
                     Ok(())

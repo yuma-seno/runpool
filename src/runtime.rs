@@ -20,7 +20,15 @@ pub struct RuntimeFiles {
 
 /// Holds the single-instance lock for as long as it lives (the OS releases it on exit or crash).
 pub struct InstanceLock {
-    _file: File,
+    file: File,
+}
+
+impl Drop for InstanceLock {
+    fn drop(&mut self) {
+        // Closing alone is not enough: a child forked by another thread holds a copy of the
+        // descriptor until it execs, and the lock stays with it.
+        let _ = FileExt::unlock(&self.file);
+    }
 }
 
 impl RuntimeFiles {
@@ -69,7 +77,7 @@ impl RuntimeFiles {
             .open(self.lock_path())
             .context("cannot open the lock file")?;
         match file.try_lock_exclusive() {
-            Ok(()) => Ok(Some(InstanceLock { _file: file })),
+            Ok(()) => Ok(Some(InstanceLock { file })),
             Err(e) if e.kind() == fs2::lock_contended_error().kind() => Ok(None),
             Err(e) => Err(e).context("cannot lock the lock file"),
         }

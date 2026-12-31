@@ -245,6 +245,16 @@ pub(crate) mod fake {
 
     impl FakeGitHub {
         pub async fn start(answer: Visibility) -> Self {
+            Self::serve(answer, false).await
+        }
+
+        /// A private repository that also hands out JIT runner configurations.
+        #[cfg(unix)]
+        pub async fn registering() -> Self {
+            Self::serve(Visibility::Private, true).await
+        }
+
+        async fn serve(answer: Visibility, registers: bool) -> Self {
             let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
             let url = format!("http://{}", listener.local_addr().unwrap());
             let seen: Arc<Mutex<Vec<String>>> = Arc::default();
@@ -255,6 +265,13 @@ pub(crate) mod fake {
                     log.lock().unwrap().push(format!("{method} {}", uri.path()));
                     let org_list =
                         uri.path().starts_with("/orgs/") && uri.path().ends_with("/repos");
+                    if registers && uri.path().ends_with("/generate-jitconfig") {
+                        return axum::Json(json!({
+                            "runner": {"id": 1, "name": "r"},
+                            "encoded_jit_config": "abc==",
+                        }))
+                        .into_response();
+                    }
                     if uri.path().contains("/actions/runners") {
                         return StatusCode::INTERNAL_SERVER_ERROR.into_response();
                     }
