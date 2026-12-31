@@ -1,9 +1,9 @@
 {
   "schemaVersion": 2,
   "repo": "yuma-seno/runpool",
-  "generatedAt": "2026-12-31T14:09:24.573Z",
+  "generatedAt": "2026-12-31T14:10:37.284Z",
   "fullReadAt": "2026-12-31T14:05:19.116Z",
-  "runNumber": "106",
+  "runNumber": "107",
   "truncated": [],
   "issues": [
     {
@@ -32,6 +32,62 @@
       "agent": "atomaton",
       "parent": null,
       "children": [
+        {
+          "number": 201,
+          "title": "D-Bus セッションの無い Linux で runpool up が keyring の参照中に panic する",
+          "url": "https://github.com/yuma-seno/runpool/issues/201",
+          "state": "running",
+          "subtreeState": "running",
+          "labels": [
+            "atomaton/in-progress",
+            "atomaton/sub-issue",
+            "atomaton/launched"
+          ],
+          "author": {
+            "login": "github-actions",
+            "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
+          },
+          "commenters": [
+            {
+              "login": "yuma-seno",
+              "avatarUrl": "https://avatars.githubusercontent.com/u/118330057?u=21aaa84b2d2c2c5de74ac83557d30c7a94fff204&v=4"
+            }
+          ],
+          "lastHumanComment": {
+            "login": "yuma-seno",
+            "at": "2026-12-31T14:04:57Z"
+          },
+          "agent": "engineer",
+          "parent": 186,
+          "children": [],
+          "progress": {
+            "done": 0,
+            "total": 0
+          },
+          "updatedAt": "2026-12-31T14:10:14Z",
+          "prs": [
+            {
+              "number": 203,
+              "title": "fix: keyring を非同期コードから使うと panic する (#201)",
+              "url": "https://github.com/yuma-seno/runpool/pull/203",
+              "state": "OPEN",
+              "turnState": "open",
+              "draft": false,
+              "checks": "PENDING",
+              "labels": [],
+              "updatedAt": "2026-12-31T14:10:10Z",
+              "author": {
+                "login": "github-actions",
+                "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
+              },
+              "commenters": [],
+              "lastHumanComment": null,
+              "issues": [
+                201
+              ]
+            }
+          ]
+        },
         {
           "number": 196,
           "title": "README に隔離の仕組みと限界、公開前の実機確認の手順を書く",
@@ -87,41 +143,6 @@
               ]
             }
           ]
-        },
-        {
-          "number": 201,
-          "title": "D-Bus セッションの無い Linux で runpool up が keyring の参照中に panic する",
-          "url": "https://github.com/yuma-seno/runpool/issues/201",
-          "state": "running",
-          "subtreeState": "running",
-          "labels": [
-            "atomaton/in-progress",
-            "atomaton/sub-issue",
-            "atomaton/launched"
-          ],
-          "author": {
-            "login": "github-actions",
-            "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
-          },
-          "commenters": [
-            {
-              "login": "yuma-seno",
-              "avatarUrl": "https://avatars.githubusercontent.com/u/118330057?u=21aaa84b2d2c2c5de74ac83557d30c7a94fff204&v=4"
-            }
-          ],
-          "lastHumanComment": {
-            "login": "yuma-seno",
-            "at": "2026-12-31T14:04:57Z"
-          },
-          "agent": "engineer",
-          "parent": 186,
-          "children": [],
-          "progress": {
-            "done": 0,
-            "total": 0
-          },
-          "updatedAt": "2026-12-31T14:06:07Z",
-          "prs": []
         },
         {
           "number": 195,
