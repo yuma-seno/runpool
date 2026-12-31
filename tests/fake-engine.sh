@@ -1,7 +1,8 @@
 #!/bin/sh
 # Stands in for the podman CLI in the pool tests (src/pool.rs), run through a symlink so that
 # its folder is the test's own. Each call is one line of `calls`; a file `fail-load` or
-# `drop-rules` there makes loading the rules fail, or succeed without leaving them behind.
+# `drop-rules` there makes loading the rules fail, or succeed without leaving them behind,
+# and `no-image` says the helper image is not built yet. No network exists beforehand.
 # Committed rather than written by the test: executing a file just written races with other
 # threads' forks ("Text file busy").
 d=$(dirname "$0")
@@ -19,5 +20,7 @@ case "$*" in
   ;;
 *"nft list"*) [ -e "$d/drop-rules" ] || cat "$d/rules" ;;
 inspect*) echo 10.89.0.2 ;;
+"network inspect"*) exit 1 ;;
+"image exists"*) [ ! -e "$d/no-image" ] || exit 1 ;;
 esac
 exit 0

@@ -4,7 +4,9 @@ use crate::config::{Backoff, RepoConfig};
 use crate::engine::Engine;
 use crate::github::{retry_after_of, GitHub};
 use crate::state::State;
+use crate::wall::Wall;
 use anyhow::{anyhow, Result};
+use sha2::{Digest, Sha256};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Arc;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
@@ -67,6 +69,19 @@ pub fn host_name() -> String {
     sanitize(&h)
 }
 
+/// A name for `pool` in engine object names and folders that no other pool shares: `sanitize`
+/// alone reads `a-b/c` and `a/b-c` the same. Short enough that a prefixed container name is
+/// still a DNS label.
+pub fn slug(pool: &str) -> String {
+    let hash = Sha256::digest(pool);
+    let mut readable = sanitize(pool);
+    readable.truncate(40);
+    format!(
+        "{readable}-{:02x}{:02x}{:02x}{:02x}",
+        hash[0], hash[1], hash[2], hash[3]
+    )
+}
+
 fn rand_suffix() -> String {
     let n = SystemTime::now()
         .duration_since(UNIX_EPOCH)
@@ -126,8 +141,9 @@ impl Pool {
         format!("{}-{}-", sanitize(&self.cfg.name_prefix), self.host)
     }
 
-    /// `run` arguments and command of a runner: with a running cache server it joins the shared
-    /// network and starts through the script that points it at the server.
+    /// `run` arguments and command of a runner: with a running cache server it starts through
+    /// the script that points it at the server, and a `custom` one joins the server's network
+    /// (a `strict` one gets its network from its [`Wall`]).
     fn runner_args(&self) -> (Vec<String>, Option<Vec<String>>) {
         let mut args = run_extra_args(&self.image, &self.cfg.extra_args);
         if self.cfg.nested_containers {
@@ -139,11 +155,12 @@ impl Pool {
         let Some(cache) = runner_cache(&self.cfg, self.cache_up.load(Ordering::Relaxed)) else {
             return (args, self.cfg.command.clone());
         };
-        if !args
+        let has_network = args
             .iter()
-            .any(|a| a == "--network" || a.starts_with("--network="))
-        {
-            args.extend(["--network".to_string(), crate::cache::NETWORK.to_string()]);
+            .any(|a| a == "--network" || a.starts_with("--network="));
+        if !self.cfg.is_strict() && !has_network {
+            let network = crate::wall::network_name(&self.cfg.display_name());
+            args.extend(["--network".to_string(), network]);
         }
         let (args, cmd) = crate::cache::route_runner(
             cache,
@@ -316,11 +333,36 @@ impl Pool {
             s.results_url_replaced = None;
         });
 
+        // Raised before anything is registered: without its rules there is no runner.
+        let wall = if self.cfg.is_strict() {
+            let pool = self.cfg.display_name();
+            let cache = runner_cache(&self.cfg, self.cache_up.load(Ordering::Relaxed))
+                .map(|c| (crate::cache::container_name(&pool), c.port));
+            let cache = cache.as_ref().map(|(name, port)| (name.as_str(), *port));
+            Some(Wall::raise(&self.engine, &name, &pool, cache).await?)
+        } else {
+            None
+        };
+        let outcome = self.run_runner(slot, rx, &name, wall.as_ref()).await;
+        if let Some(wall) = wall {
+            wall.remove(&self.engine).await;
+        }
+        outcome
+    }
+
+    /// Register a runner, run its container until it ends, and drop the registration.
+    async fn run_runner(
+        &self,
+        slot: usize,
+        rx: &mut watch::Receiver<u8>,
+        name: &str,
+        wall: Option<&Wall>,
+    ) -> Result<Outcome> {
         crate::isolation::ensure_private(&self.cfg, &self.engine, &self.gh).await?;
 
         let jit = self
             .gh
-            .generate_jit(&name, &self.cfg.labels, self.cfg.runner_group_id)
+            .generate_jit(name, &self.cfg.labels, self.cfg.runner_group_id)
             .await?;
         let id = jit.runner.id;
 
@@ -330,10 +372,13 @@ impl Pool {
         }
 
         let c = &self.cfg;
-        let (run_args, command) = self.runner_args();
+        let (mut run_args, command) = self.runner_args();
+        if let Some(wall) = wall {
+            run_args.extend(wall.runner_args());
+        }
         let cached = self.cache_up.load(Ordering::Relaxed);
         let mut child = match self.engine.spawn_runner(
-            &name,
+            name,
             &c.display_name(),
             &self.image,
             &c.jit_env,
@@ -373,7 +418,7 @@ impl Pool {
                     }
                     if level >= FORCE && !stopped {
                         stopped = true;
-                        self.engine.stop(&name).await;
+                        self.engine.stop(name).await;
                     }
                 }
                 _ = tick.tick(), if level >= DRAIN && !stopped => {
@@ -381,7 +426,7 @@ impl Pool {
                     if let Ok(r) = self.gh.get_runner(id).await {
                         if !r.busy {
                             stopped = true;
-                            self.engine.stop(&name).await;
+                            self.engine.stop(name).await;
                         }
                     }
                 }
@@ -689,6 +734,23 @@ mod tests {
                 job.calls
             );
         }
+    }
+
+    #[cfg(unix)]
+    #[tokio::test]
+    async fn a_strict_runner_without_a_cache_still_gets_its_network_made() {
+        let job = OneJob::run("", false, None).await;
+        let network = crate::wall::network_name("a/b");
+        let made = job.at("network", |c| c == format!("network create {network}"));
+        assert!(made < job.helper(), "{:#?}", job.calls);
+    }
+
+    #[cfg(unix)]
+    #[tokio::test]
+    async fn a_missing_helper_image_is_built_before_the_helper_starts() {
+        let job = OneJob::run("", false, Some("no-image")).await;
+        let built = job.at("build", |c| c.starts_with("build -t runpool-net-helper:"));
+        assert!(built < job.helper(), "{:#?}", job.calls);
     }
 
     #[cfg(unix)]

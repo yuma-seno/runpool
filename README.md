@@ -139,6 +139,20 @@ Safety notes for such images:
 
 The JIT config is exposed to the container as `$ACTIONS_RUNNER_INPUT_JITCONFIG` (change with `jit_env`). If your image needs a different entry command, set `command = [...]`.
 
+## Network of a strict runner
+
+With `isolation = "strict"` (the default) a job reaches only:
+
+- public IPv4 addresses on TCP 80 and 443,
+- name resolution,
+- the cache server of its own repository.
+
+Private, carrier-grade NAT and link-local ranges, IPv6, and the host's own addresses (a public one too) are refused. So `git` or `ssh` over port 22 does not work: use HTTPS.
+
+For each runner runpool starts a small helper container that owns the network namespace, loads the rules with nft, and is removed with the runner. The runner joins it without `NET_ADMIN` and `NET_RAW`. If the rules cannot be loaded and confirmed, no runner starts. The helper image is built on this machine the first time (from a pinned Alpine plus `nftables`).
+
+Each repository has a network of its own (`runpool-net-...`), for `custom` repositories with a cache too. The `runpool-cache` network of earlier versions is no longer used and can be removed with `podman network rm runpool-cache` (or `docker`). The default cache folder under the state directory has a new name as well, so the cache starts empty after an upgrade and the old folder can be deleted.
+
 ## Containers inside jobs
 
 `examples/Dockerfile` lets jobs run containers with rootless Podman inside the runner (`podman build`, `podman run`; `docker` is a link to `podman`, and the Docker CLI stays at `/usr/bin/docker`). The engine outside must be rootless Podman too, and the repository must be private: runpool checks this before it registers a runner. Neither `--privileged` nor `SYS_ADMIN` is used.

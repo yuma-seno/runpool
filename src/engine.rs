@@ -6,6 +6,7 @@ use std::hash::{Hash, Hasher};
 use std::path::Path;
 use std::process::Stdio;
 use std::time::Duration;
+use tokio::io::AsyncWriteExt;
 use tokio::process::Child;
 
 use crate::proc::tokio_command;
@@ -103,6 +104,44 @@ impl Engine {
             bin: bin.into(),
             rootless,
         }
+    }
+
+    /// Run one engine command and collect its output, whatever its exit status.
+    pub async fn output(&self, args: &[&str]) -> Result<std::process::Output> {
+        Ok(tokio_command(&self.bin)
+            .args(args)
+            .stdout(Stdio::piped())
+            .stderr(Stdio::piped())
+            .output()
+            .await?)
+    }
+
+    /// Run one engine command, feeding it `input`; its stdout, or an error with its stderr.
+    pub async fn stdout(&self, args: &[&str], input: Option<&str>) -> Result<String> {
+        let mut cmd = tokio_command(&self.bin);
+        cmd.args(args)
+            .stdout(Stdio::piped())
+            .stderr(Stdio::piped())
+            .kill_on_drop(true);
+        if input.is_some() {
+            cmd.stdin(Stdio::piped());
+        }
+        let what = || format!("`{} {}`", self.bin, args.join(" "));
+        let mut child = cmd.spawn().with_context(what)?;
+        if let (Some(mut stdin), Some(input)) = (child.stdin.take(), input) {
+            // A command that exits without reading says why in its status and stderr.
+            let _ = stdin.write_all(input.as_bytes()).await;
+        }
+        let out = child.wait_with_output().await.with_context(what)?;
+        if !out.status.success() {
+            bail!(
+                "{} failed ({}): {}",
+                what(),
+                out.status,
+                String::from_utf8_lossy(&out.stderr).trim()
+            );
+        }
+        Ok(String::from_utf8_lossy(&out.stdout).into_owned())
     }
 
     pub fn rootless(&self) -> Option<bool> {
@@ -252,9 +291,16 @@ impl Engine {
             return;
         }
         tracing::info!(count = ids.len(), "removing leftover containers");
+        // A runner depends on its helper's namespaces, and Podman then removes the helper only
+        // together with it (`--depend`), after which the runner's own id is gone (`--ignore`).
+        let depend: &[&str] = match self.bin.as_str() {
+            "podman" => &["--depend", "--ignore"],
+            _ => &[],
+        };
         let _ = tokio_command(&self.bin)
             .arg("rm")
             .arg("-f")
+            .args(depend)
             .args(&ids)
             .status()
             .await;
