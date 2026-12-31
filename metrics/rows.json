@@ -5109,6 +5109,49 @@
       ]
     },
     {
+      "path": "sessions/issue-201/engineer.json",
+      "agent": "engineer",
+      "messages": 15,
+      "calls": 5,
+      "failed": 2,
+      "refused": 0,
+      "skills": [],
+      "reported": true,
+      "tools": {
+        "bash": 4,
+        "read": 1
+      },
+      "acts": {
+        "other": 1,
+        "open": 2,
+        "edit": 1
+      },
+      "runs": [
+        {
+          "started": "2026-12-31T12:46:13Z",
+          "ended": "2026-12-31T12:47:01Z",
+          "seconds": 48,
+          "ended_because": "failed",
+          "messages": 15,
+          "compactions": 0,
+          "iterations": 6,
+          "server_calls": {
+            "files": {
+              "read": 1
+            },
+            "shell": {
+              "bash": 4
+            }
+          },
+          "loop_recoveries": 0,
+          "inference_failure": {
+            "kind": "quota",
+            "type": "rate_limit"
+          }
+        }
+      ]
+    },
+    {
       "path": "sessions/issue-23/engineer.json",
       "agent": "engineer",
       "messages": 46,
