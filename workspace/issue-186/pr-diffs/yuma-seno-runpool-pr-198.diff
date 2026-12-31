@@ -1,0 +1,528 @@
+diff --git a/src/cache.rs b/src/cache.rs
+index ef9fab3f..83096824 100644
+--- a/src/cache.rs
++++ b/src/cache.rs
+@@ -274,7 +274,10 @@ mod tests {
+         let has = |s: &str| a.iter().any(|x| x == s);
+         assert!(has("CACHE_MAX_SIZE_BYTES=10737418240"));
+         assert!(has("CACHE_CLEANUP_OLDER_THAN_DAYS=7"));
+-        assert!(has("API_BASE_URL=http://runpool-cache-a-b:3000"));
++        assert!(has(&format!(
++            "API_BASE_URL=http://{}:3000",
++            container_name("a/b")
++        )));
+         assert!(has("/d:/data"));
+         assert_eq!(a.last().unwrap(), "srv");
+         assert!(!a
+@@ -282,6 +285,26 @@ mod tests {
+             .any(|x| x.contains("host-gateway") || x.contains("host.containers")));
+     }
+ 
++    #[test]
++    fn the_server_joins_its_own_repositorys_network() {
++        let a = run_args(&cfg(), "srv", "a/b", Path::new("/d"));
++        let network = crate::wall::network_name("a/b");
++        assert!(
++            a.windows(2)
++                .any(|w| w == ["--network".to_string(), network.clone()]),
++            "{a:?}"
++        );
++    }
++
++    /// `a-b/c` and `a/b-c` read the same once the slash is gone; sharing a name would let one
++    /// repository's jobs read the other's cache, and starting one server would remove the other.
++    #[test]
++    fn repositories_that_differ_only_in_where_the_slash_is_share_nothing() {
++        let (c, s) = (cfg(), Path::new("/state"));
++        assert_ne!(container_name("a-b/c"), container_name("a/b-c"));
++        assert_ne!(data_dir(&c, s, "a-b/c"), data_dir(&c, s, "a/b-c"));
++    }
++
+     #[test]
+     fn each_repo_gets_its_own_folder_unless_one_is_configured() {
+         let c = cfg();
+@@ -444,9 +467,11 @@ mod tests {
+             "--cpus=2".into(),
+         ];
+         let (args, cmd) = route_runner(&c, "a/b", extra, Some(&["--once".to_string()]));
+-        assert!(args
+-            .windows(2)
+-            .any(|w| w == ["-e", "ACTIONS_RESULTS_URL=http://runpool-cache-a-b:3000/"]));
++        assert!(args.windows(2).any(|w| w
++            == [
++                "-e".to_string(),
++                format!("ACTIONS_RESULTS_URL=http://{}:3000/", container_name("a/b")),
++            ]));
+         assert!(args.windows(2).any(|w| w == ["--entrypoint", "/bin/sh"]));
+         assert!(args.contains(&"--cpus=2".to_string()));
+         assert!(!args.contains(&"/x/run".to_string()));
+diff --git a/src/github.rs b/src/github.rs
+index 73a0eded..04af1890 100644
+--- a/src/github.rs
++++ b/src/github.rs
+@@ -245,6 +245,16 @@ pub(crate) mod fake {
+ 
+     impl FakeGitHub {
+         pub async fn start(answer: Visibility) -> Self {
++            Self::serve(answer, false).await
++        }
++
++        /// A private repository that also hands out JIT runner configurations.
++        #[cfg(unix)]
++        pub async fn registering() -> Self {
++            Self::serve(Visibility::Private, true).await
++        }
++
++        async fn serve(answer: Visibility, registers: bool) -> Self {
+             let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+             let url = format!("http://{}", listener.local_addr().unwrap());
+             let seen: Arc<Mutex<Vec<String>>> = Arc::default();
+@@ -255,6 +265,13 @@ pub(crate) mod fake {
+                     log.lock().unwrap().push(format!("{method} {}", uri.path()));
+                     let org_list =
+                         uri.path().starts_with("/orgs/") && uri.path().ends_with("/repos");
++                    if registers && uri.path().ends_with("/generate-jitconfig") {
++                        return axum::Json(json!({
++                            "runner": {"id": 1, "name": "r"},
++                            "encoded_jit_config": "abc==",
++                        }))
++                        .into_response();
++                    }
+                     if uri.path().contains("/actions/runners") {
+                         return StatusCode::INTERNAL_SERVER_ERROR.into_response();
+                     }
+diff --git a/src/main.rs b/src/main.rs
+index 85454846..6207d195 100644
+--- a/src/main.rs
++++ b/src/main.rs
+@@ -26,6 +26,7 @@ mod settings_model;
+ mod state;
+ mod token;
+ mod update;
++mod wall;
+ 
+ use anyhow::{bail, Context, Result};
+ use clap::{Args, Parser, Subcommand};
+diff --git a/src/pool.rs b/src/pool.rs
+index 1d2cffd7..c6c19440 100644
+--- a/src/pool.rs
++++ b/src/pool.rs
+@@ -519,19 +519,227 @@ mod tests {
+ 
+     const JIT: &str = "POST /repos/a/b/actions/runners/generate-jitconfig";
+ 
++    /// `custom`, so that no engine is needed on the way to the registration.
++    const VISIBILITY_CHECKED: &str = "isolation = \"custom\"\nnested_containers = true\n";
++
+     #[tokio::test]
+     async fn a_public_repo_using_nested_containers_is_never_registered() {
+-        let (err, asked) = register("nested_containers = true\n", Visibility::Public).await;
++        let (err, asked) = register(VISIBILITY_CHECKED, Visibility::Public).await;
+         assert!(err.contains("is public"), "{err}");
+         assert_eq!(asked, ["GET /repos/a/b"]);
+     }
+ 
+     #[tokio::test]
+     async fn a_private_repo_is_looked_up_right_before_registering() {
+-        let (_, asked) = register("nested_containers = true\n", Visibility::Private).await;
++        let (_, asked) = register(VISIBILITY_CHECKED, Visibility::Private).await;
+         assert_eq!(asked, ["GET /repos/a/b", JIT]);
+     }
+ 
++    /// One job of a pool of `a/b` on a stand-in engine; `marker` is a file that changes how
++    /// the stand-in behaves (see tests/fake-engine.sh).
++    #[cfg(unix)]
++    struct OneJob {
++        ok: bool,
++        /// The engine's calls, one per line, in order.
++        calls: Vec<String>,
++        rules: String,
++        asked: Vec<String>,
++        prefix: String,
++    }
++
++    #[cfg(unix)]
++    impl OneJob {
++        async fn run(entry: &str, cache_up: bool, marker: Option<&str>) -> Self {
++            let cfg = crate::config::Config::parse(&format!("[[repo]]\nrepo = \"a/b\"\n{entry}"))
++                .unwrap()
++                .repos
++                .remove(0);
++            let fake = FakeGitHub::registering().await;
++            let dir = tempfile::tempdir().unwrap();
++            let bin = dir.path().join("engine");
++            std::os::unix::fs::symlink(
++                concat!(env!("CARGO_MANIFEST_DIR"), "/tests/fake-engine.sh"),
++                &bin,
++            )
++            .unwrap();
++            if let Some(m) = marker {
++                std::fs::write(dir.path().join(m), "").unwrap();
++            }
++            let mut pool = pool_of(cfg.clone(), fake.client(&cfg), dir.path());
++            pool.engine = Engine::fake(bin.to_str().unwrap(), Some(true));
++            pool.cache_up.store(cache_up, Ordering::Relaxed);
++            let (_tx, mut rx) = watch::channel(RUN);
++            let ok = matches!(pool.run_once(0, &mut rx).await, Ok(Outcome::Job));
++            let read = |f: &str| std::fs::read_to_string(dir.path().join(f)).unwrap_or_default();
++            Self {
++                ok,
++                calls: read("calls").lines().map(String::from).collect(),
++                rules: read("rules"),
++                asked: fake.requests(),
++                prefix: pool.runner_prefix(),
++            }
++        }
++
++        fn at(&self, what: &str, is: impl Fn(&str) -> bool) -> usize {
++            self.calls
++                .iter()
++                .position(|c| is(c))
++                .unwrap_or_else(|| panic!("no {what} in {:#?}", self.calls))
++        }
++
++        fn helper(&self) -> usize {
++            self.at("helper", |c| c.starts_with("run -d "))
++        }
++
++        fn runner(&self) -> Option<&String> {
++            self.calls
++                .iter()
++                .find(|c| c.starts_with("run --rm --name "))
++        }
++
++        fn helper_name(&self) -> String {
++            after(&self.calls[self.helper()], "--name")
++        }
++
++        fn helper_is_removed_after(&self, call: usize) -> bool {
++            let name = self.helper_name();
++            self.calls[call + 1..]
++                .iter()
++                .any(|c| c.starts_with("rm ") && c.split(' ').any(|w| w == name))
++        }
++    }
++
++    /// The word following `flag` in a recorded call.
++    #[cfg(unix)]
++    fn after(call: &str, flag: &str) -> String {
++        let mut words = call.split(' ');
++        words
++            .find(|w| *w == flag)
++            .and_then(|_| words.next())
++            .unwrap_or_else(|| panic!("no {flag} in {call}"))
++            .to_string()
++    }
++
++    #[cfg(unix)]
++    #[tokio::test]
++    async fn a_strict_runner_starts_only_after_its_rules_are_confirmed() {
++        let job = OneJob::run("", false, None).await;
++        assert!(job.ok, "{:#?}", job.calls);
++        let load = job.at("rule load", |c| c.contains("nft -f"));
++        let confirm = job.at("rule listing", |c| c.contains("nft list"));
++        let runner = job.at("runner", |c| c.starts_with("run --rm --name "));
++        assert!(job.helper() < load && load < confirm && confirm < runner);
++    }
++
++    #[cfg(unix)]
++    #[tokio::test]
++    async fn the_runner_lives_in_the_helpers_namespaces_and_cannot_change_the_rules() {
++        let job = OneJob::run("", false, None).await;
++        let helper = &job.calls[job.helper()];
++        let name = job.helper_name();
++        assert_eq!(after(helper, "--network"), crate::wall::network_name("a/b"));
++        assert!(helper.contains(" --userns=nomap "), "{helper}");
++        assert!(helper.contains(" --cap-drop all "), "{helper}");
++        assert!(helper.contains(" --cap-add NET_ADMIN "), "{helper}");
++        let runner = job.runner().expect("a runner");
++        assert!(
++            runner.contains(&format!(" --network container:{name} ")),
++            "{runner}"
++        );
++        assert!(
++            runner.contains(&format!(" --userns=container:{name} ")),
++            "{runner}"
++        );
++        assert!(runner.contains(" --cap-drop NET_ADMIN "), "{runner}");
++        assert!(runner.contains(" --cap-drop NET_RAW "), "{runner}");
++        assert_eq!(runner.matches("--network").count(), 1, "{runner}");
++    }
++
++    #[cfg(unix)]
++    #[tokio::test]
++    async fn the_hosts_addresses_and_the_runners_resolver_reach_the_rules() {
++        let job = OneJob::run("", false, None).await;
++        assert!(job.rules.contains("203.0.113.7"), "{}", job.rules);
++        assert!(job.rules.contains("10.89.0.1"), "{}", job.rules);
++    }
++
++    /// Startup cleanup finds leftovers by name prefix and pool label.
++    #[cfg(unix)]
++    #[tokio::test]
++    async fn the_helper_is_removed_with_its_runner_and_can_be_found_after_a_crash() {
++        let job = OneJob::run("", false, None).await;
++        let runner = job.at("runner", |c| c.starts_with("run --rm --name "));
++        assert!(job.helper_is_removed_after(runner), "{:#?}", job.calls);
++        assert!(job.helper_name().starts_with(&job.prefix));
++        assert!(job.calls[job.helper()].contains("--label runpool.pool=a/b "));
++    }
++
++    #[cfg(unix)]
++    #[tokio::test]
++    async fn no_runner_starts_when_the_rules_are_not_in_place() {
++        for marker in ["fail-load", "drop-rules"] {
++            let job = OneJob::run("", false, Some(marker)).await;
++            assert!(!job.ok, "{marker}");
++            assert_eq!(job.runner(), None, "{marker}");
++            assert!(job.asked.is_empty(), "{marker}: {:?}", job.asked);
++            let load = job.at("rule load", |c| c.contains("nft -f"));
++            assert!(
++                job.helper_is_removed_after(load),
++                "{marker}: {:#?}",
++                job.calls
++            );
++        }
++    }
++
++    #[cfg(unix)]
++    #[tokio::test]
++    async fn a_strict_runner_reaches_its_own_repositorys_cache() {
++        let job = OneJob::run("[repo.cache]\nimage = \"srv\"\n", true, None).await;
++        let url = crate::cache::results_url(
++            crate::config::Config::parse("[[repo]]\nrepo = \"a/b\"\n[repo.cache]\n")
++                .unwrap()
++                .repos[0]
++                .cache
++                .as_ref()
++                .unwrap(),
++            "a/b",
++        );
++        let host = crate::cache::container_name("a/b");
++        assert!(job.calls[job.helper()].contains(&format!("--add-host {host}:10.89.0.2 ")));
++        assert!(
++            job.rules
++                .contains("ip daddr 10.89.0.2 tcp dport 3000 accept"),
++            "{}",
++            job.rules
++        );
++        let runner = job.runner().expect("a runner");
++        assert!(
++            runner.contains(&format!("ACTIONS_RESULTS_URL={url} ")),
++            "{runner}"
++        );
++        assert_eq!(runner.matches("--network").count(), 1, "{runner}");
++    }
++
++    #[cfg(unix)]
++    #[tokio::test]
++    async fn a_custom_runner_has_no_helper_and_joins_its_own_repositorys_cache_network() {
++        let job = OneJob::run(
++            "isolation = \"custom\"\n[repo.cache]\nimage = \"srv\"\n",
++            true,
++            None,
++        )
++        .await;
++        assert!(job.ok, "{:#?}", job.calls);
++        assert!(!job
++            .calls
++            .iter()
++            .any(|c| c.starts_with("run -d ") || c.contains("nft")));
++        let runner = job.runner().expect("a runner");
++        assert_eq!(after(runner, "--network"), crate::wall::network_name("a/b"));
++        assert!(!runner.contains("--userns"), "{runner}");
++        assert!(!runner.contains("--cap-drop"), "{runner}");
++    }
++
+     #[test]
+     fn nested_containers_gives_the_runner_what_inner_containers_need() {
+         let parse = |t: &str| {
+diff --git a/src/wall.rs b/src/wall.rs
+new file mode 100644
+index 00000000..eae2b0ae
+--- /dev/null
++++ b/src/wall.rs
+@@ -0,0 +1,154 @@
++//! The network wall around a `strict` runner: a helper container owns the network namespace,
++//! loads nft rules into it, and the runner joins it without the capability to change them.
++
++use std::net::{Ipv4Addr, SocketAddrV4};
++
++/// The network of one repository's runners and cache server.
++#[cfg_attr(not(test), allow(dead_code))]
++pub fn network_name(_pool: &str) -> String {
++    String::new()
++}
++
++/// The nft ruleset of a runner's namespace: what it may send, and nothing else.
++#[cfg_attr(not(test), allow(dead_code))]
++pub fn rules(_resolvers: &[Ipv4Addr], _cache: Option<SocketAddrV4>, _host: &[Ipv4Addr]) -> String {
++    String::new()
++}
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++
++    const RESOLVER: Ipv4Addr = Ipv4Addr::new(10, 89, 0, 1);
++    const PUBLIC_HOST: Ipv4Addr = Ipv4Addr::new(203, 0, 113, 7);
++    const WEB: &str = "tcp dport { 80, 443 } accept";
++
++    fn cache() -> SocketAddrV4 {
++        "10.89.0.2:3000".parse().unwrap()
++    }
++
++    fn full() -> String {
++        rules(&[RESOLVER], Some(cache()), &[PUBLIC_HOST])
++    }
++
++    /// Where the first line containing every one of `parts` is: nft takes the first match, so
++    /// the order of the lines is part of what the rules allow.
++    fn line(rules: &str, parts: &[&str]) -> usize {
++        rules
++            .lines()
++            .position(|l| parts.iter().all(|p| l.contains(p)))
++            .unwrap_or_else(|| panic!("no line with {parts:?} in:\n{rules}"))
++    }
++
++    #[test]
++    fn what_is_not_allowed_is_dropped() {
++        let r = full();
++        line(&r, &["hook output", "policy drop"]);
++    }
++
++    #[test]
++    fn only_these_are_accepted() {
++        let r = full();
++        let accepted: Vec<&str> = r
++            .lines()
++            .map(str::trim)
++            .filter(|l| l.ends_with("accept") && !l.contains("policy"))
++            .collect();
++        let mut expected = vec![
++            "oif lo accept",
++            "ct state established,related accept",
++            "ip daddr { 10.89.0.1 } udp dport 53 accept",
++            "ip daddr { 10.89.0.1 } tcp dport 53 accept",
++            "ip daddr 10.89.0.2 tcp dport 3000 accept",
++            WEB,
++        ];
++        let mut got = accepted.clone();
++        got.sort_unstable();
++        expected.sort_unstable();
++        assert_eq!(got, expected, "{r}");
++    }
++
++    #[test]
++    fn inward_addresses_are_rejected_before_the_web_is_accepted() {
++        let r = full();
++        let web = line(&r, &[WEB]);
++        for range in [
++            "0.0.0.0/8",
++            "10.0.0.0/8",
++            "100.64.0.0/10",
++            "127.0.0.0/8",
++            "169.254.0.0/16",
++            "172.16.0.0/12",
++            "192.0.0.0/24",
++            "192.168.0.0/16",
++            "198.18.0.0/15",
++            "224.0.0.0/3",
++            // Azure's host endpoint: a public-looking address that answers on port 80.
++            "168.63.129.16",
++        ] {
++            assert!(line(&r, &[range, "reject"]) < web, "{range}:\n{r}");
++        }
++        assert!(line(&r, &["meta nfproto ipv6", "reject"]) < web, "{r}");
++    }
++
++    #[test]
++    fn the_hosts_own_public_address_is_rejected() {
++        let r = full();
++        assert!(
++            line(&r, &["203.0.113.7", "reject"]) < line(&r, &[WEB]),
++            "{r}"
++        );
++    }
++
++    /// The resolver and the cache are private addresses, so they are let through first.
++    #[test]
++    fn the_resolver_and_the_cache_are_accepted_before_private_ranges_are_rejected() {
++        let r = full();
++        let private = line(&r, &["10.0.0.0/8", "reject"]);
++        assert!(line(&r, &["dport 53 accept"]) < private, "{r}");
++        assert!(line(&r, &["dport 3000 accept"]) < private, "{r}");
++    }
++
++    #[test]
++    fn without_a_cache_or_a_host_address_nothing_is_left_empty() {
++        let r = rules(&[RESOLVER], None, &[]);
++        assert!(!r.contains("dport 3000"), "{r}");
++        // nft refuses an empty set.
++        assert!(!r.replace(' ', "").contains("{}"), "{r}");
++        line(&r, &[WEB]);
++    }
++
++    #[test]
++    fn every_repository_has_a_network_of_its_own() {
++        let names = ["a/b", "a/c", "a-b/c", "a/b-c"].map(network_name);
++        for (i, n) in names.iter().enumerate() {
++            assert!(!names[i + 1..].contains(n), "{names:?}");
++            assert_ne!(n, "runpool-cache");
++            assert!(
++                n.chars()
++                    .all(|c| c.is_ascii_alphanumeric() || "-_".contains(c)),
++                "{n}"
++            );
++        }
++        assert_eq!(network_name("a/b"), names[0]);
++    }
++
++    /// `nomap` gives a container the ids 0-65535 only; a range past that makes the example
++    /// image's nested Podman fail.
++    #[test]
++    fn the_example_image_asks_for_no_id_that_a_strict_runner_does_not_have() {
++        let ranges: Vec<(u32, u32)> = include_str!("../examples/Dockerfile")
++            .replace("\\n", " ")
++            .split(['\'', ' '])
++            .filter_map(|w| w.strip_prefix("runner:"))
++            .filter_map(|w| {
++                let (start, count) = w.split_once(':')?;
++                Some((start.parse().ok()?, count.parse().ok()?))
++            })
++            .collect();
++        assert!(!ranges.is_empty());
++        for (start, count) in ranges {
++            assert!(start + count <= 65536, "runner:{start}:{count}");
++        }
++    }
++}
+diff --git a/tests/fake-engine.sh b/tests/fake-engine.sh
+new file mode 100755
+index 00000000..c79cd367
+--- /dev/null
++++ b/tests/fake-engine.sh
+@@ -0,0 +1,23 @@
++#!/bin/sh
++# Stands in for the podman CLI in the pool tests (src/pool.rs), run through a symlink so that
++# its folder is the test's own. Each call is one line of `calls`; a file `fail-load` or
++# `drop-rules` there makes loading the rules fail, or succeed without leaving them behind.
++# Committed rather than written by the test: executing a file just written races with other
++# threads' forks ("Text file busy").
++d=$(dirname "$0")
++printf '%s' "$*" | tr '\n' ' ' >>"$d/calls"
++echo >>"$d/calls"
++case "$*" in
++*"--network host"*)
++  echo '1: lo    inet 127.0.0.1/8 scope host lo'
++  echo '2: eth0    inet 203.0.113.7/24 scope global eth0'
++  ;;
++*resolv.conf*) echo 'nameserver 10.89.0.1' ;;
++*"nft -f"*)
++  cat >"$d/rules"
++  [ ! -e "$d/fail-load" ] || exit 1
++  ;;
++*"nft list"*) [ -e "$d/drop-rules" ] || cat "$d/rules" ;;
++inspect*) echo 10.89.0.2 ;;
++esac
++exit 0
