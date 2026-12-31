@@ -1,9 +1,9 @@
 {
   "schemaVersion": 2,
   "repo": "yuma-seno/runpool",
-  "generatedAt": "2026-12-31T11:35:09.169Z",
+  "generatedAt": "2026-12-31T11:40:03.021Z",
   "fullReadAt": "2026-12-31T11:04:55.589Z",
-  "runNumber": "257",
+  "runNumber": "258",
   "truncated": [],
   "issues": [
     {
@@ -118,11 +118,13 @@
               "title": "strict の runner に資源の上限と監視を付け、効かない環境では起動しない (#195)",
               "url": "https://github.com/yuma-seno/runpool/pull/200",
               "state": "OPEN",
-              "turnState": "open",
+              "turnState": "running",
               "draft": false,
-              "checks": "NONE",
-              "labels": [],
-              "updatedAt": "2026-12-31T11:34:45Z",
+              "checks": "FAILURE",
+              "labels": [
+                "atomaton/in-progress"
+              ],
+              "updatedAt": "2026-12-31T11:39:59Z",
               "author": {
                 "login": "github-actions",
                 "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
