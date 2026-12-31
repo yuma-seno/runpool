@@ -1,9 +1,9 @@
 {
   "schemaVersion": 2,
   "repo": "yuma-seno/runpool",
-  "generatedAt": "2026-12-31T11:22:02.411Z",
+  "generatedAt": "2026-12-31T11:29:36.649Z",
   "fullReadAt": "2026-12-31T11:04:55.589Z",
-  "runNumber": "256",
+  "runNumber": "257",
   "truncated": [],
   "issues": [
     {
@@ -88,6 +88,32 @@
       "parent": null,
       "children": [
         {
+          "number": 195,
+          "title": "strict の runner に資源の上限と監視を付け、効かない環境では起動しない",
+          "url": "https://github.com/yuma-seno/runpool/issues/195",
+          "state": "running",
+          "subtreeState": "running",
+          "labels": [
+            "atomaton/in-progress",
+            "atomaton/sub-issue",
+            "atomaton/launched"
+          ],
+          "author": {
+            "login": "github-actions",
+            "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
+          },
+          "commenters": [],
+          "lastHumanComment": null,
+          "parent": 186,
+          "children": [],
+          "progress": {
+            "done": 0,
+            "total": 0
+          },
+          "updatedAt": "2026-12-31T11:29:35Z",
+          "prs": []
+        },
+        {
           "number": 196,
           "title": "README に隔離の仕組みと限界、公開前の実機確認の手順を書く",
           "url": "https://github.com/yuma-seno/runpool/issues/196",
@@ -109,30 +135,6 @@
             "total": 0
           },
           "updatedAt": "2026-12-31T11:21:24Z",
-          "prs": []
-        },
-        {
-          "number": 195,
-          "title": "strict の runner に資源の上限と監視を付け、効かない環境では起動しない",
-          "url": "https://github.com/yuma-seno/runpool/issues/195",
-          "state": "open",
-          "subtreeState": "open",
-          "labels": [
-            "atomaton/sub-issue"
-          ],
-          "author": {
-            "login": "github-actions",
-            "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
-          },
-          "commenters": [],
-          "lastHumanComment": null,
-          "parent": 186,
-          "children": [],
-          "progress": {
-            "done": 0,
-            "total": 0
-          },
-          "updatedAt": "2026-12-31T09:15:09Z",
           "prs": []
         },
         {
@@ -284,7 +286,7 @@
         "done": 3,
         "total": 5
       },
-      "updatedAt": "2026-12-31T11:21:40Z",
+      "updatedAt": "2026-12-31T11:28:56Z",
       "prs": []
     },
     {
@@ -1632,108 +1634,6 @@
           "agent": "reviewer",
           "issues": [
             84
-          ]
-        }
-      ]
-    },
-    {
-      "number": 80,
-      "title": "フォルダ整理：一時ファイルの削除と、構成の見直し",
-      "url": "https://github.com/yuma-seno/runpool/issues/80",
-      "state": "done",
-      "subtreeState": "done",
-      "labels": [],
-      "author": {
-        "login": "yuma-seno",
-        "avatarUrl": "https://avatars.githubusercontent.com/u/118330057?u=21aaa84b2d2c2c5de74ac83557d30c7a94fff204&v=4"
-      },
-      "commenters": [
-        {
-          "login": "github-actions",
-          "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
-        }
-      ],
-      "lastHumanComment": {
-        "login": "yuma-seno",
-        "at": "2026-12-17T11:22:35Z"
-      },
-      "agent": "atomaton",
-      "parent": null,
-      "children": [
-        {
-          "number": 81,
-          "title": "src/gui_model.rs を settings_model.rs に改名し、README に置き場所の規則を足す",
-          "url": "https://github.com/yuma-seno/runpool/issues/81",
-          "state": "done",
-          "subtreeState": "done",
-          "labels": [
-            "atomaton/sub-issue",
-            "atomaton/launched"
-          ],
-          "author": {
-            "login": "github-actions",
-            "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
-          },
-          "commenters": [],
-          "lastHumanComment": null,
-          "agent": "engineer",
-          "parent": 80,
-          "children": [],
-          "progress": {
-            "done": 0,
-            "total": 0
-          },
-          "updatedAt": "2026-12-17T11:07:34Z",
-          "prs": [
-            {
-              "number": 82,
-              "title": "src/gui_model.rs を settings_model.rs に改名し、README に置き場所の規則を追記",
-              "url": "https://github.com/yuma-seno/runpool/pull/82",
-              "state": "MERGED",
-              "turnState": "done",
-              "draft": false,
-              "checks": "SUCCESS",
-              "labels": [],
-              "updatedAt": "2026-12-17T11:05:35Z",
-              "author": {
-                "login": "github-actions",
-                "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
-              },
-              "commenters": [],
-              "lastHumanComment": null,
-              "agent": "reviewer",
-              "issues": [
-                81
-              ]
-            }
-          ]
-        }
-      ],
-      "progress": {
-        "done": 1,
-        "total": 1
-      },
-      "updatedAt": "2026-12-17T11:28:26Z",
-      "prs": [
-        {
-          "number": 83,
-          "title": "フォルダ整理：gui_model.rs を settings_model.rs に改名し、README に置き場所の規則を追記",
-          "url": "https://github.com/yuma-seno/runpool/pull/83",
-          "state": "MERGED",
-          "turnState": "done",
-          "draft": false,
-          "checks": "SUCCESS",
-          "labels": [],
-          "updatedAt": "2026-12-17T11:19:10Z",
-          "author": {
-            "login": "github-actions",
-            "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
-          },
-          "commenters": [],
-          "lastHumanComment": null,
-          "agent": "reviewer",
-          "issues": [
-            80
           ]
         }
       ]
