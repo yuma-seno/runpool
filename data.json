@@ -1,65 +1,10 @@
 {
   "schemaVersion": 2,
   "repo": "yuma-seno/runpool",
-  "generatedAt": "2026-12-31T11:47:03.351Z",
+  "generatedAt": "2026-12-31T11:47:24.294Z",
   "fullReadAt": "2026-12-31T11:04:55.589Z",
   "truncated": [],
   "issues": [
-    {
-      "number": 136,
-      "title": "runner の中で安全にコンテナを使えるようにする（土台を rootless podman にし、podman in podman）",
-      "url": "https://github.com/yuma-seno/runpool/issues/136",
-      "state": "needs",
-      "subtreeState": "needs",
-      "labels": [
-        "atomaton/waiting-for-person"
-      ],
-      "author": {
-        "login": "yuma-seno",
-        "avatarUrl": "https://avatars.githubusercontent.com/u/118330057?u=21aaa84b2d2c2c5de74ac83557d30c7a94fff204&v=4"
-      },
-      "commenters": [
-        {
-          "login": "github-actions",
-          "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
-        }
-      ],
-      "lastHumanComment": {
-        "login": "yuma-seno",
-        "at": "2026-12-31T11:46:48Z"
-      },
-      "agent": "engineer",
-      "parent": null,
-      "children": [],
-      "progress": {
-        "done": 0,
-        "total": 0
-      },
-      "updatedAt": "2026-12-26T16:28:32Z",
-      "prs": [
-        {
-          "number": 183,
-          "title": "runner イメージの例で、ジョブが非 root の podman を使えるようにする",
-          "url": "https://github.com/yuma-seno/runpool/pull/183",
-          "state": "MERGED",
-          "turnState": "done",
-          "draft": false,
-          "checks": "SUCCESS",
-          "labels": [],
-          "updatedAt": "2026-12-26T16:26:23Z",
-          "author": {
-            "login": "github-actions",
-            "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
-          },
-          "commenters": [],
-          "lastHumanComment": null,
-          "agent": "reviewer",
-          "issues": [
-            136
-          ]
-        }
-      ]
-    },
     {
       "number": 186,
       "title": "公開のリポジトリの job も、安全に runpool の runner で動かせるようにする",
@@ -119,11 +64,11 @@
               "state": "OPEN",
               "turnState": "running",
               "draft": false,
-              "checks": "FAILURE",
+              "checks": "NONE",
               "labels": [
                 "atomaton/in-progress"
               ],
-              "updatedAt": "2026-12-31T11:43:37Z",
+              "updatedAt": "2026-12-31T11:46:54Z",
               "author": {
                 "login": "github-actions",
                 "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
@@ -334,6 +279,59 @@
       },
       "updatedAt": "2026-12-20T11:32:58Z",
       "prs": []
+    },
+    {
+      "number": 136,
+      "title": "runner の中で安全にコンテナを使えるようにする（土台を rootless podman にし、podman in podman）",
+      "url": "https://github.com/yuma-seno/runpool/issues/136",
+      "state": "done",
+      "subtreeState": "done",
+      "labels": [],
+      "author": {
+        "login": "yuma-seno",
+        "avatarUrl": "https://avatars.githubusercontent.com/u/118330057?u=21aaa84b2d2c2c5de74ac83557d30c7a94fff204&v=4"
+      },
+      "commenters": [
+        {
+          "login": "github-actions",
+          "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
+        }
+      ],
+      "lastHumanComment": {
+        "login": "yuma-seno",
+        "at": "2026-12-31T11:46:48Z"
+      },
+      "agent": "engineer",
+      "parent": null,
+      "children": [],
+      "progress": {
+        "done": 0,
+        "total": 0
+      },
+      "updatedAt": "2026-12-31T11:47:19Z",
+      "prs": [
+        {
+          "number": 183,
+          "title": "runner イメージの例で、ジョブが非 root の podman を使えるようにする",
+          "url": "https://github.com/yuma-seno/runpool/pull/183",
+          "state": "MERGED",
+          "turnState": "done",
+          "draft": false,
+          "checks": "SUCCESS",
+          "labels": [],
+          "updatedAt": "2026-12-26T16:26:23Z",
+          "author": {
+            "login": "github-actions",
+            "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
+          },
+          "commenters": [],
+          "lastHumanComment": null,
+          "agent": "reviewer",
+          "issues": [
+            136
+          ]
+        }
+      ]
     },
     {
       "number": 182,
