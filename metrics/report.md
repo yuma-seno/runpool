@@ -10,10 +10,10 @@ A session appears in a dated window only if it recorded when its runs ended. Ses
 
 | window | runs | gave up | median seconds | longest | median round trips | median seconds each |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Last 7 days | 116 | 0.9% | 76 | 763 | 8 | 10.5 |
-| Last 30 days | 361 | 0.3% | 35 | 1,414 | 6 | 7.2 |
-| Last year | 361 | 0.3% | 35 | 1,414 | 6 | 7.2 |
-| All time | 361 | 0.3% | 35 | 1,414 | 6 | 7.2 |
+| Last 7 days | 117 | 1.7% | 73 | 763 | 8 | 10.3 |
+| Last 30 days | 362 | 0.6% | 35 | 1,414 | 6 | 7.2 |
+| Last year | 362 | 0.6% | 35 | 1,414 | 6 | 7.2 |
+| All time | 362 | 0.6% | 35 | 1,414 | 6 | 7.2 |
 
 **Gave up** is every ending that is not `completed` — a ceiling reached, a person asking, a provider hanging up, a loop cut short. Each one is a mechanism deciding the run should not continue, which is worth watching whether or not it was right.
 
@@ -22,11 +22,11 @@ What is left over is not the same as work delivered. `completed` is the core say
 | ended because | runs |
 | --- | ---: |
 | `completed` | 360 |
-| `failed` | 1 |
+| `failed` | 2 |
 
 ## Last 7 days
 
-43 sessions.
+44 sessions.
 
 **Ran to an end without a report:** 11 of 42 sessions whose last run the core recorded as `completed` — 26.2%. These are not runs that gave up: nothing stopped them, they simply ended without writing a closing line, so the work is in a saved session and nowhere a person or the next agent reads.
 
@@ -37,21 +37,21 @@ What is left over is not the same as work delivered. `completed` is the core say
 | | p50 | p90 | p99 | max | total |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | tokens per run | 449,714 | 1,691,936 | 3,269,361 | 3,269,361 | 42,989,077 |
-| messages per session | 80 | 116 | 164 | 164 | 3,503 |
+| messages per session | 80 | 116 | 164 | 164 | 3,518 |
 
 | agent | sessions | share |
 | --- | ---: | ---: |
-| `engineer` | 18 | 41.9% |
-| `reviewer` | 17 | 39.5% |
-| `atomaton` | 7 | 16.3% |
+| `engineer` | 19 | 43.2% |
+| `reviewer` | 17 | 38.6% |
+| `atomaton` | 7 | 15.9% |
 | `architect` | 1 | 2.3% |
 
 **Refused** is the machinery saying no — a denylist, an allowlist, a hook. A guard working is not a tool breaking, and a reader cannot act on the two the same way, so they are counted apart. **Failed** is everything else that came back as an error, by string match, so it is an estimate.
 
 | tool | calls | failed | refused | failure rate |
 | --- | ---: | ---: | ---: | ---: |
-| `bash` | 380 | 9 | 7 | 2.4% |
-| `read` | 342 | 4 | 0 | 1.2% |
+| `bash` | 384 | 11 | 7 | 2.9% |
+| `read` | 343 | 4 | 0 | 1.2% |
 | `grep` | 112 | 4 | 0 | 3.6% |
 | `load_skill` | 78 | 0 | 0 | 0% |
 | `fetch` | 69 | 1 | 0 | 1.4% |
@@ -96,10 +96,10 @@ What the agents do when they reach for a shell. `search` without a matching `ope
 
 | act | calls | share |
 | --- | ---: | ---: |
-| `other` | 236 | 62.1% |
-| `edit` | 88 | 23.2% |
-| `open` | 39 | 10.3% |
-| `verify` | 9 | 2.4% |
+| `other` | 237 | 61.7% |
+| `edit` | 89 | 23.2% |
+| `open` | 41 | 10.7% |
+| `verify` | 9 | 2.3% |
 | `search` | 8 | 2.1% |
 
 | skill | loads | share |
@@ -111,7 +111,7 @@ What the agents do when they reach for a shell. `search` without a matching `ope
 
 ## Last 30 days
 
-163 sessions.
+164 sessions.
 
 **Ran to an end without a report:** 26 of 162 sessions whose last run the core recorded as `completed` — 16%. These are not runs that gave up: nothing stopped them, they simply ended without writing a closing line, so the work is in a saved session and nowhere a person or the next agent reads.
 
@@ -122,21 +122,21 @@ What the agents do when they reach for a shell. `search` without a matching `ope
 | | p50 | p90 | p99 | max | total |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | tokens per run | 289,707 | 886,685 | 2,174,418 | 3,269,361 | 83,047,125 |
-| messages per session | 41 | 101 | 164 | 191 | 8,045 |
+| messages per session | 41 | 101 | 164 | 191 | 8,060 |
 
 | agent | sessions | share |
 | --- | ---: | ---: |
-| `reviewer` | 64 | 39.3% |
-| `engineer` | 59 | 36.2% |
-| `atomaton` | 34 | 20.9% |
+| `reviewer` | 64 | 39% |
+| `engineer` | 60 | 36.6% |
+| `atomaton` | 34 | 20.7% |
 | `architect` | 6 | 3.7% |
 
 **Refused** is the machinery saying no — a denylist, an allowlist, a hook. A guard working is not a tool breaking, and a reader cannot act on the two the same way, so they are counted apart. **Failed** is everything else that came back as an error, by string match, so it is an estimate.
 
 | tool | calls | failed | refused | failure rate |
 | --- | ---: | ---: | ---: | ---: |
-| `bash` | 1,001 | 38 | 16 | 3.8% |
-| `read` | 561 | 13 | 1 | 2.3% |
+| `bash` | 1,005 | 40 | 16 | 4% |
+| `read` | 562 | 13 | 1 | 2.3% |
 | `grep` | 250 | 8 | 0 | 3.2% |
 | `edit` | 134 | 7 | 0 | 5.2% |
 | `check_merge_readiness` | 125 | 0 | 0 | 0% |
@@ -182,9 +182,9 @@ What the agents do when they reach for a shell. `search` without a matching `ope
 
 | act | calls | share |
 | --- | ---: | ---: |
-| `other` | 560 | 55.9% |
-| `edit` | 224 | 22.4% |
-| `open` | 112 | 11.2% |
+| `other` | 561 | 55.8% |
+| `edit` | 225 | 22.4% |
+| `open` | 114 | 11.3% |
 | `verify` | 56 | 5.6% |
 | `search` | 49 | 4.9% |
 
@@ -199,7 +199,7 @@ What the agents do when they reach for a shell. `search` without a matching `ope
 
 ## Last year
 
-163 sessions.
+164 sessions.
 
 **Ran to an end without a report:** 26 of 162 sessions whose last run the core recorded as `completed` — 16%. These are not runs that gave up: nothing stopped them, they simply ended without writing a closing line, so the work is in a saved session and nowhere a person or the next agent reads.
 
@@ -210,21 +210,21 @@ What the agents do when they reach for a shell. `search` without a matching `ope
 | | p50 | p90 | p99 | max | total |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | tokens per run | 289,707 | 886,685 | 2,174,418 | 3,269,361 | 83,047,125 |
-| messages per session | 41 | 101 | 164 | 191 | 8,045 |
+| messages per session | 41 | 101 | 164 | 191 | 8,060 |
 
 | agent | sessions | share |
 | --- | ---: | ---: |
-| `reviewer` | 64 | 39.3% |
-| `engineer` | 59 | 36.2% |
-| `atomaton` | 34 | 20.9% |
+| `reviewer` | 64 | 39% |
+| `engineer` | 60 | 36.6% |
+| `atomaton` | 34 | 20.7% |
 | `architect` | 6 | 3.7% |
 
 **Refused** is the machinery saying no — a denylist, an allowlist, a hook. A guard working is not a tool breaking, and a reader cannot act on the two the same way, so they are counted apart. **Failed** is everything else that came back as an error, by string match, so it is an estimate.
 
 | tool | calls | failed | refused | failure rate |
 | --- | ---: | ---: | ---: | ---: |
-| `bash` | 1,001 | 38 | 16 | 3.8% |
-| `read` | 561 | 13 | 1 | 2.3% |
+| `bash` | 1,005 | 40 | 16 | 4% |
+| `read` | 562 | 13 | 1 | 2.3% |
 | `grep` | 250 | 8 | 0 | 3.2% |
 | `edit` | 134 | 7 | 0 | 5.2% |
 | `check_merge_readiness` | 125 | 0 | 0 | 0% |
@@ -270,9 +270,9 @@ What the agents do when they reach for a shell. `search` without a matching `ope
 
 | act | calls | share |
 | --- | ---: | ---: |
-| `other` | 560 | 55.9% |
-| `edit` | 224 | 22.4% |
-| `open` | 112 | 11.2% |
+| `other` | 561 | 55.8% |
+| `edit` | 225 | 22.4% |
+| `open` | 114 | 11.3% |
 | `verify` | 56 | 5.6% |
 | `search` | 49 | 4.9% |
 
@@ -287,7 +287,7 @@ What the agents do when they reach for a shell. `search` without a matching `ope
 
 ## All time
 
-167 sessions.
+168 sessions.
 
 **Ran to an end without a report:** 26 of 162 sessions whose last run the core recorded as `completed` — 16%. These are not runs that gave up: nothing stopped them, they simply ended without writing a closing line, so the work is in a saved session and nowhere a person or the next agent reads.
 
@@ -300,21 +300,21 @@ Neither figure covers 4 sessions with no run record at all — without one, neit
 | | p50 | p90 | p99 | max | total |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | tokens per run | 289,707 | 886,685 | 2,174,418 | 3,269,361 | 83,047,125 |
-| messages per session | 38 | 101 | 164 | 191 | 8,063 |
+| messages per session | 38 | 101 | 164 | 191 | 8,078 |
 
 | agent | sessions | share |
 | --- | ---: | ---: |
-| `reviewer` | 67 | 40.1% |
-| `engineer` | 60 | 35.9% |
-| `atomaton` | 34 | 20.4% |
+| `reviewer` | 67 | 39.9% |
+| `engineer` | 61 | 36.3% |
+| `atomaton` | 34 | 20.2% |
 | `architect` | 6 | 3.6% |
 
 **Refused** is the machinery saying no — a denylist, an allowlist, a hook. A guard working is not a tool breaking, and a reader cannot act on the two the same way, so they are counted apart. **Failed** is everything else that came back as an error, by string match, so it is an estimate.
 
 | tool | calls | failed | refused | failure rate |
 | --- | ---: | ---: | ---: | ---: |
-| `bash` | 1,001 | 38 | 16 | 3.8% |
-| `read` | 561 | 13 | 1 | 2.3% |
+| `bash` | 1,005 | 40 | 16 | 4% |
+| `read` | 562 | 13 | 1 | 2.3% |
 | `grep` | 250 | 8 | 0 | 3.2% |
 | `edit` | 134 | 7 | 0 | 5.2% |
 | `check_merge_readiness` | 125 | 0 | 0 | 0% |
@@ -360,9 +360,9 @@ What the agents do when they reach for a shell. `search` without a matching `ope
 
 | act | calls | share |
 | --- | ---: | ---: |
-| `other` | 560 | 55.9% |
-| `edit` | 224 | 22.4% |
-| `open` | 112 | 11.2% |
+| `other` | 561 | 55.8% |
+| `edit` | 225 | 22.4% |
+| `open` | 114 | 11.3% |
 | `verify` | 56 | 5.6% |
 | `search` | 49 | 4.9% |
 
@@ -509,23 +509,23 @@ A `@untrusted` row is counted from a file the run's shell commands can write.
 | Atomaton Patrol | `api repos/:repo/collaborators/yuma-seno/permission` | 1 |
 | Atomaton Patrol | `api repos/:repo/commits/51334991d4e08b6e71c26d4bcf5c626978b41b7d/check-runs` | 1 |
 | Atomaton Patrol | `pr view` | 1 |
-| **Atomaton Validate PR** | (all) | 113 |
+| **Atomaton Validate PR** | (all) | 105 |
 | Atomaton Validate PR | `api repos/:repo/issues/:n/comments` | 20 |
 | Atomaton Validate PR | `run list` | 12 |
 | Atomaton Validate PR | `api graphql` | 10 |
-| Atomaton Validate PR | `pr view` | 10 |
 | Atomaton Validate PR | `api repos/:repo/issues/:n` | 9 |
-| Atomaton Validate PR | `api repos/:repo/rules/branches/atomaton/issue-186` | 7 |
+| Atomaton Validate PR | `pr view` | 9 |
 | Atomaton Validate PR | `api repos/:repo/actions/runs/:n` | 6 |
 | Atomaton Validate PR | `api repos/:repo/commits/04bf5ab2cb10aeb6eed169aaecb9b00e07c7ce4e/check-runs` | 6 |
+| Atomaton Validate PR | `api repos/:repo/rules/branches/atomaton/issue-186` | 6 |
 | Atomaton Validate PR | `api repos/:repo/actions/runs/:n/jobs` | 5 |
-| Atomaton Validate PR | `api repos/:repo/actions/workflows/atomaton-check.yml/runs` | 4 |
 | Atomaton Validate PR | `api repos/:repo/check-runs/:n` | 4 |
 | Atomaton Validate PR | `api repos/:repo/commits/51334991d4e08b6e71c26d4bcf5c626978b41b7d/check-runs` | 4 |
-| Atomaton Validate PR | `api repos/:repo/commits/5acf10a451f0d3d4a744e7e1aceb0f2504e7e7d1/check-runs` | 4 |
-| Atomaton Validate PR | `workflow run` | 4 |
-| Atomaton Validate PR | `api repos/:repo/check-runs` | 3 |
-| Atomaton Validate PR | `workflow view` | 3 |
+| Atomaton Validate PR | `api repos/:repo/actions/workflows/atomaton-check.yml/runs` | 3 |
+| Atomaton Validate PR | `workflow run` | 3 |
+| Atomaton Validate PR | `api repos/:repo/check-runs` | 2 |
+| Atomaton Validate PR | `api repos/:repo/commits/5acf10a451f0d3d4a744e7e1aceb0f2504e7e7d1/check-runs` | 2 |
+| Atomaton Validate PR | `workflow view` | 2 |
 | Atomaton Validate PR | `api repos/:repo/collaborators/yuma-seno/permission` | 1 |
 | Atomaton Validate PR | `issue comment` | 1 |
 | **Atomaton Check** | (all) | 54 |
@@ -541,18 +541,15 @@ A `@untrusted` row is counted from a file the run's shell commands can write.
 | Atomaton Check | `api repos/:repo/commits/04bf5ab2cb10aeb6eed169aaecb9b00e07c7ce4e/check-runs` | 1 |
 | Atomaton Check | `api repos/:repo/commits/51334991d4e08b6e71c26d4bcf5c626978b41b7d/check-runs` | 1 |
 | Atomaton Check | `api repos/:repo/commits/5acf10a451f0d3d4a744e7e1aceb0f2504e7e7d1/check-runs` | 1 |
-| **Atomaton Sub-Issue Closed** | (all) | 46 |
-| Atomaton Sub-Issue Closed | `api repos/:repo/issues/:n/comments` | 31 |
-| Atomaton Sub-Issue Closed | `api graphql` | 7 |
-| Atomaton Sub-Issue Closed | `api repos/:repo/issues/:n` | 4 |
-| Atomaton Sub-Issue Closed | `api repos/:repo/collaborators/yuma-seno/permission` | 2 |
-| Atomaton Sub-Issue Closed | `api repos/:repo/issues/:n/labels/atomaton%2Fwaiting-for-person` | 1 |
-| Atomaton Sub-Issue Closed | `pr list` | 1 |
+| **Atomaton Sub-Issue Closed** | (all) | 30 |
+| Atomaton Sub-Issue Closed | `api repos/:repo/issues/:n/comments` | 28 |
+| Atomaton Sub-Issue Closed | `api graphql` | 1 |
+| Atomaton Sub-Issue Closed | `api repos/:repo/collaborators/yuma-seno/permission` | 1 |
 | **Atomaton New Release** | (all) | 2 |
 | Atomaton New Release | `api repos/:repo/releases/latest` | 1 |
 | Atomaton New Release | `issue list` | 1 |
 
-Total: 1557 calls.
+Total: 1533 calls.
 
 ### By hour
 
