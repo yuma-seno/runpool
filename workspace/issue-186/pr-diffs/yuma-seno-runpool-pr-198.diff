@@ -48,7 +48,7 @@ index f342d7f7..ef80a84e 100644
        'cgroupns="host"' 'cgroups="disabled"' 'log_driver="k8s-file"' 'volumes=["/proc:/proc"]' 'default_sysctls=[]' \
        '[engine]' 'cgroup_manager="cgroupfs"' 'events_logger="file"' 'runtime="crun"' > /etc/containers/containers.conf \
 diff --git a/src/cache.rs b/src/cache.rs
-index ef9fab3f..0cc492ec 100644
+index d34dd371..3f571864 100644
 --- a/src/cache.rs
 +++ b/src/cache.rs
 @@ -1,17 +1,15 @@
@@ -89,7 +89,7 @@ index ef9fab3f..0cc492ec 100644
  }
  
  /// The variable the runner reads the cache service address from. runpool sets it on the runner
-@@ -146,7 +144,7 @@ pub fn run_args(cfg: &CacheConfig, image: &str, pool: &str, dir: &Path) -> Vec<S
+@@ -148,7 +146,7 @@ pub fn run_args(cfg: &CacheConfig, image: &str, pool: &str, dir: &Path) -> Vec<S
          "--label".into(),
          format!("{POOL_LABEL}={pool}"),
          "--network".into(),
@@ -98,7 +98,7 @@ index ef9fab3f..0cc492ec 100644
          "-v".into(),
          format!("{}:{DATA_MOUNT}", dir.display()),
      ];
-@@ -170,42 +168,24 @@ pub fn run_args(cfg: &CacheConfig, image: &str, pool: &str, dir: &Path) -> Vec<S
+@@ -172,42 +170,24 @@ pub fn run_args(cfg: &CacheConfig, image: &str, pool: &str, dir: &Path) -> Vec<S
  }
  
  impl Engine {
@@ -149,7 +149,7 @@ index ef9fab3f..0cc492ec 100644
      pub async fn start_cache(
          &self,
          cfg: &CacheConfig,
-@@ -214,9 +194,10 @@ impl Engine {
+@@ -216,9 +196,10 @@ impl Engine {
          dir: &Path,
      ) -> Result<()> {
          std::fs::create_dir_all(dir)?;
@@ -162,7 +162,7 @@ index ef9fab3f..0cc492ec 100644
          let args = run_args(cfg, image, pool, dir);
          let out = tokio_command(self.bin())
              .args(&args)
-@@ -234,7 +215,7 @@ impl Engine {
+@@ -236,7 +217,7 @@ impl Engine {
      }
  
      pub async fn stop_cache(&self, pool: &str) {
@@ -171,7 +171,7 @@ index ef9fab3f..0cc492ec 100644
      }
  }
  
-@@ -274,7 +255,10 @@ mod tests {
+@@ -276,7 +257,10 @@ mod tests {
          let has = |s: &str| a.iter().any(|x| x == s);
          assert!(has("CACHE_MAX_SIZE_BYTES=10737418240"));
          assert!(has("CACHE_CLEANUP_OLDER_THAN_DAYS=7"));
@@ -183,7 +183,7 @@ index ef9fab3f..0cc492ec 100644
          assert!(has("/d:/data"));
          assert_eq!(a.last().unwrap(), "srv");
          assert!(!a
-@@ -282,6 +266,26 @@ mod tests {
+@@ -284,6 +268,26 @@ mod tests {
              .any(|x| x.contains("host-gateway") || x.contains("host.containers")));
      }
  
@@ -210,7 +210,7 @@ index ef9fab3f..0cc492ec 100644
      #[test]
      fn each_repo_gets_its_own_folder_unless_one_is_configured() {
          let c = cfg();
-@@ -444,9 +448,11 @@ mod tests {
+@@ -448,9 +452,11 @@ mod tests {
              "--cpus=2".into(),
          ];
          let (args, cmd) = route_runner(&c, "a/b", extra, Some(&["--once".to_string()]));
@@ -226,10 +226,10 @@ index ef9fab3f..0cc492ec 100644
          assert!(args.contains(&"--cpus=2".to_string()));
          assert!(!args.contains(&"/x/run".to_string()));
 diff --git a/src/engine.rs b/src/engine.rs
-index 3714a0d3..9de6a785 100644
+index d16efa69..ea800815 100644
 --- a/src/engine.rs
 +++ b/src/engine.rs
-@@ -6,6 +6,7 @@ use std::hash::{Hash, Hasher};
+@@ -7,6 +7,7 @@ use std::io::Write;
  use std::path::Path;
  use std::process::Stdio;
  use std::time::Duration;
@@ -237,7 +237,7 @@ index 3714a0d3..9de6a785 100644
  use tokio::process::Child;
  
  use crate::proc::tokio_command;
-@@ -105,6 +106,44 @@ impl Engine {
+@@ -106,6 +107,44 @@ impl Engine {
          }
      }
  
@@ -282,7 +282,7 @@ index 3714a0d3..9de6a785 100644
      pub fn rootless(&self) -> Option<bool> {
          self.rootless
      }
-@@ -252,9 +291,16 @@ impl Engine {
+@@ -321,9 +360,16 @@ impl Engine {
              return;
          }
          tracing::info!(count = ids.len(), "removing leftover containers");
@@ -335,10 +335,10 @@ index 73a0eded..04af1890 100644
                          return StatusCode::INTERNAL_SERVER_ERROR.into_response();
                      }
 diff --git a/src/main.rs b/src/main.rs
-index 85454846..6207d195 100644
+index 950f90d4..a6a836b2 100644
 --- a/src/main.rs
 +++ b/src/main.rs
-@@ -26,6 +26,7 @@ mod settings_model;
+@@ -27,6 +27,7 @@ mod settings_model;
  mod state;
  mod token;
  mod update;
@@ -347,7 +347,7 @@ index 85454846..6207d195 100644
  use anyhow::{bail, Context, Result};
  use clap::{Args, Parser, Subcommand};
 diff --git a/src/pool.rs b/src/pool.rs
-index 1d2cffd7..58159bdb 100644
+index 158d083a..e00379d0 100644
 --- a/src/pool.rs
 +++ b/src/pool.rs
 @@ -4,7 +4,9 @@ use crate::config::{Backoff, RepoConfig};
@@ -380,21 +380,19 @@ index 1d2cffd7..58159bdb 100644
  fn rand_suffix() -> String {
      let n = SystemTime::now()
          .duration_since(UNIX_EPOCH)
-@@ -126,8 +141,9 @@ impl Pool {
-         format!("{}-{}-", sanitize(&self.cfg.name_prefix), self.host)
+@@ -127,7 +142,8 @@ impl Pool {
      }
  
--    /// `run` arguments and command of a runner: with a running cache server it joins the shared
--    /// network and starts through the script that points it at the server.
-+    /// `run` arguments and command of a runner: with a running cache server it starts through
-+    /// the script that points it at the server, and a `custom` one joins the server's network
-+    /// (a `strict` one gets its network from its [`Wall`]).
-     fn runner_args(&self) -> (Vec<String>, Option<Vec<String>>) {
+     /// `run` arguments, command and job-started hook of a runner: with a running cache server it
+-    /// joins the shared network and starts through the script that points it at the server.
++    /// starts through the script that points it at the server, and a `custom` one joins the
++    /// server's network (a `strict` one gets its network from its [`Wall`]).
+     fn runner_args(&self) -> (Vec<String>, Option<Vec<String>>, Option<String>) {
          let mut args = run_extra_args(&self.image, &self.cfg.extra_args);
          if self.cfg.nested_containers {
-@@ -139,11 +155,12 @@ impl Pool {
-         let Some(cache) = runner_cache(&self.cfg, self.cache_up.load(Ordering::Relaxed)) else {
-             return (args, self.cfg.command.clone());
+@@ -151,11 +167,12 @@ impl Pool {
+         let Some(cache) = cache else {
+             return (args, self.cfg.command.clone(), hook);
          };
 -        if !args
 +        let has_network = args
@@ -409,7 +407,26 @@ index 1d2cffd7..58159bdb 100644
          }
          let (args, cmd) = crate::cache::route_runner(
              cache,
-@@ -316,11 +333,36 @@ impl Pool {
+@@ -167,8 +184,16 @@ impl Pool {
+     }
+ 
+     /// Start the container of one registered runner; its output is the child's.
+-    async fn spawn(&self, name: &str, jit: &str) -> Result<tokio::process::Child> {
+-        let (run_args, command, hook) = self.runner_args();
++    async fn spawn(
++        &self,
++        name: &str,
++        jit: &str,
++        wall: Option<&Wall>,
++    ) -> Result<tokio::process::Child> {
++        let (mut run_args, command, hook) = self.runner_args();
++        if let Some(wall) = wall {
++            run_args.extend(wall.runner_args());
++        }
+         self.engine
+             .spawn_runner(
+                 name,
+@@ -345,11 +370,36 @@ impl Pool {
              s.results_url_replaced = None;
          });
  
@@ -447,23 +464,16 @@ index 1d2cffd7..58159bdb 100644
              .await?;
          let id = jit.runner.id;
  
-@@ -330,10 +372,13 @@ impl Pool {
+@@ -359,7 +409,7 @@ impl Pool {
          }
  
-         let c = &self.cfg;
--        let (run_args, command) = self.runner_args();
-+        let (mut run_args, command) = self.runner_args();
-+        if let Some(wall) = wall {
-+            run_args.extend(wall.runner_args());
-+        }
          let cached = self.cache_up.load(Ordering::Relaxed);
-         let mut child = match self.engine.spawn_runner(
--            &name,
-+            name,
-             &c.display_name(),
-             &self.image,
-             &c.jit_env,
-@@ -373,7 +418,7 @@ impl Pool {
+-        let mut child = match self.spawn(&name, &jit.encoded_jit_config).await {
++        let mut child = match self.spawn(name, &jit.encoded_jit_config, wall).await {
+             Ok(ch) => ch,
+             Err(e) => {
+                 let _ = self.gh.delete_runner(id).await;
+@@ -392,7 +442,7 @@ impl Pool {
                      }
                      if level >= FORCE && !stopped {
                          stopped = true;
@@ -472,7 +482,7 @@ index 1d2cffd7..58159bdb 100644
                      }
                  }
                  _ = tick.tick(), if level >= DRAIN && !stopped => {
-@@ -381,7 +426,7 @@ impl Pool {
+@@ -400,7 +450,7 @@ impl Pool {
                      if let Ok(r) = self.gh.get_runner(id).await {
                          if !r.busy {
                              stopped = true;
@@ -481,7 +491,7 @@ index 1d2cffd7..58159bdb 100644
                          }
                      }
                  }
-@@ -519,19 +564,244 @@ mod tests {
+@@ -538,19 +588,256 @@ mod tests {
  
      const JIT: &str = "POST /repos/a/b/actions/runners/generate-jitconfig";
  
@@ -559,10 +569,14 @@ index 1d2cffd7..58159bdb 100644
 +            self.at("helper", |c| c.starts_with("run -d "))
 +        }
 +
++        /// The call that makes the runner's container: `create` when a hook is copied into it
++        /// before it starts, `run` otherwise.
 +        fn runner(&self) -> Option<&String> {
-+            self.calls
-+                .iter()
-+                .find(|c| c.starts_with("run --rm --name "))
++            self.calls.iter().find(|c| is_runner(c))
++        }
++
++        fn runner_at(&self) -> usize {
++            self.at("runner", is_runner)
 +        }
 +
 +        fn helper_name(&self) -> String {
@@ -575,6 +589,11 @@ index 1d2cffd7..58159bdb 100644
 +                .iter()
 +                .any(|c| c.starts_with("rm ") && c.split(' ').any(|w| w == name))
 +        }
++    }
++
++    #[cfg(unix)]
++    fn is_runner(call: &str) -> bool {
++        call.starts_with("run --rm --name ") || call.starts_with("create --rm --name ")
 +    }
 +
 +    /// The word following `flag` in a recorded call.
@@ -595,8 +614,11 @@ index 1d2cffd7..58159bdb 100644
 +        assert!(job.ok, "{:#?}", job.calls);
 +        let load = job.at("rule load", |c| c.contains("nft -f"));
 +        let confirm = job.at("rule listing", |c| c.contains("nft list"));
-+        let runner = job.at("runner", |c| c.starts_with("run --rm --name "));
++        let runner = job.runner_at();
 +        assert!(job.helper() < load && load < confirm && confirm < runner);
++        let hook = job.at("hook copy", |c| c.starts_with("cp "));
++        let start = job.at("start", |c| c.starts_with("start --attach "));
++        assert!(runner < hook && hook < start, "{:#?}", job.calls);
 +    }
 +
 +    #[cfg(unix)]
@@ -636,8 +658,8 @@ index 1d2cffd7..58159bdb 100644
 +    #[tokio::test]
 +    async fn the_helper_is_removed_with_its_runner_and_can_be_found_after_a_crash() {
 +        let job = OneJob::run("", false, None).await;
-+        let runner = job.at("runner", |c| c.starts_with("run --rm --name "));
-+        assert!(job.helper_is_removed_after(runner), "{:#?}", job.calls);
++        let start = job.at("start", |c| c.starts_with("start --attach "));
++        assert!(job.helper_is_removed_after(start), "{:#?}", job.calls);
 +        assert!(job.helper_name().starts_with(&job.prefix));
 +        assert!(job.calls[job.helper()].contains("--label runpool.pool=a/b "));
 +    }
@@ -728,6 +750,45 @@ index 1d2cffd7..58159bdb 100644
      #[test]
      fn nested_containers_gives_the_runner_what_inner_containers_need() {
          let parse = |t: &str| {
+@@ -609,7 +896,7 @@ mod tests {
+             let mut pool = pool_of(cfg, gh, dir.path());
+             pool.engine = Engine::fake(engine.to_str().unwrap(), Some(true));
+             pool.cache_up.store(cache_up, Ordering::SeqCst);
+-            let result = match pool.spawn("r1", "secret-jit").await {
++            let result = match pool.spawn("r1", "secret-jit", None).await {
+                 Ok(mut child) => {
+                     child.wait().await.unwrap();
+                     Ok(())
+diff --git a/src/runtime.rs b/src/runtime.rs
+index 8f1b4ce6..2a6885d8 100644
+--- a/src/runtime.rs
++++ b/src/runtime.rs
+@@ -20,7 +20,15 @@ pub struct RuntimeFiles {
+ 
+ /// Holds the single-instance lock for as long as it lives (the OS releases it on exit or crash).
+ pub struct InstanceLock {
+-    _file: File,
++    file: File,
++}
++
++impl Drop for InstanceLock {
++    fn drop(&mut self) {
++        // Closing alone is not enough: a child forked by another thread holds a copy of the
++        // descriptor until it execs, and the lock stays with it.
++        let _ = FileExt::unlock(&self.file);
++    }
+ }
+ 
+ impl RuntimeFiles {
+@@ -69,7 +77,7 @@ impl RuntimeFiles {
+             .open(self.lock_path())
+             .context("cannot open the lock file")?;
+         match file.try_lock_exclusive() {
+-            Ok(()) => Ok(Some(InstanceLock { _file: file })),
++            Ok(()) => Ok(Some(InstanceLock { file })),
+             Err(e) if e.kind() == fs2::lock_contended_error().kind() => Ok(None),
+             Err(e) => Err(e).context("cannot lock the lock file"),
+         }
 diff --git a/src/wall.rs b/src/wall.rs
 new file mode 100644
 index 00000000..6ec6745b
