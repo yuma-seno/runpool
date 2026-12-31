@@ -1,8 +1,9 @@
 {
   "schemaVersion": 2,
   "repo": "yuma-seno/runpool",
-  "generatedAt": "2026-12-31T14:05:19.116Z",
+  "generatedAt": "2026-12-31T14:06:08.919Z",
   "fullReadAt": "2026-12-31T14:05:19.116Z",
+  "runNumber": "107",
   "truncated": [],
   "issues": [
     {
@@ -10,7 +11,7 @@
       "title": "公開のリポジトリの job も、安全に runpool の runner で動かせるようにする",
       "url": "https://github.com/yuma-seno/runpool/issues/186",
       "state": "running",
-      "subtreeState": "needs",
+      "subtreeState": "running",
       "labels": [
         "atomaton/in-progress"
       ],
@@ -35,10 +36,10 @@
           "number": 201,
           "title": "D-Bus セッションの無い Linux で runpool up が keyring の参照中に panic する",
           "url": "https://github.com/yuma-seno/runpool/issues/201",
-          "state": "needs",
-          "subtreeState": "needs",
+          "state": "running",
+          "subtreeState": "running",
           "labels": [
-            "atomaton/waiting-for-person",
+            "atomaton/in-progress",
             "atomaton/sub-issue",
             "atomaton/launched"
           ],
@@ -63,7 +64,7 @@
             "done": 0,
             "total": 0
           },
-          "updatedAt": "2026-12-31T14:04:58Z",
+          "updatedAt": "2026-12-31T14:06:07Z",
           "prs": []
         },
         {
