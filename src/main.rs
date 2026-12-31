@@ -381,6 +381,8 @@ async fn up(path: &std::path::Path, args: UpArgs) -> Result<()> {
         None => Default::default(),
     };
     let st = state::State::new(state_path, repo.size, engine.bin(), &image);
+    // `up` runs this one pool, so it has the machine to itself.
+    let size = repo.size;
     let pool = Arc::new(pool::Pool {
         cache_dir,
         host: pool::host_name(),
@@ -391,7 +393,7 @@ async fn up(path: &std::path::Path, args: UpArgs) -> Result<()> {
         image,
         state: std::sync::Arc::new(st),
         cache_up: Default::default(),
-        runners: Default::default(),
+        runners: Arc::new(size.into()),
         watch: Default::default(),
     });
 

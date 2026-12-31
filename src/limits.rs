@@ -1,18 +1,43 @@
 //! What a `strict` runner may use of the machine: CPU, memory, processes, time and disk.
 
-// Until the implementation calls these.
-#![allow(dead_code)]
-
 use crate::config::RepoConfig;
+use crate::engine::{Engine, POOL_LABEL};
+use anyhow::{bail, Context, Result};
 use std::time::Duration;
 
 const MIB: u64 = 1 << 20;
-const GIB: u64 = 1 << 30;
+pub const GIB: u64 = 1 << 30;
 
 /// What the engine has, in a podman machine the machine's and not the computer's.
 pub struct Host {
     pub cpus: u64,
     pub memory: u64,
+}
+
+/// The engine's size, asked right before a runner starts; refused when its disk has less than
+/// `min_free_disk_gb` left.
+pub async fn survey(engine: &Engine, repo: &RepoConfig) -> Result<Host> {
+    let format = "{{.Host.CPUs}} {{.Host.MemTotal}} {{.Store.GraphRootAllocated}} \
+                  {{.Store.GraphRootUsed}}";
+    let said = engine.stdout(&["info", "--format", format], None).await?;
+    let numbers: Vec<u64> = said
+        .split_whitespace()
+        .map(str::parse)
+        .collect::<Result<_, _>>()
+        .with_context(|| format!("cannot read the engine's size from {said:?}"))?;
+    let [cpus, memory, disk, used] = numbers[..] else {
+        bail!("cannot read the engine's size from {said:?}");
+    };
+    let free = disk.saturating_sub(used);
+    if free < repo.min_free_disk_gb.saturating_mul(GIB) {
+        bail!(
+            "the engine's disk has {} MiB free, less than min_free_disk_gb = {}, so no runner \
+             is started",
+            free / MIB,
+            repo.min_free_disk_gb
+        );
+    }
+    Ok(Host { cpus, memory })
 }
 
 /// The limits one runner container is started with.
@@ -26,24 +51,145 @@ pub struct Limits {
 
 impl Limits {
     /// The limits of one of `runners` runners that share `host`.
-    pub fn plan(_repo: &RepoConfig, _host: &Host, _runners: usize) -> Self {
+    pub fn plan(repo: &RepoConfig, host: &Host, runners: usize) -> Self {
+        let runners = (runners as u64).max(1);
+        let reserved = (host.memory / 10).max(GIB);
+        let memory = match repo.memory_mb {
+            Some(mb) => mb.saturating_mul(MIB),
+            None => (host.memory.saturating_sub(reserved) / runners).max(512 * MIB),
+        };
+        let cpus = repo.cpus.map_or(host.cpus / runners, u64::from);
         Self {
-            memory: 0,
-            pids: 0,
-            cpus: None,
+            memory,
+            pids: repo.pids,
+            cpus: Some(cpus.min(host.cpus).max(1)),
         }
+    }
+
+    /// The `run` arguments that ask for these limits.
+    pub fn args(&self) -> Vec<String> {
+        let mut args = vec![
+            format!("--memory={}b", self.memory),
+            format!("--pids-limit={}", self.pids),
+        ];
+        args.extend(self.cpus.map(|c| format!("--cpus={c}")));
+        args
+    }
+
+    /// These limits as far as they take effect, read from the cgroup of a container made with
+    /// them: an engine may accept a limit and silently not apply it, whatever `info` lists.
+    /// Without the memory or process limit this is an error; without the CPU limit it is not.
+    pub async fn verified(
+        mut self,
+        engine: &Engine,
+        runner: &str,
+        pool: &str,
+        image: &str,
+    ) -> Result<Self> {
+        let seen = match self.read_back(engine, runner, pool, image).await {
+            // An engine without the CPU controller refuses `--cpus` outright.
+            Err(e) if self.cpus.is_some() => {
+                tracing::warn!(error = %e, "no container with a CPU limit; going on without it");
+                self.cpus = None;
+                self.read_back(engine, runner, pool, image).await
+            }
+            seen => seen,
+        }
+        .context("cannot check the resource limits, so no runner is started")?;
+        let value = |file: &str| {
+            seen.lines()
+                .find_map(|l| l.strip_prefix(file))
+                .map_or("", str::trim)
+        };
+        for (file, name, asked) in [
+            ("memory.max", "memory", self.memory),
+            ("pids.max", "process", self.pids),
+        ] {
+            // Not merely "not max": an ignored `--pids-limit` leaves the engine's own default.
+            if !value(file).parse::<u64>().is_ok_and(|v| v <= asked) {
+                bail!(
+                    "the {name} limit does not take effect ({file} is {:?}, asked for {asked}), \
+                     so no runner is started",
+                    value(file)
+                );
+            }
+        }
+        if let Some(cpus) = self.cpus {
+            let mut max = value("cpu.max").split(' ').map(str::parse::<u64>);
+            let applied = matches!(
+                (max.next(), max.next()),
+                (Some(Ok(quota)), Some(Ok(period))) if quota <= cpus.saturating_mul(period)
+            );
+            if !applied {
+                tracing::warn!(
+                    cpu_max = value("cpu.max"),
+                    "the CPU limit does not take effect; going on without it"
+                );
+                self.cpus = None;
+            }
+        }
+        Ok(self)
+    }
+
+    async fn read_back(
+        &self,
+        engine: &Engine,
+        runner: &str,
+        pool: &str,
+        image: &str,
+    ) -> Result<String> {
+        // The runner's prefix and label, so that a leftover is removed with the orphans.
+        let name = format!("{runner}-probe");
+        let label = format!("{POOL_LABEL}={pool}");
+        let limits = self.args();
+        let mut args = vec!["run", "--rm", "--userns=nomap", "--network", "none"];
+        args.extend(["--cap-drop", "all", "--name", &name, "--label", &label]);
+        args.extend(limits.iter().map(String::as_str));
+        let read = "cd /sys/fs/cgroup && for f in memory.max pids.max cpu.max; \
+                    do echo \"$f $(cat $f)\"; done";
+        args.extend([image, "sh", "-c", read]);
+        engine.stdout(&args, None).await
     }
 }
 
-/// Why a runner has to be stopped: its job has run for `busy` (`None`: it has none), or its
-/// container has written `written` bytes (`None`: unknown).
+/// The bytes a container has written to its own layer; volumes are not in it.
+pub async fn written(engine: &Engine, container: &str) -> Option<u64> {
+    let args = [
+        "container",
+        "inspect",
+        "--size",
+        "--format",
+        "{{.SizeRw}}",
+        container,
+    ];
+    engine
+        .stdout(&args, None)
+        .await
+        .and_then(|out| out.trim().parse().context("not a size"))
+        .inspect_err(|e| tracing::warn!(%container, error = %e, "cannot tell its disk use"))
+        .ok()
+}
+
+/// Why a runner has to be stopped.
+#[derive(Debug, PartialEq, Eq)]
+pub enum Exceeded {
+    Time,
+    Disk,
+}
+
+/// Whether a runner has to be stopped: its job has run for `busy` (`None`: it has none), or
+/// its container has written `written` bytes (`None`: unknown).
 pub fn exceeded(
-    _job_timeout: Duration,
-    _disk: u64,
-    _busy: Option<Duration>,
-    _written: Option<u64>,
-) -> Option<String> {
-    None
+    job_timeout: Duration,
+    disk: u64,
+    busy: Option<Duration>,
+    written: Option<u64>,
+) -> Option<Exceeded> {
+    if busy.is_some_and(|b| b >= job_timeout) {
+        Some(Exceeded::Time)
+    } else {
+        written.filter(|w| *w > disk).map(|_| Exceeded::Disk)
+    }
 }
 
 #[cfg(test)]

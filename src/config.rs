@@ -44,6 +44,15 @@ extra_args = []
 # "strict" (the default) accepts only a rootless Podman and no extra_args. "custom" lifts
 # both limits.
 # isolation = "strict"
+# Limits of each "strict" runner ("custom" has none; see README, "Limits of a strict
+# runner"). No runner starts where the memory or process limit does not take effect.
+# cpus = 2                   # default: the engine's CPUs / runners of all pools, at least 1
+# memory_mb = 4096           # default: the engine's memory less a tenth (at least 1 GiB),
+#                            # / runners of all pools, at least 512
+# pids = 4096
+# job_timeout_minutes = 360
+# disk_gb = 30               # written by one runner's container before it is stopped
+# min_free_disk_gb = 10      # free space needed to start a runner; 0 does not check
 # Lets jobs run containers inside the runner (see README, "Containers inside jobs").
 # With extra_args, a rootful engine or this, the repository has to be private.
 # nested_containers = false
@@ -442,6 +451,17 @@ impl RepoConfig {
         if self.size == 0 {
             bail!("size must be at least 1");
         }
+        for (key, value) in [
+            ("cpus", self.cpus.map(u64::from)),
+            ("memory_mb", self.memory_mb),
+            ("pids", Some(self.pids)),
+            ("job_timeout_minutes", Some(self.job_timeout_minutes)),
+            ("disk_gb", Some(self.disk_gb)),
+        ] {
+            if value == Some(0) {
+                bail!("{key} must be at least 1");
+            }
+        }
         if self.labels.is_empty() {
             bail!("labels must not be empty");
         }
@@ -451,9 +471,11 @@ impl RepoConfig {
 
 impl Config {
     /// How many runners the enabled pools keep, all of them on the same machine.
-    #[allow(dead_code)] // Until the implementation calls it.
     pub fn runner_count(&self) -> usize {
-        0
+        self.repos
+            .iter()
+            .filter(|r| r.enabled)
+            .fold(0, |n, r| n.saturating_add(r.size))
     }
 
     /// Parse either the multi-repo layout or a legacy single-repo file.

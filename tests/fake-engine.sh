@@ -9,8 +9,9 @@
 # Committed rather than written by the test: executing a file just written races with other
 # threads' forks ("Text file busy").
 d=$(dirname "$0")
-printf '%s' "$*" | tr '\n' ' ' >>"$d/calls"
-echo >>"$d/calls"
+# One write: a call killed half way must not run into the next one's line.
+line=$(printf '%s' "$*" | tr '\n' ' ')
+printf '%s\n' "$line" >>"$d/calls"
 # The value of the `--name=value` argument called $1 among the rest.
 value() {
   flag=$1
