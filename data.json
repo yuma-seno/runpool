@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "repo": "yuma-seno/runpool",
-  "generatedAt": "2026-12-31T09:56:56.709Z",
+  "generatedAt": "2026-12-31T09:58:49.887Z",
   "fullReadAt": "2026-12-31T09:05:11.482Z",
   "runNumber": "235",
   "truncated": [],
@@ -111,20 +111,18 @@
             "done": 0,
             "total": 0
           },
-          "updatedAt": "2026-12-31T09:22:43Z",
+          "updatedAt": "2026-12-31T09:58:13Z",
           "prs": [
             {
               "number": 197,
               "title": "feat: strict/custom isolation, checked at startup and before runner registration (#192)",
               "url": "https://github.com/yuma-seno/runpool/pull/197",
-              "state": "OPEN",
-              "turnState": "running",
+              "state": "MERGED",
+              "turnState": "done",
               "draft": false,
               "checks": "SUCCESS",
-              "labels": [
-                "atomaton/in-progress"
-              ],
-              "updatedAt": "2026-12-31T09:56:48Z",
+              "labels": [],
+              "updatedAt": "2026-12-31T09:58:47Z",
               "author": {
                 "login": "github-actions",
                 "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
