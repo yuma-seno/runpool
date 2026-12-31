@@ -44,8 +44,11 @@ fn up_takes_the_token_from_the_file_store() {
         .env("PATH", path)
         .env("HOME", dir.path())
         .env("XDG_CONFIG_HOME", at("config"))
-        .env_remove("DBUS_SESSION_BUS_ADDRESS")
-        .env_remove("XDG_RUNTIME_DIR")
+        // Unset is not "no D-Bus": zbus then tries /run/user/<uid>/bus, the real session.
+        .env(
+            "DBUS_SESSION_BUS_ADDRESS",
+            format!("unix:path={}", at("no-bus").display()),
+        )
         .env_remove("GITHUB_TOKEN")
         .stdout(Stdio::null())
         .stderr(std::fs::File::create(at("stderr")).unwrap())

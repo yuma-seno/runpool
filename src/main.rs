@@ -229,7 +229,7 @@ fn real_main(cli: Cli, logs: Arc<logbuf::LogBuffer>) -> Result<()> {
         Some(Cmd::Doctor) => {
             let dir = auth::config_dir()?;
             let runtime = runtime::RuntimeFiles::new(runtime::RuntimeFiles::default_dir()?);
-            let store = tokio::task::block_in_place(|| auth::select_store(&dir));
+            let store = auth::select_store(&dir);
             let env = cmds::DoctorEnv {
                 config_path: match cli.config {
                     Some(p) => p,
