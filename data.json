@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "repo": "yuma-seno/runpool",
-  "generatedAt": "2026-12-31T09:16:28.034Z",
+  "generatedAt": "2026-12-31T09:23:07.481Z",
   "fullReadAt": "2026-12-31T09:05:11.482Z",
   "runNumber": "229",
   "truncated": [],
@@ -104,14 +104,36 @@
           },
           "commenters": [],
           "lastHumanComment": null,
+          "agent": "engineer",
           "parent": 186,
           "children": [],
           "progress": {
             "done": 0,
             "total": 0
           },
-          "updatedAt": "2026-12-31T09:16:25Z",
-          "prs": []
+          "updatedAt": "2026-12-31T09:22:43Z",
+          "prs": [
+            {
+              "number": 197,
+              "title": "feat: strict/custom isolation, checked at startup and before runner registration (#192)",
+              "url": "https://github.com/yuma-seno/runpool/pull/197",
+              "state": "OPEN",
+              "turnState": "open",
+              "draft": false,
+              "checks": "NONE",
+              "labels": [],
+              "updatedAt": "2026-12-31T09:22:40Z",
+              "author": {
+                "login": "github-actions",
+                "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
+              },
+              "commenters": [],
+              "lastHumanComment": null,
+              "issues": [
+                192
+              ]
+            }
+          ]
         },
         {
           "number": 196,
