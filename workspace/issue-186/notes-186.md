@@ -4,3 +4,4 @@
 - Waiting: user runs probe on Windows (podman machine). Then step 2: child issues / engineer.
 ## Run 2 (user approved; Windows results OK, LAN block unproven)
 Children: #192 isolation setting (launched first) -> then #193 network and #194 fork hook in parallel -> #195 limits (after #193) -> #196 README + real-device verification procedure (after all). Then create_pr for atomaton/issue-186; public repos stay discouraged until user verifies on real fork PR + LAN.
+- #192,#193,#194 merged; #196 body updated with their handoffs; launching #195, then #196, then create_pr.
