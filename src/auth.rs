@@ -92,8 +92,18 @@ impl TokenProvider for StoreProvider<'_> {
 pub struct KeyringStore;
 
 impl KeyringStore {
-    fn entry(key: &str) -> Result<keyring::Entry> {
-        keyring::Entry::new(SERVICE, key).map_err(|e| anyhow!("keyring: {e}"))
+    /// Every keyring call goes through here. The Linux backend (zbus) blocks on a runtime
+    /// of its own, which panics on a thread that is already driving one, so the call gets
+    /// a thread of its own and callers may be sync or async.
+    fn call<T: Send>(
+        key: &str,
+        op: impl FnOnce(&keyring::Entry) -> keyring::Result<T> + Send,
+    ) -> keyring::Result<T> {
+        std::thread::scope(|s| {
+            s.spawn(|| op(&keyring::Entry::new(SERVICE, key)?))
+                .join()
+                .unwrap_or_else(|panic| std::panic::resume_unwind(panic))
+        })
     }
 }
 
@@ -102,19 +112,17 @@ impl CredentialStore for KeyringStore {
         "keyring"
     }
     fn get(&self, key: &str) -> Result<Option<String>> {
-        match Self::entry(key)?.get_password() {
+        match Self::call(key, |e| e.get_password()) {
             Ok(v) => Ok(Some(v)),
             Err(keyring::Error::NoEntry) => Ok(None),
             Err(e) => Err(anyhow!("keyring: {e}")),
         }
     }
     fn set(&self, key: &str, value: &str) -> Result<()> {
-        Self::entry(key)?
-            .set_password(value)
-            .map_err(|e| anyhow!("keyring: {e}"))
+        Self::call(key, |e| e.set_password(value)).map_err(|e| anyhow!("keyring: {e}"))
     }
     fn delete(&self, key: &str) -> Result<bool> {
-        match Self::entry(key)?.delete_credential() {
+        match Self::call(key, |e| e.delete_credential()) {
             Ok(()) => Ok(true),
             Err(keyring::Error::NoEntry) => Ok(false),
             Err(e) => Err(anyhow!("keyring: {e}")),
@@ -272,6 +280,15 @@ mod tests {
         s.set("runpool/default", "supersecret").unwrap();
         let r = provider(&s, None).token("o/r").unwrap().unwrap();
         assert!(!format!("{r:?}").contains("supersecret"));
+    }
+
+    /// The daemon and the CLI commands reach the keyring from async code. Whatever the
+    /// keyring answers here (there may be none), asking must not panic. The key is one no
+    /// real entry has, so a developer's keyring is not prompted for anything.
+    #[tokio::test(flavor = "multi_thread")]
+    async fn keyring_can_be_used_from_async_code() {
+        let _ = KeyringStore.get("runpool/test/no-such-entry");
+        let _ = KeyringStore.delete("runpool/test/no-such-entry");
     }
 
     #[test]

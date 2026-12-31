@@ -349,12 +349,11 @@ async fn probe(api_url: &str, repo: &str, token: &str) -> Result<(), CliError> {
 
 /// Entry point: returns the JSON payload and a human summary for printing.
 pub async fn run(cmd: TokenCmd) -> Result<(Value, String), CliError> {
-    // The keyring backends block; keep them off the async worker.
-    let ctx = tokio::task::block_in_place(Ctx::from_env).map_err(store_err)?;
+    let ctx = Ctx::from_env().map_err(store_err)?;
     let v = match cmd {
-        TokenCmd::Set(a) => tokio::task::block_in_place(|| set(&ctx, &a, &mut std::io::stdin()))?,
-        TokenCmd::Rm(a) => tokio::task::block_in_place(|| rm(&ctx, &a))?,
-        TokenCmd::Status { repo } => tokio::task::block_in_place(|| status(&ctx, repo.as_deref()))?,
+        TokenCmd::Set(a) => set(&ctx, &a, &mut std::io::stdin())?,
+        TokenCmd::Rm(a) => rm(&ctx, &a)?,
+        TokenCmd::Status { repo } => status(&ctx, repo.as_deref())?,
         TokenCmd::Check { repo, api_url } => check(&ctx, &repo, &api_url).await?,
     };
     let human = human_line(&v);
