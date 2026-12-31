@@ -5,6 +5,7 @@ use std::collections::hash_map::DefaultHasher;
 use std::hash::{Hash, Hasher};
 use std::path::Path;
 use std::process::Stdio;
+use std::time::Duration;
 use tokio::process::Child;
 
 use crate::proc::tokio_command;
@@ -12,36 +13,100 @@ use crate::proc::tokio_command;
 /// Container label carrying the id of the pool that started it.
 pub const POOL_LABEL: &str = "runpool.pool";
 
+/// Whether `bin` runs at all, and then whether it says it is rootless.
+async fn probe(bin: &'static str) -> Result<Option<bool>, String> {
+    match tokio_command(bin).arg("--version").status().await {
+        Ok(s) if s.success() => Ok(rootless_of(bin).await),
+        Ok(s) => Err(format!("`{bin} --version` exited with {s}")),
+        Err(e) => Err(format!("`{bin}`: {e}")),
+    }
+}
+
+async fn rootless_of(bin: &str) -> Option<bool> {
+    let format = match bin {
+        "podman" => "{{.Host.Security.Rootless}}",
+        _ => "{{.SecurityOptions}}",
+    };
+    let mut cmd = tokio_command(bin);
+    cmd.args(["info", "--format", format]).kill_on_drop(true);
+    let out = tokio::time::timeout(Duration::from_secs(30), cmd.output())
+        .await
+        .ok()?
+        .ok()?;
+    if !out.status.success() {
+        return None;
+    }
+    let said = String::from_utf8_lossy(&out.stdout);
+    match bin {
+        "podman" => said.trim().parse().ok(),
+        _ => Some(said.contains("name=rootless")),
+    }
+}
+
 #[derive(Debug, Clone)]
 pub struct Engine {
     bin: String,
+    /// What the engine said about itself; `None` when it did not answer.
+    rootless: Option<bool>,
 }
 
 impl Engine {
     /// Resolve `auto` / `docker` / `podman` to a working binary.
     pub async fn detect(pref: &str) -> Result<Self> {
-        let candidates: Vec<&str> = match pref {
-            "docker" => vec!["docker"],
-            "podman" => vec!["podman"],
-            _ => vec!["docker", "podman"],
+        Self::detect_with(pref, probe).await
+    }
+
+    /// `detect` with the question "is this binary there, and is it rootless" handed in.
+    /// `auto` takes a rootless Podman first, the only engine a strict repository accepts,
+    /// then Docker, then whatever Podman there is.
+    pub async fn detect_with<F, Fut>(pref: &str, probe: F) -> Result<Self>
+    where
+        F: Fn(&'static str) -> Fut,
+        Fut: std::future::Future<Output = Result<Option<bool>, String>>,
+    {
+        let candidates: &[&'static str] = match pref {
+            "docker" => &["docker"],
+            "podman" => &["podman"],
+            _ => &["podman", "docker"],
         };
+        let mut fallback = None;
         let mut failures = Vec::new();
-        for c in &candidates {
-            match tokio_command(c).arg("--version").status().await {
-                Ok(s) if s.success() => {
-                    return Ok(Self {
-                        bin: (*c).to_string(),
-                    })
+        for &bin in candidates {
+            match probe(bin).await {
+                Ok(rootless) => {
+                    let found = Self {
+                        bin: bin.into(),
+                        rootless,
+                    };
+                    if pref == "auto" && bin == "podman" && rootless != Some(true) {
+                        fallback = Some(found);
+                    } else {
+                        return Ok(found);
+                    }
                 }
-                Ok(s) => failures.push(format!("`{c} --version` exited with {s}")),
-                Err(e) => failures.push(format!("`{c}`: {e}")),
+                Err(e) => failures.push(e),
             }
         }
-        bail!(
-            "no container engine found (tried: {}): {}",
-            candidates.join(", "),
-            failures.join("; ")
-        )
+        match fallback {
+            Some(found) => Ok(found),
+            None => bail!(
+                "no container engine found (tried: {}): {}",
+                candidates.join(", "),
+                failures.join("; ")
+            ),
+        }
+    }
+
+    #[cfg(test)]
+    pub fn fake(bin: &str, rootless: Option<bool>) -> Self {
+        Self {
+            bin: bin.into(),
+            rootless,
+        }
+    }
+
+    pub fn rootless(&self) -> Option<bool> {
+        self.rootless
     }
 
     pub fn bin(&self) -> &str {
@@ -200,6 +265,44 @@ impl Engine {
 mod tests {
     use super::*;
     use std::path::PathBuf;
+
+    /// What `detect` picks when each installed binary answers as listed; the rest are absent.
+    async fn pick(pref: &str, installed: &[(&str, Option<bool>)]) -> (String, Option<bool>) {
+        let e = Engine::detect_with(pref, |bin| {
+            let found = installed.iter().find(|(b, _)| *b == bin).map(|(_, r)| *r);
+            async move { found.ok_or_else(|| "not found".to_string()) }
+        })
+        .await
+        .unwrap();
+        (e.bin().to_string(), e.rootless())
+    }
+
+    #[tokio::test]
+    async fn auto_takes_rootless_podman_first() {
+        let both = [("docker", Some(false)), ("podman", Some(true))];
+        assert_eq!(pick("auto", &both).await, ("podman".into(), Some(true)));
+    }
+
+    #[tokio::test]
+    async fn auto_prefers_docker_to_a_podman_that_is_not_rootless() {
+        for podman in [Some(false), None] {
+            let both = [("docker", Some(false)), ("podman", podman)];
+            assert_eq!(pick("auto", &both).await.0, "docker");
+            assert_eq!(pick("auto", &both[1..]).await, ("podman".into(), podman));
+        }
+    }
+
+    #[tokio::test]
+    async fn a_named_engine_is_used_as_is() {
+        let both = [("docker", Some(false)), ("podman", Some(true))];
+        assert_eq!(pick("docker", &both).await.0, "docker");
+        assert_eq!(pick("podman", &both).await.0, "podman");
+        assert!(
+            Engine::detect_with("podman", |_| async { Err("not found".to_string()) })
+                .await
+                .is_err()
+        );
+    }
 
     #[test]
     fn run_args_never_contain_secret_value() {

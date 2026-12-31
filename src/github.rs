@@ -1,6 +1,6 @@
 //! Minimal GitHub REST client for self-hosted runner registration (JIT config).
 
-use anyhow::{Context, Result};
+use anyhow::{bail, Context, Result};
 use reqwest::{header, Response, StatusCode};
 use serde::Deserialize;
 use serde_json::json;
@@ -128,6 +128,47 @@ impl GitHub {
             .context("unexpected generate-jitconfig response")
     }
 
+    /// A public repository this scope's runners could take jobs from, if there is one. An
+    /// error means it could not be established, which is not the same as there being none.
+    pub async fn public_repo(&self) -> Result<Option<String>> {
+        if let Some(name) = self.scope.strip_prefix("repos/") {
+            let v = self
+                .get_json(format!("{}/{}", self.base, self.scope))
+                .await?;
+            return match v["private"].as_bool() {
+                Some(true) => Ok(None),
+                Some(false) => Ok(Some(name.to_string())),
+                None => bail!("GitHub did not say whether {name} is private"),
+            };
+        }
+        for page in 1..=100 {
+            let v = self
+                .get_json(format!(
+                    "{}/{}/repos?type=public&per_page=100&page={page}",
+                    self.base, self.scope
+                ))
+                .await?;
+            let list = v.as_array().context("unexpected repository list")?;
+            for r in list {
+                let name = r["full_name"].as_str().unwrap_or("a repository");
+                match r["private"].as_bool() {
+                    Some(true) => {}
+                    Some(false) => return Ok(Some(name.to_string())),
+                    None => bail!("GitHub did not say whether {name} is private"),
+                }
+            }
+            if list.len() < 100 {
+                return Ok(None);
+            }
+        }
+        bail!("too many repositories to look through")
+    }
+
+    async fn get_json(&self, url: String) -> Result<serde_json::Value> {
+        let resp = self.req(reqwest::Method::GET, url).send().await?;
+        Ok(Self::check(resp).await?.json().await?)
+    }
+
     pub async fn get_runner(&self, id: u64) -> Result<RunnerInfo> {
         let resp = self
             .req(reqwest::Method::GET, self.url(&format!("/{id}")))
@@ -174,6 +215,75 @@ impl GitHub {
 
 pub fn retry_after_of(err: &anyhow::Error) -> Option<Duration> {
     err.downcast_ref::<ApiError>().and_then(|a| a.retry_after)
+}
+
+/// A GitHub stand-in: answers the visibility questions, records every request and refuses
+/// registration.
+#[cfg(test)]
+pub(crate) mod fake {
+    use super::GitHub;
+    use crate::config::RepoConfig;
+    use axum::http::{StatusCode, Uri};
+    use axum::response::IntoResponse;
+    use serde_json::json;
+    use std::sync::{Arc, Mutex};
+
+    #[derive(Clone, Copy)]
+    pub enum Visibility {
+        Private,
+        Public,
+        /// The lookup is refused.
+        Error,
+        /// The lookup succeeds but does not say.
+        Unreadable,
+    }
+
+    pub struct FakeGitHub {
+        url: String,
+        seen: Arc<Mutex<Vec<String>>>,
+    }
+
+    impl FakeGitHub {
+        pub async fn start(answer: Visibility) -> Self {
+            let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+            let url = format!("http://{}", listener.local_addr().unwrap());
+            let seen: Arc<Mutex<Vec<String>>> = Arc::default();
+            let log = seen.clone();
+            let app = axum::Router::new().fallback(move |method: axum::http::Method, uri: Uri| {
+                let log = log.clone();
+                async move {
+                    log.lock().unwrap().push(format!("{method} {}", uri.path()));
+                    let org_list =
+                        uri.path().starts_with("/orgs/") && uri.path().ends_with("/repos");
+                    if uri.path().contains("/actions/runners") {
+                        return StatusCode::INTERNAL_SERVER_ERROR.into_response();
+                    }
+                    let body = match (answer, org_list) {
+                        (Visibility::Error, _) => return StatusCode::NOT_FOUND.into_response(),
+                        (Visibility::Unreadable, _) => json!({}),
+                        (Visibility::Private, true) => json!([]),
+                        (Visibility::Public, true) => {
+                            json!([{"full_name": "acme/open", "private": false}])
+                        }
+                        (Visibility::Private, false) => json!({"private": true}),
+                        (Visibility::Public, false) => json!({"private": false}),
+                    };
+                    axum::Json(body).into_response()
+                }
+            });
+            tokio::spawn(async move { axum::serve(listener, app).await });
+            Self { url, seen }
+        }
+
+        pub fn client(&self, repo: &RepoConfig) -> GitHub {
+            GitHub::new(&self.url, repo.scope().unwrap(), "t".into()).unwrap()
+        }
+
+        /// `METHOD /path` of each request so far.
+        pub fn requests(&self) -> Vec<String> {
+            self.seen.lock().unwrap().clone()
+        }
+    }
 }
 
 #[cfg(test)]

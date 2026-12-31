@@ -7,7 +7,7 @@ use std::path::{Path, PathBuf};
 pub const DEFAULT_IMAGE: &str = "myoung34/github-runner:ubuntu-noble";
 
 pub const TEMPLATE: &str = r#"# runpool configuration
-# "docker", "podman" or "auto" (docker first, then podman).
+# "docker", "podman" or "auto" (rootless Podman first, then Docker, then any Podman).
 engine = "auto"
 # state_file = "runpool.state.json"
 
@@ -41,6 +41,12 @@ image = "myoung34/github-runner:ubuntu-noble"
 # `--user`/`--entrypoint` given here wins). Custom images must start `run.sh`
 # themselves with ACTIONS_RUNNER_INPUT_JITCONFIG set.
 extra_args = []
+# "strict" (the default) accepts only a rootless Podman and no extra_args. "custom" lifts
+# both limits.
+# isolation = "strict"
+# Lets jobs run containers inside the runner (see README, "Containers inside jobs").
+# With extra_args, a rootful engine or this, the repository has to be private.
+# nested_containers = false
 # Optional command override (default: the image's own entrypoint).
 # command = ["./run.sh"]
 # Name of the env var that receives the JIT config inside the container.
@@ -55,6 +61,15 @@ jit_env = "ACTIONS_RUNNER_INPUT_JITCONFIG"
 # max_size_gb = 10
 # cleanup_days = 7           # remove entries unused this long; 0 keeps them
 "#;
+
+/// How far a repository's runners are walled off from this machine.
+#[derive(Debug, Clone, Copy, Default, Serialize, Deserialize, PartialEq, Eq, clap::ValueEnum)]
+#[serde(rename_all = "lowercase")]
+pub enum Isolation {
+    #[default]
+    Strict,
+    Custom,
+}
 
 /// One pool: the runners kept alive for a single repository (or organisation).
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
@@ -79,6 +94,11 @@ pub struct RepoConfig {
     pub labels: Vec<String>,
     #[serde(default)]
     pub extra_args: Vec<String>,
+    #[serde(default)]
+    pub isolation: Isolation,
+    /// Jobs of this repository run containers inside the runner.
+    #[serde(default)]
+    pub nested_containers: bool,
     #[serde(default = "default_prefix")]
     pub name_prefix: String,
     #[serde(default = "default_group")]
@@ -204,6 +224,10 @@ mod legacy {
         pub build_context: Option<PathBuf>,
         #[serde(default)]
         pub extra_args: Vec<String>,
+        #[serde(default)]
+        pub isolation: super::Isolation,
+        #[serde(default)]
+        pub nested_containers: bool,
         pub command: Option<Vec<String>>,
         #[serde(default = "default_jit_env")]
         pub jit_env: String,
@@ -227,6 +251,8 @@ mod legacy {
                 dockerfile: None,
                 build_context: None,
                 extra_args: vec![],
+                isolation: Default::default(),
+                nested_containers: false,
                 command: None,
                 jit_env: default_jit_env(),
             }
@@ -249,6 +275,8 @@ mod legacy {
                     size: c.pool.size,
                     labels: c.pool.labels,
                     extra_args: c.container.extra_args,
+                    isolation: c.container.isolation,
+                    nested_containers: c.container.nested_containers,
                     name_prefix: c.pool.name_prefix,
                     runner_group_id: c.pool.runner_group_id,
                     command: c.container.command,
@@ -342,6 +370,12 @@ impl RepoConfig {
             (None, Some(o)) => Ok(format!("orgs/{o}")),
             _ => bail!("set exactly one of `repo` or `org`"),
         }
+    }
+
+    /// Whether the strict rules apply. Every caller that treats a repository differently by
+    /// isolation asks here.
+    pub fn is_strict(&self) -> bool {
+        self.isolation == Isolation::Strict
     }
 
     /// Human-readable identity, used in error messages.
@@ -587,6 +621,8 @@ max_secs = 60
                 size: 2,
                 labels: vec!["x".into()],
                 extra_args: vec!["--cpus=2".into()],
+                isolation: Isolation::Strict,
+                nested_containers: false,
                 name_prefix: "bee".into(),
                 runner_group_id: 7,
                 command: None,
@@ -608,6 +644,27 @@ max_secs = 60
         assert_eq!(cache.cleanup_days, 7);
         let bare = Config::parse("[[repo]]\nrepo = \"a/b\"\n[repo.cache]\n").unwrap();
         assert_eq!(bare.repos[0].cache.as_ref().unwrap().image, None);
+    }
+
+    #[test]
+    fn isolation_is_strict_unless_written_custom() {
+        let plain = Config::parse(&one("")).unwrap();
+        assert!(plain.repos[0].is_strict());
+        assert!(!plain.repos[0].nested_containers);
+        let custom = Config::parse(&one("isolation=\"custom\"\nnested_containers=true\n")).unwrap();
+        assert!(!custom.repos[0].is_strict());
+        assert!(custom.repos[0].nested_containers);
+        assert!(Config::parse(&one("isolation=\"loose\"\n")).is_err());
+    }
+
+    #[test]
+    fn legacy_layout_can_say_custom() {
+        let cfg = Config::parse(
+            "[github]\nrepo=\"a/b\"\n[container]\nisolation=\"custom\"\nnested_containers=true\n",
+        )
+        .unwrap();
+        assert!(!cfg.repos[0].is_strict());
+        assert!(cfg.repos[0].nested_containers);
     }
 
     #[test]

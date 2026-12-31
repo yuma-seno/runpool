@@ -25,8 +25,8 @@ RUN apt-get update \
 # root-owned. This is safe only because the container is single-use.
 RUN chown runner /usr/local/bin /usr/local/lib/node_modules
 
-# Rootless podman for jobs (`docker` is a link to it). Run the container with
-# `--security-opt label=disable --device /dev/fuse`; without them jobs that use no containers still work.
+# Rootless podman for jobs (`docker` is a link to it). Set `nested_containers = true` for the
+# repository; without it jobs that use no containers still work.
 # Only the non-root `runner` can run containers: podman as root fails inside, even with SYS_ADMIN.
 # - newuidmap/newgidmap get file capabilities instead of setuid root: setuid cannot write the id map
 #   of a user namespace owned by `runner` when the outer container is itself rootless.

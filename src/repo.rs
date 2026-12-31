@@ -4,7 +4,7 @@
 //! Without it the config file is edited directly (atomic save) and a change exits 3: saved,
 //! but not applied live.
 
-use crate::config::{self, Config, RepoConfig};
+use crate::config::{self, Config, Isolation, RepoConfig};
 use crate::daemon_client::{ClientError, DaemonClient};
 use crate::output::{CliError, EXIT_FAILURE, EXIT_NOT_APPLIED};
 use crate::runtime::RuntimeFiles;
@@ -55,6 +55,12 @@ pub struct AddArgs {
     /// Runner label; repeat for several (replaces the default labels).
     #[arg(long = "label", value_name = "L")]
     labels: Vec<String>,
+    /// `strict` (the default) or `custom`.
+    #[arg(long)]
+    isolation: Option<Isolation>,
+    /// Jobs run containers inside the runner.
+    #[arg(long)]
+    nested_containers: bool,
     /// Add the entry without starting its pool.
     #[arg(long)]
     disabled: bool,
@@ -89,6 +95,12 @@ pub struct SetArgs {
     /// Extra container-engine argument; repeat for several (replaces the current ones).
     #[arg(long = "extra-arg", value_name = "ARG", allow_hyphen_values = true)]
     extra_args: Vec<String>,
+    /// `strict` or `custom`.
+    #[arg(long)]
+    isolation: Option<Isolation>,
+    /// Jobs run containers inside the runner; `--nested-containers=false` turns it off.
+    #[arg(long, num_args = 0..=1, require_equals = true, default_missing_value = "true")]
+    nested_containers: Option<bool>,
     #[arg(long)]
     dry_run: bool,
 }
@@ -213,6 +225,8 @@ fn status_json(r: &RepoConfig) -> Value {
         "size": r.size,
         "image": r.image,
         "labels": r.labels,
+        "isolation": r.isolation,
+        "nested_containers": r.nested_containers,
         "state": if r.enabled { "stopped" } else { "disabled" },
         "error": null,
         "slots": [],
@@ -489,6 +503,12 @@ fn new_repo(args: &AddArgs) -> Result<RepoConfig, CliError> {
     if args.disabled {
         v["enabled"] = json!(false);
     }
+    if let Some(i) = args.isolation {
+        v["isolation"] = json!(i);
+    }
+    if args.nested_containers {
+        v["nested_containers"] = json!(true);
+    }
     if let Some(d) = &args.dockerfile {
         v["dockerfile"] = json!(absolute_dockerfile(d)?);
     }
@@ -552,9 +572,11 @@ pub async fn run(cmd: RepoCmd, env: &Env) -> Result<Outcome, CliError> {
                 && args.name_prefix.is_none()
                 && args.labels.is_empty()
                 && args.extra_args.is_empty()
+                && args.isolation.is_none()
+                && args.nested_containers.is_none()
             {
                 return Err(CliError::bad_args(
-                    "nothing to change: give --image, --dockerfile, --size, --name-prefix, --label or --extra-arg",
+                    "nothing to change: give --image, --dockerfile, --size, --name-prefix, --label, --extra-arg, --isolation or --nested-containers",
                 ));
             }
             let before = backend
@@ -579,6 +601,12 @@ pub async fn run(cmd: RepoCmd, env: &Env) -> Result<Outcome, CliError> {
             }
             if !args.extra_args.is_empty() {
                 after.extra_args = args.extra_args;
+            }
+            if let Some(i) = args.isolation {
+                after.isolation = i;
+            }
+            if let Some(n) = args.nested_containers {
+                after.nested_containers = n;
             }
             after
                 .validate()
@@ -646,10 +674,11 @@ async fn list(env: &Env, backend: &Backend) -> Result<Outcome, CliError> {
         .flatten()
         .map(|r| {
             format!(
-                "{:<32} {:<5} size={} {}",
+                "{:<32} {:<5} size={} {:<6} {}",
                 r["id"].as_str().unwrap_or(""),
                 r["kind"].as_str().unwrap_or(""),
                 r["size"],
+                r["isolation"].as_str().unwrap_or(""),
                 r["state"].as_str().unwrap_or("")
             )
         })
@@ -887,6 +916,39 @@ mod tests {
         assert_eq!(out.value["applied"], false);
         assert_eq!(out.value["source"], "file");
         assert_eq!(names(&f.saved()), ["a/b", "c/d"]);
+    }
+
+    #[tokio::test]
+    async fn isolation_and_nested_containers_are_set_from_the_command_line() {
+        let f = Fixture::file("repo-isolation");
+        f.run(&["add", "c/d", "--isolation", "custom", "--nested-containers"])
+            .await
+            .unwrap();
+        let added = f.saved().repos[1].clone();
+        assert!(!added.is_strict() && added.nested_containers);
+        f.run(&[
+            "set",
+            "c/d",
+            "--isolation",
+            "strict",
+            "--nested-containers=false",
+        ])
+        .await
+        .unwrap();
+        let changed = f.saved().repos[1].clone();
+        assert!(changed.is_strict() && !changed.nested_containers);
+    }
+
+    #[tokio::test]
+    async fn list_shows_each_repos_isolation_with_and_without_the_daemon() {
+        for f in [
+            Fixture::file("repo-list-isolation-file"),
+            Fixture::live("repo-list-isolation-live").await,
+        ] {
+            let out = f.run(&["list"]).await.unwrap();
+            assert_eq!(out.value["repos"][0]["isolation"], "strict");
+            assert_eq!(out.value["repos"][0]["nested_containers"], false);
+        }
     }
 
     #[tokio::test]

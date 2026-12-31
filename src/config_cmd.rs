@@ -41,6 +41,11 @@ pub fn run(cmd: ConfigCmd, path: &Path) -> Result<Outcome, CliError> {
         )),
         ConfigCmd::Validate => {
             let cfg = load_config(path)?;
+            for r in cfg.repos.iter().filter(|r| r.enabled) {
+                crate::isolation::check_config(&cfg.engine, r).map_err(|e| {
+                    CliError::new("invalid_config", EXIT_BAD_ARGS, format!("{e:#}"))
+                })?;
+            }
             Ok(Outcome::ok(
                 json!({"valid": true, "path": path, "repos": cfg.repos.len()}),
                 format!("{} is valid ({} repos)", path.display(), cfg.repos.len()),
@@ -188,6 +193,20 @@ mod tests {
         let p = d.path().join("config.toml");
         std::fs::write(&p, text).unwrap();
         (d, p)
+    }
+
+    #[test]
+    fn validate_names_what_strict_does_not_allow_and_set_can_fix_it() {
+        let (_d, p) = cfg_file("[[repo]]\nrepo = \"a/b\"\nextra_args = [\"--cpus=2\"]\n");
+        let e = run(ConfigCmd::Validate, &p).err().expect("invalid");
+        assert_eq!(e.exit, EXIT_BAD_ARGS);
+        assert!(
+            e.message.contains("repo.a/b.isolation custom"),
+            "{}",
+            e.message
+        );
+        set_cmd(&p, "repo.a/b.isolation", "custom", false).unwrap();
+        assert!(run(ConfigCmd::Validate, &p).is_ok());
     }
 
     #[test]

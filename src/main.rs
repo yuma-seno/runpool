@@ -12,6 +12,7 @@ mod github;
 mod gui;
 mod holders;
 mod install;
+mod isolation;
 mod logbuf;
 mod output;
 mod pathenv;
@@ -361,6 +362,7 @@ async fn up(path: &std::path::Path, args: UpArgs) -> Result<()> {
     let token = daemon::resolve_token(auth::select_store(&auth::config_dir()?).as_ref(), &repo)?;
     let gh = github::GitHub::new(&repo.api_url, repo.scope()?, token)?;
     let engine = engine::Engine::detect(&cfg.engine).await?;
+    isolation::check_engine(&repo, &engine)?;
 
     let image = match &repo.dockerfile {
         Some(df) => engine.build(df, repo.build_context.as_deref()).await?,
