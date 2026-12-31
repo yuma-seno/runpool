@@ -1,0 +1,558 @@
+diff --git a/src/config.rs b/src/config.rs
+index 4e2e4dc5..bd945e3f 100644
+--- a/src/config.rs
++++ b/src/config.rs
+@@ -99,6 +99,23 @@ pub struct RepoConfig {
+     /// Jobs of this repository run containers inside the runner.
+     #[serde(default)]
+     pub nested_containers: bool,
++    /// The limits below apply to `strict` runners only. Unset: an equal share of the
++    /// engine's CPUs.
++    #[serde(default, skip_serializing_if = "Option::is_none")]
++    pub cpus: Option<u32>,
++    /// MiB. Unset: an equal share of the engine's memory.
++    #[serde(default, skip_serializing_if = "Option::is_none")]
++    pub memory_mb: Option<u64>,
++    #[serde(default = "default_pids")]
++    pub pids: u64,
++    #[serde(default = "default_job_timeout")]
++    pub job_timeout_minutes: u64,
++    /// GiB a runner container may write before it is stopped.
++    #[serde(default = "default_disk_gb")]
++    pub disk_gb: u64,
++    /// GiB that must be free for a new runner to start.
++    #[serde(default = "default_min_free_disk_gb")]
++    pub min_free_disk_gb: u64,
+     #[serde(default = "default_prefix")]
+     pub name_prefix: String,
+     #[serde(default = "default_group")]
+@@ -139,6 +156,22 @@ pub struct CacheConfig {
+     pub cleanup_days: u64,
+ }
+ 
++fn default_pids() -> u64 {
++    4096
++}
++
++fn default_job_timeout() -> u64 {
++    360
++}
++
++fn default_disk_gb() -> u64 {
++    30
++}
++
++fn default_min_free_disk_gb() -> u64 {
++    10
++}
++
+ fn default_cache_port() -> u16 {
+     3000
+ }
+@@ -277,6 +310,12 @@ mod legacy {
+                     extra_args: c.container.extra_args,
+                     isolation: c.container.isolation,
+                     nested_containers: c.container.nested_containers,
++                    cpus: None,
++                    memory_mb: None,
++                    pids: default_pids(),
++                    job_timeout_minutes: default_job_timeout(),
++                    disk_gb: default_disk_gb(),
++                    min_free_disk_gb: default_min_free_disk_gb(),
+                     name_prefix: c.pool.name_prefix,
+                     runner_group_id: c.pool.runner_group_id,
+                     command: c.container.command,
+@@ -411,6 +450,12 @@ impl RepoConfig {
+ }
+ 
+ impl Config {
++    /// How many runners the enabled pools keep, all of them on the same machine.
++    #[allow(dead_code)] // Until the implementation calls it.
++    pub fn runner_count(&self) -> usize {
++        0
++    }
++
+     /// Parse either the multi-repo layout or a legacy single-repo file.
+     pub fn parse(text: &str) -> Result<Self> {
+         let table: toml::Table = toml::from_str(text).context("invalid TOML configuration")?;
+@@ -524,6 +569,44 @@ image = "img:1"
+         format!("[[repo]]\nrepo=\"a/b\"\n{extra}")
+     }
+ 
++    #[test]
++    fn resource_limits_have_defaults_and_can_be_changed() {
++        let c = Config::parse(&one("")).unwrap();
++        let r = &c.repos[0];
++        assert_eq!((r.cpus, r.memory_mb, r.pids), (None, None, 4096));
++        assert_eq!(
++            (r.job_timeout_minutes, r.disk_gb, r.min_free_disk_gb),
++            (360, 30, 10)
++        );
++        let c = Config::parse(&one("cpus = 3\nmemory_mb = 2048\npids = 100\n")).unwrap();
++        let r = &c.repos[0];
++        assert_eq!((r.cpus, r.memory_mb, r.pids), (Some(3), Some(2048), 100));
++    }
++
++    #[test]
++    fn a_limit_of_zero_is_refused() {
++        for key in [
++            "cpus",
++            "memory_mb",
++            "pids",
++            "job_timeout_minutes",
++            "disk_gb",
++        ] {
++            let err = Config::parse(&one(&format!("{key} = 0\n"))).unwrap_err();
++            assert!(format!("{err:#}").contains(key), "{err:#}");
++        }
++    }
++
++    #[test]
++    fn the_runners_of_every_enabled_pool_are_counted() {
++        let c = Config::parse(
++            "[[repo]]\nrepo=\"a/b\"\nsize=2\n[[repo]]\nrepo=\"a/c\"\nsize=3\n\
++             [[repo]]\nrepo=\"a/d\"\nsize=9\nenabled=false\n",
++        )
++        .unwrap();
++        assert_eq!(c.runner_count(), 5);
++    }
++
+     #[test]
+     fn template_parses_as_current_format() {
+         let table: toml::Table = toml::from_str(TEMPLATE).unwrap();
+@@ -623,6 +706,12 @@ max_secs = 60
+                 extra_args: vec!["--cpus=2".into()],
+                 isolation: Isolation::Strict,
+                 nested_containers: false,
++                cpus: None,
++                memory_mb: None,
++                pids: default_pids(),
++                job_timeout_minutes: default_job_timeout(),
++                disk_gb: default_disk_gb(),
++                min_free_disk_gb: default_min_free_disk_gb(),
+                 name_prefix: "bee".into(),
+                 runner_group_id: 7,
+                 command: None,
+diff --git a/src/daemon.rs b/src/daemon.rs
+index 6500f071..345fd124 100644
+--- a/src/daemon.rs
++++ b/src/daemon.rs
+@@ -161,6 +161,8 @@ impl PoolFactory for RealPoolFactory {
+                 None => Default::default(),
+             },
+             cache_up: Default::default(),
++            runners: Default::default(),
++            watch: Default::default(),
+         });
+         let for_slots = pool.clone();
+         let image = pool.image.clone();
+diff --git a/src/github.rs b/src/github.rs
+index 04af1890..6260901a 100644
+--- a/src/github.rs
++++ b/src/github.rs
+@@ -272,6 +272,12 @@ pub(crate) mod fake {
+                         }))
+                         .into_response();
+                     }
++                    if registers && method == "GET" && uri.path().ends_with("/actions/runners/1") {
++                        return axum::Json(json!({
++                            "id": 1, "name": "r", "status": "online", "busy": true,
++                        }))
++                        .into_response();
++                    }
+                     if uri.path().contains("/actions/runners") {
+                         return StatusCode::INTERNAL_SERVER_ERROR.into_response();
+                     }
+diff --git a/src/limits.rs b/src/limits.rs
+new file mode 100644
+index 00000000..e490ed7c
+--- /dev/null
++++ b/src/limits.rs
+@@ -0,0 +1,122 @@
++//! What a `strict` runner may use of the machine: CPU, memory, processes, time and disk.
++
++// Until the implementation calls these.
++#![allow(dead_code)]
++
++use crate::config::RepoConfig;
++use std::time::Duration;
++
++const MIB: u64 = 1 << 20;
++const GIB: u64 = 1 << 30;
++
++/// What the engine has, in a podman machine the machine's and not the computer's.
++pub struct Host {
++    pub cpus: u64,
++    pub memory: u64,
++}
++
++/// The limits one runner container is started with.
++#[derive(Debug, PartialEq, Eq)]
++pub struct Limits {
++    pub memory: u64,
++    pub pids: u64,
++    /// `None`: CPU limits do not take effect here.
++    pub cpus: Option<u64>,
++}
++
++impl Limits {
++    /// The limits of one of `runners` runners that share `host`.
++    pub fn plan(_repo: &RepoConfig, _host: &Host, _runners: usize) -> Self {
++        Self {
++            memory: 0,
++            pids: 0,
++            cpus: None,
++        }
++    }
++}
++
++/// Why a runner has to be stopped: its job has run for `busy` (`None`: it has none), or its
++/// container has written `written` bytes (`None`: unknown).
++pub fn exceeded(
++    _job_timeout: Duration,
++    _disk: u64,
++    _busy: Option<Duration>,
++    _written: Option<u64>,
++) -> Option<String> {
++    None
++}
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++
++    fn repo(entry: &str) -> RepoConfig {
++        crate::config::Config::parse(&format!("[[repo]]\nrepo = \"a/b\"\n{entry}"))
++            .unwrap()
++            .repos
++            .remove(0)
++    }
++
++    const HOST: Host = Host {
++        cpus: 8,
++        memory: 20 * GIB,
++    };
++
++    /// A tenth of the memory, and at least 1 GiB, is left to the machine itself.
++    #[test]
++    fn the_runners_share_the_machine() {
++        let l = Limits::plan(&repo(""), &HOST, 4);
++        assert_eq!(
++            l,
++            Limits {
++                memory: 18 * GIB / 4,
++                pids: 4096,
++                cpus: Some(2),
++            }
++        );
++        let small = Host {
++            cpus: 8,
++            memory: 5 * GIB,
++        };
++        assert_eq!(Limits::plan(&repo(""), &small, 4).memory, GIB);
++    }
++
++    #[test]
++    fn a_share_never_drops_below_one_cpu_and_512_mib() {
++        let l = Limits::plan(&repo(""), &HOST, 100);
++        assert_eq!((l.cpus, l.memory), (Some(1), 512 * MIB));
++    }
++
++    #[test]
++    fn the_configuration_overrides_the_shares() {
++        let set = repo("cpus = 6\nmemory_mb = 3000\npids = 200\n");
++        assert_eq!(
++            Limits::plan(&set, &HOST, 4),
++            Limits {
++                memory: 3000 * MIB,
++                pids: 200,
++                cpus: Some(6),
++            }
++        );
++        // The engine refuses more CPUs than there are.
++        assert_eq!(Limits::plan(&repo("cpus = 64\n"), &HOST, 1).cpus, Some(8));
++    }
++
++    const HOUR: Duration = Duration::from_secs(3600);
++
++    #[test]
++    fn a_job_is_stopped_once_it_has_run_too_long() {
++        let after = |busy| exceeded(6 * HOUR, GIB, busy, Some(0));
++        assert!(after(Some(6 * HOUR)).is_some());
++        assert_eq!(after(Some(5 * HOUR)), None);
++        assert_eq!(after(None), None, "an idle runner has no job to time");
++    }
++
++    #[test]
++    fn a_runner_is_stopped_once_it_has_written_too_much() {
++        let after = |written| exceeded(HOUR, GIB, None, written);
++        assert!(after(Some(GIB + 1)).is_some());
++        assert_eq!(after(Some(GIB)), None);
++        assert_eq!(after(None), None);
++    }
++}
+diff --git a/src/main.rs b/src/main.rs
+index a6a836b2..d413e5ab 100644
+--- a/src/main.rs
++++ b/src/main.rs
+@@ -14,6 +14,7 @@ mod holders;
+ mod hook;
+ mod install;
+ mod isolation;
++mod limits;
+ mod logbuf;
+ mod output;
+ mod pathenv;
+@@ -390,6 +391,8 @@ async fn up(path: &std::path::Path, args: UpArgs) -> Result<()> {
+         image,
+         state: std::sync::Arc::new(st),
+         cache_up: Default::default(),
++        runners: Default::default(),
++        watch: Default::default(),
+     });
+ 
+     let (tx, rx) = watch::channel(pool::RUN);
+diff --git a/src/pool.rs b/src/pool.rs
+index e00379d0..c7bc6dec 100644
+--- a/src/pool.rs
++++ b/src/pool.rs
+@@ -7,7 +7,7 @@ use crate::state::State;
+ use crate::wall::Wall;
+ use anyhow::{anyhow, Result};
+ use sha2::{Digest, Sha256};
+-use std::sync::atomic::{AtomicBool, Ordering};
++use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
+ use std::sync::Arc;
+ use std::time::{Duration, SystemTime, UNIX_EPOCH};
+ use tokio::io::{AsyncBufReadExt, AsyncRead, BufReader};
+@@ -34,6 +34,29 @@ pub struct Pool {
+     /// Set by `run` once the cache server started. Runners join the cache network only then:
+     /// with no network, `--network` would make every runner fail to start.
+     pub cache_up: AtomicBool,
++    /// Runners of all pools on this machine, which share it (see [`crate::limits`]).
++    #[allow(dead_code)] // Until the implementation reads it.
++    pub runners: Arc<AtomicUsize>,
++    #[allow(dead_code)] // Until the implementation reads it.
++    pub watch: Watch,
++}
++
++/// How a running `strict` runner is watched.
++#[allow(dead_code)] // Until the implementation reads it.
++pub struct Watch {
++    /// How often its job and its disk use are looked at.
++    pub every: Duration,
++    /// The length of a configured minute; tests shorten it.
++    pub minute: Duration,
++}
++
++impl Default for Watch {
++    fn default() -> Self {
++        Self {
++            every: Duration::from_secs(60),
++            minute: Duration::from_secs(60),
++        }
++    }
+ }
+ 
+ enum Outcome {
+@@ -582,6 +605,11 @@ mod tests {
+             host: "h".into(),
+             cache_dir: Default::default(),
+             cache_up: Default::default(),
++            runners: Arc::new(AtomicUsize::new(4)),
++            watch: Watch {
++                every: Duration::from_millis(20),
++                minute: Duration::from_millis(1),
++            },
+             cfg,
+         }
+     }
+@@ -609,6 +637,8 @@ mod tests {
+     #[cfg(unix)]
+     struct OneJob {
+         ok: bool,
++        /// Why the run failed.
++        why: String,
+         /// The engine's calls, one per line, in order.
+         calls: Vec<String>,
+         rules: String,
+@@ -638,10 +668,16 @@ mod tests {
+             pool.engine = Engine::fake(bin.to_str().unwrap(), Some(true));
+             pool.cache_up.store(cache_up, Ordering::Relaxed);
+             let (_tx, mut rx) = watch::channel(RUN);
+-            let ok = matches!(pool.run_once(0, &mut rx).await, Ok(Outcome::Job));
++            let (ok, why) = match pool.run_once(0, &mut rx).await {
++                Ok(Outcome::Job) => (true, String::new()),
++                Ok(Outcome::Stopped) => (false, "stopped".into()),
++                Ok(Outcome::Failed(m)) => (false, m),
++                Err(e) => (false, format!("{e:#}")),
++            };
+             let read = |f: &str| std::fs::read_to_string(dir.path().join(f)).unwrap_or_default();
+             Self {
+                 ok,
++                why,
+                 calls: read("calls").lines().map(String::from).collect(),
+                 rules: read("rules"),
+                 asked: fake.requests(),
+@@ -838,6 +874,104 @@ mod tests {
+         assert!(!runner.contains("--cap-drop"), "{runner}");
+     }
+ 
++    /// The stand-in has 8 CPUs and 16 GiB, shared by the 4 runners of `pool_of`.
++    #[cfg(unix)]
++    const MEMORY: u64 = ((16 << 30) - (16 << 30) / 10) / 4;
++
++    #[cfg(unix)]
++    fn limit_flags() -> [String; 3] {
++        [
++            format!(" --memory={MEMORY}b "),
++            " --pids-limit=4096 ".into(),
++            " --cpus=2 ".into(),
++        ]
++    }
++
++    /// Read back from the cgroup of a container made with the same limits.
++    #[cfg(unix)]
++    #[tokio::test]
++    async fn a_strict_runner_gets_limits_that_were_seen_to_take_effect() {
++        let job = OneJob::run("", false, None).await;
++        assert!(job.ok, "{}: {:#?}", job.why, job.calls);
++        let probe = job.at("probe", |c| c.contains("memory.max"));
++        assert!(probe < job.runner_at(), "{:#?}", job.calls);
++        let runner = job.runner().expect("a runner");
++        for flag in limit_flags() {
++            assert!(job.calls[probe].contains(&flag), "{}", job.calls[probe]);
++            assert!(runner.contains(&flag), "{runner}");
++        }
++    }
++
++    /// `low-pids`: the engine's own default is left in place of the limit asked for.
++    #[cfg(unix)]
++    #[tokio::test]
++    async fn no_runner_starts_when_the_memory_or_process_limit_has_no_effect() {
++        for (marker, names) in [("no-memory", "memory"), ("low-pids", "process")] {
++            let job = OneJob::run("", false, Some(marker)).await;
++            assert!(!job.ok && job.why.contains(names), "{marker}: {}", job.why);
++            assert_eq!(job.runner(), None, "{marker}");
++            assert!(job.asked.is_empty(), "{marker}: {:?}", job.asked);
++            job.at("probe", |c| c.contains("memory.max"));
++            // Refusing before the helper is started leaves nothing to remove.
++            if job.calls.iter().any(|c| c.starts_with("run -d ")) {
++                assert!(
++                    job.helper_is_removed_after(job.helper()),
++                    "{:#?}",
++                    job.calls
++                );
++            }
++        }
++    }
++
++    #[cfg(unix)]
++    #[tokio::test]
++    async fn a_runner_goes_on_without_a_cpu_limit_that_has_no_effect() {
++        for marker in ["cpu-ignored", "cpu-refused"] {
++            let job = OneJob::run("", false, Some(marker)).await;
++            assert!(job.ok, "{marker}: {}", job.why);
++            let runner = job.runner().expect("a runner");
++            assert!(!runner.contains("--cpus"), "{marker}: {runner}");
++            assert!(runner.contains(" --pids-limit=4096 "), "{runner}");
++        }
++    }
++
++    #[cfg(unix)]
++    #[tokio::test]
++    async fn no_runner_starts_when_the_disk_is_nearly_full() {
++        let job = OneJob::run("", false, Some("disk-full")).await;
++        assert!(!job.ok && job.why.contains("free"), "{}", job.why);
++        assert_eq!(job.runner(), None);
++        assert!(job.asked.is_empty(), "{:?}", job.asked);
++    }
++
++    /// The stand-in's `slow` job ends only when it is stopped, and GitHub says it is busy.
++    #[cfg(unix)]
++    #[tokio::test]
++    async fn a_job_that_runs_too_long_is_stopped() {
++        let job = OneJob::run("job_timeout_minutes = 100\n", false, Some("slow")).await;
++        assert!(!job.ok && job.why.contains("100 minutes"), "{}", job.why);
++        job.at("stop", |c| c.starts_with("stop "));
++    }
++
++    #[cfg(unix)]
++    #[tokio::test]
++    async fn a_runner_that_writes_too_much_is_stopped() {
++        let job = OneJob::run("", false, Some("big-disk")).await;
++        assert!(!job.ok && job.why.contains("30 GiB"), "{}", job.why);
++        job.at("stop", |c| c.starts_with("stop "));
++    }
++
++    #[cfg(unix)]
++    #[tokio::test]
++    async fn a_custom_runner_is_neither_limited_nor_checked() {
++        let job = OneJob::run("isolation = \"custom\"\n", false, Some("no-memory")).await;
++        assert!(job.ok, "{}", job.why);
++        let runner = job.runner().expect("a runner");
++        for flag in ["--memory", "--pids-limit", "--cpus"] {
++            assert!(!runner.contains(flag), "{runner}");
++        }
++    }
++
+     #[test]
+     fn nested_containers_gives_the_runner_what_inner_containers_need() {
+         let parse = |t: &str| {
+diff --git a/tests/fake-engine.sh b/tests/fake-engine.sh
+index a2910fd0..9f6032bc 100755
+--- a/tests/fake-engine.sh
++++ b/tests/fake-engine.sh
+@@ -3,12 +3,52 @@
+ # its folder is the test's own. Each call is one line of `calls`; a file `fail-load` or
+ # `drop-rules` there makes loading the rules fail, or succeed without leaving them behind,
+ # and `no-image` says the helper image is not built yet. No network exists beforehand.
++# The engine has 8 CPUs, 16 GiB of memory and 90 GiB free (`disk-full`: 1 GiB). `no-memory`,
++# `low-pids`, `cpu-ignored` and `cpu-refused` are limits that do not take effect; `big-disk`
++# is a runner that has written 40 GiB, and `slow` or `big-disk` one that runs until stopped.
+ # Committed rather than written by the test: executing a file just written races with other
+ # threads' forks ("Text file busy").
+ d=$(dirname "$0")
+ printf '%s' "$*" | tr '\n' ' ' >>"$d/calls"
+ echo >>"$d/calls"
++# The value of the `--name=value` argument called $1 among the rest.
++value() {
++  flag=$1
++  shift
++  printf '%s\n' "$@" | sed -n "s/^$flag=\([0-9]*\)b*\$/\1/p"
++}
+ case "$*" in
++info*)
++  used=10737418240
++  [ ! -e "$d/disk-full" ] || used=106300440576
++  echo "8 17179869184 107374182400 $used"
++  ;;
++*memory.max*)
++  memory=$(value --memory "$@")
++  pids=$(value --pids-limit "$@")
++  cpus=$(value --cpus "$@")
++  [ -z "$cpus" ] || [ ! -e "$d/cpu-refused" ] || exit 126
++  quota=max
++  [ -z "$cpus" ] || [ -e "$d/cpu-ignored" ] || quota=$((cpus * 100000))
++  [ ! -e "$d/no-memory" ] || memory=max
++  [ ! -e "$d/low-pids" ] || pids=17436
++  echo "memory.max ${memory:-max}"
++  echo "pids.max ${pids:-max}"
++  echo "cpu.max $quota 100000"
++  ;;
++"start --attach"*)
++  if [ -e "$d/slow" ] || [ -e "$d/big-disk" ]; then
++    i=0
++    while [ ! -e "$d/stopped" ] && [ "$i" -lt 100 ]; do
++      sleep 0.05
++      i=$((i + 1))
++    done
++  fi
++  ;;
++stop*) : >"$d/stopped" ;;
++"container inspect --size"*)
++  if [ -e "$d/big-disk" ]; then echo 42949672960; else echo 1000; fi
++  ;;
+ *"--network host"*)
+   echo '1: lo    inet 127.0.0.1/8 scope host lo'
+   echo '2: eth0    inet 203.0.113.7/24 scope global eth0'
