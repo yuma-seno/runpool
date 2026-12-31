@@ -1,9 +1,9 @@
 {
   "schemaVersion": 2,
   "repo": "yuma-seno/runpool",
-  "generatedAt": "2026-12-31T12:29:57.195Z",
+  "generatedAt": "2026-12-31T12:30:06.119Z",
   "fullReadAt": "2026-12-31T12:06:19.545Z",
-  "runNumber": "265",
+  "runNumber": "266",
   "truncated": [],
   "issues": [
     {
@@ -56,7 +56,7 @@
             "done": 0,
             "total": 0
           },
-          "updatedAt": "2026-12-31T12:29:12Z",
+          "updatedAt": "2026-12-31T12:29:57Z",
           "prs": [
             {
               "number": 200,
