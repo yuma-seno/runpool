@@ -11,3 +11,4 @@ Design:
 - README + cache.rs: drop runpool-cache.
 Verified here (podman 5.7): aardvark can't start -> pre-create network with --disable-dns; resolv.conf then has 169.254.1.1 and 168.63.129.16; `--network host` shows real host addrs; --add-host on helper is visible in the joined runner; index digest above.
 Then real-podman check: github + cache reachable, host/other network not; put result in PR.
+After review 1 (tests PR #198): tests now also cover container_name/data_dir a-b/c vs a/b-c and run_args network. Stubs return "" with cfg_attr allow(dead_code) (remove both). On upgrade the cache container/dir names change: remove the old `runpool-cache-<sanitize>` container (it has --restart unless-stopped) and mention the orphaned data dir in PR.
