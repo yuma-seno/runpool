@@ -1,9 +1,9 @@
 {
   "schemaVersion": 2,
   "repo": "yuma-seno/runpool",
-  "generatedAt": "2026-12-31T10:55:53.875Z",
+  "generatedAt": "2026-12-31T10:58:51.576Z",
   "fullReadAt": "2026-12-31T10:05:04.871Z",
-  "runNumber": "252",
+  "runNumber": "251",
   "truncated": [],
   "issues": [
     {
@@ -88,55 +88,6 @@
       "parent": null,
       "children": [
         {
-          "number": 194,
-          "title": "strict の runner で、fork 由来の job を開始フックで止める（Worker の強制終了）",
-          "url": "https://github.com/yuma-seno/runpool/issues/194",
-          "state": "running",
-          "subtreeState": "running",
-          "labels": [
-            "atomaton/in-progress",
-            "atomaton/sub-issue",
-            "atomaton/launched"
-          ],
-          "author": {
-            "login": "github-actions",
-            "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
-          },
-          "commenters": [],
-          "lastHumanComment": null,
-          "agent": "engineer",
-          "parent": 186,
-          "children": [],
-          "progress": {
-            "done": 0,
-            "total": 0
-          },
-          "updatedAt": "2026-12-31T10:54:05Z",
-          "prs": [
-            {
-              "number": 199,
-              "title": "feat: strict の runner で fork 由来の job を開始フックで止める (#194)",
-              "url": "https://github.com/yuma-seno/runpool/pull/199",
-              "state": "MERGED",
-              "turnState": "done",
-              "draft": false,
-              "checks": "SUCCESS",
-              "labels": [],
-              "updatedAt": "2026-12-31T10:54:00Z",
-              "author": {
-                "login": "github-actions",
-                "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
-              },
-              "commenters": [],
-              "lastHumanComment": null,
-              "agent": "reviewer",
-              "issues": [
-                194
-              ]
-            }
-          ]
-        },
-        {
           "number": 193,
           "title": "strict の runner の通信を、通信係コンテナとリポジトリごとのネットワークで絞り、nomap で起動する",
           "url": "https://github.com/yuma-seno/runpool/issues/193",
@@ -169,11 +120,11 @@
               "state": "OPEN",
               "turnState": "running",
               "draft": false,
-              "checks": "PENDING",
+              "checks": "FAILURE",
               "labels": [
                 "atomaton/in-progress"
               ],
-              "updatedAt": "2026-12-31T10:55:43Z",
+              "updatedAt": "2026-12-31T10:56:47Z",
               "author": {
                 "login": "github-actions",
                 "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
@@ -236,6 +187,54 @@
           "prs": []
         },
         {
+          "number": 194,
+          "title": "strict の runner で、fork 由来の job を開始フックで止める（Worker の強制終了）",
+          "url": "https://github.com/yuma-seno/runpool/issues/194",
+          "state": "done",
+          "subtreeState": "done",
+          "labels": [
+            "atomaton/sub-issue",
+            "atomaton/launched"
+          ],
+          "author": {
+            "login": "github-actions",
+            "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
+          },
+          "commenters": [],
+          "lastHumanComment": null,
+          "agent": "engineer",
+          "parent": 186,
+          "children": [],
+          "progress": {
+            "done": 0,
+            "total": 0
+          },
+          "updatedAt": "2026-12-31T10:58:49Z",
+          "prs": [
+            {
+              "number": 199,
+              "title": "feat: strict の runner で fork 由来の job を開始フックで止める (#194)",
+              "url": "https://github.com/yuma-seno/runpool/pull/199",
+              "state": "MERGED",
+              "turnState": "done",
+              "draft": false,
+              "checks": "SUCCESS",
+              "labels": [],
+              "updatedAt": "2026-12-31T10:54:00Z",
+              "author": {
+                "login": "github-actions",
+                "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
+              },
+              "commenters": [],
+              "lastHumanComment": null,
+              "agent": "reviewer",
+              "issues": [
+                194
+              ]
+            }
+          ]
+        },
+        {
           "number": 192,
           "title": "isolation 設定（既定 strict）と custom の条件、登録前の公開状態の確認を入れる",
           "url": "https://github.com/yuma-seno/runpool/issues/192",
@@ -285,10 +284,10 @@
         }
       ],
       "progress": {
-        "done": 1,
+        "done": 2,
         "total": 5
       },
-      "updatedAt": "2026-12-31T10:11:47Z",
+      "updatedAt": "2026-12-31T10:58:12Z",
       "prs": []
     },
     {
