@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "repo": "yuma-seno/runpool",
-  "generatedAt": "2026-12-31T15:10:32.736Z",
+  "generatedAt": "2026-12-31T15:13:58.271Z",
   "fullReadAt": "2026-12-31T15:05:03.570Z",
   "runNumber": "283",
   "truncated": [],
@@ -331,26 +331,25 @@
         "done": 6,
         "total": 6
       },
-      "updatedAt": "2026-12-31T15:01:11Z",
+      "updatedAt": "2026-12-31T15:13:09Z",
       "prs": [
         {
           "number": 204,
           "title": "rootless の podman だけで job を隔離する strict モードを既定にする (#186)",
           "url": "https://github.com/yuma-seno/runpool/pull/204",
-          "state": "OPEN",
-          "turnState": "running",
+          "state": "MERGED",
+          "turnState": "done",
           "draft": false,
           "checks": "SUCCESS",
-          "labels": [
-            "atomaton/in-progress"
-          ],
-          "updatedAt": "2026-12-31T15:10:26Z",
+          "labels": [],
+          "updatedAt": "2026-12-31T15:13:55Z",
           "author": {
             "login": "github-actions",
             "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
           },
           "commenters": [],
           "lastHumanComment": null,
+          "agent": "reviewer",
           "issues": [
             186
           ]
