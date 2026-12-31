@@ -141,7 +141,7 @@ The JIT config is exposed to the container as `$ACTIONS_RUNNER_INPUT_JITCONFIG` 
 
 ## Containers inside jobs
 
-`examples/Dockerfile` lets jobs run containers with rootless Podman inside the runner (`podman build`, `podman run`; `docker` is a link to `podman`, and the Docker CLI stays at `/usr/bin/docker`). The engine outside must be rootless Podman too. Neither `--privileged` nor `SYS_ADMIN` is used.
+`examples/Dockerfile` lets jobs run containers with rootless Podman inside the runner (`podman build`, `podman run`; `docker` is a link to `podman`, and the Docker CLI stays at `/usr/bin/docker`). The engine outside must be rootless Podman too, and the repository must be private: runpool checks this before it registers a runner. Neither `--privileged` nor `SYS_ADMIN` is used.
 
 ```toml
 engine = "podman"                  # top level
@@ -149,16 +149,16 @@ engine = "podman"                  # top level
 [[repo]]
 repo = "OWNER/REPO"
 dockerfile = "image/Dockerfile"    # a copy of examples/Dockerfile, relative to this file's folder
-extra_args = ["--security-opt", "label=disable", "--device", "/dev/fuse"]
+nested_containers = true
 ```
 
-`label=disable` turns SELinux separation off for the runner container; `/dev/fuse` is for the inner image storage. Without them the runner still starts and jobs that use no containers work, but running a container fails. Docker as the outer engine has not been tried: do not add privileges to make it work.
+`nested_containers` starts the runner with `--security-opt label=disable --device /dev/fuse`. `label=disable` turns SELinux separation off for the runner container; `/dev/fuse` is for the inner image storage. Without them the runner still starts and jobs that use no containers work, but running a container fails. Docker as the outer engine has not been tried: do not add privileges to make it work.
 
 Limits:
 
 - **Run containers as `runner`, never as root.** Do not use `sudo podman` or `sudo docker`: inner root cannot run containers, even with `SYS_ADMIN`.
 - **Inner containers share the runner's network.** Reach a server at `127.0.0.1:<its own port>`. `-p` does not remap ports, two containers cannot listen on the same port, and a container cannot be started on a network made with `docker network create`.
-- **No resource limits** on inner containers (cgroups are off). Limit the runner itself through `extra_args`.
+- **No resource limits** on inner containers (cgroups are off). Limiting the runner itself through `extra_args` needs `isolation = "custom"`.
 - **`services:` and `container:` in a workflow do not work**: the runner puts them on a network of their own. Start the container in a step instead, for example `docker run -d -e POSTGRES_PASSWORD=x postgres:16-alpine`.
 - **Docker actions (`uses: docker://...` or an action with a Dockerfile) do not work**: the runner mounts `/var/run/docker.sock`, which does not exist.
 - **Compose** needs Podman's API socket and `network_mode: host` on every service:
@@ -207,7 +207,7 @@ The resident process has one `engine` for all repositories, but `runpool up` run
    name_prefix = "runpool-podman"
    labels = ["self-hosted", "linux", "runpool", "podman"]   # keep the labels your workflows use
    dockerfile = "image/Dockerfile"
-   extra_args = ["--security-opt", "label=disable", "--device", "/dev/fuse"]
+   nested_containers = true
    # no [repo.cache] here
    ```
 
@@ -221,14 +221,14 @@ The resident process has one `engine` for all repositories, but `runpool up` run
    ```powershell
    runpool config set engine podman
    Copy-Item -Recurse $env:APPDATA\runpool-podman\image $env:APPDATA\runpool\image
-   runpool repo set OWNER/REPO --dockerfile $env:APPDATA\runpool\image\Dockerfile --extra-arg=--security-opt --extra-arg=label=disable --extra-arg=--device --extra-arg=/dev/fuse
+   runpool repo set OWNER/REPO --dockerfile $env:APPDATA\runpool\image\Dockerfile --nested-containers
    ```
 
-   `--extra-arg` replaces the current list, so repeat any argument you already had. Add the `podman` label to `labels` if the check workflow should still run.
+   `extra_args` that only passed those two options can be emptied (`runpool config set repo.OWNER/REPO.extra_args []`). Add the `podman` label to `labels` if the check workflow should still run.
 7. When `runpool status` shows the pool running, stop the `up` pool with Ctrl+C.
 8. If you use `[repo.cache]`, run `runpool doctor` and check that `cache:OWNER/REPO` passes. `cache-redirect:OWNER/REPO` appears once runners have reported, and should pass too.
 
-To go back, run the same steps with `engine` set to `docker`.
+To go back, set `isolation = "custom"` for each repository (Docker is refused otherwise) and run the same steps with `engine` set to `docker`.
 
 ## Commands
 

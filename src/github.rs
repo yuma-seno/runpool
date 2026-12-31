@@ -1,6 +1,6 @@
 //! Minimal GitHub REST client for self-hosted runner registration (JIT config).
 
-use anyhow::{Context, Result};
+use anyhow::{bail, Context, Result};
 use reqwest::{header, Response, StatusCode};
 use serde::Deserialize;
 use serde_json::json;
@@ -126,6 +126,47 @@ impl GitHub {
         resp.json::<JitResponse>()
             .await
             .context("unexpected generate-jitconfig response")
+    }
+
+    /// A public repository this scope's runners could take jobs from, if there is one. An
+    /// error means it could not be established, which is not the same as there being none.
+    pub async fn public_repo(&self) -> Result<Option<String>> {
+        if let Some(name) = self.scope.strip_prefix("repos/") {
+            let v = self
+                .get_json(format!("{}/{}", self.base, self.scope))
+                .await?;
+            return match v["private"].as_bool() {
+                Some(true) => Ok(None),
+                Some(false) => Ok(Some(name.to_string())),
+                None => bail!("GitHub did not say whether {name} is private"),
+            };
+        }
+        for page in 1..=100 {
+            let v = self
+                .get_json(format!(
+                    "{}/{}/repos?type=public&per_page=100&page={page}",
+                    self.base, self.scope
+                ))
+                .await?;
+            let list = v.as_array().context("unexpected repository list")?;
+            for r in list {
+                let name = r["full_name"].as_str().unwrap_or("a repository");
+                match r["private"].as_bool() {
+                    Some(true) => {}
+                    Some(false) => return Ok(Some(name.to_string())),
+                    None => bail!("GitHub did not say whether {name} is private"),
+                }
+            }
+            if list.len() < 100 {
+                return Ok(None);
+            }
+        }
+        bail!("too many repositories to look through")
+    }
+
+    async fn get_json(&self, url: String) -> Result<serde_json::Value> {
+        let resp = self.req(reqwest::Method::GET, url).send().await?;
+        Ok(Self::check(resp).await?.json().await?)
     }
 
     pub async fn get_runner(&self, id: u64) -> Result<RunnerInfo> {

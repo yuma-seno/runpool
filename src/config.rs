@@ -7,7 +7,7 @@ use std::path::{Path, PathBuf};
 pub const DEFAULT_IMAGE: &str = "myoung34/github-runner:ubuntu-noble";
 
 pub const TEMPLATE: &str = r#"# runpool configuration
-# "docker", "podman" or "auto" (docker first, then podman).
+# "docker", "podman" or "auto" (rootless Podman first, then Docker, then any Podman).
 engine = "auto"
 # state_file = "runpool.state.json"
 
@@ -41,6 +41,12 @@ image = "myoung34/github-runner:ubuntu-noble"
 # `--user`/`--entrypoint` given here wins). Custom images must start `run.sh`
 # themselves with ACTIONS_RUNNER_INPUT_JITCONFIG set.
 extra_args = []
+# "strict" (the default) accepts only a rootless Podman and no extra_args. "custom" lifts
+# both limits.
+# isolation = "strict"
+# Lets jobs run containers inside the runner (see README, "Containers inside jobs").
+# With extra_args, a rootful engine or this, the repository has to be private.
+# nested_containers = false
 # Optional command override (default: the image's own entrypoint).
 # command = ["./run.sh"]
 # Name of the env var that receives the JIT config inside the container.
@@ -57,7 +63,7 @@ jit_env = "ACTIONS_RUNNER_INPUT_JITCONFIG"
 "#;
 
 /// How far a repository's runners are walled off from this machine.
-#[derive(Debug, Clone, Copy, Default, Serialize, Deserialize, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, Default, Serialize, Deserialize, PartialEq, Eq, clap::ValueEnum)]
 #[serde(rename_all = "lowercase")]
 pub enum Isolation {
     #[default]
@@ -218,6 +224,10 @@ mod legacy {
         pub build_context: Option<PathBuf>,
         #[serde(default)]
         pub extra_args: Vec<String>,
+        #[serde(default)]
+        pub isolation: super::Isolation,
+        #[serde(default)]
+        pub nested_containers: bool,
         pub command: Option<Vec<String>>,
         #[serde(default = "default_jit_env")]
         pub jit_env: String,
@@ -241,6 +251,8 @@ mod legacy {
                 dockerfile: None,
                 build_context: None,
                 extra_args: vec![],
+                isolation: Default::default(),
+                nested_containers: false,
                 command: None,
                 jit_env: default_jit_env(),
             }
@@ -263,8 +275,8 @@ mod legacy {
                     size: c.pool.size,
                     labels: c.pool.labels,
                     extra_args: c.container.extra_args,
-                    isolation: Default::default(),
-                    nested_containers: false,
+                    isolation: c.container.isolation,
+                    nested_containers: c.container.nested_containers,
                     name_prefix: c.pool.name_prefix,
                     runner_group_id: c.pool.runner_group_id,
                     command: c.container.command,

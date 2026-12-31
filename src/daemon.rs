@@ -136,6 +136,7 @@ impl PoolFactory for RealPoolFactory {
         let token = resolve_token(self.store.as_ref(), repo)?;
         let gh = crate::github::GitHub::new(&repo.api_url, repo.scope()?, token)?;
         let engine = crate::engine::Engine::detect(&globals.engine).await?;
+        crate::isolation::check_engine(repo, &engine)?;
         let eng = &engine;
         let image = image_for(repo, |df, ctx| async move {
             eng.build(&df, ctx.as_deref()).await
@@ -210,6 +211,8 @@ pub struct RepoStatus {
     pub size: usize,
     pub image: String,
     pub labels: Vec<String>,
+    pub isolation: crate::config::Isolation,
+    pub nested_containers: bool,
     /// running | draining | disabled | failed | stopped
     pub state: &'static str,
     pub error: Option<String>,
@@ -383,6 +386,8 @@ impl<F: PoolFactory> Daemon<F> {
                     size: 0,
                     image: String::new(),
                     labels: vec![],
+                    isolation: Default::default(),
+                    nested_containers: false,
                     state: "draining",
                     error: None,
                     slots: h.slots(),
@@ -660,6 +665,8 @@ fn status_of(g: &Inner, r: &RepoConfig) -> RepoStatus {
             .unwrap_or(&r.image)
             .to_string(),
         labels: r.labels.clone(),
+        isolation: r.isolation,
+        nested_containers: r.nested_containers,
         state,
         error,
         slots: pool

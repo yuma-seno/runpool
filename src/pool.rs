@@ -130,6 +130,12 @@ impl Pool {
     /// network and starts through the script that points it at the server.
     fn runner_args(&self) -> (Vec<String>, Option<Vec<String>>) {
         let mut args = run_extra_args(&self.image, &self.cfg.extra_args);
+        if self.cfg.nested_containers {
+            // SELinux separation off and the device for the inner image storage.
+            args.extend(
+                ["--security-opt", "label=disable", "--device", "/dev/fuse"].map(String::from),
+            );
+        }
         let Some(cache) = runner_cache(&self.cfg, self.cache_up.load(Ordering::Relaxed)) else {
             return (args, self.cfg.command.clone());
         };
@@ -309,6 +315,8 @@ impl Pool {
             s.runner_id = None;
             s.results_url_replaced = None;
         });
+
+        crate::isolation::ensure_private(&self.cfg, &self.engine, &self.gh).await?;
 
         let jit = self
             .gh

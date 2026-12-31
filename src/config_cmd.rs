@@ -41,6 +41,11 @@ pub fn run(cmd: ConfigCmd, path: &Path) -> Result<Outcome, CliError> {
         )),
         ConfigCmd::Validate => {
             let cfg = load_config(path)?;
+            for r in cfg.repos.iter().filter(|r| r.enabled) {
+                crate::isolation::check_config(&cfg.engine, r).map_err(|e| {
+                    CliError::new("invalid_config", EXIT_BAD_ARGS, format!("{e:#}"))
+                })?;
+            }
             Ok(Outcome::ok(
                 json!({"valid": true, "path": path, "repos": cfg.repos.len()}),
                 format!("{} is valid ({} repos)", path.display(), cfg.repos.len()),

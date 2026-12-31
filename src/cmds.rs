@@ -387,7 +387,9 @@ pub async fn doctor<R: Resident, E: EngineProbe>(env: &DoctorEnv<'_, R, E>) -> O
         .unwrap_or_default();
     let pref = cfg.as_ref().map(|c| c.engine.as_str()).unwrap_or("auto");
 
-    let bin = match env.engine.detect(pref).await.map(|e| e.bin().to_string()) {
+    let detected = env.engine.detect(pref).await;
+    let engine = detected.as_ref().ok().cloned();
+    let bin = match detected.map(|e| e.bin().to_string()) {
         Ok(bin) => {
             checks.push(check("engine", true, format!("found `{bin}`"), ""));
             Some(bin)
@@ -397,7 +399,7 @@ pub async fn doctor<R: Resident, E: EngineProbe>(env: &DoctorEnv<'_, R, E>) -> O
                 "engine",
                 false,
                 e,
-                "install Docker or Podman, or set `engine` in the config",
+                "install rootless Podman (Docker needs isolation = \"custom\"), or set `engine`",
             ));
             None
         }
@@ -480,6 +482,20 @@ pub async fn doctor<R: Resident, E: EngineProbe>(env: &DoctorEnv<'_, R, E>) -> O
                 "check the credential store (`runpool token status`)",
             ),
         });
+    }
+
+    for r in &repos {
+        let checked = match &engine {
+            Some(e) => crate::isolation::check_engine(r, e),
+            None => crate::isolation::check_config(pref, r),
+        };
+        let (ok, detail) = match checked {
+            Ok(()) if r.is_strict() => (true, "strict".to_string()),
+            Ok(()) => (true, "custom".to_string()),
+            Err(e) => (false, format!("{e:#}")),
+        };
+        let name = format!("isolation:{}", r.display_name());
+        checks.push(check(&name, ok, detail, "apply a fix named above"));
     }
 
     checks.push(permissions(env));

@@ -3,24 +3,87 @@
 use crate::config::RepoConfig;
 use crate::engine::Engine;
 use crate::github::GitHub;
-use anyhow::Result;
+use anyhow::{bail, Context, Result};
 
 /// The rules the file alone can break.
 pub fn check_config(engine_pref: &str, repo: &RepoConfig) -> Result<()> {
-    let _ = (engine_pref, repo);
-    Ok(())
+    let engine = (engine_pref == "docker").then(|| docker_refused(engine_pref));
+    refuse(repo, engine)
 }
 
 /// Every rule a pool must pass before it starts on `engine`.
 pub fn check_engine(repo: &RepoConfig, engine: &Engine) -> Result<()> {
-    let _ = (repo, engine);
-    Ok(())
+    let problem = match (engine.bin(), engine.rootless()) {
+        ("podman", Some(true)) => None,
+        ("podman", Some(false)) => Some(
+            "the Podman engine is rootful. Use a rootless one (`runpool config set engine \
+             podman`, and make Podman rootless: on Windows and macOS `podman machine set \
+             --rootful=false`; on Linux run runpool as an ordinary user)"
+                .to_string(),
+        ),
+        ("podman", None) => Some(
+            "Podman did not answer whether it is rootless. Start it (on Windows and macOS: \
+             `podman machine start`; `runpool config set engine podman` if it is not the \
+             configured engine), then restart runpool"
+                .to_string(),
+        ),
+        (bin, _) => Some(docker_refused(bin)),
+    };
+    refuse(repo, problem)
 }
 
-/// Asked right before each registration.
+fn docker_refused(bin: &str) -> String {
+    format!("the engine is {bin}. Install rootless Podman, then `runpool config set engine podman`")
+}
+
+/// One error naming everything `strict` does not allow here, each with its fix.
+fn refuse(repo: &RepoConfig, engine_problem: Option<String>) -> Result<()> {
+    if !repo.is_strict() {
+        return Ok(());
+    }
+    let id = repo.display_name();
+    let mut problems = Vec::new();
+    if !repo.extra_args.is_empty() {
+        problems.push(format!(
+            "extra_args is set. Remove it: `runpool config set repo.{id}.extra_args []` (if it \
+             was there to run containers inside jobs, set `nested_containers = true` instead: \
+             `runpool config set repo.{id}.nested_containers true`)"
+        ));
+    }
+    problems.extend(engine_problem);
+    if problems.is_empty() {
+        return Ok(());
+    }
+    bail!(
+        "{id}: isolation = \"strict\" (the default) does not allow this:\n- {}\n\
+         To keep it as it is instead (private repositories only): \
+         `runpool config set repo.{id}.isolation custom`.\n\
+         Restart runpool after changing the file. `config set` does not edit the old [github] \
+         layout: there, write these keys under [container].",
+        problems.join("\n- ")
+    )
+}
+
+/// Asked right before each registration. A repository that loosens the walls around its
+/// runners is registered only while GitHub confirms that nobody outside can send it jobs.
 pub async fn ensure_private(repo: &RepoConfig, engine: &Engine, gh: &GitHub) -> Result<()> {
-    let _ = (repo, engine, gh);
-    Ok(())
+    let loosened = !repo.extra_args.is_empty()
+        || repo.nested_containers
+        // An engine that did not say is not known to be rootless.
+        || engine.rootless() != Some(true);
+    if !loosened {
+        return Ok(());
+    }
+    let id = repo.display_name();
+    let why = "a repository using extra_args, a rootful engine or nested_containers must be \
+               private";
+    let public = gh.public_repo().await.with_context(|| {
+        format!("{id}: not registering a runner: could not confirm it is private ({why})")
+    })?;
+    match public {
+        Some(name) => bail!("{id}: not registering a runner: {name} is public ({why})"),
+        None => Ok(()),
+    }
 }
 
 #[cfg(test)]

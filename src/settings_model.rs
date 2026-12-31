@@ -251,8 +251,8 @@ fn parse_row(r: &Value) -> Option<RepoRow> {
         total_slots: slots.len(),
         last_error,
         public: r["public"].as_bool().unwrap_or(false),
-        custom: false,
-        nested_containers: false,
+        custom: r["isolation"] == "custom",
+        nested_containers: r["nested_containers"].as_bool().unwrap_or(false),
         id,
     })
 }
@@ -302,6 +302,12 @@ pub fn validate_add(f: &AddForm) -> Result<Value, String> {
         (true, false) => body["dockerfile"] = json!(dockerfile),
         (true, true) => return Err("give either an image or a Dockerfile".into()),
         (false, false) => return Err("give an image or a Dockerfile, not both".into()),
+    }
+    if f.custom {
+        body["isolation"] = json!("custom");
+    }
+    if f.nested_containers {
+        body["nested_containers"] = json!(true);
     }
     Ok(body)
 }
@@ -374,6 +380,13 @@ fn apply_edit(config: &mut Value, body: &Value) {
     config[set] = body[set].clone();
     if let Some(o) = config.as_object_mut() {
         o.remove(unset);
+        // `validate_add` leaves defaults out, so a missing key means "back to the default".
+        for key in ["isolation", "nested_containers"] {
+            match body.get(key) {
+                Some(v) => o.insert(key.into(), v.clone()),
+                None => o.remove(key),
+            };
+        }
     }
 }
 
@@ -1085,12 +1098,29 @@ mod tests {
     }
 
     #[test]
+    fn edit_can_go_back_to_strict_without_nested_containers() {
+        let c = Fake::new(json!({"config": {"repo": "o/a", "size": 1, "image": "i",
+            "isolation": "custom", "nested_containers": true}}));
+        let form = AddForm {
+            custom: false,
+            nested_containers: false,
+            ..edit_form()
+        };
+        assert!(SettingsModel::default().update(&c, "o/a", &form));
+        let sent = c.calls.borrow()[1].body.clone().unwrap();
+        let repo: crate::config::RepoConfig = serde_json::from_value(sent).unwrap();
+        assert!(repo.is_strict() && !repo.nested_containers);
+    }
+
+    #[test]
     fn edit_can_empty_labels_and_switch_to_an_image() {
         let c = Fake::new(json!({"config": {"repo": "o/a", "size": 1, "dockerfile": "D"}}));
         let f = AddForm {
             labels: String::new(),
             image: "i:2".into(),
             dockerfile: String::new(),
+            custom: false,
+            nested_containers: false,
             ..edit_form()
         };
         assert!(SettingsModel::default().update(&c, "o/a", &f));
