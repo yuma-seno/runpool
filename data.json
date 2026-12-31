@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "repo": "yuma-seno/runpool",
-  "generatedAt": "2026-12-31T11:15:09.472Z",
+  "generatedAt": "2026-12-31T11:17:16.170Z",
   "fullReadAt": "2026-12-31T11:04:55.589Z",
   "runNumber": "254",
   "truncated": [],
@@ -111,20 +111,18 @@
             "done": 0,
             "total": 0
           },
-          "updatedAt": "2026-12-31T10:18:24Z",
+          "updatedAt": "2026-12-31T11:16:30Z",
           "prs": [
             {
               "number": 198,
               "title": "feat: strict の runner の通信を通信係コンテナで絞る (#193)",
               "url": "https://github.com/yuma-seno/runpool/pull/198",
-              "state": "OPEN",
-              "turnState": "running",
+              "state": "MERGED",
+              "turnState": "done",
               "draft": false,
               "checks": "SUCCESS",
-              "labels": [
-                "atomaton/in-progress"
-              ],
-              "updatedAt": "2026-12-31T11:14:59Z",
+              "labels": [],
+              "updatedAt": "2026-12-31T11:17:11Z",
               "author": {
                 "login": "github-actions",
                 "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
