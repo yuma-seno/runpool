@@ -1,9 +1,8 @@
 {
   "schemaVersion": 2,
   "repo": "yuma-seno/runpool",
-  "generatedAt": "2026-12-31T11:43:44.409Z",
+  "generatedAt": "2026-12-31T11:47:03.351Z",
   "fullReadAt": "2026-12-31T11:04:55.589Z",
-  "runNumber": "259",
   "truncated": [],
   "issues": [
     {
@@ -27,7 +26,7 @@
       ],
       "lastHumanComment": {
         "login": "yuma-seno",
-        "at": "2026-12-26T15:42:02Z"
+        "at": "2026-12-31T11:46:48Z"
       },
       "agent": "engineer",
       "parent": null,
@@ -1609,59 +1608,6 @@
       },
       "updatedAt": "2026-12-17T22:01:02Z",
       "prs": []
-    },
-    {
-      "number": 84,
-      "title": "runpool init のテンプレートと examples が旧書式のまま",
-      "url": "https://github.com/yuma-seno/runpool/issues/84",
-      "state": "done",
-      "subtreeState": "done",
-      "labels": [],
-      "author": {
-        "login": "yuma-seno",
-        "avatarUrl": "https://avatars.githubusercontent.com/u/118330057?u=21aaa84b2d2c2c5de74ac83557d30c7a94fff204&v=4"
-      },
-      "commenters": [
-        {
-          "login": "github-actions",
-          "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
-        }
-      ],
-      "lastHumanComment": {
-        "login": "yuma-seno",
-        "at": "2026-12-17T11:44:47Z"
-      },
-      "agent": "engineer",
-      "parent": null,
-      "children": [],
-      "progress": {
-        "done": 0,
-        "total": 0
-      },
-      "updatedAt": "2026-12-17T11:45:22Z",
-      "prs": [
-        {
-          "number": 85,
-          "title": "runpool init のテンプレートと examples/runpool.toml を現行書式に更新",
-          "url": "https://github.com/yuma-seno/runpool/pull/85",
-          "state": "MERGED",
-          "turnState": "done",
-          "draft": false,
-          "checks": "SUCCESS",
-          "labels": [],
-          "updatedAt": "2026-12-17T11:42:39Z",
-          "author": {
-            "login": "github-actions",
-            "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
-          },
-          "commenters": [],
-          "lastHumanComment": null,
-          "agent": "reviewer",
-          "issues": [
-            84
-          ]
-        }
-      ]
     }
   ],
   "unlinkedPrs": [
