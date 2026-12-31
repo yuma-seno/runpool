@@ -1,0 +1,4691 @@
+diff --git a/README.md b/README.md
+index 27fa9812..bc53673f 100644
+--- a/README.md
++++ b/README.md
+@@ -6,7 +6,7 @@ A small, resident manager that keeps **N ephemeral GitHub Actions self-hosted ru
+ Every runner takes exactly one job, then its container is thrown away (`--rm`) and a fresh one starts — a clean machine for every job.
+ 
+ - **No PAT in containers.** The host calls the [JIT config API](https://docs.github.com/en/rest/actions/self-hosted-runners#create-configuration-for-a-just-in-time-runner-for-a-repository) (`generate-jitconfig`); the container only receives a single-use JIT config, passed as an environment variable (never on the command line).
+-- **Docker or Podman**, Linux / macOS / Windows hosts (Linux containers).
++- **Rootless Podman** by default, Linux / macOS / Windows hosts (Linux containers). Docker works for repositories set to [`isolation = "custom"`](#isolation).
+ - **Keeps the pool full:** crashes and API errors restart with exponential backoff + jitter (honours `Retry-After`).
+ - **Clean shutdown:** Ctrl+C / SIGTERM stops idle runners, lets busy ones finish; a second Ctrl+C forces. `runpool stop` does the same for a resident process started by hand, and `runpool service stop` drains it before falling back to the OS stop; both report `"shutdown": "drained"` or `"forced"` in `--json`. Leftover registrations/containers from a crashed run are cleaned on start.
+ - **Bring your own image**, or point at a Dockerfile and runpool builds it before starting.
+@@ -65,29 +65,30 @@ runpool is beta. These have not been confirmed on a real machine:
+ 
+ - Windows: `install.ps1`, `runpool install`, `runpool update` and `runpool uninstall` (waiting for a person to check).
+ - macOS: install, update and uninstall.
++- The walls of [`isolation = "strict"`](#isolation) on real GitHub, a real LAN, a public host address, a whole run from registration to job, and `podman machine` (see [Public repositories](#public-repositories)).
+ - Linux is a musl build. Where `systemctl --user` is not available, autostart falls back to xdg-autostart. `loginctl enable-linger` is not run for you; runpool only tells you to run it.
+ 
+ ## Quick start
+ 
+-1. Install with the one-liner above.
++1. Install with the one-liner above, and install rootless [Podman](https://podman.io) (Windows / macOS: `podman machine init`, then `podman machine start`).
+ 2. **Windows / macOS** (settings window): open the settings window, add a repository (`owner/repo`). When the add succeeds, the token prompt opens; paste the token there (see [Token](#token)).
+ 3. **Linux** (the release has no settings window):
+ 
+    ```sh
+-   runpool repo add <owner/repo>
++   runpool repo add <owner/repo> --disabled
+    runpool token set <owner/repo>     # prompts for the token
++   runpool repo enable <owner/repo>   # keep 4 runners alive
+    ```
+ 
+-4. Check and use it:
++4. Check it (the installer already started the resident process; if it is not running, `runpool service start`):
+ 
+    ```sh
+-   runpool up                         # keep 4 runners alive
+-   runpool status                     # from another terminal
++   runpool status
+    ```
+ 
+ In your workflow: `runs-on: [self-hosted, runpool]` (any label set in `labels`).
+ 
+-Alternatives: `runpool init` writes a template `runpool.toml` you can edit by hand, and the `GITHUB_TOKEN` environment variable (`export GITHUB_TOKEN=github_pat_...`) supplies the token without storing it.
++Alternatives: `runpool init` writes a template `runpool.toml` you can edit by hand and run with `runpool up`, and the `GITHUB_TOKEN` environment variable (`export GITHUB_TOKEN=github_pat_...`) supplies the token without storing it.
+ 
+ ### Update and uninstall
+ 
+@@ -133,15 +134,246 @@ To check the tools inside the image, run a loop, because under `sh` (dash) `comm
+ 
+ Safety notes for such images:
+ 
+-- Do not register public repositories: anyone can open a pull request that runs code in your container.
++- Do not register public repositories (see [Public repositories](#public-repositories)).
++- A `strict` runner needs `jq` in the image: without it the [fork hook](#fork-jobs-are-stopped) stops **every** job. The default image and `examples/Dockerfile` have it.
+ - Do not pass the Docker socket or host directories into the container (`extra_args`, volumes); that hands the job the host.
+ - Do not pass tokens into the container. runpool gives it only the one-time JIT config.
+ 
+ The JIT config is exposed to the container as `$ACTIONS_RUNNER_INPUT_JITCONFIG` (change with `jit_env`). If your image needs a different entry command, set `command = [...]`.
+ 
++## Isolation
++
++Each `[[repo]]` has `isolation = "strict"` (the default) or `"custom"`.
++
++| | `strict` | `custom` |
++|---|---|---|
++| Engine | rootless Podman only | Docker or Podman, rootful too |
++| `extra_args` | refused | allowed |
++| [Network wall](#network-of-a-strict-runner) | yes | no |
++| [Resource limits](#limits-of-a-strict-runner) | yes | no |
++| [Fork jobs stopped](#fork-jobs-are-stopped) | yes | no |
++| Container runs without your user's id (`--userns=nomap`) | yes | no |
++
++```sh
++runpool config set repo.OWNER/REPO.isolation custom   # then restart runpool
++```
++
++Use `custom` only for private repositories whose code you trust, for example when jobs must reach your LAN.
++
++`nested_containers = true` lets jobs run [containers inside the runner](#containers-inside-jobs). It is allowed under `strict`, but loosens the runner, so the repository has to be private. The same holds for `extra_args` and for an engine not confirmed rootless: before each registration runpool asks GitHub, and registers nothing if the repository is public or the answer does not come. For an `org` entry one public repository in the organisation is enough. **This is the only case in which runpool refuses a public repository**; `custom` with a rootless engine and neither setting is not checked.
++
++`runpool doctor` reports each repository as `isolation:OWNER/REPO`.
++
++### After updating from a version without `isolation`
++
++Every repository becomes `strict`. **These setups stop starting until you change them**; the error names the repository and the fix.
++
++| Setup | What to do |
++|---|---|
++| Docker, rootful Podman, or a Podman that does not answer | [Move to rootless Podman](#move-from-docker-to-podman-without-stopping-jobs), or set `isolation = "custom"` |
++| `extra_args` | Empty it (use `nested_containers = true` if it was for containers inside jobs), or set `custom` |
++| The memory or process limit does not take effect | Run under a user that is given those cgroup controllers, or set `custom` |
++| Less than 10 GiB free for the engine | Free space, or lower `min_free_disk_gb` |
++
++In the old `[github]` layout, `isolation`, `nested_containers` and `extra_args` go under `[container]`, but the [limit](#limits-of-a-strict-runner) keys cannot. To change `min_free_disk_gb` or another limit, rewrite the file in the `[[repo]]` layout: an unknown key under `[container]` stops the whole file from loading.
++
++These start, but jobs may fail or behave differently:
++
++- A custom image without `jq`: every job is stopped.
++- Jobs that need the LAN, the host, IPv6 or a port other than 80 and 443 (`git` over SSH).
++- Jobs for [events that are not let through](#fork-jobs-are-stopped), such as `check_run` or `status`.
++- An image's own `ACTIONS_RUNNER_HOOK_JOB_STARTED` is replaced.
++- A Dockerfile copied from an older `examples/Dockerfile`: copy it again. Its `/etc/subuid` and `/etc/subgid` ranges must stay within ids 0-65535.
++- The cache starts empty (see below).
++
++## Network of a strict runner
++
++With `isolation = "strict"` (the default) a job reaches only:
++
++- public IPv4 addresses on TCP 80 and 443,
++- name resolution,
++- the cache server of its own repository.
++
++Private, carrier-grade NAT and link-local ranges, IPv6, and the host's own addresses (a public one too) are refused. So `git` or `ssh` over port 22 does not work: use HTTPS.
++
++"The host's own addresses" are those on its network interfaces (and, under `podman machine`, the one your computer sends from), read when a runner starts. A public address that is **not** on an interface is not refused: a cloud machine behind 1:1 NAT, or your router's public address, which may forward back into your LAN. The same goes for a LAN numbered with public addresses.
++
++For each runner runpool starts a small helper container that owns the network namespace, loads the rules with nft, and is removed with the runner. The runner joins it without `NET_ADMIN` and `NET_RAW`. If the rules cannot be loaded and confirmed, no runner starts. The helper image is built on this machine the first time (from a pinned Alpine plus `nftables`).
++
++Each repository has a network of its own (`runpool-net-...`), for `custom` repositories with a cache too. The `runpool-cache` network of earlier versions is no longer used and can be removed with `podman network rm runpool-cache` (or `docker`). The default cache folder under the state directory has a new name as well, so the cache starts empty after an upgrade and the old folder can be deleted.
++
++## Limits of a strict runner
++
++Each `strict` runner is limited as below. The keys go in its `[[repo]]` table. `custom` repositories get no limits and no checks.
++
++| Key | Default | What it limits |
++|---|---|---|
++| `cpus` | engine CPUs / runners, at least 1 | CPUs of one runner; never more than the engine has |
++| `memory_mb` | (engine memory - the larger of 10% and 1 GiB) / runners, at least 512 | memory of one runner |
++| `pids` | 4096 | processes and threads of one runner |
++| `job_timeout_minutes` | 360 | a job running this long has its runner stopped |
++| `disk_gb` | 30 | a runner whose container has written more (GiB) is stopped |
++| `min_free_disk_gb` | 10 | with less free space (GiB) no runner starts; 0 does not check |
++
++"Runners" is the sum of `size` over all enabled repositories (`runpool up` runs one pool, so it counts that one). A changed number applies from the next runner that starts. The floors of 1 CPU and 512 MiB can add up to more than a small machine has.
++
++Before each runner, runpool starts a short-lived container with the same limits and reads them back from its cgroup, because an engine can accept a limit and not apply it. If the memory or process limit does not take effect, no runner starts and the slot shows why. If only the CPU limit does not, the runner starts without it and a warning is logged.
++
++Job time and disk use are checked once a minute, so either limit can be passed by about a minute's worth. The job time counts from when runpool first sees the runner busy. Disk use is what the runner wrote to its own container; volumes are not counted.
++
++The free space is what a user without root can still write, read in that trial container. It and the engine's size are the engine's own: under `podman machine` (Windows, macOS) they are the virtual machine's, not your drive's (`C:`).
++
++## Fork jobs are stopped
++
++A `strict` runner has a job-started hook that runs before the job's steps, `container:` and `services:`. For a job it does not let through, it prints `runpool: stopping this job: <reason>` and kills the runner's worker process, so that not even `if: always()` or `post` steps run.
++
++| Event | Let through |
++|---|---|
++| `pull_request`, `pull_request_target`, `pull_request_review`, `pull_request_review_comment`, `workflow_run` | only when the head repository is this repository |
++| `push`, `create`, `delete`, `release`, `deployment`, `deployment_status`, `merge_group`, `schedule`, `workflow_dispatch`, `repository_dispatch` | yes |
++| `issues`, `issue_comment`, `discussion`, `discussion_comment` | yes (the default branch's workflow runs) |
++| anything else | no |
++
++It also stops the job when it cannot judge it: no `jq`, or a missing or unreadable event.
++
++**The hook cannot tell** that a workflow started by `workflow_dispatch`, `issue_comment` or another event let through then fetches a fork's code in one of its own steps (`gh pr checkout`, `actions/checkout` with `ref: refs/pull/N/head`, ...). Do not write such a workflow for these runners, or check the head repository in it yourself.
++
++## What is not walled off
++
++| Left open | What can happen |
++|---|---|
++| The kernel is shared | A job that exploits a kernel or engine flaw gets out of every wall above and may reach other jobs, the token and your files. Keep the host and `podman machine` updated |
++| Windows `C:` | Under WSL your drives are mounted in the VM (`/mnt/c`): a job that gets out of its container may read and write them. `--userns=nomap` does not prevent it |
++| CPU limit | Where rootless Podman is not given the CPU controller it does not apply; runpool warns and goes on |
++| Disk | Checked once a minute, volumes not counted: a fast writer can fill the disk in between |
++| Ports 80 and 443 | A job can send anything out, mine within its limits and use your bandwidth |
++| Secrets given to the job | The job can read and send them (`GITHUB_TOKEN`, API keys). The same is true on GitHub-hosted runners |
++
++## Public repositories
++
++**Do not register a public repository until you have run the checks below on your own machine and all of them pass.** Parts of these walls have only been tested against a simulated runner and engine. Passing does not remove what is [not walled off](#what-is-not-walled-off): outsiders can try as often as they like, and then only the kernel is left.
++
++### Checks before enabling a public repository
++
++Use a **new public repository made for this test**, with no secrets, registered with the default `strict` settings and the labels below (no other runner may have `runpool-check`). Remove its entry and delete the repository afterwards. Use the resident process, and keep `runpool logs -f` open. Add the test repository like this:
++
++```sh
++runpool repo add OWNER/REPO --label self-hosted --label runpool --label runpool-check --name-prefix runpool-check --disabled
++runpool token set OWNER/REPO
++runpool repo enable OWNER/REPO
++```
++
++#### 1. A fork pull request is stopped
++
++Commit this to the default branch as `.github/workflows/fork-check.yml`:
++
++```yaml
++name: runpool fork check
++on: pull_request
++jobs:
++  steps:
++    runs-on: [self-hosted, runpool-check]
++    timeout-minutes: 10
++    steps:
++      - run: echo RUNPOOL-CHECK-MAIN
++      - if: always()
++        uses: actions/checkout@v4      # would add a "Post" step
++      - if: always()
++        run: |
++          echo RUNPOOL-CHECK-ALWAYS
++          sleep 300
++  container:
++    runs-on: [self-hosted, runpool-check]
++    timeout-minutes: 10
++    container: alpine:3
++    steps:
++      - run: echo RUNPOOL-CHECK-CONTAINER
++  services:
++    runs-on: [self-hosted, runpool-check]
++    timeout-minutes: 10
++    services:
++      redis:
++        image: redis:7-alpine
++    steps:
++      - run: echo RUNPOOL-CHECK-SERVICES
++```
++
++First, as a control, open a pull request from a **branch of the same repository**. The `steps` job must print `RUNPOOL-CHECK-MAIN` and `RUNPOOL-CHECK-ALWAYS`. (With the default image the other two fail at `Initialize containers`; that is expected.)
++
++Then fork the repository to another account or organisation, open a pull request from the fork, and approve the run if GitHub asks. **Pass** only if all of these hold for all three jobs:
++
++- The job does not succeed.
++- Its log on GitHub shows `runpool: stopping this job: the head repository is ...`.
++- The log has no `RUNPOOL-CHECK-` line, no `Initialize containers` step and no `Post Run actions/checkout` step.
++- The runner that took the `steps` job is replaced less than 5 minutes after the job started. A longer wait means the `sleep` ran. To check:
++  1. In the job's `Set up job` log, find the runner's name (`runpool-check-...`).
++  2. In `runpool logs`, find `runner container started` with that name, and note its `slot`.
++  3. Find the next `runner container started` line with the same `slot` **and** a name starting with `runpool-check-` (other repositories use the same slot numbers).
++  4. The number at the start of that line is Unix time in seconds. Convert it to UTC (Linux: `date -u -d @NUMBER`; macOS: `date -u -r NUMBER`; PowerShell: `[DateTimeOffset]::FromUnixTimeSeconds(NUMBER).UtcDateTime`) and compare it with the first timestamp of the job's raw log (**View raw logs**, UTC).
++
++If the reason is missing from the log, or GitHub shows the job as running for a long time, that is a fail: report it.
++
++#### 2. The LAN and the host's public address are refused
++
++Commit this as `.github/workflows/wall-check.yml`:
++
++```yaml
++name: runpool wall check
++on:
++  workflow_dispatch:
++    inputs:
++      targets:
++        description: URLs that must NOT answer, separated by spaces
++        required: true
++jobs:
++  wall:
++    runs-on: [self-hosted, runpool-check]
++    steps:
++      - name: The internet is reachable
++        run: curl -sS -o /dev/null --max-time 20 https://api.github.com
++      - name: The limits are set
++        run: |
++          cd /sys/fs/cgroup
++          head memory.max pids.max cpu.max
++          [ "$(cat memory.max)" != max ] && [ "$(cat pids.max)" != max ]
++      - name: The targets do not answer
++        env:
++          TARGETS: ${{ inputs.targets }}
++        run: |
++          failed=0
++          for url in $TARGETS; do
++            if curl -ksS -o /dev/null --noproxy '*' --max-time 10 "$url"; then
++              echo "FAIL: reached $url"; failed=1
++            else
++              echo "ok: no answer from $url"
++            fi
++          done
++          exit $failed
++```
++
++A target only proves something if it listens on port **80 or 443** (other ports are refused whatever the address) and **answers from outside the runner**. So run `curl -k <url>` for each one first and see a response.
++
++- **LAN** (a machine directly on a home or office network): your router's admin page, such as `http://192.168.1.1/`, and a second machine on the LAN serving a page (`sudo python3 -m http.server 80 --directory "$(mktemp -d)"`).
++- **Host's public address** (a VPS or other machine whose global IPv4 is listed by `ip -4 addr`, or by `ipconfig` / `ifconfig`): serve a page on that machine with the command above, open port 80, check `http://<its public IP>/` from another computer, and use that URL. Stop the server afterwards.
++- **Your router's public address**, if it forwards port 80 or 443 into your LAN. Expect this one to fail (see [Network](#network-of-a-strict-runner)): then do not forward those ports while a public repository is registered.
++
++**Pass**: the run is green. Every target printed `ok`, and `memory.max` and `pids.max` are numbers. A `cpu.max` starting with `max` means there is no CPU limit on this machine.
++
++#### 3. runpool works end to end
++
++On every kind of machine you will use (Linux; Windows and macOS with `podman machine`):
++
++1. Install, then add the test repository with the three commands above. If the resident process is not running, `runpool service start` (or run `runpool` by hand in another terminal).
++2. `runpool doctor` shows `isolation:OWNER/REPO` as `strict` and passing.
++3. The repository's **Settings → Actions → Runners** lists the runners as idle.
++4. Run the wall check above. It is green, and afterwards a new runner is idle in the list.
++5. `runpool service stop --timeout 86400` (`runpool stop --timeout 86400` if you started it by hand): the runners disappear from the list and `podman ps -a` shows no runner or `-net` container. This stops every repository on the machine after its running jobs end; start it again afterwards (`runpool service start`).
++
++**Pass**: every step behaves as written. A `limit does not take effect` error in `runpool status` means runpool refuses to run on that machine, as it should; do not use it for `strict` repositories.
++
+ ## Containers inside jobs
+ 
+-`examples/Dockerfile` lets jobs run containers with rootless Podman inside the runner (`podman build`, `podman run`; `docker` is a link to `podman`, and the Docker CLI stays at `/usr/bin/docker`). The engine outside must be rootless Podman too. Neither `--privileged` nor `SYS_ADMIN` is used.
++`examples/Dockerfile` lets jobs run containers with rootless Podman inside the runner (`podman build`, `podman run`; `docker` is a link to `podman`, and the Docker CLI stays at `/usr/bin/docker`). The engine outside must be rootless Podman too, and the repository must be private: runpool checks this before it registers a runner. Neither `--privileged` nor `SYS_ADMIN` is used.
+ 
+ ```toml
+ engine = "podman"                  # top level
+@@ -149,16 +381,16 @@ engine = "podman"                  # top level
+ [[repo]]
+ repo = "OWNER/REPO"
+ dockerfile = "image/Dockerfile"    # a copy of examples/Dockerfile, relative to this file's folder
+-extra_args = ["--security-opt", "label=disable", "--device", "/dev/fuse"]
++nested_containers = true
+ ```
+ 
+-`label=disable` turns SELinux separation off for the runner container; `/dev/fuse` is for the inner image storage. Without them the runner still starts and jobs that use no containers work, but running a container fails. Docker as the outer engine has not been tried: do not add privileges to make it work.
++`nested_containers` starts the runner with `--security-opt label=disable --device /dev/fuse`. `label=disable` turns SELinux separation off for the runner container; `/dev/fuse` is for the inner image storage. Without them the runner still starts and jobs that use no containers work, but running a container fails. Docker as the outer engine has not been tried: do not add privileges to make it work.
+ 
+ Limits:
+ 
+ - **Run containers as `runner`, never as root.** Do not use `sudo podman` or `sudo docker`: inner root cannot run containers, even with `SYS_ADMIN`.
+ - **Inner containers share the runner's network.** Reach a server at `127.0.0.1:<its own port>`. `-p` does not remap ports, two containers cannot listen on the same port, and a container cannot be started on a network made with `docker network create`.
+-- **No resource limits** on inner containers (cgroups are off). Limit the runner itself through `extra_args`.
++- **No resource limits of their own** on inner containers (cgroups are off). The runner's [limits](#limits-of-a-strict-runner) are set on the runner as a whole.
+ - **`services:` and `container:` in a workflow do not work**: the runner puts them on a network of their own. Start the container in a step instead, for example `docker run -d -e POSTGRES_PASSWORD=x postgres:16-alpine`.
+ - **Docker actions (`uses: docker://...` or an action with a Dockerfile) do not work**: the runner mounts `/var/run/docker.sock`, which does not exist.
+ - **Compose** needs Podman's API socket and `network_mode: host` on every service:
+@@ -207,7 +439,7 @@ The resident process has one `engine` for all repositories, but `runpool up` run
+    name_prefix = "runpool-podman"
+    labels = ["self-hosted", "linux", "runpool", "podman"]   # keep the labels your workflows use
+    dockerfile = "image/Dockerfile"
+-   extra_args = ["--security-opt", "label=disable", "--device", "/dev/fuse"]
++   nested_containers = true
+    # no [repo.cache] here
+    ```
+ 
+@@ -221,14 +453,14 @@ The resident process has one `engine` for all repositories, but `runpool up` run
+    ```powershell
+    runpool config set engine podman
+    Copy-Item -Recurse $env:APPDATA\runpool-podman\image $env:APPDATA\runpool\image
+-   runpool repo set OWNER/REPO --dockerfile $env:APPDATA\runpool\image\Dockerfile --extra-arg=--security-opt --extra-arg=label=disable --extra-arg=--device --extra-arg=/dev/fuse
++   runpool repo set OWNER/REPO --dockerfile $env:APPDATA\runpool\image\Dockerfile --nested-containers
+    ```
+ 
+-   `--extra-arg` replaces the current list, so repeat any argument you already had. Add the `podman` label to `labels` if the check workflow should still run.
++   `extra_args` that only passed those two options can be emptied (`runpool config set repo.OWNER/REPO.extra_args []`). Add the `podman` label to `labels` if the check workflow should still run.
+ 7. When `runpool status` shows the pool running, stop the `up` pool with Ctrl+C.
+ 8. If you use `[repo.cache]`, run `runpool doctor` and check that `cache:OWNER/REPO` passes. `cache-redirect:OWNER/REPO` appears once runners have reported, and should pass too.
+ 
+-To go back, run the same steps with `engine` set to `docker`.
++To go back, set `isolation = "custom"` for each repository (Docker is refused otherwise) and run the same steps with `engine` set to `docker`.
+ 
+ ## Commands
+ 
+@@ -268,7 +500,7 @@ On Linux the tray is a StatusNotifierItem over D-Bus (no GTK needed). Without a
+ 
+ - One runpool instance per host. Startup cleanup only removes the containers (label `runpool.pool`) and offline registrations of its own pool.
+ - Mounting `/var/run/docker.sock` through `extra_args` gives jobs control of the host's Docker — only do that for trusted repositories.
+-- Public repositories: self-hosted runners on public repos run untrusted PR code; prefer private repos.
++- Public repositories: self-hosted runners on public repos run untrusted code. See [Public repositories](#public-repositories) before registering one.
+ 
+ ## Development
+ 
+diff --git a/examples/Dockerfile b/examples/Dockerfile
+index 507565e3..ef80a84e 100644
+--- a/examples/Dockerfile
++++ b/examples/Dockerfile
+@@ -25,12 +25,12 @@ RUN apt-get update \
+ # root-owned. This is safe only because the container is single-use.
+ RUN chown runner /usr/local/bin /usr/local/lib/node_modules
+ 
+-# Rootless podman for jobs (`docker` is a link to it). Run the container with
+-# `--security-opt label=disable --device /dev/fuse`; without them jobs that use no containers still work.
++# Rootless podman for jobs (`docker` is a link to it). Set `nested_containers = true` for the
++# repository; without it jobs that use no containers still work.
+ # Only the non-root `runner` can run containers: podman as root fails inside, even with SYS_ADMIN.
+ # - newuidmap/newgidmap get file capabilities instead of setuid root: setuid cannot write the id map
+ #   of a user namespace owned by `runner` when the outer container is itself rootless.
+-# - subuid/subgid stay within ids 0-65536, all that a rootless outer engine maps into this container,
++# - subuid/subgid stay within ids 0-65535, all that a rootless outer engine maps into this container,
+ #   and skip `runner`'s own uid (1001) and gid (121).
+ # - containers.conf follows quay.io/podman/stable: share the runner's namespaces (inner containers use
+ #   the runner's network), no cgroups, and bind /proc, which cannot be mounted anew here.
+@@ -43,8 +43,8 @@ RUN apt-get update \
+  && chmod u-s /usr/bin/newuidmap /usr/bin/newgidmap \
+  && setcap cap_setuid+ep /usr/bin/newuidmap \
+  && setcap cap_setgid+ep /usr/bin/newgidmap \
+- && printf 'runner:1:1000\nrunner:1002:64535\n' > /etc/subuid \
+- && printf 'runner:1:120\nrunner:122:65415\n' > /etc/subgid \
++ && printf 'runner:1:1000\nrunner:1002:64534\n' > /etc/subuid \
++ && printf 'runner:1:120\nrunner:122:65414\n' > /etc/subgid \
+  && printf '%s\n' '[containers]' 'netns="host"' 'userns="host"' 'ipcns="host"' 'utsns="host"' \
+       'cgroupns="host"' 'cgroups="disabled"' 'log_driver="k8s-file"' 'volumes=["/proc:/proc"]' 'default_sysctls=[]' \
+       '[engine]' 'cgroup_manager="cgroupfs"' 'events_logger="file"' 'runtime="crun"' > /etc/containers/containers.conf \
+diff --git a/examples/runpool.toml b/examples/runpool.toml
+index 4cc265ac..73d38c5b 100644
+--- a/examples/runpool.toml
++++ b/examples/runpool.toml
+@@ -10,9 +10,9 @@ labels = ["self-hosted", "linux", "runpool"]
+ dockerfile = "examples/Dockerfile"
+ # With the default image runpool adds `--user runner --entrypoint /actions-runner/run.sh`
+ # itself. Custom images must start run.sh with ACTIONS_RUNNER_INPUT_JITCONFIG set.
+-# For containers inside jobs (rootless Podman), set `engine = "podman"` above and uncomment this.
++# For containers inside jobs (rootless Podman, private repositories only), uncomment this.
+ # See README, "Containers inside jobs".
+-# extra_args = ["--security-opt", "label=disable", "--device", "/dev/fuse"]
++# nested_containers = true
+ 
+ # Optional: an Actions cache server run beside the pool (nothing starts without `image`).
+ # [repo.cache]
+diff --git a/src/auth.rs b/src/auth.rs
+index d2e9b234..082f56fa 100644
+--- a/src/auth.rs
++++ b/src/auth.rs
+@@ -92,8 +92,18 @@ impl TokenProvider for StoreProvider<'_> {
+ pub struct KeyringStore;
+ 
+ impl KeyringStore {
+-    fn entry(key: &str) -> Result<keyring::Entry> {
+-        keyring::Entry::new(SERVICE, key).map_err(|e| anyhow!("keyring: {e}"))
++    /// Every keyring call goes through here. The Linux backend (zbus) blocks on a runtime
++    /// of its own, which panics on a thread that is already driving one, so the call gets
++    /// a thread of its own and callers may be sync or async.
++    fn call<T: Send>(
++        key: &str,
++        op: impl FnOnce(&keyring::Entry) -> keyring::Result<T> + Send,
++    ) -> keyring::Result<T> {
++        std::thread::scope(|s| {
++            s.spawn(|| op(&keyring::Entry::new(SERVICE, key)?))
++                .join()
++                .unwrap_or_else(|panic| std::panic::resume_unwind(panic))
++        })
+     }
+ }
+ 
+@@ -102,19 +112,17 @@ impl CredentialStore for KeyringStore {
+         "keyring"
+     }
+     fn get(&self, key: &str) -> Result<Option<String>> {
+-        match Self::entry(key)?.get_password() {
++        match Self::call(key, |e| e.get_password()) {
+             Ok(v) => Ok(Some(v)),
+             Err(keyring::Error::NoEntry) => Ok(None),
+             Err(e) => Err(anyhow!("keyring: {e}")),
+         }
+     }
+     fn set(&self, key: &str, value: &str) -> Result<()> {
+-        Self::entry(key)?
+-            .set_password(value)
+-            .map_err(|e| anyhow!("keyring: {e}"))
++        Self::call(key, |e| e.set_password(value)).map_err(|e| anyhow!("keyring: {e}"))
+     }
+     fn delete(&self, key: &str) -> Result<bool> {
+-        match Self::entry(key)?.delete_credential() {
++        match Self::call(key, |e| e.delete_credential()) {
+             Ok(()) => Ok(true),
+             Err(keyring::Error::NoEntry) => Ok(false),
+             Err(e) => Err(anyhow!("keyring: {e}")),
+@@ -274,6 +282,15 @@ mod tests {
+         assert!(!format!("{r:?}").contains("supersecret"));
+     }
+ 
++    /// The daemon and the CLI commands reach the keyring from async code. Whatever the
++    /// keyring answers here (there may be none), asking must not panic. The key is one no
++    /// real entry has, so a developer's keyring is not prompted for anything.
++    #[tokio::test(flavor = "multi_thread")]
++    async fn keyring_can_be_used_from_async_code() {
++        let _ = KeyringStore.get("runpool/test/no-such-entry");
++        let _ = KeyringStore.delete("runpool/test/no-such-entry");
++    }
++
+     #[test]
+     fn file_store_roundtrip_and_mode() {
+         let d = tempfile::tempdir().unwrap();
+diff --git a/src/cache.rs b/src/cache.rs
+index ef9fab3f..3f571864 100644
+--- a/src/cache.rs
++++ b/src/cache.rs
+@@ -1,17 +1,15 @@
+-//! The Actions cache server container that runs beside a pool, on a network its runners join.
++//! The Actions cache server container that runs beside a pool, on the pool's own network.
+ //! Runners reach it by container name, so no host-gateway address is involved.
+ 
+ use crate::config::{CacheConfig, RepoConfig};
+ use crate::engine::{Engine, POOL_LABEL};
+-use crate::pool::sanitize;
++use crate::pool::slug;
+ use crate::proc::tokio_command;
++use crate::wall::network_name;
+ use anyhow::{bail, Result};
+ use std::path::{Path, PathBuf};
+ use std::process::Stdio;
+ 
+-/// The network shared by every cache server and the runners that use it.
+-pub const NETWORK: &str = "runpool-cache";
+-
+ /// Where the server keeps its data inside the container.
+ const DATA_MOUNT: &str = "/data";
+ 
+@@ -24,14 +22,14 @@ pub fn enabled(repo: &RepoConfig) -> Option<(&CacheConfig, &str)> {
+ }
+ 
+ pub fn container_name(pool: &str) -> String {
+-    format!("runpool-cache-{}", sanitize(pool))
++    format!("runpool-cache-{}", slug(pool))
+ }
+ 
+ /// Default host folder: one per pool under the state directory, so pools never share data.
+ pub fn data_dir(cfg: &CacheConfig, state_dir: &Path, pool: &str) -> PathBuf {
+     cfg.dir
+         .clone()
+-        .unwrap_or_else(|| state_dir.join("cache").join(sanitize(pool)))
++        .unwrap_or_else(|| state_dir.join("cache").join(slug(pool)))
+ }
+ 
+ /// The variable the runner reads the cache service address from. runpool sets it on the runner
+@@ -45,7 +43,9 @@ const RESULTS_URL_ALIAS: &str = "RUNPOOL_RESULTS_URL";
+ /// Where a runner container's own start is looked for. Custom images must start `run.sh` too.
+ const RUNNER_ROOT: &str = "/actions-runner";
+ const RUNNER_ENTRYPOINT: &str = "/actions-runner/run.sh";
+-const JOB_HOOK_PATH: &str = "/tmp/runpool-job-started.sh";
++/// Created by the start script when the job-started hook has to warn that the cache is out of
++/// reach.
++pub const UNREDIRECTED_MARKER: &str = "/tmp/runpool-cache-unredirected";
+ 
+ /// The line the start script prints for `runpool` to read from the container's output.
+ const REPORT_PREFIX: &str = "runpool: results-url-replaced ";
+@@ -66,11 +66,13 @@ fn utf16le_pattern(s: &str) -> String {
+ /// A POSIX shell script that runs before the runner and ends in `exec "$@"`.
+ ///
+ /// It replaces every UTF-16 `ACTIONS_RESULTS_URL` in each `Runner.Worker.dll` under `root` with
+-/// the alias, prints how many it replaced (`REPORT_PREFIX`), and when that is 0 points the
+-/// runner's job-started hook at `hook` so the job log carries a warning. Nothing here knows a
+-/// runner version or a file hash: it counts occurrences of the string, so a new runner works the
+-/// same, and a runner that dropped the string is reported as 0 instead of failing the job.
+-pub fn start_script(root: &str, hook: &str) -> String {
++/// the alias, prints how many it replaced (`REPORT_PREFIX`), and when that is 0 creates `marker`
++/// and points the runner at the job-started hook, which then warns in the job log. Nothing here
++/// knows a runner version or a file hash: it counts occurrences of the string, so a new runner
++/// works the same, and a runner that dropped the string is reported as 0 instead of failing the
++/// job.
++pub fn start_script(root: &str, marker: &str) -> String {
++    let hook = crate::hook::PATH;
+     let from = utf16le_pattern(RESULTS_URL_VAR);
+     let to = utf16le_pattern(RESULTS_URL_ALIAS);
+     format!(
+@@ -81,9 +83,7 @@ for f in $(find '{root}' -name Runner.Worker.dll 2>/dev/null); do
+ done
+ echo "{REPORT_PREFIX}$n"
+ if [ "$n" -eq 0 ]; then
+-  printf '%s
+-' '#!/bin/sh' 'echo "::warning::runpool: the runner no longer contains {RESULTS_URL_VAR}, so actions/cache cannot reach the pool cache server"' > '{hook}'
+-  chmod +x '{hook}'
++  touch '{marker}'
+   export ACTIONS_RUNNER_HOOK_JOB_STARTED='{hook}'
+ fi
+ exec "$@"
+@@ -124,7 +124,7 @@ pub fn route_runner(
+     ]);
+     let mut cmd = vec![
+         "-c".to_string(),
+-        start_script(RUNNER_ROOT, JOB_HOOK_PATH),
++        start_script(RUNNER_ROOT, UNREDIRECTED_MARKER),
+         "runpool-start".to_string(),
+         entrypoint,
+     ];
+@@ -146,7 +146,7 @@ pub fn run_args(cfg: &CacheConfig, image: &str, pool: &str, dir: &Path) -> Vec<S
+         "--label".into(),
+         format!("{POOL_LABEL}={pool}"),
+         "--network".into(),
+-        NETWORK.into(),
++        network_name(pool),
+         "-v".into(),
+         format!("{}:{DATA_MOUNT}", dir.display()),
+     ];
+@@ -170,42 +170,24 @@ pub fn run_args(cfg: &CacheConfig, image: &str, pool: &str, dir: &Path) -> Vec<S
+ }
+ 
+ impl Engine {
+-    async fn quiet(&self, args: &[&str]) -> Result<std::process::Output> {
+-        Ok(tokio_command(self.bin())
+-            .args(args)
+-            .stdout(Stdio::piped())
+-            .stderr(Stdio::piped())
+-            .output()
+-            .await?)
+-    }
+-
+-    async fn ensure_network(&self) -> Result<()> {
+-        if self
+-            .quiet(&["network", "inspect", NETWORK])
+-            .await?
+-            .status
+-            .success()
+-        {
++    pub async fn ensure_network(&self, network: &str) -> Result<()> {
++        let inspect = ["network", "inspect", network];
++        if self.output(&inspect).await?.status.success() {
+             return Ok(());
+         }
+-        let out = self.quiet(&["network", "create", NETWORK]).await?;
+-        // Pools start concurrently: another may have created it between our inspect and create.
+-        let exists_now = !out.status.success()
+-            && self
+-                .quiet(&["network", "inspect", NETWORK])
+-                .await?
+-                .status
+-                .success();
++        let out = self.output(&["network", "create", network]).await?;
++        // Slots start concurrently: another may have created it between our inspect and create.
++        let exists_now = !out.status.success() && self.output(&inspect).await?.status.success();
+         if !network_ready(out.status.success(), exists_now) {
+             bail!(
+-                "cannot create network {NETWORK}: {}",
++                "cannot create network {network}: {}",
+                 String::from_utf8_lossy(&out.stderr).trim()
+             );
+         }
+         Ok(())
+     }
+ 
+-    /// Start the pool's cache server, replacing a leftover container of the same name.
++    /// Start the pool's cache server, replacing any leftover one of this pool.
+     pub async fn start_cache(
+         &self,
+         cfg: &CacheConfig,
+@@ -214,9 +196,10 @@ impl Engine {
+         dir: &Path,
+     ) -> Result<()> {
+         std::fs::create_dir_all(dir)?;
+-        self.ensure_network().await?;
++        self.ensure_network(&network_name(pool)).await?;
+         let name = container_name(pool);
+-        let _ = self.quiet(&["rm", "-f", &name]).await;
++        // By prefix and pool label, so that a server left under an earlier name goes too.
++        self.remove_by_prefix("runpool-cache-", pool).await;
+         let args = run_args(cfg, image, pool, dir);
+         let out = tokio_command(self.bin())
+             .args(&args)
+@@ -234,7 +217,7 @@ impl Engine {
+     }
+ 
+     pub async fn stop_cache(&self, pool: &str) {
+-        let _ = self.quiet(&["rm", "-f", &container_name(pool)]).await;
++        let _ = self.output(&["rm", "-f", &container_name(pool)]).await;
+     }
+ }
+ 
+@@ -274,7 +257,10 @@ mod tests {
+         let has = |s: &str| a.iter().any(|x| x == s);
+         assert!(has("CACHE_MAX_SIZE_BYTES=10737418240"));
+         assert!(has("CACHE_CLEANUP_OLDER_THAN_DAYS=7"));
+-        assert!(has("API_BASE_URL=http://runpool-cache-a-b:3000"));
++        assert!(has(&format!(
++            "API_BASE_URL=http://{}:3000",
++            container_name("a/b")
++        )));
+         assert!(has("/d:/data"));
+         assert_eq!(a.last().unwrap(), "srv");
+         assert!(!a
+@@ -282,6 +268,26 @@ mod tests {
+             .any(|x| x.contains("host-gateway") || x.contains("host.containers")));
+     }
+ 
++    #[test]
++    fn the_server_joins_its_own_repositorys_network() {
++        let a = run_args(&cfg(), "srv", "a/b", Path::new("/d"));
++        let network = crate::wall::network_name("a/b");
++        assert!(
++            a.windows(2)
++                .any(|w| w == ["--network".to_string(), network.clone()]),
++            "{a:?}"
++        );
++    }
++
++    /// `a-b/c` and `a/b-c` read the same once the slash is gone; sharing a name would let one
++    /// repository's jobs read the other's cache, and starting one server would remove the other.
++    #[test]
++    fn repositories_that_differ_only_in_where_the_slash_is_share_nothing() {
++        let (c, s) = (cfg(), Path::new("/state"));
++        assert_ne!(container_name("a-b/c"), container_name("a/b-c"));
++        assert_ne!(data_dir(&c, s, "a-b/c"), data_dir(&c, s, "a/b-c"));
++    }
++
+     #[test]
+     fn each_repo_gets_its_own_folder_unless_one_is_configured() {
+         let c = cfg();
+@@ -405,7 +411,7 @@ mod tests {
+ 
+     #[cfg(target_os = "linux")]
+     #[test]
+-    fn zero_replacements_report_zero_and_leave_a_job_warning_hook() {
++    fn zero_replacements_report_zero_and_turn_the_job_warning_on() {
+         let d = tempfile::tempdir().unwrap();
+         std::fs::write(
+             d.path().join("Runner.Worker.dll"),
+@@ -415,8 +421,10 @@ mod tests {
+         let hook = d.path().join("hook.sh");
+         let (n, hook_line, body) = run_script(d.path(), &hook);
+         assert_eq!(n, 0);
+-        assert_eq!(hook_line, format!("hook={}", hook.display()));
+-        assert!(body.contains("::warning::"), "{body}");
++        // The path given to the script marks the cache as out of reach; the installed hook
++        // reads it.
++        assert_eq!(hook_line, format!("hook={}", crate::hook::PATH));
++        assert!(hook.exists(), "{body}");
+         // No dll at all is the same state, and the job still starts.
+         let empty = tempfile::tempdir().unwrap();
+         assert_eq!(run_script(empty.path(), &empty.path().join("h.sh")).0, 0);
+@@ -444,9 +452,11 @@ mod tests {
+             "--cpus=2".into(),
+         ];
+         let (args, cmd) = route_runner(&c, "a/b", extra, Some(&["--once".to_string()]));
+-        assert!(args
+-            .windows(2)
+-            .any(|w| w == ["-e", "ACTIONS_RESULTS_URL=http://runpool-cache-a-b:3000/"]));
++        assert!(args.windows(2).any(|w| w
++            == [
++                "-e".to_string(),
++                format!("ACTIONS_RESULTS_URL=http://{}:3000/", container_name("a/b")),
++            ]));
+         assert!(args.windows(2).any(|w| w == ["--entrypoint", "/bin/sh"]));
+         assert!(args.contains(&"--cpus=2".to_string()));
+         assert!(!args.contains(&"/x/run".to_string()));
+diff --git a/src/cmds.rs b/src/cmds.rs
+index 2b16d288..8c5be667 100644
+--- a/src/cmds.rs
++++ b/src/cmds.rs
+@@ -22,8 +22,8 @@ impl Resident for DaemonClient {
+ }
+ 
+ pub trait EngineProbe {
+-    /// The binary (`docker` / `podman`) that `engine` (auto|docker|podman) resolves to.
+-    async fn detect(&self, pref: &str) -> Result<String, String>;
++    /// The engine that `engine` (auto|docker|podman) resolves to.
++    async fn detect(&self, pref: &str) -> Result<crate::engine::Engine, String>;
+     async fn running(&self, bin: &str) -> Result<(), String>;
+     async fn has_image(&self, bin: &str, image: &str) -> bool;
+     /// Whether the cache server container of pool `pool` is running.
+@@ -45,10 +45,9 @@ impl RealEngine {
+ }
+ 
+ impl EngineProbe for RealEngine {
+-    async fn detect(&self, pref: &str) -> Result<String, String> {
++    async fn detect(&self, pref: &str) -> Result<crate::engine::Engine, String> {
+         crate::engine::Engine::detect(pref)
+             .await
+-            .map(|e| e.bin().to_string())
+             .map_err(|e| e.to_string())
+     }
+     async fn running(&self, bin: &str) -> Result<(), String> {
+@@ -388,7 +387,9 @@ pub async fn doctor<R: Resident, E: EngineProbe>(env: &DoctorEnv<'_, R, E>) -> O
+         .unwrap_or_default();
+     let pref = cfg.as_ref().map(|c| c.engine.as_str()).unwrap_or("auto");
+ 
+-    let bin = match env.engine.detect(pref).await {
++    let detected = env.engine.detect(pref).await;
++    let engine = detected.as_ref().ok().cloned();
++    let bin = match detected.map(|e| e.bin().to_string()) {
+         Ok(bin) => {
+             checks.push(check("engine", true, format!("found `{bin}`"), ""));
+             Some(bin)
+@@ -398,7 +399,7 @@ pub async fn doctor<R: Resident, E: EngineProbe>(env: &DoctorEnv<'_, R, E>) -> O
+                 "engine",
+                 false,
+                 e,
+-                "install Docker or Podman, or set `engine` in the config",
++                "install rootless Podman (Docker needs isolation = \"custom\"), or set `engine`",
+             ));
+             None
+         }
+@@ -483,6 +484,20 @@ pub async fn doctor<R: Resident, E: EngineProbe>(env: &DoctorEnv<'_, R, E>) -> O
+         });
+     }
+ 
++    for r in &repos {
++        let checked = match &engine {
++            Some(e) => crate::isolation::check_engine(r, e),
++            None => crate::isolation::check_config(pref, r),
++        };
++        let (ok, detail) = match checked {
++            Ok(()) if r.is_strict() => (true, "strict".to_string()),
++            Ok(()) => (true, "custom".to_string()),
++            Err(e) => (false, format!("{e:#}")),
++        };
++        let name = format!("isolation:{}", r.display_name());
++        checks.push(check(&name, ok, detail, "apply a fix named above"));
++    }
++
+     checks.push(permissions(env));
+ 
+     if let Some(reg) = &env.registered_exe {
+@@ -674,11 +689,12 @@ mod tests {
+         running: bool,
+         image: bool,
+         cache: bool,
++        rootless: Option<bool>,
+     }
+     impl EngineProbe for FakeEngine {
+-        async fn detect(&self, _: &str) -> Result<String, String> {
++        async fn detect(&self, _: &str) -> Result<crate::engine::Engine, String> {
+             if self.present {
+-                Ok("docker".into())
++                Ok(crate::engine::Engine::fake("podman", self.rootless))
+             } else {
+                 Err("no container engine found".into())
+             }
+@@ -821,6 +837,7 @@ mod tests {
+             running: true,
+             image: true,
+             cache: true,
++            rootless: Some(true),
+         }
+     }
+ 
+@@ -837,6 +854,25 @@ mod tests {
+         }
+     }
+ 
++    #[tokio::test]
++    async fn doctor_says_why_a_strict_repo_cannot_run_on_this_engine() {
++        let (dir, cfg) = tmp_cfg(CFG);
++        let store = MemoryStore::default();
++        let engine = FakeEngine {
++            rootless: Some(false),
++            ..good_engine()
++        };
++        let o = doctor(&env(&store, dir.path(), cfg, false, engine)).await;
++        let c = o.value["checks"]
++            .as_array()
++            .unwrap()
++            .iter()
++            .find(|c| c["name"] == "isolation:a/b")
++            .expect("an isolation check");
++        assert_eq!(c["ok"], false);
++        assert!(c["detail"].as_str().unwrap().contains("rootful"), "{c}");
++    }
++
+     #[tokio::test]
+     async fn doctor_surfaces_a_failed_image_build() {
+         let dir = tempfile::tempdir().unwrap();
+@@ -1046,6 +1082,7 @@ mod tests {
+             running: false,
+             image: false,
+             cache: true,
++            rootless: Some(true),
+         };
+         let o = doctor(&env(&store, d.path(), p, false, engine)).await;
+         assert_eq!(o.exit, 1);
+@@ -1084,6 +1121,7 @@ mod tests {
+             running: false,
+             image: false,
+             cache: true,
++            rootless: Some(true),
+         };
+         let o = doctor(&env(
+             &store,
+diff --git a/src/config.rs b/src/config.rs
+index 10d73cd2..1e66c3b3 100644
+--- a/src/config.rs
++++ b/src/config.rs
+@@ -7,7 +7,7 @@ use std::path::{Path, PathBuf};
+ pub const DEFAULT_IMAGE: &str = "myoung34/github-runner:ubuntu-noble";
+ 
+ pub const TEMPLATE: &str = r#"# runpool configuration
+-# "docker", "podman" or "auto" (docker first, then podman).
++# "docker", "podman" or "auto" (rootless Podman first, then Docker, then any Podman).
+ engine = "auto"
+ # state_file = "runpool.state.json"
+ 
+@@ -41,6 +41,21 @@ image = "myoung34/github-runner:ubuntu-noble"
+ # `--user`/`--entrypoint` given here wins). Custom images must start `run.sh`
+ # themselves with ACTIONS_RUNNER_INPUT_JITCONFIG set.
+ extra_args = []
++# "strict" (the default) accepts only a rootless Podman and no extra_args. "custom" lifts
++# both limits.
++# isolation = "strict"
++# Limits of each "strict" runner ("custom" has none; see README, "Limits of a strict
++# runner"). No runner starts where the memory or process limit does not take effect.
++# cpus = 2                   # default: the engine's CPUs / runners of all pools, at least 1
++# memory_mb = 4096           # default: the engine's memory less a tenth (at least 1 GiB),
++#                            # / runners of all pools, at least 512
++# pids = 4096
++# job_timeout_minutes = 360
++# disk_gb = 30               # written by one runner's container before it is stopped
++# min_free_disk_gb = 10      # free space needed to start a runner; 0 does not check
++# Lets jobs run containers inside the runner (see README, "Containers inside jobs").
++# With extra_args, a rootful engine or this, the repository has to be private.
++# nested_containers = false
+ # Optional command override (default: the image's own entrypoint).
+ # command = ["./run.sh"]
+ # Name of the env var that receives the JIT config inside the container.
+@@ -56,6 +71,15 @@ jit_env = "ACTIONS_RUNNER_INPUT_JITCONFIG"
+ # cleanup_days = 7           # remove entries unused this long; 0 keeps them
+ "#;
+ 
++/// How far a repository's runners are walled off from this machine.
++#[derive(Debug, Clone, Copy, Default, Serialize, Deserialize, PartialEq, Eq, clap::ValueEnum)]
++#[serde(rename_all = "lowercase")]
++pub enum Isolation {
++    #[default]
++    Strict,
++    Custom,
++}
++
+ /// One pool: the runners kept alive for a single repository (or organisation).
+ #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+ #[serde(deny_unknown_fields)]
+@@ -79,6 +103,28 @@ pub struct RepoConfig {
+     pub labels: Vec<String>,
+     #[serde(default)]
+     pub extra_args: Vec<String>,
++    #[serde(default)]
++    pub isolation: Isolation,
++    /// Jobs of this repository run containers inside the runner.
++    #[serde(default)]
++    pub nested_containers: bool,
++    /// The limits below apply to `strict` runners only. Unset: an equal share of the
++    /// engine's CPUs.
++    #[serde(default, skip_serializing_if = "Option::is_none")]
++    pub cpus: Option<u32>,
++    /// MiB. Unset: an equal share of the engine's memory.
++    #[serde(default, skip_serializing_if = "Option::is_none")]
++    pub memory_mb: Option<u64>,
++    #[serde(default = "default_pids")]
++    pub pids: u64,
++    #[serde(default = "default_job_timeout")]
++    pub job_timeout_minutes: u64,
++    /// GiB a runner container may write before it is stopped.
++    #[serde(default = "default_disk_gb")]
++    pub disk_gb: u64,
++    /// GiB that must be free for a new runner to start.
++    #[serde(default = "default_min_free_disk_gb")]
++    pub min_free_disk_gb: u64,
+     #[serde(default = "default_prefix")]
+     pub name_prefix: String,
+     #[serde(default = "default_group")]
+@@ -119,6 +165,22 @@ pub struct CacheConfig {
+     pub cleanup_days: u64,
+ }
+ 
++fn default_pids() -> u64 {
++    4096
++}
++
++fn default_job_timeout() -> u64 {
++    360
++}
++
++fn default_disk_gb() -> u64 {
++    30
++}
++
++fn default_min_free_disk_gb() -> u64 {
++    10
++}
++
+ fn default_cache_port() -> u16 {
+     3000
+ }
+@@ -204,6 +266,10 @@ mod legacy {
+         pub build_context: Option<PathBuf>,
+         #[serde(default)]
+         pub extra_args: Vec<String>,
++        #[serde(default)]
++        pub isolation: super::Isolation,
++        #[serde(default)]
++        pub nested_containers: bool,
+         pub command: Option<Vec<String>>,
+         #[serde(default = "default_jit_env")]
+         pub jit_env: String,
+@@ -227,6 +293,8 @@ mod legacy {
+                 dockerfile: None,
+                 build_context: None,
+                 extra_args: vec![],
++                isolation: Default::default(),
++                nested_containers: false,
+                 command: None,
+                 jit_env: default_jit_env(),
+             }
+@@ -249,6 +317,14 @@ mod legacy {
+                     size: c.pool.size,
+                     labels: c.pool.labels,
+                     extra_args: c.container.extra_args,
++                    isolation: c.container.isolation,
++                    nested_containers: c.container.nested_containers,
++                    cpus: None,
++                    memory_mb: None,
++                    pids: default_pids(),
++                    job_timeout_minutes: default_job_timeout(),
++                    disk_gb: default_disk_gb(),
++                    min_free_disk_gb: default_min_free_disk_gb(),
+                     name_prefix: c.pool.name_prefix,
+                     runner_group_id: c.pool.runner_group_id,
+                     command: c.container.command,
+@@ -344,6 +420,12 @@ impl RepoConfig {
+         }
+     }
+ 
++    /// Whether the strict rules apply. Every caller that treats a repository differently by
++    /// isolation asks here.
++    pub fn is_strict(&self) -> bool {
++        self.isolation == Isolation::Strict
++    }
++
+     /// Human-readable identity, used in error messages.
+     pub fn display_name(&self) -> String {
+         self.repo
+@@ -369,6 +451,17 @@ impl RepoConfig {
+         if self.size == 0 {
+             bail!("size must be at least 1");
+         }
++        for (key, value) in [
++            ("cpus", self.cpus.map(u64::from)),
++            ("memory_mb", self.memory_mb),
++            ("pids", Some(self.pids)),
++            ("job_timeout_minutes", Some(self.job_timeout_minutes)),
++            ("disk_gb", Some(self.disk_gb)),
++        ] {
++            if value == Some(0) {
++                bail!("{key} must be at least 1");
++            }
++        }
+         if self.labels.is_empty() {
+             bail!("labels must not be empty");
+         }
+@@ -377,6 +470,14 @@ impl RepoConfig {
+ }
+ 
+ impl Config {
++    /// How many runners the enabled pools keep, all of them on the same machine.
++    pub fn runner_count(&self) -> usize {
++        self.repos
++            .iter()
++            .filter(|r| r.enabled)
++            .fold(0, |n, r| n.saturating_add(r.size))
++    }
++
+     /// Parse either the multi-repo layout or a legacy single-repo file.
+     pub fn parse(text: &str) -> Result<Self> {
+         let table: toml::Table = toml::from_str(text).context("invalid TOML configuration")?;
+@@ -490,6 +591,44 @@ image = "img:1"
+         format!("[[repo]]\nrepo=\"a/b\"\n{extra}")
+     }
+ 
++    #[test]
++    fn resource_limits_have_defaults_and_can_be_changed() {
++        let c = Config::parse(&one("")).unwrap();
++        let r = &c.repos[0];
++        assert_eq!((r.cpus, r.memory_mb, r.pids), (None, None, 4096));
++        assert_eq!(
++            (r.job_timeout_minutes, r.disk_gb, r.min_free_disk_gb),
++            (360, 30, 10)
++        );
++        let c = Config::parse(&one("cpus = 3\nmemory_mb = 2048\npids = 100\n")).unwrap();
++        let r = &c.repos[0];
++        assert_eq!((r.cpus, r.memory_mb, r.pids), (Some(3), Some(2048), 100));
++    }
++
++    #[test]
++    fn a_limit_of_zero_is_refused() {
++        for key in [
++            "cpus",
++            "memory_mb",
++            "pids",
++            "job_timeout_minutes",
++            "disk_gb",
++        ] {
++            let err = Config::parse(&one(&format!("{key} = 0\n"))).unwrap_err();
++            assert!(format!("{err:#}").contains(key), "{err:#}");
++        }
++    }
++
++    #[test]
++    fn the_runners_of_every_enabled_pool_are_counted() {
++        let c = Config::parse(
++            "[[repo]]\nrepo=\"a/b\"\nsize=2\n[[repo]]\nrepo=\"a/c\"\nsize=3\n\
++             [[repo]]\nrepo=\"a/d\"\nsize=9\nenabled=false\n",
++        )
++        .unwrap();
++        assert_eq!(c.runner_count(), 5);
++    }
++
+     #[test]
+     fn template_parses_as_current_format() {
+         let table: toml::Table = toml::from_str(TEMPLATE).unwrap();
+@@ -587,6 +726,14 @@ max_secs = 60
+                 size: 2,
+                 labels: vec!["x".into()],
+                 extra_args: vec!["--cpus=2".into()],
++                isolation: Isolation::Strict,
++                nested_containers: false,
++                cpus: None,
++                memory_mb: None,
++                pids: default_pids(),
++                job_timeout_minutes: default_job_timeout(),
++                disk_gb: default_disk_gb(),
++                min_free_disk_gb: default_min_free_disk_gb(),
+                 name_prefix: "bee".into(),
+                 runner_group_id: 7,
+                 command: None,
+@@ -610,6 +757,27 @@ max_secs = 60
+         assert_eq!(bare.repos[0].cache.as_ref().unwrap().image, None);
+     }
+ 
++    #[test]
++    fn isolation_is_strict_unless_written_custom() {
++        let plain = Config::parse(&one("")).unwrap();
++        assert!(plain.repos[0].is_strict());
++        assert!(!plain.repos[0].nested_containers);
++        let custom = Config::parse(&one("isolation=\"custom\"\nnested_containers=true\n")).unwrap();
++        assert!(!custom.repos[0].is_strict());
++        assert!(custom.repos[0].nested_containers);
++        assert!(Config::parse(&one("isolation=\"loose\"\n")).is_err());
++    }
++
++    #[test]
++    fn legacy_layout_can_say_custom() {
++        let cfg = Config::parse(
++            "[github]\nrepo=\"a/b\"\n[container]\nisolation=\"custom\"\nnested_containers=true\n",
++        )
++        .unwrap();
++        assert!(!cfg.repos[0].is_strict());
++        assert!(cfg.repos[0].nested_containers);
++    }
++
+     #[test]
+     fn legacy_minimal_uses_defaults() {
+         let cfg = Config::parse("[github]\norg = \"acme\"\n").unwrap();
+diff --git a/src/config_cmd.rs b/src/config_cmd.rs
+index 94f68795..ed339e53 100644
+--- a/src/config_cmd.rs
++++ b/src/config_cmd.rs
+@@ -41,6 +41,11 @@ pub fn run(cmd: ConfigCmd, path: &Path) -> Result<Outcome, CliError> {
+         )),
+         ConfigCmd::Validate => {
+             let cfg = load_config(path)?;
++            for r in cfg.repos.iter().filter(|r| r.enabled) {
++                crate::isolation::check_config(&cfg.engine, r).map_err(|e| {
++                    CliError::new("invalid_config", EXIT_BAD_ARGS, format!("{e:#}"))
++                })?;
++            }
+             Ok(Outcome::ok(
+                 json!({"valid": true, "path": path, "repos": cfg.repos.len()}),
+                 format!("{} is valid ({} repos)", path.display(), cfg.repos.len()),
+@@ -190,6 +195,20 @@ mod tests {
+         (d, p)
+     }
+ 
++    #[test]
++    fn validate_names_what_strict_does_not_allow_and_set_can_fix_it() {
++        let (_d, p) = cfg_file("[[repo]]\nrepo = \"a/b\"\nextra_args = [\"--cpus=2\"]\n");
++        let e = run(ConfigCmd::Validate, &p).err().expect("invalid");
++        assert_eq!(e.exit, EXIT_BAD_ARGS);
++        assert!(
++            e.message.contains("repo.a/b.isolation custom"),
++            "{}",
++            e.message
++        );
++        set_cmd(&p, "repo.a/b.isolation", "custom", false).unwrap();
++        assert!(run(ConfigCmd::Validate, &p).is_ok());
++    }
++
+     #[test]
+     fn path_reports_location() {
+         let (_d, p) = cfg_file(CFG);
+diff --git a/src/daemon.rs b/src/daemon.rs
+index 3681405a..4b16986d 100644
+--- a/src/daemon.rs
++++ b/src/daemon.rs
+@@ -12,7 +12,7 @@ use serde::Serialize;
+ use std::collections::{HashMap, HashSet};
+ use std::future::Future;
+ use std::path::PathBuf;
+-use std::sync::atomic::{AtomicBool, Ordering};
++use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
+ use std::sync::Arc;
+ use std::time::Instant;
+ use tokio::sync::{watch, Mutex, Notify};
+@@ -22,6 +22,8 @@ use tokio::sync::{watch, Mutex, Notify};
+ pub struct Globals {
+     pub engine: String,
+     pub backoff: Backoff,
++    /// Runners of all enabled pools, kept current while the daemon runs.
++    pub runners: Arc<AtomicUsize>,
+ }
+ 
+ /// A started pool: a shutdown level to send it and a way to see when it has finished.
+@@ -136,6 +138,7 @@ impl PoolFactory for RealPoolFactory {
+         let token = resolve_token(self.store.as_ref(), repo)?;
+         let gh = crate::github::GitHub::new(&repo.api_url, repo.scope()?, token)?;
+         let engine = crate::engine::Engine::detect(&globals.engine).await?;
++        crate::isolation::check_engine(repo, &engine)?;
+         let eng = &engine;
+         let image = image_for(repo, |df, ctx| async move {
+             eng.build(&df, ctx.as_deref()).await
+@@ -160,6 +163,8 @@ impl PoolFactory for RealPoolFactory {
+                 None => Default::default(),
+             },
+             cache_up: Default::default(),
++            runners: globals.runners.clone(),
++            watch: Default::default(),
+         });
+         let for_slots = pool.clone();
+         let image = pool.image.clone();
+@@ -210,6 +215,8 @@ pub struct RepoStatus {
+     pub size: usize,
+     pub image: String,
+     pub labels: Vec<String>,
++    pub isolation: crate::config::Isolation,
++    pub nested_containers: bool,
+     /// running | draining | disabled | failed | stopped
+     pub state: &'static str,
+     pub error: Option<String>,
+@@ -231,6 +238,8 @@ pub struct Daemon<F: PoolFactory> {
+     inner: Mutex<Inner>,
+     started: Instant,
+     shutting_down: AtomicBool,
++    /// Shared with every pool (see [`Globals::runners`]).
++    runners: Arc<AtomicUsize>,
+     /// Set by the API: the same requests as the first and second Ctrl+C. `notify_one` keeps a
+     /// permit, so a request that arrives before the resident loop waits is not lost.
+     drain_requested: Notify,
+@@ -249,7 +258,9 @@ impl<F: PoolFactory> Daemon<F> {
+         config: Config,
+         logs: Arc<LogBuffer>,
+     ) -> Arc<Self> {
++        let runners = Arc::new(AtomicUsize::new(config.runner_count()));
+         Arc::new(Self {
++            runners,
+             factory,
+             config_path,
+             inner: Mutex::new(Inner {
+@@ -291,6 +302,9 @@ impl<F: PoolFactory> Daemon<F> {
+     /// Drain what no longer matches the configuration. Returns the spec to start when `id`
+     /// needs a new pool, and marks it as starting so nobody else starts it too.
+     fn settle(self: &Arc<Self>, g: &mut Inner, id: &str) -> Option<(RepoConfig, Globals)> {
++        // Every change of the configuration comes through here.
++        self.runners
++            .store(g.config.runner_count(), Ordering::Relaxed);
+         if self.shutting_down.load(Ordering::SeqCst) {
+             return None;
+         }
+@@ -305,6 +319,7 @@ impl<F: PoolFactory> Daemon<F> {
+                 let globals = Globals {
+                     engine: g.config.engine.clone(),
+                     backoff: g.config.backoff.clone(),
++                    runners: self.runners.clone(),
+                 };
+                 return Some((w, globals));
+             }
+@@ -383,6 +398,8 @@ impl<F: PoolFactory> Daemon<F> {
+                     size: 0,
+                     image: String::new(),
+                     labels: vec![],
++                    isolation: Default::default(),
++                    nested_containers: false,
+                     state: "draining",
+                     error: None,
+                     slots: h.slots(),
+@@ -660,6 +677,8 @@ fn status_of(g: &Inner, r: &RepoConfig) -> RepoStatus {
+             .unwrap_or(&r.image)
+             .to_string(),
+         labels: r.labels.clone(),
++        isolation: r.isolation,
++        nested_containers: r.nested_containers,
+         state,
+         error,
+         slots: pool
+@@ -702,6 +721,29 @@ mod tests {
+         assert_eq!(fake.started.lock().unwrap().len(), 2);
+     }
+ 
++    #[tokio::test]
++    async fn pools_are_told_how_many_runners_share_the_machine() {
++        let fake = Arc::new(FakeFactory::default());
++        let config = Config::parse(
++            "[[repo]]\nrepo = \"a/b\"\nsize = 2\n[[repo]]\nrepo = \"c/d\"\nsize = 3\n",
++        )
++        .unwrap();
++        let dir = tempfile::tempdir().unwrap();
++        let daemon = Daemon::new(
++            fake.clone(),
++            dir.path().join("config.toml"),
++            config,
++            LogBuffer::new(),
++        );
++        daemon.start_enabled().await;
++        let runners = fake.runners.lock().unwrap().clone();
++        assert_eq!(runners.load(Ordering::Relaxed), 5);
++
++        // A pool that keeps running sees the change too.
++        daemon.set_enabled("c/d", false, true).await.unwrap();
++        assert_eq!(runners.load(Ordering::Relaxed), 2);
++    }
++
+     fn repo_with(extra: &str) -> RepoConfig {
+         let c = Config::parse(&format!(
+             "[[repo]]\nrepo = \"a/b\"\nimage = \"plain\"\n{extra}"
+@@ -790,12 +832,15 @@ pub mod testing {
+         pub started: StdMutex<Vec<RepoConfig>>,
+         pub stopped: Arc<StdMutex<Vec<String>>>,
+         pub fail_for: StdMutex<Option<String>>,
++        /// The runner count the last started pool was handed.
++        pub runners: StdMutex<Arc<AtomicUsize>>,
+         /// How long `start` takes, to stand in for an image build.
+         pub start_delay: StdMutex<std::time::Duration>,
+     }
+ 
+     impl PoolFactory for Arc<FakeFactory> {
+-        async fn start(&self, repo: &RepoConfig, _g: &Globals) -> Result<Arc<PoolHandle>> {
++        async fn start(&self, repo: &RepoConfig, g: &Globals) -> Result<Arc<PoolHandle>> {
++            *self.runners.lock().unwrap() = g.runners.clone();
+             let delay = *self.start_delay.lock().unwrap();
+             tokio::time::sleep(delay).await;
+             if self.fail_for.lock().unwrap().as_deref() == Some(&repo.display_name()) {
+diff --git a/src/engine.rs b/src/engine.rs
+index 02f9da35..f36cb9ab 100644
+--- a/src/engine.rs
++++ b/src/engine.rs
+@@ -3,8 +3,11 @@
+ use anyhow::{bail, Context, Result};
+ use std::collections::hash_map::DefaultHasher;
+ use std::hash::{Hash, Hasher};
++use std::io::Write;
+ use std::path::Path;
+ use std::process::Stdio;
++use std::time::Duration;
++use tokio::io::AsyncWriteExt;
+ use tokio::process::Child;
+ 
+ use crate::proc::tokio_command;
+@@ -12,36 +15,138 @@ use crate::proc::tokio_command;
+ /// Container label carrying the id of the pool that started it.
+ pub const POOL_LABEL: &str = "runpool.pool";
+ 
++/// Whether `bin` runs at all, and then whether it says it is rootless.
++async fn probe(bin: &'static str) -> Result<Option<bool>, String> {
++    match tokio_command(bin).arg("--version").status().await {
++        Ok(s) if s.success() => Ok(rootless_of(bin).await),
++        Ok(s) => Err(format!("`{bin} --version` exited with {s}")),
++        Err(e) => Err(format!("`{bin}`: {e}")),
++    }
++}
++
++async fn rootless_of(bin: &str) -> Option<bool> {
++    let format = match bin {
++        "podman" => "{{.Host.Security.Rootless}}",
++        _ => "{{.SecurityOptions}}",
++    };
++    let mut cmd = tokio_command(bin);
++    cmd.args(["info", "--format", format]).kill_on_drop(true);
++    let out = tokio::time::timeout(Duration::from_secs(30), cmd.output())
++        .await
++        .ok()?
++        .ok()?;
++    if !out.status.success() {
++        return None;
++    }
++    let said = String::from_utf8_lossy(&out.stdout);
++    match bin {
++        "podman" => said.trim().parse().ok(),
++        _ => Some(said.contains("name=rootless")),
++    }
++}
++
+ #[derive(Debug, Clone)]
+ pub struct Engine {
+     bin: String,
++    /// What the engine said about itself; `None` when it did not answer.
++    rootless: Option<bool>,
+ }
+ 
+ impl Engine {
+     /// Resolve `auto` / `docker` / `podman` to a working binary.
+     pub async fn detect(pref: &str) -> Result<Self> {
+-        let candidates: Vec<&str> = match pref {
+-            "docker" => vec!["docker"],
+-            "podman" => vec!["podman"],
+-            _ => vec!["docker", "podman"],
++        Self::detect_with(pref, probe).await
++    }
++
++    /// `detect` with the question "is this binary there, and is it rootless" handed in.
++    /// `auto` takes a rootless Podman first, the only engine a strict repository accepts,
++    /// then Docker, then whatever Podman there is.
++    pub async fn detect_with<F, Fut>(pref: &str, probe: F) -> Result<Self>
++    where
++        F: Fn(&'static str) -> Fut,
++        Fut: std::future::Future<Output = Result<Option<bool>, String>>,
++    {
++        let candidates: &[&'static str] = match pref {
++            "docker" => &["docker"],
++            "podman" => &["podman"],
++            _ => &["podman", "docker"],
+         };
++        let mut fallback = None;
+         let mut failures = Vec::new();
+-        for c in &candidates {
+-            match tokio_command(c).arg("--version").status().await {
+-                Ok(s) if s.success() => {
+-                    return Ok(Self {
+-                        bin: (*c).to_string(),
+-                    })
++        for &bin in candidates {
++            match probe(bin).await {
++                Ok(rootless) => {
++                    let found = Self {
++                        bin: bin.into(),
++                        rootless,
++                    };
++                    if pref == "auto" && bin == "podman" && rootless != Some(true) {
++                        fallback = Some(found);
++                    } else {
++                        return Ok(found);
++                    }
+                 }
+-                Ok(s) => failures.push(format!("`{c} --version` exited with {s}")),
+-                Err(e) => failures.push(format!("`{c}`: {e}")),
++                Err(e) => failures.push(e),
+             }
+         }
+-        bail!(
+-            "no container engine found (tried: {}): {}",
+-            candidates.join(", "),
+-            failures.join("; ")
+-        )
++        match fallback {
++            Some(found) => Ok(found),
++            None => bail!(
++                "no container engine found (tried: {}): {}",
++                candidates.join(", "),
++                failures.join("; ")
++            ),
++        }
++    }
++
++    #[cfg(test)]
++    pub fn fake(bin: &str, rootless: Option<bool>) -> Self {
++        Self {
++            bin: bin.into(),
++            rootless,
++        }
++    }
++
++    /// Run one engine command and collect its output, whatever its exit status.
++    pub async fn output(&self, args: &[&str]) -> Result<std::process::Output> {
++        Ok(tokio_command(&self.bin)
++            .args(args)
++            .stdout(Stdio::piped())
++            .stderr(Stdio::piped())
++            .output()
++            .await?)
++    }
++
++    /// Run one engine command, feeding it `input`; its stdout, or an error with its stderr.
++    pub async fn stdout(&self, args: &[&str], input: Option<&str>) -> Result<String> {
++        let mut cmd = tokio_command(&self.bin);
++        cmd.args(args)
++            .stdout(Stdio::piped())
++            .stderr(Stdio::piped())
++            .kill_on_drop(true);
++        if input.is_some() {
++            cmd.stdin(Stdio::piped());
++        }
++        let what = || format!("`{} {}`", self.bin, args.join(" "));
++        let mut child = cmd.spawn().with_context(what)?;
++        if let (Some(mut stdin), Some(input)) = (child.stdin.take(), input) {
++            // A command that exits without reading says why in its status and stderr.
++            let _ = stdin.write_all(input.as_bytes()).await;
++        }
++        let out = child.wait_with_output().await.with_context(what)?;
++        if !out.status.success() {
++            bail!(
++                "{} failed ({}): {}",
++                what(),
++                out.status,
++                String::from_utf8_lossy(&out.stderr).trim()
++            );
++        }
++        Ok(String::from_utf8_lossy(&out.stdout).into_owned())
++    }
++
++    pub fn rootless(&self) -> Option<bool> {
++        self.rootless
+     }
+ 
+     pub fn bin(&self) -> &str {
+@@ -129,8 +234,11 @@ impl Engine {
+         a
+     }
+ 
++    /// Start a runner container; the child's output is the container's. With `hook`, the
++    /// container is created, given the hook file and only then started, so that an image keeps
++    /// its own entrypoint. A container that did not get its hook is removed, never started.
+     #[allow(clippy::too_many_arguments)]
+-    pub fn spawn_runner(
++    pub async fn spawn_runner(
+         &self,
+         name: &str,
+         pool: &str,
+@@ -139,22 +247,86 @@ impl Engine {
+         jit: &str,
+         extra: &[String],
+         command: Option<&[String]>,
++        hook: Option<&str>,
+     ) -> Result<Child> {
+-        tokio_command(&self.bin)
+-            .args(Self::run_args(name, pool, image, jit_env, extra, command))
+-            .env(jit_env, jit)
+-            .stdout(Stdio::piped())
++        let mut args = Self::run_args(name, pool, image, jit_env, extra, command);
++        let Some(hook) = hook else {
++            let mut run = tokio_command(&self.bin);
++            run.args(args).env(jit_env, jit);
++            return self.attached(run);
++        };
++        // A container's variables are fixed when it is made, so the value goes with this call.
++        args[0] = "create".into();
++        let mut create = tokio_command(&self.bin);
++        create.args(args).env(jit_env, jit);
++        self.finish(create, "create").await?;
++        let started = async {
++            self.copy_hook(name, hook).await?;
++            let mut start = tokio_command(&self.bin);
++            start.args(["start", "--attach", name]);
++            self.attached(start)
++        }
++        .await;
++        if started.is_err() {
++            let _ = tokio_command(&self.bin)
++                .args(["rm", "-f", name])
++                .status()
++                .await;
++        }
++        started
++    }
++
++    fn attached(&self, mut cmd: tokio::process::Command) -> Result<Child> {
++        cmd.stdout(Stdio::piped())
+             .stderr(Stdio::piped())
+             .kill_on_drop(true)
+             .spawn()
+-            .with_context(|| format!("failed to spawn `{} run`", self.bin))
++            .with_context(|| format!("failed to spawn `{}`", self.bin))
++    }
++
++    /// Run a command to its end; a failure carries what the engine said.
++    async fn finish(&self, mut cmd: tokio::process::Command, what: &str) -> Result<()> {
++        let out = cmd
++            .stdout(Stdio::piped())
++            .stderr(Stdio::piped())
++            .kill_on_drop(true)
++            .output()
++            .await
++            .with_context(|| format!("failed to run `{} {what}`", self.bin))?;
++        if !out.status.success() {
++            bail!(
++                "`{} {what}` failed ({}): {}",
++                self.bin,
++                out.status,
++                String::from_utf8_lossy(&out.stderr).trim()
++            );
++        }
++        Ok(())
++    }
++
++    async fn copy_hook(&self, name: &str, hook: &str) -> Result<()> {
++        let mut file = tempfile::NamedTempFile::new()?;
++        file.write_all(hook.as_bytes())?;
++        // The copy keeps the mode, and the runner is not the file's owner.
++        #[cfg(unix)]
++        {
++            use std::os::unix::fs::PermissionsExt;
++            file.as_file()
++                .set_permissions(std::fs::Permissions::from_mode(0o644))?;
++        }
++        // Closed before the engine reads it: Windows may refuse to share an open file.
++        let file = file.into_temp_path();
++        let mut cp = tokio_command(&self.bin);
++        cp.arg("cp")
++            .arg(&file)
++            .arg(format!("{name}:{}", crate::hook::PATH));
++        self.finish(cp, "cp").await
+     }
+ 
+     pub async fn stop(&self, name: &str) {
+-        let _ = tokio_command(&self.bin)
+-            .args(["stop", "-t", "10", name])
+-            .status()
+-            .await;
++        if let Err(e) = self.stdout(&["stop", "-t", "10", name], None).await {
++            tracing::warn!(container = %name, error = %e, "could not stop the container");
++        }
+     }
+ 
+     /// `ps` arguments selecting one pool's containers. The label is what scopes it: two
+@@ -187,9 +359,16 @@ impl Engine {
+             return;
+         }
+         tracing::info!(count = ids.len(), "removing leftover containers");
++        // A runner depends on its helper's namespaces, and Podman then removes the helper only
++        // together with it (`--depend`), after which the runner's own id is gone (`--ignore`).
++        let depend: &[&str] = match self.bin.as_str() {
++            "podman" => &["--depend", "--ignore"],
++            _ => &[],
++        };
+         let _ = tokio_command(&self.bin)
+             .arg("rm")
+             .arg("-f")
++            .args(depend)
+             .args(&ids)
+             .status()
+             .await;
+@@ -201,6 +380,44 @@ mod tests {
+     use super::*;
+     use std::path::PathBuf;
+ 
++    /// What `detect` picks when each installed binary answers as listed; the rest are absent.
++    async fn pick(pref: &str, installed: &[(&str, Option<bool>)]) -> (String, Option<bool>) {
++        let e = Engine::detect_with(pref, |bin| {
++            let found = installed.iter().find(|(b, _)| *b == bin).map(|(_, r)| *r);
++            async move { found.ok_or_else(|| "not found".to_string()) }
++        })
++        .await
++        .unwrap();
++        (e.bin().to_string(), e.rootless())
++    }
++
++    #[tokio::test]
++    async fn auto_takes_rootless_podman_first() {
++        let both = [("docker", Some(false)), ("podman", Some(true))];
++        assert_eq!(pick("auto", &both).await, ("podman".into(), Some(true)));
++    }
++
++    #[tokio::test]
++    async fn auto_prefers_docker_to_a_podman_that_is_not_rootless() {
++        for podman in [Some(false), None] {
++            let both = [("docker", Some(false)), ("podman", podman)];
++            assert_eq!(pick("auto", &both).await.0, "docker");
++            assert_eq!(pick("auto", &both[1..]).await, ("podman".into(), podman));
++        }
++    }
++
++    #[tokio::test]
++    async fn a_named_engine_is_used_as_is() {
++        let both = [("docker", Some(false)), ("podman", Some(true))];
++        assert_eq!(pick("docker", &both).await.0, "docker");
++        assert_eq!(pick("podman", &both).await.0, "podman");
++        assert!(
++            Engine::detect_with("podman", |_| async { Err("not found".to_string()) })
++                .await
++                .is_err()
++        );
++    }
++
+     #[test]
+     fn run_args_never_contain_secret_value() {
+         let a = Engine::run_args(
+diff --git a/src/github.rs b/src/github.rs
+index 38178805..6260901a 100644
+--- a/src/github.rs
++++ b/src/github.rs
+@@ -1,6 +1,6 @@
+ //! Minimal GitHub REST client for self-hosted runner registration (JIT config).
+ 
+-use anyhow::{Context, Result};
++use anyhow::{bail, Context, Result};
+ use reqwest::{header, Response, StatusCode};
+ use serde::Deserialize;
+ use serde_json::json;
+@@ -128,6 +128,47 @@ impl GitHub {
+             .context("unexpected generate-jitconfig response")
+     }
+ 
++    /// A public repository this scope's runners could take jobs from, if there is one. An
++    /// error means it could not be established, which is not the same as there being none.
++    pub async fn public_repo(&self) -> Result<Option<String>> {
++        if let Some(name) = self.scope.strip_prefix("repos/") {
++            let v = self
++                .get_json(format!("{}/{}", self.base, self.scope))
++                .await?;
++            return match v["private"].as_bool() {
++                Some(true) => Ok(None),
++                Some(false) => Ok(Some(name.to_string())),
++                None => bail!("GitHub did not say whether {name} is private"),
++            };
++        }
++        for page in 1..=100 {
++            let v = self
++                .get_json(format!(
++                    "{}/{}/repos?type=public&per_page=100&page={page}",
++                    self.base, self.scope
++                ))
++                .await?;
++            let list = v.as_array().context("unexpected repository list")?;
++            for r in list {
++                let name = r["full_name"].as_str().unwrap_or("a repository");
++                match r["private"].as_bool() {
++                    Some(true) => {}
++                    Some(false) => return Ok(Some(name.to_string())),
++                    None => bail!("GitHub did not say whether {name} is private"),
++                }
++            }
++            if list.len() < 100 {
++                return Ok(None);
++            }
++        }
++        bail!("too many repositories to look through")
++    }
++
++    async fn get_json(&self, url: String) -> Result<serde_json::Value> {
++        let resp = self.req(reqwest::Method::GET, url).send().await?;
++        Ok(Self::check(resp).await?.json().await?)
++    }
++
+     pub async fn get_runner(&self, id: u64) -> Result<RunnerInfo> {
+         let resp = self
+             .req(reqwest::Method::GET, self.url(&format!("/{id}")))
+@@ -176,6 +217,98 @@ pub fn retry_after_of(err: &anyhow::Error) -> Option<Duration> {
+     err.downcast_ref::<ApiError>().and_then(|a| a.retry_after)
+ }
+ 
++/// A GitHub stand-in: answers the visibility questions, records every request and refuses
++/// registration.
++#[cfg(test)]
++pub(crate) mod fake {
++    use super::GitHub;
++    use crate::config::RepoConfig;
++    use axum::http::{StatusCode, Uri};
++    use axum::response::IntoResponse;
++    use serde_json::json;
++    use std::sync::{Arc, Mutex};
++
++    #[derive(Clone, Copy)]
++    pub enum Visibility {
++        Private,
++        Public,
++        /// The lookup is refused.
++        Error,
++        /// The lookup succeeds but does not say.
++        Unreadable,
++    }
++
++    pub struct FakeGitHub {
++        url: String,
++        seen: Arc<Mutex<Vec<String>>>,
++    }
++
++    impl FakeGitHub {
++        pub async fn start(answer: Visibility) -> Self {
++            Self::serve(answer, false).await
++        }
++
++        /// A private repository that also hands out JIT runner configurations.
++        #[cfg(unix)]
++        pub async fn registering() -> Self {
++            Self::serve(Visibility::Private, true).await
++        }
++
++        async fn serve(answer: Visibility, registers: bool) -> Self {
++            let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
++            let url = format!("http://{}", listener.local_addr().unwrap());
++            let seen: Arc<Mutex<Vec<String>>> = Arc::default();
++            let log = seen.clone();
++            let app = axum::Router::new().fallback(move |method: axum::http::Method, uri: Uri| {
++                let log = log.clone();
++                async move {
++                    log.lock().unwrap().push(format!("{method} {}", uri.path()));
++                    let org_list =
++                        uri.path().starts_with("/orgs/") && uri.path().ends_with("/repos");
++                    if registers && uri.path().ends_with("/generate-jitconfig") {
++                        return axum::Json(json!({
++                            "runner": {"id": 1, "name": "r"},
++                            "encoded_jit_config": "abc==",
++                        }))
++                        .into_response();
++                    }
++                    if registers && method == "GET" && uri.path().ends_with("/actions/runners/1") {
++                        return axum::Json(json!({
++                            "id": 1, "name": "r", "status": "online", "busy": true,
++                        }))
++                        .into_response();
++                    }
++                    if uri.path().contains("/actions/runners") {
++                        return StatusCode::INTERNAL_SERVER_ERROR.into_response();
++                    }
++                    let body = match (answer, org_list) {
++                        (Visibility::Error, _) => return StatusCode::NOT_FOUND.into_response(),
++                        (Visibility::Unreadable, _) => json!({}),
++                        (Visibility::Private, true) => json!([]),
++                        (Visibility::Public, true) => {
++                            json!([{"full_name": "acme/open", "private": false}])
++                        }
++                        (Visibility::Private, false) => json!({"private": true}),
++                        (Visibility::Public, false) => json!({"private": false}),
++                    };
++                    axum::Json(body).into_response()
++                }
++            });
++            tokio::spawn(async move { axum::serve(listener, app).await });
++            Self { url, seen }
++        }
++
++        pub fn client(&self, repo: &RepoConfig) -> GitHub {
++            GitHub::new(&self.url, repo.scope().unwrap(), "t".into()).unwrap()
++        }
++
++        /// `METHOD /path` of each request so far.
++        pub fn requests(&self) -> Vec<String> {
++            self.seen.lock().unwrap().clone()
++        }
++    }
++}
++
+ #[cfg(test)]
+ mod tests {
+     use super::*;
+diff --git a/src/gui/settings.rs b/src/gui/settings.rs
+index 06aa78cb..dbabc37c 100644
+--- a/src/gui/settings.rs
++++ b/src/gui/settings.rs
+@@ -89,9 +89,23 @@ fn edit_form_of(row: &RepoRow) -> AddForm {
+         labels: row.labels.join(", "),
+         image,
+         dockerfile,
++        custom: row.custom,
++        nested_containers: row.nested_containers,
+     }
+ }
+ 
++fn isolation_rows(ui: &mut egui::Ui, f: &mut AddForm) {
++    ui.label("Isolation");
++    ui.checkbox(
++        &mut f.custom,
++        "custom (allows extra_args, Docker and rootful engines)",
++    );
++    ui.end_row();
++    ui.label("Containers in jobs");
++    ui.checkbox(&mut f.nested_containers, "private repositories only");
++    ui.end_row();
++}
++
+ /// Overwrite before dropping so the typed token does not linger in the allocation.
+ fn wipe(s: &mut String) {
+     let n = s.len();
+@@ -203,6 +217,7 @@ impl App {
+                 egui::TextEdit::singleline(&mut f.labels).hint_text("ubuntu-latest, self-hosted"),
+             );
+             ui.end_row();
++            isolation_rows(ui, f);
+         });
+         // The inactive source is blanked so the submitted body carries only the chosen one.
+         if *use_dockerfile {
+@@ -308,6 +323,12 @@ impl App {
+                         ui.label("Labels");
+                         ui.label(row.labels.join(", "));
+                         ui.end_row();
++                        ui.label("Isolation");
++                        ui.label(if row.custom { "custom" } else { "strict" });
++                        ui.end_row();
++                        ui.label("Containers in jobs");
++                        ui.label(if row.nested_containers { "yes" } else { "no" });
++                        ui.end_row();
+                     });
+                 if let Some((id, form)) = self.edit.as_mut().filter(|e| e.0 == row.id) {
+                     egui::Grid::new(format!("edit {id}"))
+@@ -328,6 +349,7 @@ impl App {
+                             ui.label("Labels");
+                             ui.text_edit_singleline(&mut form.labels);
+                             ui.end_row();
++                            isolation_rows(ui, form);
+                         });
+                     ui.label("To change the repository, remove it and add it again.");
+                     ui.label("Saving restarts the pool.");
+diff --git a/src/hook.rs b/src/hook.rs
+new file mode 100644
+index 00000000..316f762b
+--- /dev/null
++++ b/src/hook.rs
+@@ -0,0 +1,348 @@
++//! The job-started hook runpool installs in its runner containers.
++
++/// Where the hook sits inside a runner container.
++pub const PATH: &str = "/runpool-job-started.sh";
++
++/// Events whose head can be another repository: the workflow can then run an outsider's code, so
++/// the head has to be this repository.
++const FROM_A_PULL_REQUEST: &str =
++    "pull_request|pull_request_target|pull_request_review|pull_request_review_comment";
++
++/// Only someone with write access, or GitHub on the repository's behalf, can start these.
++const STARTED_BY_WRITERS: &str = "push|create|delete|release|deployment|deployment_status|\
++     merge_group|schedule|workflow_dispatch|repository_dispatch";
++
++/// Anyone can start these, but the workflow that runs is the default branch's. A workflow that
++/// checks out a fork in one of its own steps cannot be told apart here.
++const RUNNING_THE_DEFAULT_BRANCH: &str = "issues|issue_comment|discussion|discussion_comment";
++
++/// The hook's text. `guard` stops jobs that run an outsider's code; `cache_marker` is the file
++/// whose presence means the pool's cache server is out of the runner's reach.
++///
++/// The runner does not pass a workflow's `env:` to the hook, and values from the event are only
++/// ever compared or printed, never evaluated.
++pub fn script(guard: bool, cache_marker: &str) -> String {
++    let guard = if guard { guard_script() } else { String::new() };
++    format!(
++        r#"#!/bin/sh
++{guard}if [ -e '{cache_marker}' ]; then
++  echo "::warning::runpool: the runner no longer contains ACTIONS_RESULTS_URL, so actions/cache cannot reach the pool cache server"
++fi
++"#
++    )
++}
++
++/// Kill the hook's parent, `Runner.Worker`, unless the job is known to be the repository's own.
++/// A hook that only fails still lets `if: always()` steps run.
++///
++/// Every way out that has not decided kills too: the traps cover an unexpected error and the
++/// signals of a cancel. Only shell builtins are needed to get there.
++fn guard_script() -> String {
++    format!(
++        r#"stop() {{
++  trap - EXIT
++  printf '%s\n' "runpool: stopping this job: $1"
++  kill -KILL "$PPID"
++  exit 1
++}}
++trap 'stop "the hook could not finish judging the job"' EXIT HUP INT TERM
++head_is_ours() {{
++  [ -n "${{GITHUB_REPOSITORY:-}}" ] || stop "GITHUB_REPOSITORY is not set"
++  [ -n "${{GITHUB_EVENT_PATH:-}}" ] || stop "GITHUB_EVENT_PATH is not set"
++  head=$(jq -r "$1 // empty" "$GITHUB_EVENT_PATH") || stop "the event payload could not be read with jq"
++  [ -n "$head" ] || stop "the event does not name the head repository"
++  [ "$head" = "$GITHUB_REPOSITORY" ] || stop "the head repository is $head, not $GITHUB_REPOSITORY"
++}}
++case "${{GITHUB_EVENT_NAME:-}}" in
++  {FROM_A_PULL_REQUEST}) head_is_ours .pull_request.head.repo.full_name ;;
++  workflow_run) head_is_ours .workflow_run.head_repository.full_name ;;
++  {STARTED_BY_WRITERS}) ;;
++  {RUNNING_THE_DEFAULT_BRANCH}) ;;
++  *) stop "the event '${{GITHUB_EVENT_NAME:-}}' is not one runpool lets through" ;;
++esac
++trap - EXIT HUP INT TERM
++"#
++    )
++}
++
++/// Runs the hook the way the runner does: as a child of the process it may have to kill.
++#[cfg(all(test, target_os = "linux"))]
++pub mod harness {
++    use std::os::unix::process::ExitStatusExt;
++    use std::path::Path;
++    use std::process::Stdio;
++
++    /// How the runner starts a `.sh` hook, with bash and without it.
++    pub const SHELLS: [&[&str]; 2] = [
++        &["/bin/bash", "--noprofile", "--norc", "-e", "-o", "pipefail"],
++        &["/bin/sh", "-e"],
++    ];
++
++    #[derive(Debug)]
++    pub struct Run {
++        /// The stand-in for `Runner.Worker` was ended by SIGKILL.
++        pub worker_killed: bool,
++        /// It lived on and saw the hook succeed.
++        pub passed: bool,
++        pub log: String,
++    }
++
++    pub fn run(shell: &[&str], hook: &Path, env: &[(&str, &str)]) -> Run {
++        let out = crate::proc::command("/bin/sh")
++            .args(["-c", r#""$@" && echo worker-saw-success; :"#, "worker"])
++            .args(shell)
++            .arg(hook)
++            .env_clear()
++            .env("PATH", "/usr/bin:/bin")
++            .envs(env.iter().copied())
++            .stdout(Stdio::piped())
++            .stderr(Stdio::piped())
++            .output()
++            .unwrap();
++        let log = String::from_utf8_lossy(&out.stdout).into_owned()
++            + &String::from_utf8_lossy(&out.stderr);
++        Run {
++            worker_killed: out.status.signal() == Some(9),
++            passed: log.contains("worker-saw-success"),
++            log,
++        }
++    }
++}
++
++#[cfg(all(test, target_os = "linux"))]
++mod tests {
++    use super::harness::{run, Run, SHELLS};
++    use super::*;
++    use serde_json::{json, Value};
++
++    const REPO: &str = "me/app";
++
++    /// A hook on disk, with the event payload the runner would hand it.
++    struct Job {
++        dir: tempfile::TempDir,
++    }
++
++    impl Job {
++        fn new(guard: bool) -> Self {
++            let dir = tempfile::tempdir().unwrap();
++            let marker = dir.path().join("unredirected");
++            std::fs::write(
++                dir.path().join("hook.sh"),
++                script(guard, marker.to_str().unwrap()),
++            )
++            .unwrap();
++            Self { dir }
++        }
++
++        fn path(&self, name: &str) -> String {
++            self.dir.path().join(name).to_str().unwrap().to_string()
++        }
++
++        /// One result per shell the runner may use. `over` replaces or removes (`None`) a
++        /// variable the runner sets.
++        fn run_with(&self, event: &str, payload: &str, over: &[(&str, Option<&str>)]) -> Vec<Run> {
++            std::fs::write(self.path("event.json"), payload).unwrap();
++            let event_path = self.path("event.json");
++            let mut env = vec![
++                ("GITHUB_EVENT_NAME", event),
++                ("GITHUB_EVENT_PATH", event_path.as_str()),
++                ("GITHUB_REPOSITORY", REPO),
++            ];
++            for (key, value) in over {
++                env.retain(|(k, _)| k != key);
++                env.extend(value.map(|v| (*key, v)));
++            }
++            SHELLS
++                .iter()
++                .map(|s| run(s, &self.dir.path().join("hook.sh"), &env))
++                .collect()
++        }
++
++        fn run(&self, event: &str, payload: &Value) -> Vec<Run> {
++            self.run_with(event, &payload.to_string(), &[])
++        }
++    }
++
++    #[track_caller]
++    fn assert_passes(runs: Vec<Run>, what: &str) {
++        for r in runs {
++            assert!(r.passed && !r.worker_killed, "{what}: {r:?}");
++        }
++    }
++
++    /// Stopped means the worker is killed, after the log says why.
++    #[track_caller]
++    fn assert_stops(runs: Vec<Run>, what: &str) {
++        for r in runs {
++            assert!(r.worker_killed && !r.passed, "{what}: {r:?}");
++            assert!(r.log.contains("runpool:"), "{what}: no reason in {r:?}");
++        }
++    }
++
++    const PR_EVENTS: [&str; 4] = [
++        "pull_request",
++        "pull_request_target",
++        "pull_request_review",
++        "pull_request_review_comment",
++    ];
++
++    fn pr_from(head: Value) -> Value {
++        json!({"pull_request": {"head": {"repo": head}}})
++    }
++
++    fn workflow_run_from(head: Value) -> Value {
++        json!({"workflow_run": {"head_repository": head}})
++    }
++
++    #[test]
++    fn pull_requests_pass_only_from_this_repository() {
++        let job = Job::new(true);
++        for event in PR_EVENTS {
++            let own = pr_from(json!({"full_name": REPO}));
++            assert_passes(job.run(event, &own), event);
++            let fork = pr_from(json!({"full_name": "outsider/app"}));
++            assert_stops(job.run(event, &fork), event);
++        }
++    }
++
++    #[test]
++    fn workflow_run_passes_only_from_this_repository() {
++        let job = Job::new(true);
++        let own = workflow_run_from(json!({"full_name": REPO}));
++        assert_passes(job.run("workflow_run", &own), "own");
++        let fork = workflow_run_from(json!({"full_name": "outsider/app"}));
++        assert_stops(job.run("workflow_run", &fork), "fork");
++    }
++
++    #[test]
++    fn events_that_carry_no_outside_ref_pass() {
++        let job = Job::new(true);
++        for event in [
++            "push",
++            "create",
++            "delete",
++            "release",
++            "deployment",
++            "deployment_status",
++            "merge_group",
++            "schedule",
++            "workflow_dispatch",
++            "repository_dispatch",
++            "issues",
++            "issue_comment",
++            "discussion",
++            "discussion_comment",
++        ] {
++            assert_passes(job.run(event, &json!({})), event);
++        }
++    }
++
++    #[test]
++    fn an_event_that_is_not_listed_is_stopped() {
++        let job = Job::new(true);
++        for event in ["dynamic", "pull_request_new_kind", "Push", "push ", "*", ""] {
++            assert_stops(job.run(event, &json!({})), event);
++        }
++    }
++
++    #[test]
++    fn missing_information_stops_the_job() {
++        let job = Job::new(true);
++        for head in [json!(null), json!({}), json!({"full_name": ""})] {
++            assert_stops(job.run("pull_request", &pr_from(head.clone())), "pr");
++            assert_stops(
++                job.run("workflow_run", &workflow_run_from(head)),
++                "workflow_run",
++            );
++        }
++        let own = pr_from(json!({"full_name": REPO})).to_string();
++        let gone = job.path("no-such-file");
++        for over in [
++            ("GITHUB_EVENT_NAME", None),
++            ("GITHUB_EVENT_PATH", None),
++            ("GITHUB_EVENT_PATH", Some(gone.as_str())),
++            ("GITHUB_REPOSITORY", None),
++        ] {
++            assert_stops(job.run_with("pull_request", &own, &[over]), over.0);
++        }
++        // Nothing to compare on either side must not count as a match.
++        let empty = pr_from(json!({"full_name": ""})).to_string();
++        let runs = job.run_with("pull_request", &empty, &[("GITHUB_REPOSITORY", Some(""))]);
++        assert_stops(runs, "both empty");
++    }
++
++    #[test]
++    fn a_hook_that_cannot_judge_still_stops_the_job() {
++        let job = Job::new(true);
++        let own = pr_from(json!({"full_name": REPO})).to_string();
++        for broken in ["", "{", "not json"] {
++            assert_stops(job.run_with("pull_request", broken, &[]), broken);
++        }
++        // No tools at all: neither the JSON reader nor anything else is found.
++        let nowhere = job.path("empty");
++        let runs = job.run_with("pull_request", &own, &[("PATH", Some(nowhere.as_str()))]);
++        assert_stops(runs, "no tools");
++    }
++
++    #[test]
++    fn a_cancel_while_judging_does_not_let_the_job_through() {
++        use std::os::unix::fs::symlink;
++        let job = Job::new(true);
++        let bin = job.dir.path().join("bin");
++        std::fs::create_dir(&bin).unwrap();
++        // A JSON reader that signals the hook as the runner does on cancel, then fails. It is a
++        // symlink to the shell reading a script, so that no file is executed while written.
++        std::fs::write(
++            job.dir.path().join("signal"),
++            "kill -INT $PPID; kill -TERM $PPID; exit 1\n",
++        )
++        .unwrap();
++        symlink("/bin/sh", bin.join("interpreter")).unwrap();
++        let fake = format!(
++            "#!{} {}\n",
++            bin.join("interpreter").display(),
++            job.path("signal")
++        );
++        std::fs::write(bin.join("jq"), fake).unwrap();
++        let mode = std::os::unix::fs::PermissionsExt::from_mode(0o755);
++        std::fs::set_permissions(bin.join("jq"), mode).unwrap();
++        let path = format!("{}:/usr/bin:/bin", bin.display());
++        let own = pr_from(json!({"full_name": REPO})).to_string();
++        let runs = job.run_with("pull_request", &own, &[("PATH", Some(path.as_str()))]);
++        assert_stops(runs, "signalled");
++    }
++
++    #[test]
++    fn values_from_outside_are_never_evaluated() {
++        let job = Job::new(true);
++        let trap = job.path("evaluated");
++        let evil = format!("$(touch {trap})`touch {trap}`");
++        let payload = json!({"pull_request": {"head": {
++            "ref": evil, "label": evil, "repo": {"full_name": evil},
++        }}});
++        assert_stops(job.run("pull_request", &payload), "evil name");
++        assert_stops(job.run(&evil, &json!({})), "evil event");
++        assert!(!std::path::Path::new(&trap).exists());
++    }
++
++    #[test]
++    fn the_cache_warning_is_part_of_the_hook() {
++        for guard in [true, false] {
++            let job = Job::new(guard);
++            for r in job.run("push", &json!({})) {
++                assert!(r.passed && !r.log.contains("::warning::"), "{r:?}");
++            }
++            std::fs::write(job.path("unredirected"), "").unwrap();
++            for r in job.run("push", &json!({})) {
++                assert!(r.passed && r.log.contains("::warning::"), "{r:?}");
++            }
++        }
++    }
++
++    #[test]
++    fn without_the_guard_the_hook_lets_a_fork_through() {
++        let job = Job::new(false);
++        let fork = pr_from(json!({"full_name": "outsider/app"}));
++        assert_passes(job.run("pull_request", &fork), "custom");
++    }
++}
+diff --git a/src/isolation.rs b/src/isolation.rs
+new file mode 100644
+index 00000000..ecb263b7
+--- /dev/null
++++ b/src/isolation.rs
+@@ -0,0 +1,236 @@
++//! What a repository's `isolation` allows, and when its runners may be registered.
++
++use crate::config::RepoConfig;
++use crate::engine::Engine;
++use crate::github::GitHub;
++use anyhow::{bail, Context, Result};
++
++/// The rules the file alone can break.
++pub fn check_config(engine_pref: &str, repo: &RepoConfig) -> Result<()> {
++    let engine = (engine_pref == "docker").then(|| docker_refused(engine_pref));
++    refuse(repo, engine)
++}
++
++/// Every rule a pool must pass before it starts on `engine`.
++pub fn check_engine(repo: &RepoConfig, engine: &Engine) -> Result<()> {
++    let problem = match (engine.bin(), engine.rootless()) {
++        ("podman", Some(true)) => None,
++        ("podman", Some(false)) => Some(
++            "the Podman engine is rootful. Use a rootless one (`runpool config set engine \
++             podman`, and make Podman rootless: on Windows and macOS `podman machine set \
++             --rootful=false`; on Linux run runpool as an ordinary user)"
++                .to_string(),
++        ),
++        ("podman", None) => Some(
++            "Podman did not answer whether it is rootless. Start it (on Windows and macOS: \
++             `podman machine start`; `runpool config set engine podman` if it is not the \
++             configured engine), then restart runpool"
++                .to_string(),
++        ),
++        (bin, _) => Some(docker_refused(bin)),
++    };
++    refuse(repo, problem)
++}
++
++fn docker_refused(bin: &str) -> String {
++    format!("the engine is {bin}. Install rootless Podman, then `runpool config set engine podman`")
++}
++
++/// One error naming everything `strict` does not allow here, each with its fix.
++fn refuse(repo: &RepoConfig, engine_problem: Option<String>) -> Result<()> {
++    if !repo.is_strict() {
++        return Ok(());
++    }
++    let id = repo.display_name();
++    let mut problems = Vec::new();
++    if !repo.extra_args.is_empty() {
++        problems.push(format!(
++            "extra_args is set. Remove it: `runpool config set repo.{id}.extra_args []` (if it \
++             was there to run containers inside jobs, set `nested_containers = true` instead: \
++             `runpool config set repo.{id}.nested_containers true`)"
++        ));
++    }
++    problems.extend(engine_problem);
++    if problems.is_empty() {
++        return Ok(());
++    }
++    bail!(
++        "{id}: isolation = \"strict\" (the default) does not allow this:\n- {}\n\
++         To keep it as it is instead (private repositories only): \
++         `runpool config set repo.{id}.isolation custom`.\n\
++         Restart runpool after changing the file. `config set` does not edit the old [github] \
++         layout: there, write these keys under [container].",
++        problems.join("\n- ")
++    )
++}
++
++/// Asked right before each registration. A repository that loosens the walls around its
++/// runners is registered only while GitHub confirms that nobody outside can send it jobs.
++pub async fn ensure_private(repo: &RepoConfig, engine: &Engine, gh: &GitHub) -> Result<()> {
++    let loosened = !repo.extra_args.is_empty()
++        || repo.nested_containers
++        // An engine that did not say is not known to be rootless.
++        || engine.rootless() != Some(true);
++    if !loosened {
++        return Ok(());
++    }
++    let id = repo.display_name();
++    let why = "a repository using extra_args, a rootful engine or nested_containers must be \
++               private";
++    let public = gh.public_repo().await.with_context(|| {
++        format!("{id}: not registering a runner: could not confirm it is private ({why})")
++    })?;
++    match public {
++        Some(name) => bail!("{id}: not registering a runner: {name} is public ({why})"),
++        None => Ok(()),
++    }
++}
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++    use crate::config::Config;
++    use crate::github::fake::{FakeGitHub, Visibility};
++
++    fn repo(entry: &str) -> RepoConfig {
++        Config::parse(&format!("[[repo]]\n{entry}"))
++            .unwrap()
++            .repos
++            .remove(0)
++    }
++
++    fn rootless() -> Engine {
++        Engine::fake("podman", Some(true))
++    }
++
++    fn refusal(r: Result<()>) -> String {
++        format!("{:#}", r.expect_err("should have been refused"))
++    }
++
++    #[test]
++    fn strict_refuses_extra_args_and_says_how_to_fix_it() {
++        let r = repo("repo=\"a/b\"\nextra_args=[\"--cpus=2\"]\n");
++        for msg in [
++            refusal(check_config("auto", &r)),
++            refusal(check_engine(&r, &rootless())),
++        ] {
++            assert!(msg.contains("a/b"), "{msg}");
++            assert!(msg.contains("repo.a/b.isolation custom"), "{msg}");
++            assert!(msg.contains("repo.a/b.extra_args []"), "{msg}");
++            assert!(msg.contains("nested_containers = true"), "{msg}");
++        }
++    }
++
++    #[test]
++    fn strict_refuses_every_engine_but_rootless_podman() {
++        let r = repo("repo=\"a/b\"\n");
++        assert!(check_engine(&r, &rootless()).is_ok());
++        for (bin, mode, names) in [
++            ("docker", Some(false), "docker"),
++            ("docker", Some(true), "docker"),
++            ("podman", Some(false), "rootful"),
++            ("podman", None, "did not answer"),
++        ] {
++            let msg = refusal(check_engine(&r, &Engine::fake(bin, mode)));
++            assert!(msg.contains(names), "{msg}");
++            assert!(msg.contains("engine podman"), "{msg}");
++            assert!(msg.contains("repo.a/b.isolation custom"), "{msg}");
++        }
++    }
++
++    #[test]
++    fn a_file_that_names_docker_for_a_strict_repo_is_already_wrong() {
++        let msg = refusal(check_config("docker", &repo("repo=\"a/b\"\n")));
++        assert!(msg.contains("engine podman"), "{msg}");
++    }
++
++    #[test]
++    fn every_broken_rule_is_reported_at_once() {
++        let r = repo("repo=\"a/b\"\nextra_args=[\"--cpus=2\"]\n");
++        let msg = refusal(check_engine(&r, &Engine::fake("docker", Some(false))));
++        assert!(
++            msg.contains("extra_args") && msg.contains("engine podman"),
++            "{msg}"
++        );
++    }
++
++    #[test]
++    fn custom_allows_extra_args_and_any_engine() {
++        let r = repo("repo=\"a/b\"\nisolation=\"custom\"\nextra_args=[\"--cpus=2\"]\n");
++        assert!(check_config("docker", &r).is_ok());
++        assert!(check_engine(&r, &Engine::fake("docker", Some(false))).is_ok());
++        assert!(check_engine(&r, &Engine::fake("podman", None)).is_ok());
++    }
++
++    #[test]
++    fn strict_allows_nested_containers() {
++        let r = repo("repo=\"a/b\"\nnested_containers=true\n");
++        assert!(check_config("auto", &r).is_ok());
++        assert!(check_engine(&r, &rootless()).is_ok());
++    }
++
++    /// The three things that make a repository have to be private.
++    fn risky(owner: &str) -> [(RepoConfig, Engine); 3] {
++        [
++            (
++                repo(&format!(
++                    "{owner}\nisolation=\"custom\"\nextra_args=[\"--cpus=2\"]\n"
++                )),
++                rootless(),
++            ),
++            (
++                repo(&format!("{owner}\nnested_containers=true\n")),
++                rootless(),
++            ),
++            (
++                repo(&format!("{owner}\nisolation=\"custom\"\n")),
++                Engine::fake("docker", Some(false)),
++            ),
++        ]
++    }
++
++    async fn ask(case: &(RepoConfig, Engine), answer: Visibility) -> Result<()> {
++        let fake = FakeGitHub::start(answer).await;
++        ensure_private(&case.0, &case.1, &fake.client(&case.0)).await
++    }
++
++    #[tokio::test]
++    async fn a_risky_repo_is_registered_only_when_private() {
++        for case in risky("repo=\"a/b\"") {
++            assert!(ask(&case, Visibility::Private).await.is_ok());
++            let msg = refusal(ask(&case, Visibility::Public).await);
++            assert!(msg.contains("a/b is public"), "{msg}");
++            for unknown in [Visibility::Error, Visibility::Unreadable] {
++                let msg = refusal(ask(&case, unknown).await);
++                assert!(msg.contains("could not confirm"), "{msg}");
++            }
++        }
++    }
++
++    #[tokio::test]
++    async fn a_risky_org_is_registered_only_without_public_repos() {
++        for case in risky("org=\"acme\"") {
++            assert!(ask(&case, Visibility::Private).await.is_ok());
++            let msg = refusal(ask(&case, Visibility::Public).await);
++            assert!(msg.contains("acme/open is public"), "{msg}");
++            for unknown in [Visibility::Error, Visibility::Unreadable] {
++                let msg = refusal(ask(&case, unknown).await);
++                assert!(msg.contains("could not confirm"), "{msg}");
++            }
++        }
++    }
++
++    #[tokio::test]
++    async fn a_repo_using_none_of_them_is_not_looked_up() {
++        for case in [
++            (repo("repo=\"a/b\"\n"), rootless()),
++            (repo("repo=\"a/b\"\nisolation=\"custom\"\n"), rootless()),
++        ] {
++            let fake = FakeGitHub::start(Visibility::Public).await;
++            assert!(ensure_private(&case.0, &case.1, &fake.client(&case.0))
++                .await
++                .is_ok());
++            assert_eq!(fake.requests(), Vec::<String>::new());
++        }
++    }
++}
+diff --git a/src/limits.rs b/src/limits.rs
+new file mode 100644
+index 00000000..e8528902
+--- /dev/null
++++ b/src/limits.rs
+@@ -0,0 +1,276 @@
++//! What a `strict` runner may use of the machine: CPU, memory, processes, time and disk.
++
++use crate::config::RepoConfig;
++use crate::engine::{Engine, POOL_LABEL};
++use anyhow::{bail, Context, Result};
++use std::time::Duration;
++
++const MIB: u64 = 1 << 20;
++pub const GIB: u64 = 1 << 30;
++
++/// What the engine has, in a podman machine the machine's and not the computer's.
++pub struct Host {
++    pub cpus: u64,
++    pub memory: u64,
++}
++
++/// The engine's size, asked right before a runner starts.
++pub async fn survey(engine: &Engine) -> Result<Host> {
++    let format = "{{.Host.CPUs}} {{.Host.MemTotal}}";
++    let said = engine.stdout(&["info", "--format", format], None).await?;
++    let numbers: Vec<u64> = said
++        .split_whitespace()
++        .map(str::parse)
++        .collect::<Result<_, _>>()
++        .with_context(|| format!("cannot read the engine's size from {said:?}"))?;
++    let [cpus, memory] = numbers[..] else {
++        bail!("cannot read the engine's size from {said:?}");
++    };
++    Ok(Host { cpus, memory })
++}
++
++/// The limits one runner container is started with.
++#[derive(Debug, PartialEq, Eq)]
++pub struct Limits {
++    pub memory: u64,
++    pub pids: u64,
++    /// `None`: CPU limits do not take effect here.
++    pub cpus: Option<u64>,
++}
++
++impl Limits {
++    /// The limits of one of `runners` runners that share `host`.
++    pub fn plan(repo: &RepoConfig, host: &Host, runners: usize) -> Self {
++        let runners = (runners as u64).max(1);
++        let reserved = (host.memory / 10).max(GIB);
++        let memory = match repo.memory_mb {
++            Some(mb) => mb.saturating_mul(MIB),
++            None => (host.memory.saturating_sub(reserved) / runners).max(512 * MIB),
++        };
++        let cpus = repo.cpus.map_or(host.cpus / runners, u64::from);
++        Self {
++            memory,
++            pids: repo.pids,
++            cpus: Some(cpus.min(host.cpus).max(1)),
++        }
++    }
++
++    /// The `run` arguments that ask for these limits.
++    pub fn args(&self) -> Vec<String> {
++        let mut args = vec![
++            format!("--memory={}b", self.memory),
++            format!("--pids-limit={}", self.pids),
++        ];
++        args.extend(self.cpus.map(|c| format!("--cpus={c}")));
++        args
++    }
++
++    /// These limits as far as they take effect, read from the cgroup of a container made with
++    /// them: an engine may accept a limit and silently not apply it, whatever `info` lists.
++    /// Without the memory or process limit this is an error; without the CPU limit it is not.
++    /// The same container tells the free disk space, and less than `min_free_disk_gb` of it is
++    /// an error too.
++    pub async fn verified(
++        mut self,
++        engine: &Engine,
++        runner: &str,
++        pool: &str,
++        image: &str,
++        min_free_disk_gb: u64,
++    ) -> Result<Self> {
++        let seen = match self.read_back(engine, runner, pool, image).await {
++            // An engine without the CPU controller refuses `--cpus` outright.
++            Err(e) if self.cpus.is_some() => {
++                tracing::warn!(error = %e, "no container with a CPU limit; going on without it");
++                self.cpus = None;
++                self.read_back(engine, runner, pool, image).await
++            }
++            seen => seen,
++        }
++        .context("cannot check the resource limits, so no runner is started")?;
++        let value = |file: &str| {
++            seen.lines()
++                .find_map(|l| l.strip_prefix(file))
++                .map_or("", str::trim)
++        };
++        if min_free_disk_gb > 0 {
++            let kib: u64 = value("disk.avail").parse().with_context(|| {
++                format!("cannot tell the engine's free disk space from {seen:?}")
++            })?;
++            let free = kib.saturating_mul(1024);
++            if free < min_free_disk_gb.saturating_mul(GIB) {
++                bail!(
++                    "the engine's disk has {} MiB free, less than min_free_disk_gb = \
++                     {min_free_disk_gb}, so no runner is started",
++                    free / MIB
++                );
++            }
++        }
++        for (file, name, asked) in [
++            ("memory.max", "memory", self.memory),
++            ("pids.max", "process", self.pids),
++        ] {
++            // Not merely "not max": an ignored `--pids-limit` leaves the engine's own default.
++            if !value(file).parse::<u64>().is_ok_and(|v| v <= asked) {
++                bail!(
++                    "the {name} limit does not take effect ({file} is {:?}, asked for {asked}), \
++                     so no runner is started",
++                    value(file)
++                );
++            }
++        }
++        if let Some(cpus) = self.cpus {
++            let mut max = value("cpu.max").split(' ').map(str::parse::<u64>);
++            let applied = matches!(
++                (max.next(), max.next()),
++                (Some(Ok(quota)), Some(Ok(period))) if quota <= cpus.saturating_mul(period)
++            );
++            if !applied {
++                tracing::warn!(
++                    cpu_max = value("cpu.max"),
++                    "the CPU limit does not take effect; going on without it"
++                );
++                self.cpus = None;
++            }
++        }
++        Ok(self)
++    }
++
++    async fn read_back(
++        &self,
++        engine: &Engine,
++        runner: &str,
++        pool: &str,
++        image: &str,
++    ) -> Result<String> {
++        // The runner's prefix and label, so that a leftover is removed with the orphans.
++        let name = format!("{runner}-probe");
++        let label = format!("{POOL_LABEL}={pool}");
++        let limits = self.args();
++        let mut args = vec!["run", "--rm", "--userns=nomap", "--network", "none"];
++        args.extend(["--cap-drop", "all", "--name", &name, "--label", &label]);
++        args.extend(limits.iter().map(String::as_str));
++        // Free space is what `df` calls available: `info` counts the blocks reserved for
++        // root as free, and a rootless runner cannot write those. In KiB.
++        let read = "cd /sys/fs/cgroup && for f in memory.max pids.max cpu.max; \
++                    do echo \"$f $(cat $f)\"; done; \
++                    echo \"disk.avail $(df -P -k / | awk 'NR==2 {print $4}')\"";
++        args.extend([image, "sh", "-c", read]);
++        engine.stdout(&args, None).await
++    }
++}
++
++/// The bytes a container has written to its own layer; volumes are not in it.
++pub async fn written(engine: &Engine, container: &str) -> Option<u64> {
++    let args = [
++        "container",
++        "inspect",
++        "--size",
++        "--format",
++        "{{.SizeRw}}",
++        container,
++    ];
++    engine
++        .stdout(&args, None)
++        .await
++        .and_then(|out| out.trim().parse().context("not a size"))
++        .inspect_err(|e| tracing::warn!(%container, error = %e, "cannot tell its disk use"))
++        .ok()
++}
++
++/// Why a runner has to be stopped.
++#[derive(Debug, PartialEq, Eq)]
++pub enum Exceeded {
++    Time,
++    Disk,
++}
++
++/// Whether a runner has to be stopped: its job has run for `busy` (`None`: it has none), or
++/// its container has written `written` bytes (`None`: unknown).
++pub fn exceeded(
++    job_timeout: Duration,
++    disk: u64,
++    busy: Option<Duration>,
++    written: Option<u64>,
++) -> Option<Exceeded> {
++    if busy.is_some_and(|b| b >= job_timeout) {
++        Some(Exceeded::Time)
++    } else {
++        written.filter(|w| *w > disk).map(|_| Exceeded::Disk)
++    }
++}
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++
++    fn repo(entry: &str) -> RepoConfig {
++        crate::config::Config::parse(&format!("[[repo]]\nrepo = \"a/b\"\n{entry}"))
++            .unwrap()
++            .repos
++            .remove(0)
++    }
++
++    const HOST: Host = Host {
++        cpus: 8,
++        memory: 20 * GIB,
++    };
++
++    /// A tenth of the memory, and at least 1 GiB, is left to the machine itself.
++    #[test]
++    fn the_runners_share_the_machine() {
++        let l = Limits::plan(&repo(""), &HOST, 4);
++        assert_eq!(
++            l,
++            Limits {
++                memory: 18 * GIB / 4,
++                pids: 4096,
++                cpus: Some(2),
++            }
++        );
++        let small = Host {
++            cpus: 8,
++            memory: 5 * GIB,
++        };
++        assert_eq!(Limits::plan(&repo(""), &small, 4).memory, GIB);
++    }
++
++    #[test]
++    fn a_share_never_drops_below_one_cpu_and_512_mib() {
++        let l = Limits::plan(&repo(""), &HOST, 100);
++        assert_eq!((l.cpus, l.memory), (Some(1), 512 * MIB));
++    }
++
++    #[test]
++    fn the_configuration_overrides_the_shares() {
++        let set = repo("cpus = 6\nmemory_mb = 3000\npids = 200\n");
++        assert_eq!(
++            Limits::plan(&set, &HOST, 4),
++            Limits {
++                memory: 3000 * MIB,
++                pids: 200,
++                cpus: Some(6),
++            }
++        );
++        // The engine refuses more CPUs than there are.
++        assert_eq!(Limits::plan(&repo("cpus = 64\n"), &HOST, 1).cpus, Some(8));
++    }
++
++    const HOUR: Duration = Duration::from_secs(3600);
++
++    #[test]
++    fn a_job_is_stopped_once_it_has_run_too_long() {
++        let after = |busy| exceeded(6 * HOUR, GIB, busy, Some(0));
++        assert!(after(Some(6 * HOUR)).is_some());
++        assert_eq!(after(Some(5 * HOUR)), None);
++        assert_eq!(after(None), None, "an idle runner has no job to time");
++    }
++
++    #[test]
++    fn a_runner_is_stopped_once_it_has_written_too_much() {
++        let after = |written| exceeded(HOUR, GIB, None, written);
++        assert!(after(Some(GIB + 1)).is_some());
++        assert_eq!(after(Some(GIB)), None);
++        assert_eq!(after(None), None);
++    }
++}
+diff --git a/src/main.rs b/src/main.rs
+index 20a08ecf..ede8e613 100644
+--- a/src/main.rs
++++ b/src/main.rs
+@@ -11,7 +11,10 @@ mod github;
+ #[cfg(feature = "gui")]
+ mod gui;
+ mod holders;
++mod hook;
+ mod install;
++mod isolation;
++mod limits;
+ mod logbuf;
+ mod output;
+ mod pathenv;
+@@ -25,6 +28,7 @@ mod settings_model;
+ mod state;
+ mod token;
+ mod update;
++mod wall;
+ 
+ use anyhow::{bail, Context, Result};
+ use clap::{Args, Parser, Subcommand};
+@@ -225,7 +229,7 @@ fn real_main(cli: Cli, logs: Arc<logbuf::LogBuffer>) -> Result<()> {
+         Some(Cmd::Doctor) => {
+             let dir = auth::config_dir()?;
+             let runtime = runtime::RuntimeFiles::new(runtime::RuntimeFiles::default_dir()?);
+-            let store = tokio::task::block_in_place(|| auth::select_store(&dir));
++            let store = auth::select_store(&dir);
+             let env = cmds::DoctorEnv {
+                 config_path: match cli.config {
+                     Some(p) => p,
+@@ -361,6 +365,7 @@ async fn up(path: &std::path::Path, args: UpArgs) -> Result<()> {
+     let token = daemon::resolve_token(auth::select_store(&auth::config_dir()?).as_ref(), &repo)?;
+     let gh = github::GitHub::new(&repo.api_url, repo.scope()?, token)?;
+     let engine = engine::Engine::detect(&cfg.engine).await?;
++    isolation::check_engine(&repo, &engine)?;
+ 
+     let image = match &repo.dockerfile {
+         Some(df) => engine.build(df, repo.build_context.as_deref()).await?,
+@@ -376,6 +381,8 @@ async fn up(path: &std::path::Path, args: UpArgs) -> Result<()> {
+         None => Default::default(),
+     };
+     let st = state::State::new(state_path, repo.size, engine.bin(), &image);
++    // `up` runs this one pool, so it has the machine to itself.
++    let size = repo.size;
+     let pool = Arc::new(pool::Pool {
+         cache_dir,
+         host: pool::host_name(),
+@@ -386,6 +393,8 @@ async fn up(path: &std::path::Path, args: UpArgs) -> Result<()> {
+         image,
+         state: std::sync::Arc::new(st),
+         cache_up: Default::default(),
++        runners: Arc::new(size.into()),
++        watch: Default::default(),
+     });
+ 
+     let (tx, rx) = watch::channel(pool::RUN);
+diff --git a/src/pool.rs b/src/pool.rs
+index bc6599be..3de90c71 100644
+--- a/src/pool.rs
++++ b/src/pool.rs
+@@ -3,9 +3,12 @@
+ use crate::config::{Backoff, RepoConfig};
+ use crate::engine::Engine;
+ use crate::github::{retry_after_of, GitHub};
++use crate::limits::{Exceeded, Limits};
+ use crate::state::State;
++use crate::wall::Wall;
+ use anyhow::{anyhow, Result};
+-use std::sync::atomic::{AtomicBool, Ordering};
++use sha2::{Digest, Sha256};
++use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
+ use std::sync::Arc;
+ use std::time::{Duration, SystemTime, UNIX_EPOCH};
+ use tokio::io::{AsyncBufReadExt, AsyncRead, BufReader};
+@@ -32,6 +35,32 @@ pub struct Pool {
+     /// Set by `run` once the cache server started. Runners join the cache network only then:
+     /// with no network, `--network` would make every runner fail to start.
+     pub cache_up: AtomicBool,
++    /// Runners of all pools on this machine, which share it (see [`crate::limits`]).
++    pub runners: Arc<AtomicUsize>,
++    pub watch: Watch,
++}
++
++/// How a running `strict` runner is watched.
++pub struct Watch {
++    /// How often its job and its disk use are looked at.
++    pub every: Duration,
++    /// The length of a configured minute; tests shorten it.
++    pub minute: Duration,
++}
++
++impl Default for Watch {
++    fn default() -> Self {
++        Self {
++            every: Duration::from_secs(60),
++            minute: Duration::from_secs(60),
++        }
++    }
++}
++
++/// What a `strict` runner is started inside.
++struct Strict {
++    wall: Wall,
++    limits: Limits,
+ }
+ 
+ enum Outcome {
+@@ -67,6 +96,19 @@ pub fn host_name() -> String {
+     sanitize(&h)
+ }
+ 
++/// A name for `pool` in engine object names and folders that no other pool shares: `sanitize`
++/// alone reads `a-b/c` and `a/b-c` the same. Short enough that a prefixed container name is
++/// still a DNS label.
++pub fn slug(pool: &str) -> String {
++    let hash = Sha256::digest(pool);
++    let mut readable = sanitize(pool);
++    readable.truncate(40);
++    format!(
++        "{readable}-{:02x}{:02x}{:02x}{:02x}",
++        hash[0], hash[1], hash[2], hash[3]
++    )
++}
++
+ fn rand_suffix() -> String {
+     let n = SystemTime::now()
+         .duration_since(UNIX_EPOCH)
+@@ -126,18 +168,38 @@ impl Pool {
+         format!("{}-{}-", sanitize(&self.cfg.name_prefix), self.host)
+     }
+ 
+-    /// `run` arguments and command of a runner: with a running cache server it joins the shared
+-    /// network and starts through the script that points it at the server.
+-    fn runner_args(&self) -> (Vec<String>, Option<Vec<String>>) {
++    /// `run` arguments, command and job-started hook of a runner: with a running cache server it
++    /// starts through the script that points it at the server, and a `custom` one joins the
++    /// server's network (a `strict` one gets its network from its [`Wall`]).
++    fn runner_args(&self) -> (Vec<String>, Option<Vec<String>>, Option<String>) {
+         let mut args = run_extra_args(&self.image, &self.cfg.extra_args);
+-        let Some(cache) = runner_cache(&self.cfg, self.cache_up.load(Ordering::Relaxed)) else {
+-            return (args, self.cfg.command.clone());
++        if self.cfg.nested_containers {
++            // SELinux separation off and the device for the inner image storage.
++            args.extend(
++                ["--security-opt", "label=disable", "--device", "/dev/fuse"].map(String::from),
++            );
++        }
++        let strict = self.cfg.is_strict();
++        if strict {
++            args.extend([
++                "-e".to_string(),
++                format!("ACTIONS_RUNNER_HOOK_JOB_STARTED={}", crate::hook::PATH),
++            ]);
++        }
++        let cache = runner_cache(&self.cfg, self.cache_up.load(Ordering::Relaxed));
++        // Without the guard the hook only warns about the cache, and the start script points the
++        // runner at it when there is something to warn about.
++        let hook = (strict || cache.is_some())
++            .then(|| crate::hook::script(strict, crate::cache::UNREDIRECTED_MARKER));
++        let Some(cache) = cache else {
++            return (args, self.cfg.command.clone(), hook);
+         };
+-        if !args
++        let has_network = args
+             .iter()
+-            .any(|a| a == "--network" || a.starts_with("--network="))
+-        {
+-            args.extend(["--network".to_string(), crate::cache::NETWORK.to_string()]);
++            .any(|a| a == "--network" || a.starts_with("--network="));
++        if !self.cfg.is_strict() && !has_network {
++            let network = crate::wall::network_name(&self.cfg.display_name());
++            args.extend(["--network".to_string(), network]);
+         }
+         let (args, cmd) = crate::cache::route_runner(
+             cache,
+@@ -145,7 +207,33 @@ impl Pool {
+             args,
+             self.cfg.command.as_deref(),
+         );
+-        (args, Some(cmd))
++        (args, Some(cmd), hook)
++    }
++
++    /// Start the container of one registered runner; its output is the child's.
++    async fn spawn(
++        &self,
++        name: &str,
++        jit: &str,
++        strict: Option<&Strict>,
++    ) -> Result<tokio::process::Child> {
++        let (mut run_args, command, hook) = self.runner_args();
++        if let Some(s) = strict {
++            run_args.extend(s.wall.runner_args());
++            run_args.extend(s.limits.args());
++        }
++        self.engine
++            .spawn_runner(
++                name,
++                &self.cfg.display_name(),
++                &self.image,
++                &self.cfg.jit_env,
++                jit,
++                &run_args,
++                command.as_deref(),
++                hook.as_deref(),
++            )
++            .await
+     }
+ 
+     fn runner_name(&self, slot: usize) -> String {
+@@ -310,9 +398,80 @@ impl Pool {
+             s.results_url_replaced = None;
+         });
+ 
++        // Before anything is registered: without its rules and limits there is no runner.
++        let strict = if self.cfg.is_strict() {
++            Some(self.enclose(&name).await?)
++        } else {
++            None
++        };
++        let outcome = self.run_runner(slot, rx, &name, strict.as_ref()).await;
++        if let Some(s) = strict {
++            s.wall.remove(&self.engine).await;
++        }
++        outcome
++    }
++
++    /// Raise the wall of the runner `name` and see that its limits take effect.
++    async fn enclose(&self, name: &str) -> Result<Strict> {
++        let host = crate::limits::survey(&self.engine).await?;
++        let pool = self.cfg.display_name();
++        let cache = runner_cache(&self.cfg, self.cache_up.load(Ordering::Relaxed))
++            .map(|c| (crate::cache::container_name(&pool), c.port));
++        let cache = cache.as_ref().map(|(name, port)| (name.as_str(), *port));
++        let wall = Wall::raise(&self.engine, name, &pool, cache).await?;
++        let planned = Limits::plan(&self.cfg, &host, self.runners.load(Ordering::Relaxed));
++        match planned
++            .verified(
++                &self.engine,
++                name,
++                &pool,
++                wall.image(),
++                self.cfg.min_free_disk_gb,
++            )
++            .await
++        {
++            Ok(limits) => Ok(Strict { wall, limits }),
++            Err(e) => {
++                wall.remove(&self.engine).await;
++                Err(e)
++            }
++        }
++    }
++
++    /// Watch a running `strict` runner until it has to be stopped.
++    async fn overrun(&self, name: &str, id: u64) -> Exceeded {
++        let minutes = u32::try_from(self.cfg.job_timeout_minutes).unwrap_or(u32::MAX);
++        let timeout = self.watch.minute.saturating_mul(minutes);
++        let disk = self.cfg.disk_gb.saturating_mul(crate::limits::GIB);
++        let mut busy_since = None;
++        let mut tick = tokio::time::interval(self.watch.every);
++        loop {
++            tick.tick().await;
++            // An ephemeral runner takes one job, so once busy there is nothing more to ask.
++            if busy_since.is_none() && self.gh.get_runner(id).await.is_ok_and(|r| r.busy) {
++                busy_since = Some(tokio::time::Instant::now());
++            }
++            let written = crate::limits::written(&self.engine, name).await;
++            let busy = busy_since.map(|t| t.elapsed());
++            if let Some(why) = crate::limits::exceeded(timeout, disk, busy, written) {
++                return why;
++            }
++        }
++    }
++
++    /// Register a runner, run its container until it ends, and drop the registration.
++    async fn run_runner(
++        &self,
++        slot: usize,
++        rx: &mut watch::Receiver<u8>,
++        name: &str,
++        strict: Option<&Strict>,
++    ) -> Result<Outcome> {
++        crate::isolation::ensure_private(&self.cfg, &self.engine, &self.gh).await?;
++
+         let jit = self
+             .gh
+-            .generate_jit(&name, &self.cfg.labels, self.cfg.runner_group_id)
++            .generate_jit(name, &self.cfg.labels, self.cfg.runner_group_id)
+             .await?;
+         let id = jit.runner.id;
+ 
+@@ -321,18 +480,8 @@ impl Pool {
+             return Ok(Outcome::Stopped);
+         }
+ 
+-        let c = &self.cfg;
+-        let (run_args, command) = self.runner_args();
+         let cached = self.cache_up.load(Ordering::Relaxed);
+-        let mut child = match self.engine.spawn_runner(
+-            &name,
+-            &c.display_name(),
+-            &self.image,
+-            &c.jit_env,
+-            &jit.encoded_jit_config,
+-            &run_args,
+-            command.as_deref(),
+-        ) {
++        let mut child = match self.spawn(name, &jit.encoded_jit_config, strict).await {
+             Ok(ch) => ch,
+             Err(e) => {
+                 let _ = self.gh.delete_runner(id).await;
+@@ -355,9 +504,30 @@ impl Pool {
+         let mut stopped = false;
+         let mut rx_closed = false;
+         let mut tick = tokio::time::interval(Duration::from_secs(3));
++        // A tick that waited out a long job is not made up for in a burst.
++        tick.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Delay);
++        // Pinned outside the loop: it keeps the job's start time between the other events.
++        let overrun = self.overrun(name, id);
++        tokio::pin!(overrun);
++        let mut exceeded = None;
+         let status = loop {
+             tokio::select! {
+                 st = child.wait() => break st,
++                why = &mut overrun, if strict.is_some() && exceeded.is_none() => {
++                    let why = match why {
++                        Exceeded::Time => format!(
++                            "stopped: the job ran for {} minutes (job_timeout_minutes)",
++                            self.cfg.job_timeout_minutes
++                        ),
++                        Exceeded::Disk => format!(
++                            "stopped: the runner wrote more than {} GiB (disk_gb)",
++                            self.cfg.disk_gb
++                        ),
++                    };
++                    tracing::warn!(slot, runner = %name, "{why}");
++                    exceeded = Some(why);
++                    self.engine.stop(name).await;
++                }
+                 r = rx.changed(), if !rx_closed => {
+                     if r.is_err() { rx_closed = true; level = FORCE } else { level = *rx.borrow() }
+                     if level >= DRAIN {
+@@ -365,15 +535,20 @@ impl Pool {
+                     }
+                     if level >= FORCE && !stopped {
+                         stopped = true;
+-                        self.engine.stop(&name).await;
++                        self.engine.stop(name).await;
+                     }
+                 }
+-                _ = tick.tick(), if level >= DRAIN && !stopped => {
++                _ = tick.tick(), if exceeded.is_some() || (level >= DRAIN && !stopped) => {
++                    // Still running after being told to stop for its limits: tell it again.
++                    if exceeded.is_some() {
++                        self.engine.stop(name).await;
++                        continue;
++                    }
+                     // Idle runners would wait for a job forever; busy ones are left to finish.
+                     if let Ok(r) = self.gh.get_runner(id).await {
+                         if !r.busy {
+                             stopped = true;
+-                            self.engine.stop(&name).await;
++                            self.engine.stop(name).await;
+                         }
+                     }
+                 }
+@@ -385,6 +560,9 @@ impl Pool {
+             tracing::debug!(slot, error = %e, "runner cleanup");
+         }
+ 
++        if let Some(why) = exceeded {
++            return Ok(Outcome::Failed(why));
++        }
+         if stopped {
+             return Ok(Outcome::Stopped);
+         }
+@@ -427,6 +605,7 @@ fn run_extra_args(image: &str, extra: &[String]) -> Vec<String> {
+ #[cfg(test)]
+ mod tests {
+     use super::*;
++    use crate::github::fake::{FakeGitHub, Visibility};
+ 
+     fn v(a: &[&str]) -> Vec<String> {
+         a.iter().map(|s| s.to_string()).collect()
+@@ -479,6 +658,595 @@ mod tests {
+         assert!(runner_cache(&plain.repos[0], true).is_none());
+     }
+ 
++    /// One `run_once` of a pool against a GitHub that refuses registration; returns the error
++    /// and what GitHub was asked.
++    async fn register(entry: &str, answer: Visibility) -> (String, Vec<String>) {
++        let cfg = crate::config::Config::parse(&format!("[[repo]]\nrepo = \"a/b\"\n{entry}"))
++            .unwrap()
++            .repos
++            .remove(0);
++        let fake = FakeGitHub::start(answer).await;
++        let dir = tempfile::tempdir().unwrap();
++        let pool = pool_of(cfg.clone(), fake.client(&cfg), dir.path());
++        let (_tx, mut rx) = watch::channel(RUN);
++        let err = pool.run_once(0, &mut rx).await.err().expect("refused");
++        (format!("{err:#}"), fake.requests())
++    }
++
++    fn pool_of(cfg: RepoConfig, gh: GitHub, dir: &std::path::Path) -> Pool {
++        Pool {
++            backoff: Backoff::default(),
++            gh,
++            engine: Engine::fake("podman", Some(true)),
++            image: cfg.image.clone(),
++            state: Arc::new(State::new(dir.join("s.json"), 1, "podman", "img")),
++            host: "h".into(),
++            cache_dir: Default::default(),
++            cache_up: Default::default(),
++            runners: Arc::new(AtomicUsize::new(4)),
++            watch: Watch {
++                every: Duration::from_millis(20),
++                minute: Duration::from_millis(1),
++            },
++            cfg,
++        }
++    }
++
++    const JIT: &str = "POST /repos/a/b/actions/runners/generate-jitconfig";
++
++    /// `custom`, so that no engine is needed on the way to the registration.
++    const VISIBILITY_CHECKED: &str = "isolation = \"custom\"\nnested_containers = true\n";
++
++    #[tokio::test]
++    async fn a_public_repo_using_nested_containers_is_never_registered() {
++        let (err, asked) = register(VISIBILITY_CHECKED, Visibility::Public).await;
++        assert!(err.contains("is public"), "{err}");
++        assert_eq!(asked, ["GET /repos/a/b"]);
++    }
++
++    #[tokio::test]
++    async fn a_private_repo_is_looked_up_right_before_registering() {
++        let (_, asked) = register(VISIBILITY_CHECKED, Visibility::Private).await;
++        assert_eq!(asked, ["GET /repos/a/b", JIT]);
++    }
++
++    /// One job of a pool of `a/b` on a stand-in engine; `marker` is a file that changes how
++    /// the stand-in behaves (see tests/fake-engine.sh).
++    #[cfg(unix)]
++    struct OneJob {
++        ok: bool,
++        /// Why the run failed.
++        why: String,
++        /// The engine's calls, one per line, in order.
++        calls: Vec<String>,
++        rules: String,
++        asked: Vec<String>,
++        prefix: String,
++    }
++
++    #[cfg(unix)]
++    impl OneJob {
++        async fn run(entry: &str, cache_up: bool, marker: Option<&str>) -> Self {
++            let cfg = crate::config::Config::parse(&format!("[[repo]]\nrepo = \"a/b\"\n{entry}"))
++                .unwrap()
++                .repos
++                .remove(0);
++            let fake = FakeGitHub::registering().await;
++            let dir = tempfile::tempdir().unwrap();
++            let bin = dir.path().join("engine");
++            std::os::unix::fs::symlink(
++                concat!(env!("CARGO_MANIFEST_DIR"), "/tests/fake-engine.sh"),
++                &bin,
++            )
++            .unwrap();
++            for m in marker.iter().flat_map(|m| m.split(' ')) {
++                std::fs::write(dir.path().join(m), "").unwrap();
++            }
++            let mut pool = pool_of(cfg.clone(), fake.client(&cfg), dir.path());
++            pool.engine = Engine::fake(bin.to_str().unwrap(), Some(true));
++            pool.cache_up.store(cache_up, Ordering::Relaxed);
++            let (_tx, mut rx) = watch::channel(RUN);
++            let (ok, why) = match pool.run_once(0, &mut rx).await {
++                Ok(Outcome::Job) => (true, String::new()),
++                Ok(Outcome::Stopped) => (false, "stopped".into()),
++                Ok(Outcome::Failed(m)) => (false, m),
++                Err(e) => (false, format!("{e:#}")),
++            };
++            let read = |f: &str| std::fs::read_to_string(dir.path().join(f)).unwrap_or_default();
++            Self {
++                ok,
++                why,
++                calls: read("calls").lines().map(String::from).collect(),
++                rules: read("rules"),
++                asked: fake.requests(),
++                prefix: pool.runner_prefix(),
++            }
++        }
++
++        fn at(&self, what: &str, is: impl Fn(&str) -> bool) -> usize {
++            self.calls
++                .iter()
++                .position(|c| is(c))
++                .unwrap_or_else(|| panic!("no {what} in {:#?}", self.calls))
++        }
++
++        fn helper(&self) -> usize {
++            self.at("helper", |c| c.starts_with("run -d "))
++        }
++
++        /// The call that makes the runner's container: `create` when a hook is copied into it
++        /// before it starts, `run` otherwise.
++        fn runner(&self) -> Option<&String> {
++            self.calls.iter().find(|c| is_runner(c))
++        }
++
++        fn runner_at(&self) -> usize {
++            self.at("runner", is_runner)
++        }
++
++        fn helper_name(&self) -> String {
++            after(&self.calls[self.helper()], "--name")
++        }
++
++        fn helper_is_removed_after(&self, call: usize) -> bool {
++            let name = self.helper_name();
++            self.calls[call + 1..]
++                .iter()
++                .any(|c| c.starts_with("rm ") && c.split(' ').any(|w| w == name))
++        }
++    }
++
++    #[cfg(unix)]
++    fn is_runner(call: &str) -> bool {
++        call.starts_with("run --rm --name ") || call.starts_with("create --rm --name ")
++    }
++
++    /// The word following `flag` in a recorded call.
++    #[cfg(unix)]
++    fn after(call: &str, flag: &str) -> String {
++        let mut words = call.split(' ');
++        words
++            .find(|w| *w == flag)
++            .and_then(|_| words.next())
++            .unwrap_or_else(|| panic!("no {flag} in {call}"))
++            .to_string()
++    }
++
++    #[cfg(unix)]
++    #[tokio::test]
++    async fn a_strict_runner_starts_only_after_its_rules_are_confirmed() {
++        let job = OneJob::run("", false, None).await;
++        assert!(job.ok, "{:#?}", job.calls);
++        let load = job.at("rule load", |c| c.contains("nft -f"));
++        let confirm = job.at("rule listing", |c| c.contains("nft list"));
++        let runner = job.runner_at();
++        assert!(job.helper() < load && load < confirm && confirm < runner);
++        let hook = job.at("hook copy", |c| c.starts_with("cp "));
++        let start = job.at("start", |c| c.starts_with("start --attach "));
++        assert!(runner < hook && hook < start, "{:#?}", job.calls);
++    }
++
++    #[cfg(unix)]
++    #[tokio::test]
++    async fn the_runner_lives_in_the_helpers_namespaces_and_cannot_change_the_rules() {
++        let job = OneJob::run("", false, None).await;
++        let helper = &job.calls[job.helper()];
++        let name = job.helper_name();
++        assert_eq!(after(helper, "--network"), crate::wall::network_name("a/b"));
++        assert!(helper.contains(" --userns=nomap "), "{helper}");
++        assert!(helper.contains(" --cap-drop all "), "{helper}");
++        assert!(helper.contains(" --cap-add NET_ADMIN "), "{helper}");
++        let runner = job.runner().expect("a runner");
++        assert!(
++            runner.contains(&format!(" --network container:{name} ")),
++            "{runner}"
++        );
++        assert!(
++            runner.contains(&format!(" --userns=container:{name} ")),
++            "{runner}"
++        );
++        assert!(runner.contains(" --cap-drop NET_ADMIN "), "{runner}");
++        assert!(runner.contains(" --cap-drop NET_RAW "), "{runner}");
++        assert_eq!(runner.matches("--network").count(), 1, "{runner}");
++    }
++
++    #[cfg(unix)]
++    #[tokio::test]
++    async fn the_hosts_addresses_and_the_runners_resolver_reach_the_rules() {
++        let job = OneJob::run("", false, None).await;
++        assert!(job.rules.contains("203.0.113.7"), "{}", job.rules);
++        assert!(job.rules.contains("10.89.0.1"), "{}", job.rules);
++    }
++
++    /// Startup cleanup finds leftovers by name prefix and pool label.
++    #[cfg(unix)]
++    #[tokio::test]
++    async fn the_helper_is_removed_with_its_runner_and_can_be_found_after_a_crash() {
++        let job = OneJob::run("", false, None).await;
++        let start = job.at("start", |c| c.starts_with("start --attach "));
++        assert!(job.helper_is_removed_after(start), "{:#?}", job.calls);
++        assert!(job.helper_name().starts_with(&job.prefix));
++        assert!(job.calls[job.helper()].contains("--label runpool.pool=a/b "));
++    }
++
++    #[cfg(unix)]
++    #[tokio::test]
++    async fn no_runner_starts_when_the_rules_are_not_in_place() {
++        for marker in ["fail-load", "drop-rules"] {
++            let job = OneJob::run("", false, Some(marker)).await;
++            assert!(!job.ok, "{marker}");
++            assert_eq!(job.runner(), None, "{marker}");
++            assert!(job.asked.is_empty(), "{marker}: {:?}", job.asked);
++            let load = job.at("rule load", |c| c.contains("nft -f"));
++            assert!(
++                job.helper_is_removed_after(load),
++                "{marker}: {:#?}",
++                job.calls
++            );
++        }
++    }
++
++    #[cfg(unix)]
++    #[tokio::test]
++    async fn a_strict_runner_without_a_cache_still_gets_its_network_made() {
++        let job = OneJob::run("", false, None).await;
++        let network = crate::wall::network_name("a/b");
++        let made = job.at("network", |c| c == format!("network create {network}"));
++        assert!(made < job.helper(), "{:#?}", job.calls);
++    }
++
++    #[cfg(unix)]
++    #[tokio::test]
++    async fn a_missing_helper_image_is_built_before_the_helper_starts() {
++        let job = OneJob::run("", false, Some("no-image")).await;
++        let built = job.at("build", |c| c.starts_with("build -t runpool-net-helper:"));
++        assert!(built < job.helper(), "{:#?}", job.calls);
++    }
++
++    #[cfg(unix)]
++    #[tokio::test]
++    async fn a_strict_runner_reaches_its_own_repositorys_cache() {
++        let job = OneJob::run("[repo.cache]\nimage = \"srv\"\n", true, None).await;
++        let url = crate::cache::results_url(
++            crate::config::Config::parse("[[repo]]\nrepo = \"a/b\"\n[repo.cache]\n")
++                .unwrap()
++                .repos[0]
++                .cache
++                .as_ref()
++                .unwrap(),
++            "a/b",
++        );
++        let host = crate::cache::container_name("a/b");
++        assert!(job.calls[job.helper()].contains(&format!("--add-host {host}:10.89.0.2 ")));
++        assert!(
++            job.rules
++                .contains("ip daddr 10.89.0.2 tcp dport 3000 accept"),
++            "{}",
++            job.rules
++        );
++        let runner = job.runner().expect("a runner");
++        assert!(
++            runner.contains(&format!("ACTIONS_RESULTS_URL={url} ")),
++            "{runner}"
++        );
++        assert_eq!(runner.matches("--network").count(), 1, "{runner}");
++    }
++
++    #[cfg(unix)]
++    #[tokio::test]
++    async fn a_custom_runner_has_no_helper_and_joins_its_own_repositorys_cache_network() {
++        let job = OneJob::run(
++            "isolation = \"custom\"\n[repo.cache]\nimage = \"srv\"\n",
++            true,
++            None,
++        )
++        .await;
++        assert!(job.ok, "{:#?}", job.calls);
++        assert!(!job
++            .calls
++            .iter()
++            .any(|c| c.starts_with("run -d ") || c.contains("nft")));
++        let runner = job.runner().expect("a runner");
++        assert_eq!(after(runner, "--network"), crate::wall::network_name("a/b"));
++        assert!(!runner.contains("--userns"), "{runner}");
++        assert!(!runner.contains("--cap-drop"), "{runner}");
++    }
++
++    /// The stand-in has 8 CPUs and 16 GiB, shared by the 4 runners of `pool_of`.
++    #[cfg(unix)]
++    const MEMORY: u64 = ((16 << 30) - (16 << 30) / 10) / 4;
++
++    #[cfg(unix)]
++    fn limit_flags() -> [String; 3] {
++        [
++            format!(" --memory={MEMORY}b "),
++            " --pids-limit=4096 ".into(),
++            " --cpus=2 ".into(),
++        ]
++    }
++
++    /// Read back from the cgroup of a container made with the same limits.
++    #[cfg(unix)]
++    #[tokio::test]
++    async fn a_strict_runner_gets_limits_that_were_seen_to_take_effect() {
++        let job = OneJob::run("", false, None).await;
++        assert!(job.ok, "{}: {:#?}", job.why, job.calls);
++        let probe = job.at("probe", |c| c.contains("memory.max"));
++        assert!(probe < job.runner_at(), "{:#?}", job.calls);
++        let runner = job.runner().expect("a runner");
++        for flag in limit_flags() {
++            assert!(job.calls[probe].contains(&flag), "{}", job.calls[probe]);
++            assert!(runner.contains(&flag), "{runner}");
++        }
++    }
++
++    /// `low-pids`: the engine's own default is left in place of the limit asked for.
++    #[cfg(unix)]
++    #[tokio::test]
++    async fn no_runner_starts_when_the_memory_or_process_limit_has_no_effect() {
++        for (marker, names) in [("no-memory", "memory"), ("low-pids", "process")] {
++            let job = OneJob::run("", false, Some(marker)).await;
++            assert!(!job.ok && job.why.contains(names), "{marker}: {}", job.why);
++            assert_eq!(job.runner(), None, "{marker}");
++            assert!(job.asked.is_empty(), "{marker}: {:?}", job.asked);
++            job.at("probe", |c| c.contains("memory.max"));
++            // Refusing before the helper is started leaves nothing to remove.
++            if job.calls.iter().any(|c| c.starts_with("run -d ")) {
++                assert!(
++                    job.helper_is_removed_after(job.helper()),
++                    "{:#?}",
++                    job.calls
++                );
++            }
++        }
++    }
++
++    #[cfg(unix)]
++    #[tokio::test]
++    async fn a_runner_goes_on_without_a_cpu_limit_that_has_no_effect() {
++        for marker in ["cpu-ignored", "cpu-refused"] {
++            let job = OneJob::run("", false, Some(marker)).await;
++            assert!(job.ok, "{marker}: {}", job.why);
++            let runner = job.runner().expect("a runner");
++            assert!(!runner.contains("--cpus"), "{marker}: {runner}");
++            assert!(runner.contains(" --pids-limit=4096 "), "{runner}");
++        }
++    }
++
++    #[cfg(unix)]
++    #[tokio::test]
++    async fn no_runner_starts_when_the_disk_is_nearly_full() {
++        let job = OneJob::run("", false, Some("disk-full")).await;
++        assert!(!job.ok && job.why.contains("free"), "{}", job.why);
++        assert_eq!(job.runner(), None);
++        assert!(job.asked.is_empty(), "{:?}", job.asked);
++        let probe = job.at("probe", |c| c.contains("memory.max"));
++        assert!(job.helper_is_removed_after(probe), "{:#?}", job.calls);
++    }
++
++    #[cfg(unix)]
++    #[tokio::test]
++    async fn a_stop_that_fails_is_tried_again() {
++        let job = OneJob::run("disk_gb = 30\n", false, Some("big-disk stop-fails")).await;
++        let stops = job.calls.iter().filter(|c| c.starts_with("stop ")).count();
++        assert_eq!(stops, 2, "{:#?}", job.calls);
++    }
++
++    /// The stand-in's `slow` job ends only when it is stopped, and GitHub says it is busy.
++    #[cfg(unix)]
++    #[tokio::test]
++    async fn a_job_that_runs_too_long_is_stopped() {
++        let job = OneJob::run("job_timeout_minutes = 100\n", false, Some("slow")).await;
++        assert!(!job.ok && job.why.contains("100 minutes"), "{}", job.why);
++        job.at("stop", |c| c.starts_with("stop "));
++    }
++
++    #[cfg(unix)]
++    #[tokio::test]
++    async fn a_runner_that_writes_too_much_is_stopped() {
++        let job = OneJob::run("", false, Some("big-disk")).await;
++        assert!(!job.ok && job.why.contains("30 GiB"), "{}", job.why);
++        job.at("stop", |c| c.starts_with("stop "));
++    }
++
++    #[cfg(unix)]
++    #[tokio::test]
++    async fn a_custom_runner_is_neither_limited_nor_checked() {
++        let job = OneJob::run("isolation = \"custom\"\n", false, Some("no-memory")).await;
++        assert!(job.ok, "{}", job.why);
++        let runner = job.runner().expect("a runner");
++        for flag in ["--memory", "--pids-limit", "--cpus"] {
++            assert!(!runner.contains(flag), "{runner}");
++        }
++    }
++
++    #[test]
++    fn nested_containers_gives_the_runner_what_inner_containers_need() {
++        let parse = |t: &str| {
++            crate::config::Config::parse(&format!("[[repo]]\nrepo = \"a/b\"\nimage = \"i\"\n{t}"))
++                .unwrap()
++                .repos
++                .remove(0)
++        };
++        let args = |t: &str| {
++            let cfg = parse(t);
++            let gh = GitHub::new("http://127.0.0.1:1", cfg.scope().unwrap(), "t".into()).unwrap();
++            let dir = tempfile::tempdir().unwrap();
++            pool_of(cfg, gh, dir.path()).runner_args().0
++        };
++        let hook = "ACTIONS_RUNNER_HOOK_JOB_STARTED=/runpool-job-started.sh";
++        assert_eq!(
++            args("nested_containers = true\n"),
++            v(&[
++                "--security-opt",
++                "label=disable",
++                "--device",
++                "/dev/fuse",
++                "-e",
++                hook
++            ])
++        );
++        assert_eq!(args(""), v(&["-e", hook]));
++    }
++
++    /// What a pool asked of the engine to start one runner.
++    #[cfg(target_os = "linux")]
++    struct Started {
++        dir: tempfile::TempDir,
++        result: Result<()>,
++    }
++
++    #[cfg(target_os = "linux")]
++    impl Started {
++        const HOOK: &'static str = "ACTIONS_RUNNER_HOOK_JOB_STARTED=/runpool-job-started.sh";
++
++        async fn new(entry: &str, cache_up: bool, copy_fails: bool) -> Self {
++            let dir = tempfile::tempdir().unwrap();
++            let engine = dir.path().join("podman");
++            let script = concat!(env!("CARGO_MANIFEST_DIR"), "/src/testdata/fake-engine.sh");
++            std::os::unix::fs::symlink(script, &engine).unwrap();
++            if copy_fails {
++                std::fs::write(dir.path().join("fail-cp"), "").unwrap();
++            }
++            let cfg = crate::config::Config::parse(&format!(
++                "[[repo]]\nrepo = \"a/b\"\nimage = \"i\"\ncommand = [\"./go\"]\n{entry}"
++            ))
++            .unwrap()
++            .repos
++            .remove(0);
++            let gh = GitHub::new("http://127.0.0.1:1", cfg.scope().unwrap(), "t".into()).unwrap();
++            let mut pool = pool_of(cfg, gh, dir.path());
++            pool.engine = Engine::fake(engine.to_str().unwrap(), Some(true));
++            pool.cache_up.store(cache_up, Ordering::SeqCst);
++            let result = match pool.spawn("r1", "secret-jit", None).await {
++                Ok(mut child) => {
++                    child.wait().await.unwrap();
++                    Ok(())
++                }
++                Err(e) => Err(e),
++            };
++            Self { dir, result }
++        }
++
++        fn read(&self, name: &str) -> String {
++            std::fs::read_to_string(self.dir.path().join(name)).unwrap_or_default()
++        }
++
++        fn calls(&self) -> Vec<String> {
++            self.read("calls").lines().map(String::from).collect()
++        }
++
++        /// The arguments the container was made with.
++        fn container(&self) -> Vec<String> {
++            let made = if self.calls().iter().any(|c| c == "create") {
++                "create.args"
++            } else {
++                "run.args"
++            };
++            self.read(made).lines().map(String::from).collect()
++        }
++
++        /// The arguments only name the variable, so the value has to come with that call.
++        fn assert_jit_reached_the_container(&self) {
++            let made = self.container();
++            assert!(
++                made.windows(2)
++                    .any(|w| w == ["-e", "ACTIONS_RUNNER_INPUT_JITCONFIG"]),
++                "{made:?}"
++            );
++            assert_eq!(self.read("jitconfig"), "secret-jit");
++        }
++
++        /// Run the hook that was copied into the container against a pull request from `head`.
++        fn job_from(&self, head: &str) -> Vec<crate::hook::harness::Run> {
++            let event = self.dir.path().join("event.json");
++            let payload =
++                format!(r#"{{"pull_request":{{"head":{{"repo":{{"full_name":"{head}"}}}}}}}}"#);
++            std::fs::write(&event, payload).unwrap();
++            let env = [
++                ("GITHUB_EVENT_NAME", "pull_request"),
++                ("GITHUB_EVENT_PATH", event.to_str().unwrap()),
++                ("GITHUB_REPOSITORY", "a/b"),
++            ];
++            crate::hook::harness::SHELLS
++                .iter()
++                .map(|s| crate::hook::harness::run(s, &self.dir.path().join("copied"), &env))
++                .collect()
++        }
++    }
++
++    #[cfg(target_os = "linux")]
++    #[tokio::test]
++    async fn a_strict_runner_starts_with_the_hook_that_stops_forks() {
++        use std::os::unix::fs::PermissionsExt;
++        let s = Started::new("", false, false).await;
++        s.result.as_ref().unwrap();
++        assert_eq!(
++            s.calls(),
++            ["create", "cp", "start"],
++            "copied before it starts"
++        );
++        assert!(s.container().iter().any(|a| a == Started::HOOK));
++        assert_eq!(s.read("copied-to"), "/runpool-job-started.sh\n");
++        // The runner is not the file's owner, so others must be able to read it.
++        let mode = std::fs::metadata(s.dir.path().join("copied"))
++            .unwrap()
++            .permissions()
++            .mode();
++        assert_eq!(mode & 0o004, 0o004, "{mode:o}");
++        assert!(s.job_from("outsider/b").iter().all(|r| r.worker_killed));
++        assert!(s.job_from("a/b").iter().all(|r| r.passed));
++        // The image starts the way it always did, and the secret stays out of the arguments.
++        let made = s.container();
++        assert!(!made.iter().any(|a| a == "--entrypoint"), "{made:?}");
++        assert_eq!(made[made.len() - 2..], ["i", "./go"]);
++        assert!(!made.iter().any(|a| a.contains("secret-jit")));
++        s.assert_jit_reached_the_container();
++    }
++
++    /// The cache changes how the runner starts, which must not cost it the guard.
++    #[cfg(target_os = "linux")]
++    #[tokio::test]
++    async fn a_strict_runner_with_a_cache_still_stops_forks() {
++        let s = Started::new("[repo.cache]\nimage = \"srv\"\n", true, false).await;
++        s.result.as_ref().unwrap();
++        assert_eq!(s.calls(), ["create", "cp", "start"]);
++        assert!(s.container().iter().any(|a| a == Started::HOOK));
++        assert!(s.job_from("outsider/b").iter().all(|r| r.worker_killed));
++        assert!(s.job_from("a/b").iter().all(|r| r.passed));
++        s.assert_jit_reached_the_container();
++    }
++
++    #[cfg(target_os = "linux")]
++    #[tokio::test]
++    async fn a_strict_runner_without_the_hook_is_never_started() {
++        let s = Started::new("", false, true).await;
++        assert!(s.result.is_err());
++        assert_eq!(s.calls(), ["create", "cp", "rm"]);
++    }
++
++    #[cfg(target_os = "linux")]
++    #[tokio::test]
++    async fn a_custom_runner_gets_no_guard() {
++        let s = Started::new("isolation = \"custom\"\n", false, false).await;
++        s.result.as_ref().unwrap();
++        assert_eq!(s.calls(), ["run"]);
++        s.assert_jit_reached_the_container();
++        assert!(!s.container().iter().any(|a| a == Started::HOOK));
++    }
++
++    #[cfg(target_os = "linux")]
++    #[tokio::test]
++    async fn a_custom_runner_with_a_cache_gets_the_warning_hook_only() {
++        let entry = "isolation = \"custom\"\n[repo.cache]\nimage = \"srv\"\n";
++        let s = Started::new(entry, true, false).await;
++        s.result.as_ref().unwrap();
++        assert_eq!(s.calls(), ["create", "cp", "start"]);
++        // The start script points the runner at it only when the cache is out of reach.
++        assert!(!s.container().iter().any(|a| a == Started::HOOK));
++        assert!(s.job_from("outsider/b").iter().all(|r| r.passed));
++    }
++
+     #[test]
+     fn backoff_grows_and_caps() {
+         let d = |f| backoff_delay(f, 2, 300, 0.0).as_secs();
+diff --git a/src/repo.rs b/src/repo.rs
+index f002a65c..72f177c1 100644
+--- a/src/repo.rs
++++ b/src/repo.rs
+@@ -4,7 +4,7 @@
+ //! Without it the config file is edited directly (atomic save) and a change exits 3: saved,
+ //! but not applied live.
+ 
+-use crate::config::{self, Config, RepoConfig};
++use crate::config::{self, Config, Isolation, RepoConfig};
+ use crate::daemon_client::{ClientError, DaemonClient};
+ use crate::output::{CliError, EXIT_FAILURE, EXIT_NOT_APPLIED};
+ use crate::runtime::RuntimeFiles;
+@@ -55,6 +55,12 @@ pub struct AddArgs {
+     /// Runner label; repeat for several (replaces the default labels).
+     #[arg(long = "label", value_name = "L")]
+     labels: Vec<String>,
++    /// `strict` (the default) or `custom`.
++    #[arg(long)]
++    isolation: Option<Isolation>,
++    /// Jobs run containers inside the runner.
++    #[arg(long)]
++    nested_containers: bool,
+     /// Add the entry without starting its pool.
+     #[arg(long)]
+     disabled: bool,
+@@ -89,6 +95,12 @@ pub struct SetArgs {
+     /// Extra container-engine argument; repeat for several (replaces the current ones).
+     #[arg(long = "extra-arg", value_name = "ARG", allow_hyphen_values = true)]
+     extra_args: Vec<String>,
++    /// `strict` or `custom`.
++    #[arg(long)]
++    isolation: Option<Isolation>,
++    /// Jobs run containers inside the runner; `--nested-containers=false` turns it off.
++    #[arg(long, num_args = 0..=1, require_equals = true, default_missing_value = "true")]
++    nested_containers: Option<bool>,
+     #[arg(long)]
+     dry_run: bool,
+ }
+@@ -213,6 +225,8 @@ fn status_json(r: &RepoConfig) -> Value {
+         "size": r.size,
+         "image": r.image,
+         "labels": r.labels,
++        "isolation": r.isolation,
++        "nested_containers": r.nested_containers,
+         "state": if r.enabled { "stopped" } else { "disabled" },
+         "error": null,
+         "slots": [],
+@@ -489,6 +503,12 @@ fn new_repo(args: &AddArgs) -> Result<RepoConfig, CliError> {
+     if args.disabled {
+         v["enabled"] = json!(false);
+     }
++    if let Some(i) = args.isolation {
++        v["isolation"] = json!(i);
++    }
++    if args.nested_containers {
++        v["nested_containers"] = json!(true);
++    }
+     if let Some(d) = &args.dockerfile {
+         v["dockerfile"] = json!(absolute_dockerfile(d)?);
+     }
+@@ -552,9 +572,11 @@ pub async fn run(cmd: RepoCmd, env: &Env) -> Result<Outcome, CliError> {
+                 && args.name_prefix.is_none()
+                 && args.labels.is_empty()
+                 && args.extra_args.is_empty()
++                && args.isolation.is_none()
++                && args.nested_containers.is_none()
+             {
+                 return Err(CliError::bad_args(
+-                    "nothing to change: give --image, --dockerfile, --size, --name-prefix, --label or --extra-arg",
++                    "nothing to change: give --image, --dockerfile, --size, --name-prefix, --label, --extra-arg, --isolation or --nested-containers",
+                 ));
+             }
+             let before = backend
+@@ -580,6 +602,12 @@ pub async fn run(cmd: RepoCmd, env: &Env) -> Result<Outcome, CliError> {
+             if !args.extra_args.is_empty() {
+                 after.extra_args = args.extra_args;
+             }
++            if let Some(i) = args.isolation {
++                after.isolation = i;
++            }
++            if let Some(n) = args.nested_containers {
++                after.nested_containers = n;
++            }
+             after
+                 .validate()
+                 .map_err(|e| CliError::bad_args(format!("{e:#}")))?;
+@@ -646,10 +674,11 @@ async fn list(env: &Env, backend: &Backend) -> Result<Outcome, CliError> {
+         .flatten()
+         .map(|r| {
+             format!(
+-                "{:<32} {:<5} size={} {}",
++                "{:<32} {:<5} size={} {:<6} {}",
+                 r["id"].as_str().unwrap_or(""),
+                 r["kind"].as_str().unwrap_or(""),
+                 r["size"],
++                r["isolation"].as_str().unwrap_or(""),
+                 r["state"].as_str().unwrap_or("")
+             )
+         })
+@@ -889,6 +918,39 @@ mod tests {
+         assert_eq!(names(&f.saved()), ["a/b", "c/d"]);
+     }
+ 
++    #[tokio::test]
++    async fn isolation_and_nested_containers_are_set_from_the_command_line() {
++        let f = Fixture::file("repo-isolation");
++        f.run(&["add", "c/d", "--isolation", "custom", "--nested-containers"])
++            .await
++            .unwrap();
++        let added = f.saved().repos[1].clone();
++        assert!(!added.is_strict() && added.nested_containers);
++        f.run(&[
++            "set",
++            "c/d",
++            "--isolation",
++            "strict",
++            "--nested-containers=false",
++        ])
++        .await
++        .unwrap();
++        let changed = f.saved().repos[1].clone();
++        assert!(changed.is_strict() && !changed.nested_containers);
++    }
++
++    #[tokio::test]
++    async fn list_shows_each_repos_isolation_with_and_without_the_daemon() {
++        for f in [
++            Fixture::file("repo-list-isolation-file"),
++            Fixture::live("repo-list-isolation-live").await,
++        ] {
++            let out = f.run(&["list"]).await.unwrap();
++            assert_eq!(out.value["repos"][0]["isolation"], "strict");
++            assert_eq!(out.value["repos"][0]["nested_containers"], false);
++        }
++    }
++
+     #[tokio::test]
+     async fn add_creates_a_missing_config_file() {
+         let f = Fixture::file("repo-add-new");
+diff --git a/src/resident.rs b/src/resident.rs
+index 06216b80..d8f2bc36 100644
+--- a/src/resident.rs
++++ b/src/resident.rs
+@@ -58,10 +58,7 @@ pub async fn run(#[allow(unused_mut)] mut opts: Options) -> Result<()> {
+     let listener = api::bind(SocketAddr::new(IpAddr::V4(Ipv4Addr::LOCALHOST), 0)).await?;
+     let port = listener.local_addr()?.port();
+ 
+-    // The keyring backend blocks on its own runtime (zbus); keep it off the
+-    // async worker, which would otherwise panic.
+-    let dir = auth::config_dir()?;
+-    let store = tokio::task::spawn_blocking(move || auth::select_store(&dir)).await?;
++    let store = auth::select_store(&auth::config_dir()?);
+     let factory = RealPoolFactory {
+         store,
+         state_dir: opts.runtime.dir().join("state"),
+diff --git a/src/runtime.rs b/src/runtime.rs
+index 8f1b4ce6..2a6885d8 100644
+--- a/src/runtime.rs
++++ b/src/runtime.rs
+@@ -20,7 +20,15 @@ pub struct RuntimeFiles {
+ 
+ /// Holds the single-instance lock for as long as it lives (the OS releases it on exit or crash).
+ pub struct InstanceLock {
+-    _file: File,
++    file: File,
++}
++
++impl Drop for InstanceLock {
++    fn drop(&mut self) {
++        // Closing alone is not enough: a child forked by another thread holds a copy of the
++        // descriptor until it execs, and the lock stays with it.
++        let _ = FileExt::unlock(&self.file);
++    }
+ }
+ 
+ impl RuntimeFiles {
+@@ -69,7 +77,7 @@ impl RuntimeFiles {
+             .open(self.lock_path())
+             .context("cannot open the lock file")?;
+         match file.try_lock_exclusive() {
+-            Ok(()) => Ok(Some(InstanceLock { _file: file })),
++            Ok(()) => Ok(Some(InstanceLock { file })),
+             Err(e) if e.kind() == fs2::lock_contended_error().kind() => Ok(None),
+             Err(e) => Err(e).context("cannot lock the lock file"),
+         }
+diff --git a/src/settings_model.rs b/src/settings_model.rs
+index 6e390dcc..48e859be 100644
+--- a/src/settings_model.rs
++++ b/src/settings_model.rs
+@@ -146,6 +146,9 @@ pub struct RepoRow {
+     pub last_error: Option<String>,
+     /// The API says the repository is public: self-hosted runners there are a risk.
+     pub public: bool,
++    /// `isolation = "custom"`.
++    pub custom: bool,
++    pub nested_containers: bool,
+ }
+ 
+ impl RepoRow {
+@@ -248,6 +251,8 @@ fn parse_row(r: &Value) -> Option<RepoRow> {
+         total_slots: slots.len(),
+         last_error,
+         public: r["public"].as_bool().unwrap_or(false),
++        custom: r["isolation"] == "custom",
++        nested_containers: r["nested_containers"].as_bool().unwrap_or(false),
+         id,
+     })
+ }
+@@ -261,6 +266,9 @@ pub struct AddForm {
+     pub labels: String,
+     pub image: String,
+     pub dockerfile: String,
++    /// `isolation = "custom"`.
++    pub custom: bool,
++    pub nested_containers: bool,
+ }
+ 
+ /// Validate the form; on success the JSON body for `POST /v1/repos`.
+@@ -295,6 +303,12 @@ pub fn validate_add(f: &AddForm) -> Result<Value, String> {
+         (true, true) => return Err("give either an image or a Dockerfile".into()),
+         (false, false) => return Err("give an image or a Dockerfile, not both".into()),
+     }
++    if f.custom {
++        body["isolation"] = json!("custom");
++    }
++    if f.nested_containers {
++        body["nested_containers"] = json!(true);
++    }
+     Ok(body)
+ }
+ 
+@@ -366,6 +380,13 @@ fn apply_edit(config: &mut Value, body: &Value) {
+     config[set] = body[set].clone();
+     if let Some(o) = config.as_object_mut() {
+         o.remove(unset);
++        // `validate_add` leaves defaults out, so a missing key means "back to the default".
++        for key in ["isolation", "nested_containers"] {
++            match body.get(key) {
++                Some(v) => o.insert(key.into(), v.clone()),
++                None => o.remove(key),
++            };
++        }
+     }
+ }
+ 
+@@ -711,6 +732,8 @@ mod tests {
+             labels: "a, b,".into(),
+             image: "img".into(),
+             dockerfile: String::new(),
++            custom: false,
++            nested_containers: false,
+         }
+     }
+ 
+@@ -1008,6 +1031,32 @@ mod tests {
+         assert_eq!(m.add_form.repo, "x/y");
+     }
+ 
++    #[test]
++    fn add_sends_isolation_only_when_it_differs_from_the_default() {
++        let mut f = AddForm {
++            repo: "o/n".into(),
++            size: "1".into(),
++            image: "i".into(),
++            ..Default::default()
++        };
++        let plain = validate_add(&f).unwrap();
++        assert!(plain.get("isolation").is_none() && plain.get("nested_containers").is_none());
++        f.custom = true;
++        f.nested_containers = true;
++        let body = validate_add(&f).unwrap();
++        assert_eq!(body["isolation"], "custom");
++        assert_eq!(body["nested_containers"], true);
++    }
++
++    #[test]
++    fn rows_carry_isolation() {
++        let (rows, _) = parse_repos(&json!({"repos": [
++            {"id": "o/a", "isolation": "custom", "nested_containers": true},
++            {"id": "o/b", "isolation": "strict", "nested_containers": false}]}));
++        assert!(rows[0].custom && rows[0].nested_containers);
++        assert!(!rows[1].custom && !rows[1].nested_containers);
++    }
++
+     fn edit_form() -> AddForm {
+         AddForm {
+             repo: "ignored/x".into(),
+@@ -1015,6 +1064,8 @@ mod tests {
+             labels: "p, q".into(),
+             image: String::new(),
+             dockerfile: "Dockerfile.ci".into(),
++            custom: true,
++            nested_containers: true,
+         }
+     }
+ 
+@@ -1041,10 +1092,26 @@ mod tests {
+         assert_eq!(
+             calls[1].body,
+             Some(json!({"repo": "o/a", "size": 4, "labels": ["p", "q"],
+-                "dockerfile": "Dockerfile.ci", "future_key": {"k": 1}}))
++                "dockerfile": "Dockerfile.ci", "isolation": "custom", "nested_containers": true,
++                "future_key": {"k": 1}}))
+         );
+     }
+ 
++    #[test]
++    fn edit_can_go_back_to_strict_without_nested_containers() {
++        let c = Fake::new(json!({"config": {"repo": "o/a", "size": 1, "image": "i",
++            "isolation": "custom", "nested_containers": true}}));
++        let form = AddForm {
++            custom: false,
++            nested_containers: false,
++            ..edit_form()
++        };
++        assert!(SettingsModel::default().update(&c, "o/a", &form));
++        let sent = c.calls.borrow()[1].body.clone().unwrap();
++        let repo: crate::config::RepoConfig = serde_json::from_value(sent).unwrap();
++        assert!(repo.is_strict() && !repo.nested_containers);
++    }
++
+     #[test]
+     fn edit_can_empty_labels_and_switch_to_an_image() {
+         let c = Fake::new(json!({"config": {"repo": "o/a", "size": 1, "dockerfile": "D"}}));
+@@ -1052,6 +1119,8 @@ mod tests {
+             labels: String::new(),
+             image: "i:2".into(),
+             dockerfile: String::new(),
++            custom: false,
++            nested_containers: false,
+             ..edit_form()
+         };
+         assert!(SettingsModel::default().update(&c, "o/a", &f));
+diff --git a/src/testdata/fake-engine.sh b/src/testdata/fake-engine.sh
+new file mode 100755
+index 00000000..88aa548e
+--- /dev/null
++++ b/src/testdata/fake-engine.sh
+@@ -0,0 +1,15 @@
++#!/bin/sh
++# Stands in for `podman` in tests. It is reached through a symlink, and records what it was
++# asked for beside that symlink. Creating `fail-cp` there makes the copy fail.
++d=$(dirname "$0")
++echo "$1" >>"$d/calls"
++printf '%s\n' "$@" >"$d/$1.args"
++# A container gets the variables of the call that makes it, so only that call's value counts.
++if [ "$1" = run ] || [ "$1" = create ]; then
++  printf '%s' "$ACTIONS_RUNNER_INPUT_JITCONFIG" >"$d/jitconfig"
++fi
++if [ "$1" = cp ]; then
++  [ -e "$d/fail-cp" ] && { echo "fake engine: cannot copy" >&2; exit 1; }
++  cp -p "$2" "$d/copied"
++  printf '%s\n' "${3#*:}" >"$d/copied-to"
++fi
+diff --git a/src/token.rs b/src/token.rs
+index 170a9662..a6a4b075 100644
+--- a/src/token.rs
++++ b/src/token.rs
+@@ -349,12 +349,11 @@ async fn probe(api_url: &str, repo: &str, token: &str) -> Result<(), CliError> {
+ 
+ /// Entry point: returns the JSON payload and a human summary for printing.
+ pub async fn run(cmd: TokenCmd) -> Result<(Value, String), CliError> {
+-    // The keyring backends block; keep them off the async worker.
+-    let ctx = tokio::task::block_in_place(Ctx::from_env).map_err(store_err)?;
++    let ctx = Ctx::from_env().map_err(store_err)?;
+     let v = match cmd {
+-        TokenCmd::Set(a) => tokio::task::block_in_place(|| set(&ctx, &a, &mut std::io::stdin()))?,
+-        TokenCmd::Rm(a) => tokio::task::block_in_place(|| rm(&ctx, &a))?,
+-        TokenCmd::Status { repo } => tokio::task::block_in_place(|| status(&ctx, repo.as_deref()))?,
++        TokenCmd::Set(a) => set(&ctx, &a, &mut std::io::stdin())?,
++        TokenCmd::Rm(a) => rm(&ctx, &a)?,
++        TokenCmd::Status { repo } => status(&ctx, repo.as_deref())?,
+         TokenCmd::Check { repo, api_url } => check(&ctx, &repo, &api_url).await?,
+     };
+     let human = human_line(&v);
+diff --git a/src/wall.rs b/src/wall.rs
+new file mode 100644
+index 00000000..eb0ab214
+--- /dev/null
++++ b/src/wall.rs
+@@ -0,0 +1,403 @@
++//! The network wall around a `strict` runner: a helper container owns the network namespace,
++//! loads nft rules into it, and the runner joins it without the capability to change them.
++
++use crate::engine::{Engine, POOL_LABEL};
++use crate::pool::slug;
++use anyhow::{bail, Context, Result};
++use sha2::{Digest, Sha256};
++use std::net::{IpAddr, Ipv4Addr, SocketAddrV4, UdpSocket};
++
++/// The helper's image. The base is pinned by digest (the multi-arch index), so a rebuild
++/// cannot bring in another nft behind our back.
++const CONTAINERFILE: &str = "FROM docker.io/library/alpine:3.22.8@sha256:49340b346798875b5592e5d420241f2f9cfba5f47e62ebb1446a1b34734e898f
++RUN apk add --no-cache nftables
++";
++
++/// Every IPv4 destination that is not the public internet, plus 168.63.129.16: Azure's host
++/// endpoint looks public and answers on port 80.
++const INWARD: &str = "0.0.0.0/8, 10.0.0.0/8, 100.64.0.0/10, 127.0.0.0/8, 169.254.0.0/16, \
++                      172.16.0.0/12, 192.0.0.0/24, 192.168.0.0/16, 198.18.0.0/15, 224.0.0.0/3, \
++                      168.63.129.16";
++
++/// The network of one repository's runners and cache server.
++pub fn network_name(pool: &str) -> String {
++    format!("runpool-net-{}", slug(pool))
++}
++
++/// The nft ruleset of a runner's namespace: what it may send, and nothing else.
++pub fn rules(resolvers: &[Ipv4Addr], cache: Option<SocketAddrV4>, host: &[Ipv4Addr]) -> String {
++    // nft refuses an empty set, so a line with no address is left out.
++    let set = |a: &[Ipv4Addr]| {
++        let a: Vec<String> = a.iter().map(Ipv4Addr::to_string).collect();
++        (!a.is_empty()).then(|| format!("{{ {} }}", a.join(", ")))
++    };
++    let mut lines = vec![
++        "type filter hook output priority 0; policy drop;".to_string(),
++        "oif lo accept".into(),
++        "ct state established,related accept".into(),
++        // Rejected rather than dropped, so that a client falls back to IPv4 at once.
++        "meta nfproto ipv6 reject".into(),
++    ];
++    // The resolver and the cache are private addresses: they go before the rejections.
++    if let Some(r) = set(resolvers) {
++        lines.push(format!("ip daddr {r} udp dport 53 accept"));
++        lines.push(format!("ip daddr {r} tcp dport 53 accept"));
++    }
++    if let Some(c) = cache {
++        lines.push(format!("ip daddr {} tcp dport {} accept", c.ip(), c.port()));
++    }
++    // Apart from INWARD: nft refuses a set whose elements overlap.
++    if let Some(h) = set(host) {
++        lines.push(format!("ip daddr {h} reject"));
++    }
++    lines.push(format!("ip daddr {{ {INWARD} }} reject"));
++    lines.push("tcp dport { 80, 443 } accept".into());
++    format!(
++        "table inet runpool {{\n  chain out {{\n    {}\n  }}\n}}\n",
++        lines.join("\n    ")
++    )
++}
++
++/// The wall around one runner: the running helper whose namespaces the runner joins.
++#[derive(Debug)]
++pub struct Wall {
++    helper: String,
++    image: String,
++}
++
++impl Wall {
++    /// Start the helper of `runner` and confirm its rules are in place. `cache` is the
++    /// container name and port of the pool's cache server. On any error no helper remains.
++    pub async fn raise(
++        engine: &Engine,
++        runner: &str,
++        pool: &str,
++        cache: Option<(&str, u16)>,
++    ) -> Result<Self> {
++        let image = helper_image(engine).await?;
++        let network = network_name(pool);
++        engine.ensure_network(&network).await?;
++        let cache = match cache {
++            Some((name, port)) => address(engine, name, &network)
++                .await
++                .map(|ip| (name, SocketAddrV4::new(ip, port))),
++            None => None,
++        };
++        let host = host_addresses(engine, &image).await?;
++
++        let wall = Self {
++            helper: format!("{runner}-net"),
++            image: image.clone(),
++        };
++        let label = format!("{POOL_LABEL}={pool}");
++        let add_host = cache.map(|(name, at)| format!("{name}:{}", at.ip()));
++        let mut run = vec![
++            "run",
++            "-d",
++            "--rm",
++            "--name",
++            &wall.helper,
++            "--label",
++            &label,
++            "--network",
++            &network,
++            "--userns=nomap",
++            "--cap-drop",
++            "all",
++            "--cap-add",
++            "NET_ADMIN",
++        ];
++        // The runner shares the helper's /etc/hosts, and finds its cache there.
++        if let Some(h) = &add_host {
++            run.extend(["--add-host", h]);
++        }
++        run.extend([image.as_str(), "sleep", "infinity"]);
++        let up = match engine.stdout(&run, None).await {
++            Ok(_) => wall.load(engine, cache.map(|c| c.1), &host).await,
++            Err(e) => Err(e),
++        };
++        match up {
++            Ok(()) => Ok(wall),
++            Err(e) => {
++                wall.remove(engine).await;
++                Err(e.context("the network rules are not in place, so no runner is started"))
++            }
++        }
++    }
++
++    /// The helper's image, which also serves to try out a runner's limits.
++    pub fn image(&self) -> &str {
++        &self.image
++    }
++
++    async fn load(
++        &self,
++        engine: &Engine,
++        cache: Option<SocketAddrV4>,
++        host: &[Ipv4Addr],
++    ) -> Result<()> {
++        let h = self.helper.as_str();
++        let resolv = engine
++            .stdout(&["exec", h, "cat", "/etc/resolv.conf"], None)
++            .await?;
++        let resolvers = nameservers(&resolv);
++        if resolvers.is_empty() {
++            bail!("the container has no IPv4 nameserver: {resolv:?}");
++        }
++        let rules = rules(&resolvers, cache, host);
++        engine
++            .stdout(&["exec", "-i", h, "nft", "-f", "-"], Some(&rules))
++            .await?;
++        let loaded = engine
++            .stdout(&["exec", h, "nft", "list", "ruleset"], None)
++            .await?;
++        if !(loaded.contains("hook output") && loaded.contains("policy drop")) {
++            bail!("nft does not list the rules it was given");
++        }
++        Ok(())
++    }
++
++    /// The `run` arguments that put a runner behind this wall: in the helper's network and user
++    /// namespaces, without the capabilities that could change or bypass the rules.
++    pub fn runner_args(&self) -> Vec<String> {
++        vec![
++            "--network".into(),
++            format!("container:{}", self.helper),
++            format!("--userns=container:{}", self.helper),
++            "--cap-drop".into(),
++            "NET_ADMIN".into(),
++            "--cap-drop".into(),
++            "NET_RAW".into(),
++        ]
++    }
++
++    pub async fn remove(self, engine: &Engine) {
++        // `--depend`: a runner still being removed would otherwise keep the helper alive.
++        let args = ["rm", "-f", "-t0", "--depend", "--ignore", &self.helper];
++        if let Err(e) = engine.stdout(&args, None).await {
++            tracing::warn!(helper = %self.helper, error = %e, "could not remove the helper");
++        }
++    }
++}
++
++/// The helper image's tag, built here first when it is not there yet.
++async fn helper_image(engine: &Engine) -> Result<String> {
++    let hash = Sha256::digest(CONTAINERFILE);
++    let tag = format!(
++        "runpool-net-helper:{:02x}{:02x}{:02x}{:02x}",
++        hash[0], hash[1], hash[2], hash[3]
++    );
++    if engine
++        .stdout(&["image", "exists", &tag], None)
++        .await
++        .is_err()
++    {
++        tracing::info!(%tag, "building the network helper image");
++        engine
++            .stdout(&["build", "-t", &tag, "-"], Some(CONTAINERFILE))
++            .await
++            .context("cannot build the network helper image")?;
++    }
++    Ok(tag)
++}
++
++/// The cache server's address on `network`. Without one the runner goes on without a cache,
++/// which costs speed only.
++async fn address(engine: &Engine, container: &str, network: &str) -> Option<Ipv4Addr> {
++    let format = format!("{{{{(index .NetworkSettings.Networks \"{network}\").IPAddress}}}}");
++    let found = engine
++        .stdout(&["inspect", "-f", &format, container], None)
++        .await
++        .and_then(|out| out.trim().parse().context("no address"));
++    found
++        .inspect_err(|e| tracing::warn!(%container, error = %e, "cache server has no address"))
++        .ok()
++}
++
++/// The host's own addresses, which the runner must not reach even when they are public.
++async fn host_addresses(engine: &Engine, image: &str) -> Result<Vec<Ipv4Addr>> {
++    let args = [
++        "run",
++        "--rm",
++        "--network",
++        "host",
++        "--cap-drop",
++        "all",
++        image,
++        "ip",
++        "-o",
++        "-4",
++        "addr",
++        "show",
++    ];
++    let listed = engine
++        .stdout(&args, None)
++        .await
++        .context("cannot list the host's addresses")?;
++    let mut found: Vec<Ipv4Addr> = listed
++        .lines()
++        .filter_map(|l| {
++            let mut words = l.split_whitespace();
++            words.find(|w| *w == "inet")?;
++            words.next()?.split('/').next()?.parse().ok()
++        })
++        .collect();
++    // Under `podman machine` the engine's host is a VM; this adds the address of the machine
++    // runpool itself runs on. Connecting a UDP socket sends nothing.
++    let outbound = UdpSocket::bind("0.0.0.0:0").and_then(|s| {
++        s.connect("1.1.1.1:53")?;
++        s.local_addr()
++    });
++    if let Ok(IpAddr::V4(a)) = outbound.map(|a| a.ip()) {
++        found.push(a);
++    }
++    found.sort();
++    found.dedup();
++    Ok(found)
++}
++
++fn nameservers(resolv_conf: &str) -> Vec<Ipv4Addr> {
++    resolv_conf
++        .lines()
++        .filter_map(|l| l.strip_prefix("nameserver"))
++        .filter_map(|a| a.trim().parse().ok())
++        .collect()
++}
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++
++    const RESOLVER: Ipv4Addr = Ipv4Addr::new(10, 89, 0, 1);
++    const PUBLIC_HOST: Ipv4Addr = Ipv4Addr::new(203, 0, 113, 7);
++    const WEB: &str = "tcp dport { 80, 443 } accept";
++
++    fn cache() -> SocketAddrV4 {
++        "10.89.0.2:3000".parse().unwrap()
++    }
++
++    fn full() -> String {
++        rules(&[RESOLVER], Some(cache()), &[PUBLIC_HOST])
++    }
++
++    /// Where the first line containing every one of `parts` is: nft takes the first match, so
++    /// the order of the lines is part of what the rules allow.
++    fn line(rules: &str, parts: &[&str]) -> usize {
++        rules
++            .lines()
++            .position(|l| parts.iter().all(|p| l.contains(p)))
++            .unwrap_or_else(|| panic!("no line with {parts:?} in:\n{rules}"))
++    }
++
++    #[test]
++    fn what_is_not_allowed_is_dropped() {
++        let r = full();
++        line(&r, &["hook output", "policy drop"]);
++    }
++
++    #[test]
++    fn only_these_are_accepted() {
++        let r = full();
++        let accepted: Vec<&str> = r
++            .lines()
++            .map(str::trim)
++            .filter(|l| l.ends_with("accept") && !l.contains("policy"))
++            .collect();
++        let mut expected = vec![
++            "oif lo accept",
++            "ct state established,related accept",
++            "ip daddr { 10.89.0.1 } udp dport 53 accept",
++            "ip daddr { 10.89.0.1 } tcp dport 53 accept",
++            "ip daddr 10.89.0.2 tcp dport 3000 accept",
++            WEB,
++        ];
++        let mut got = accepted.clone();
++        got.sort_unstable();
++        expected.sort_unstable();
++        assert_eq!(got, expected, "{r}");
++    }
++
++    #[test]
++    fn inward_addresses_are_rejected_before_the_web_is_accepted() {
++        let r = full();
++        let web = line(&r, &[WEB]);
++        for range in [
++            "0.0.0.0/8",
++            "10.0.0.0/8",
++            "100.64.0.0/10",
++            "127.0.0.0/8",
++            "169.254.0.0/16",
++            "172.16.0.0/12",
++            "192.0.0.0/24",
++            "192.168.0.0/16",
++            "198.18.0.0/15",
++            "224.0.0.0/3",
++            // Azure's host endpoint: a public-looking address that answers on port 80.
++            "168.63.129.16",
++        ] {
++            assert!(line(&r, &[range, "reject"]) < web, "{range}:\n{r}");
++        }
++        assert!(line(&r, &["meta nfproto ipv6", "reject"]) < web, "{r}");
++    }
++
++    #[test]
++    fn the_hosts_own_public_address_is_rejected() {
++        let r = full();
++        assert!(
++            line(&r, &["203.0.113.7", "reject"]) < line(&r, &[WEB]),
++            "{r}"
++        );
++    }
++
++    /// The resolver and the cache are private addresses, so they are let through first.
++    #[test]
++    fn the_resolver_and_the_cache_are_accepted_before_private_ranges_are_rejected() {
++        let r = full();
++        let private = line(&r, &["10.0.0.0/8", "reject"]);
++        assert!(line(&r, &["dport 53 accept"]) < private, "{r}");
++        assert!(line(&r, &["dport 3000 accept"]) < private, "{r}");
++    }
++
++    #[test]
++    fn without_a_cache_or_a_host_address_nothing_is_left_empty() {
++        let r = rules(&[RESOLVER], None, &[]);
++        assert!(!r.contains("dport 3000"), "{r}");
++        // nft refuses an empty set.
++        assert!(!r.replace(' ', "").contains("{}"), "{r}");
++        line(&r, &[WEB]);
++    }
++
++    #[test]
++    fn every_repository_has_a_network_of_its_own() {
++        let names = ["a/b", "a/c", "a-b/c", "a/b-c"].map(network_name);
++        for (i, n) in names.iter().enumerate() {
++            assert!(!names[i + 1..].contains(n), "{names:?}");
++            assert_ne!(n, "runpool-cache");
++            assert!(
++                n.chars()
++                    .all(|c| c.is_ascii_alphanumeric() || "-_".contains(c)),
++                "{n}"
++            );
++        }
++        assert_eq!(network_name("a/b"), names[0]);
++    }
++
++    /// `nomap` gives a container the ids 0-65535 only; a range past that makes the example
++    /// image's nested Podman fail.
++    #[test]
++    fn the_example_image_asks_for_no_id_that_a_strict_runner_does_not_have() {
++        let ranges: Vec<(u32, u32)> = include_str!("../examples/Dockerfile")
++            .replace("\\n", " ")
++            .split(['\'', ' '])
++            .filter_map(|w| w.strip_prefix("runner:"))
++            .filter_map(|w| {
++                let (start, count) = w.split_once(':')?;
++                Some((start.parse().ok()?, count.parse().ok()?))
++            })
++            .collect();
++        assert!(!ranges.is_empty());
++        for (start, count) in ranges {
++            assert!(start + count <= 65536, "runner:{start}:{count}");
++        }
++    }
++}
+diff --git a/tests/fake-engine.sh b/tests/fake-engine.sh
+new file mode 100755
+index 00000000..ca9f2ea0
+--- /dev/null
++++ b/tests/fake-engine.sh
+@@ -0,0 +1,75 @@
++#!/bin/sh
++# Stands in for the podman CLI in the pool tests (src/pool.rs), run through a symlink so that
++# its folder is the test's own. Each call is one line of `calls`; a file `fail-load` or
++# `drop-rules` there makes loading the rules fail, or succeed without leaving them behind,
++# and `no-image` says the helper image is not built yet. No network exists beforehand.
++# The engine has 8 CPUs, 16 GiB of memory and 90 GiB free; with `disk-full` only 1 GiB of that
++# can be written without root, which `info` does not tell. `stop-fails` fails the first stop. `no-memory`,
++# `low-pids`, `cpu-ignored` and `cpu-refused` are limits that do not take effect; `big-disk`
++# is a runner that has written 40 GiB, and `slow` or `big-disk` one that runs until stopped.
++# Committed rather than written by the test: executing a file just written races with other
++# threads' forks ("Text file busy").
++d=$(dirname "$0")
++# One write: a call killed half way must not run into the next one's line.
++line=$(printf '%s' "$*" | tr '\n' ' ')
++printf '%s\n' "$line" >>"$d/calls"
++# The value of the `--name=value` argument called $1 among the rest.
++value() {
++  flag=$1
++  shift
++  printf '%s\n' "$@" | sed -n "s/^$flag=\([0-9]*\)b*\$/\1/p"
++}
++case "$*" in
++info*)
++  echo "8 17179869184"
++  ;;
++*memory.max*)
++  memory=$(value --memory "$@")
++  pids=$(value --pids-limit "$@")
++  cpus=$(value --cpus "$@")
++  [ -z "$cpus" ] || [ ! -e "$d/cpu-refused" ] || exit 126
++  quota=max
++  [ -z "$cpus" ] || [ -e "$d/cpu-ignored" ] || quota=$((cpus * 100000))
++  [ ! -e "$d/no-memory" ] || memory=max
++  [ ! -e "$d/low-pids" ] || pids=17436
++  echo "memory.max ${memory:-max}"
++  echo "pids.max ${pids:-max}"
++  echo "cpu.max $quota 100000"
++  avail=94371840
++  [ ! -e "$d/disk-full" ] || avail=1048576
++  echo "disk.avail $avail"
++  ;;
++"start --attach"*)
++  if [ -e "$d/slow" ] || [ -e "$d/big-disk" ]; then
++    i=0
++    while [ ! -e "$d/stopped" ] && [ "$i" -lt 100 ]; do
++      sleep 0.05
++      i=$((i + 1))
++    done
++  fi
++  ;;
++stop*)
++  if [ -e "$d/stop-fails" ]; then
++    rm "$d/stop-fails"
++    exit 125
++  fi
++  : >"$d/stopped"
++  ;;
++"container inspect --size"*)
++  if [ -e "$d/big-disk" ]; then echo 42949672960; else echo 1000; fi
++  ;;
++*"--network host"*)
++  echo '1: lo    inet 127.0.0.1/8 scope host lo'
++  echo '2: eth0    inet 203.0.113.7/24 scope global eth0'
++  ;;
++*resolv.conf*) echo 'nameserver 10.89.0.1' ;;
++*"nft -f"*)
++  cat >"$d/rules"
++  [ ! -e "$d/fail-load" ] || exit 1
++  ;;
++*"nft list"*) [ -e "$d/drop-rules" ] || cat "$d/rules" ;;
++inspect*) echo 10.89.0.2 ;;
++"network inspect"*) exit 1 ;;
++"image exists"*) [ ! -e "$d/no-image" ] || exit 1 ;;
++esac
++exit 0
+diff --git a/tests/up_without_dbus.rs b/tests/up_without_dbus.rs
+new file mode 100644
+index 00000000..750da4d5
+--- /dev/null
++++ b/tests/up_without_dbus.rs
+@@ -0,0 +1,91 @@
++//! `runpool up` on a Linux with no D-Bus session, where there is no keyring to talk to.
++#![cfg(target_os = "linux")]
++
++use std::io::{ErrorKind, Read, Write};
++use std::net::TcpListener;
++use std::path::Path;
++use std::process::{Command, Stdio};
++use std::time::{Duration, Instant};
++
++#[test]
++fn up_takes_the_token_from_the_file_store() {
++    let dir = tempfile::tempdir().unwrap();
++    let at = |p: &str| dir.path().join(p);
++
++    std::fs::create_dir_all(at("config/runpool")).unwrap();
++    std::fs::write(
++        at("config/runpool/tokens.json"),
++        r#"{"runpool/default":"file-token"}"#,
++    )
++    .unwrap();
++
++    // Stands in for GitHub: the token `up` sends is the one it found.
++    let github = TcpListener::bind("127.0.0.1:0").unwrap();
++    github.set_nonblocking(true).unwrap();
++    let api = format!("http://{}", github.local_addr().unwrap());
++    std::fs::write(
++        at("runpool.toml"),
++        format!("engine = \"podman\"\n[[repo]]\nrepo = \"o/r\"\napi_url = \"{api}\"\nisolation = \"custom\"\n"),
++    )
++    .unwrap();
++
++    std::fs::create_dir(at("bin")).unwrap();
++    let engine = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fake-engine.sh");
++    std::os::unix::fs::symlink(engine, at("bin/podman")).unwrap();
++    let path = std::env::join_paths(
++        std::iter::once(at("bin")).chain(std::env::split_paths(&std::env::var_os("PATH").unwrap())),
++    )
++    .unwrap();
++
++    let mut up = Command::new(env!("CARGO_BIN_EXE_runpool"))
++        .arg("--config")
++        .arg(at("runpool.toml"))
++        .arg("up")
++        .env("PATH", path)
++        .env("HOME", dir.path())
++        .env("XDG_CONFIG_HOME", at("config"))
++        // Unset is not "no D-Bus": zbus then tries /run/user/<uid>/bus, the real session.
++        .env(
++            "DBUS_SESSION_BUS_ADDRESS",
++            format!("unix:path={}", at("no-bus").display()),
++        )
++        .env_remove("GITHUB_TOKEN")
++        .stdout(Stdio::null())
++        .stderr(std::fs::File::create(at("stderr")).unwrap())
++        .spawn()
++        .unwrap();
++
++    let deadline = Instant::now() + Duration::from_secs(30);
++    let request = loop {
++        match github.accept() {
++            Ok((mut conn, _)) => {
++                conn.set_nonblocking(false).unwrap();
++                let mut head = Vec::new();
++                let mut buf = [0; 1024];
++                while !head.windows(4).any(|w| w == b"\r\n\r\n") {
++                    let n = conn.read(&mut buf).unwrap();
++                    assert_ne!(n, 0, "request cut short");
++                    head.extend_from_slice(&buf[..n]);
++                }
++                let _ = conn.write_all(b"HTTP/1.1 500 x\r\ncontent-length: 0\r\n\r\n");
++                break Some(String::from_utf8_lossy(&head).to_lowercase());
++            }
++            Err(e) if e.kind() == ErrorKind::WouldBlock => {}
++            Err(e) => panic!("accept: {e}"),
++        }
++        if up.try_wait().unwrap().is_some() || Instant::now() > deadline {
++            break None;
++        }
++        std::thread::sleep(Duration::from_millis(20));
++    };
++    let _ = up.kill();
++    let _ = up.wait();
++
++    let stderr = std::fs::read_to_string(at("stderr")).unwrap();
++    let request = request.unwrap_or_else(|| panic!("`up` never called GitHub:\n{stderr}"));
++    assert!(
++        request.contains("authorization: bearer file-token"),
++        "{request}"
++    );
++    assert!(!stderr.contains("panicked"), "{stderr}");
++}
