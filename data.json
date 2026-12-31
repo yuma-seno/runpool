@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "repo": "yuma-seno/runpool",
-  "generatedAt": "2026-12-31T12:36:42.920Z",
+  "generatedAt": "2026-12-31T12:38:31.284Z",
   "fullReadAt": "2026-12-31T12:06:19.545Z",
   "runNumber": "267",
   "truncated": [],
@@ -29,8 +29,33 @@
         "login": "yuma-seno",
         "at": "2026-12-31T09:12:06Z"
       },
+      "agent": "atomaton",
       "parent": null,
       "children": [
+        {
+          "number": 201,
+          "title": "D-Bus セッションの無い Linux で runpool up が keyring の参照中に panic する",
+          "url": "https://github.com/yuma-seno/runpool/issues/201",
+          "state": "open",
+          "subtreeState": "open",
+          "labels": [
+            "atomaton/sub-issue"
+          ],
+          "author": {
+            "login": "github-actions",
+            "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
+          },
+          "commenters": [],
+          "lastHumanComment": null,
+          "parent": 186,
+          "children": [],
+          "progress": {
+            "done": 0,
+            "total": 0
+          },
+          "updatedAt": "2026-12-31T12:37:52Z",
+          "prs": []
+        },
         {
           "number": 196,
           "title": "README に隔離の仕組みと限界、公開前の実機確認の手順を書く",
@@ -250,9 +275,9 @@
       ],
       "progress": {
         "done": 4,
-        "total": 5
+        "total": 6
       },
-      "updatedAt": "2026-12-31T12:36:14Z",
+      "updatedAt": "2026-12-31T12:38:10Z",
       "prs": []
     },
     {
