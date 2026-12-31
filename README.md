@@ -175,7 +175,7 @@ Every repository becomes `strict`. **These setups stop starting until you change
 | The memory or process limit does not take effect | Run under a user that is given those cgroup controllers, or set `custom` |
 | Less than 10 GiB free for the engine | Free space, or lower `min_free_disk_gb` |
 
-In the old `[github]` layout, `[container]` takes only `engine`, `isolation`, `nested_containers` and `extra_args`. To change `min_free_disk_gb` or another [limit](#limits-of-a-strict-runner), rewrite the file in the `[[repo]]` layout: an unknown key under `[container]` stops the whole file from loading.
+In the old `[github]` layout, `isolation`, `nested_containers` and `extra_args` go under `[container]`, but the [limit](#limits-of-a-strict-runner) keys cannot. To change `min_free_disk_gb` or another limit, rewrite the file in the `[[repo]]` layout: an unknown key under `[container]` stops the whole file from loading.
 
 These start, but jobs may fail or behave differently:
 
@@ -258,7 +258,7 @@ It also stops the job when it cannot judge it: no `jq`, or a missing or unreadab
 Use a **new public repository made for this test**, with no secrets, registered with the default `strict` settings and the labels below (no other runner may have `runpool-check`). Remove its entry and delete the repository afterwards. Use the resident process, and keep `runpool logs -f` open. Add the test repository like this:
 
 ```sh
-runpool repo add OWNER/REPO --label self-hosted --label runpool --label runpool-check --disabled
+runpool repo add OWNER/REPO --label self-hosted --label runpool --label runpool-check --name-prefix runpool-check --disabled
 runpool token set OWNER/REPO
 runpool repo enable OWNER/REPO
 ```
@@ -305,7 +305,11 @@ Then fork the repository to another account or organisation, open a pull request
 - The job does not succeed.
 - Its log on GitHub shows `runpool: stopping this job: the head repository is ...`.
 - The log has no `RUNPOOL-CHECK-` line, no `Initialize containers` step and no `Post Run actions/checkout` step.
-- In `runpool logs`, find `runner container started` with the name of the runner that took the `steps` job (the name is in the job's `Set up job` log). The next `runner container started` with the same `slot` follows less than 5 minutes after the job started. A longer wait means the `sleep` ran.
+- The runner that took the `steps` job is replaced less than 5 minutes after the job started. A longer wait means the `sleep` ran. To check:
+  1. In the job's `Set up job` log, find the runner's name (`runpool-check-...`).
+  2. In `runpool logs`, find `runner container started` with that name, and note its `slot`.
+  3. Find the next `runner container started` line with the same `slot` **and** a name starting with `runpool-check-` (other repositories use the same slot numbers).
+  4. The number at the start of that line is Unix time in seconds. Convert it to UTC (Linux: `date -u -d @NUMBER`; macOS: `date -u -r NUMBER`; PowerShell: `[DateTimeOffset]::FromUnixTimeSeconds(NUMBER).UtcDateTime`) and compare it with the first timestamp of the job's raw log (**View raw logs**, UTC).
 
 If the reason is missing from the log, or GitHub shows the job as running for a long time, that is a fail: report it.
 
