@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "repo": "yuma-seno/runpool",
-  "generatedAt": "2026-12-31T09:59:01.571Z",
+  "generatedAt": "2026-12-31T10:03:58.929Z",
   "fullReadAt": "2026-12-31T09:05:11.482Z",
   "runNumber": "236",
   "truncated": [],
@@ -87,55 +87,6 @@
       "agent": "atomaton",
       "parent": null,
       "children": [
-        {
-          "number": 192,
-          "title": "isolation 設定（既定 strict）と custom の条件、登録前の公開状態の確認を入れる",
-          "url": "https://github.com/yuma-seno/runpool/issues/192",
-          "state": "running",
-          "subtreeState": "running",
-          "labels": [
-            "atomaton/in-progress",
-            "atomaton/sub-issue",
-            "atomaton/launched"
-          ],
-          "author": {
-            "login": "github-actions",
-            "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
-          },
-          "commenters": [],
-          "lastHumanComment": null,
-          "agent": "engineer",
-          "parent": 186,
-          "children": [],
-          "progress": {
-            "done": 0,
-            "total": 0
-          },
-          "updatedAt": "2026-12-31T09:58:52Z",
-          "prs": [
-            {
-              "number": 197,
-              "title": "feat: strict/custom isolation, checked at startup and before runner registration (#192)",
-              "url": "https://github.com/yuma-seno/runpool/pull/197",
-              "state": "MERGED",
-              "turnState": "done",
-              "draft": false,
-              "checks": "SUCCESS",
-              "labels": [],
-              "updatedAt": "2026-12-31T09:58:47Z",
-              "author": {
-                "login": "github-actions",
-                "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
-              },
-              "commenters": [],
-              "lastHumanComment": null,
-              "agent": "reviewer",
-              "issues": [
-                192
-              ]
-            }
-          ]
-        },
         {
           "number": 196,
           "title": "README に隔離の仕組みと限界、公開前の実機確認の手順を書く",
@@ -231,13 +182,61 @@
           },
           "updatedAt": "2026-12-31T09:14:59Z",
           "prs": []
+        },
+        {
+          "number": 192,
+          "title": "isolation 設定（既定 strict）と custom の条件、登録前の公開状態の確認を入れる",
+          "url": "https://github.com/yuma-seno/runpool/issues/192",
+          "state": "done",
+          "subtreeState": "done",
+          "labels": [
+            "atomaton/sub-issue",
+            "atomaton/launched"
+          ],
+          "author": {
+            "login": "github-actions",
+            "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
+          },
+          "commenters": [],
+          "lastHumanComment": null,
+          "agent": "engineer",
+          "parent": 186,
+          "children": [],
+          "progress": {
+            "done": 0,
+            "total": 0
+          },
+          "updatedAt": "2026-12-31T10:03:57Z",
+          "prs": [
+            {
+              "number": 197,
+              "title": "feat: strict/custom isolation, checked at startup and before runner registration (#192)",
+              "url": "https://github.com/yuma-seno/runpool/pull/197",
+              "state": "MERGED",
+              "turnState": "done",
+              "draft": false,
+              "checks": "SUCCESS",
+              "labels": [],
+              "updatedAt": "2026-12-31T09:58:47Z",
+              "author": {
+                "login": "github-actions",
+                "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
+              },
+              "commenters": [],
+              "lastHumanComment": null,
+              "agent": "reviewer",
+              "issues": [
+                192
+              ]
+            }
+          ]
         }
       ],
       "progress": {
-        "done": 0,
+        "done": 1,
         "total": 5
       },
-      "updatedAt": "2026-12-31T09:15:36Z",
+      "updatedAt": "2026-12-31T10:03:11Z",
       "prs": []
     },
     {
