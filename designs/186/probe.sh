@@ -12,6 +12,7 @@ cleanup() {
   podman rm -f -t0 rp-probe-runner >/dev/null 2>&1; podman rm -f -t0 rp-probe-helper rp-probe-cache rp-probe-other rp-probe-lim >/dev/null 2>&1
   podman network rm -f rp-probe-a rp-probe-b >/dev/null 2>&1
   [ -n "${HOSTSRV:-}" ] && kill "$HOSTSRV" 2>/dev/null
+  [ -n "${EMPTY:-}" ] && rmdir "$EMPTY" 2>/dev/null
 }
 trap cleanup EXIT
 cleanup
@@ -37,7 +38,8 @@ fi
 podman network create "${NETOPT[@]}" rp-probe-b >/dev/null
 podman run -d --name rp-probe-cache --network rp-probe-a $HELPER httpd -f -p 8080 -h /etc >/dev/null
 podman run -d --name rp-probe-other --network rp-probe-b $HELPER httpd -f -p 443 -h /etc >/dev/null
-python3 -m http.server 8899 --bind 0.0.0.0 >/dev/null 2>&1 & HOSTSRV=$!
+# Serves an empty directory only.
+EMPTY=$(mktemp -d); python3 -m http.server 8899 --bind 0.0.0.0 -d "$EMPTY" >/dev/null 2>&1 & HOSTSRV=$!
 sleep 2
 ip_of() { podman inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' "$1"; }
 CACHE=$(ip_of rp-probe-cache); OTHER=$(ip_of rp-probe-other)
