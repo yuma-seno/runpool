@@ -405,7 +405,7 @@ mod tests {
 
     #[cfg(target_os = "linux")]
     #[test]
-    fn zero_replacements_report_zero_and_leave_a_job_warning_hook() {
+    fn zero_replacements_report_zero_and_turn_the_job_warning_on() {
         let d = tempfile::tempdir().unwrap();
         std::fs::write(
             d.path().join("Runner.Worker.dll"),
@@ -415,8 +415,10 @@ mod tests {
         let hook = d.path().join("hook.sh");
         let (n, hook_line, body) = run_script(d.path(), &hook);
         assert_eq!(n, 0);
-        assert_eq!(hook_line, format!("hook={}", hook.display()));
-        assert!(body.contains("::warning::"), "{body}");
+        // The path given to the script marks the cache as out of reach; the installed hook
+        // reads it.
+        assert_eq!(hook_line, format!("hook={}", crate::hook::PATH));
+        assert!(hook.exists(), "{body}");
         // No dll at all is the same state, and the job still starts.
         let empty = tempfile::tempdir().unwrap();
         assert_eq!(run_script(empty.path(), &empty.path().join("h.sh")).0, 0);
