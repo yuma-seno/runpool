@@ -1,9 +1,9 @@
 {
   "schemaVersion": 2,
   "repo": "yuma-seno/runpool",
-  "generatedAt": "2026-12-31T10:06:04.357Z",
+  "generatedAt": "2026-12-31T10:12:15.711Z",
   "fullReadAt": "2026-12-31T10:05:04.871Z",
-  "runNumber": "237",
+  "runNumber": "238",
   "truncated": [],
   "issues": [
     {
@@ -88,6 +88,57 @@
       "parent": null,
       "children": [
         {
+          "number": 193,
+          "title": "strict の runner の通信を、通信係コンテナとリポジトリごとのネットワークで絞り、nomap で起動する",
+          "url": "https://github.com/yuma-seno/runpool/issues/193",
+          "state": "running",
+          "subtreeState": "running",
+          "labels": [
+            "atomaton/in-progress",
+            "atomaton/sub-issue",
+            "atomaton/launched"
+          ],
+          "author": {
+            "login": "github-actions",
+            "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
+          },
+          "commenters": [],
+          "lastHumanComment": null,
+          "parent": 186,
+          "children": [],
+          "progress": {
+            "done": 0,
+            "total": 0
+          },
+          "updatedAt": "2026-12-31T10:12:14Z",
+          "prs": []
+        },
+        {
+          "number": 194,
+          "title": "strict の runner で、fork 由来の job を開始フックで止める（Worker の強制終了）",
+          "url": "https://github.com/yuma-seno/runpool/issues/194",
+          "state": "open",
+          "subtreeState": "open",
+          "labels": [
+            "atomaton/sub-issue",
+            "atomaton/launched"
+          ],
+          "author": {
+            "login": "github-actions",
+            "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
+          },
+          "commenters": [],
+          "lastHumanComment": null,
+          "parent": 186,
+          "children": [],
+          "progress": {
+            "done": 0,
+            "total": 0
+          },
+          "updatedAt": "2026-12-31T10:11:46Z",
+          "prs": []
+        },
+        {
           "number": 196,
           "title": "README に隔離の仕組みと限界、公開前の実機確認の手順を書く",
           "url": "https://github.com/yuma-seno/runpool/issues/196",
@@ -133,54 +184,6 @@
             "total": 0
           },
           "updatedAt": "2026-12-31T09:15:09Z",
-          "prs": []
-        },
-        {
-          "number": 194,
-          "title": "strict の runner で、fork 由来の job を開始フックで止める（Worker の強制終了）",
-          "url": "https://github.com/yuma-seno/runpool/issues/194",
-          "state": "open",
-          "subtreeState": "open",
-          "labels": [
-            "atomaton/sub-issue"
-          ],
-          "author": {
-            "login": "github-actions",
-            "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
-          },
-          "commenters": [],
-          "lastHumanComment": null,
-          "parent": 186,
-          "children": [],
-          "progress": {
-            "done": 0,
-            "total": 0
-          },
-          "updatedAt": "2026-12-31T09:15:04Z",
-          "prs": []
-        },
-        {
-          "number": 193,
-          "title": "strict の runner の通信を、通信係コンテナとリポジトリごとのネットワークで絞り、nomap で起動する",
-          "url": "https://github.com/yuma-seno/runpool/issues/193",
-          "state": "open",
-          "subtreeState": "open",
-          "labels": [
-            "atomaton/sub-issue"
-          ],
-          "author": {
-            "login": "github-actions",
-            "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
-          },
-          "commenters": [],
-          "lastHumanComment": null,
-          "parent": 186,
-          "children": [],
-          "progress": {
-            "done": 0,
-            "total": 0
-          },
-          "updatedAt": "2026-12-31T09:14:59Z",
           "prs": []
         },
         {
@@ -236,7 +239,7 @@
         "done": 1,
         "total": 5
       },
-      "updatedAt": "2026-12-31T10:05:43Z",
+      "updatedAt": "2026-12-31T10:11:47Z",
       "prs": []
     },
     {
