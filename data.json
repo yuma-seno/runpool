@@ -1,9 +1,9 @@
 {
   "schemaVersion": 2,
   "repo": "yuma-seno/runpool",
-  "generatedAt": "2026-12-31T10:19:30.666Z",
+  "generatedAt": "2026-12-31T10:23:32.719Z",
   "fullReadAt": "2026-12-31T10:05:04.871Z",
-  "runNumber": "239",
+  "runNumber": "241",
   "truncated": [],
   "issues": [
     {
@@ -118,11 +118,13 @@
               "title": "feat: strict の runner で fork 由来の job を開始フックで止める (#194)",
               "url": "https://github.com/yuma-seno/runpool/pull/199",
               "state": "OPEN",
-              "turnState": "open",
+              "turnState": "running",
               "draft": false,
-              "checks": "PENDING",
-              "labels": [],
-              "updatedAt": "2026-12-31T10:19:06Z",
+              "checks": "FAILURE",
+              "labels": [
+                "atomaton/in-progress"
+              ],
+              "updatedAt": "2026-12-31T10:23:29Z",
               "author": {
                 "login": "github-actions",
                 "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
@@ -168,9 +170,9 @@
               "state": "OPEN",
               "turnState": "open",
               "draft": false,
-              "checks": "PENDING",
+              "checks": "FAILURE",
               "labels": [],
-              "updatedAt": "2026-12-31T10:18:22Z",
+              "updatedAt": "2026-12-31T10:23:26Z",
               "author": {
                 "login": "github-actions",
                 "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
