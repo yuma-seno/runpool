@@ -1,0 +1,1457 @@
+diff --git a/README.md b/README.md
+index 27fa9812..a4b31e82 100644
+--- a/README.md
++++ b/README.md
+@@ -141,7 +141,7 @@ The JIT config is exposed to the container as `$ACTIONS_RUNNER_INPUT_JITCONFIG`
+ 
+ ## Containers inside jobs
+ 
+-`examples/Dockerfile` lets jobs run containers with rootless Podman inside the runner (`podman build`, `podman run`; `docker` is a link to `podman`, and the Docker CLI stays at `/usr/bin/docker`). The engine outside must be rootless Podman too. Neither `--privileged` nor `SYS_ADMIN` is used.
++`examples/Dockerfile` lets jobs run containers with rootless Podman inside the runner (`podman build`, `podman run`; `docker` is a link to `podman`, and the Docker CLI stays at `/usr/bin/docker`). The engine outside must be rootless Podman too, and the repository must be private: runpool checks this before it registers a runner. Neither `--privileged` nor `SYS_ADMIN` is used.
+ 
+ ```toml
+ engine = "podman"                  # top level
+@@ -149,16 +149,16 @@ engine = "podman"                  # top level
+ [[repo]]
+ repo = "OWNER/REPO"
+ dockerfile = "image/Dockerfile"    # a copy of examples/Dockerfile, relative to this file's folder
+-extra_args = ["--security-opt", "label=disable", "--device", "/dev/fuse"]
++nested_containers = true
+ ```
+ 
+-`label=disable` turns SELinux separation off for the runner container; `/dev/fuse` is for the inner image storage. Without them the runner still starts and jobs that use no containers work, but running a container fails. Docker as the outer engine has not been tried: do not add privileges to make it work.
++`nested_containers` starts the runner with `--security-opt label=disable --device /dev/fuse`. `label=disable` turns SELinux separation off for the runner container; `/dev/fuse` is for the inner image storage. Without them the runner still starts and jobs that use no containers work, but running a container fails. Docker as the outer engine has not been tried: do not add privileges to make it work.
+ 
+ Limits:
+ 
+ - **Run containers as `runner`, never as root.** Do not use `sudo podman` or `sudo docker`: inner root cannot run containers, even with `SYS_ADMIN`.
+ - **Inner containers share the runner's network.** Reach a server at `127.0.0.1:<its own port>`. `-p` does not remap ports, two containers cannot listen on the same port, and a container cannot be started on a network made with `docker network create`.
+-- **No resource limits** on inner containers (cgroups are off). Limit the runner itself through `extra_args`.
++- **No resource limits** on inner containers (cgroups are off). Limiting the runner itself through `extra_args` needs `isolation = "custom"`.
+ - **`services:` and `container:` in a workflow do not work**: the runner puts them on a network of their own. Start the container in a step instead, for example `docker run -d -e POSTGRES_PASSWORD=x postgres:16-alpine`.
+ - **Docker actions (`uses: docker://...` or an action with a Dockerfile) do not work**: the runner mounts `/var/run/docker.sock`, which does not exist.
+ - **Compose** needs Podman's API socket and `network_mode: host` on every service:
+@@ -207,7 +207,7 @@ The resident process has one `engine` for all repositories, but `runpool up` run
+    name_prefix = "runpool-podman"
+    labels = ["self-hosted", "linux", "runpool", "podman"]   # keep the labels your workflows use
+    dockerfile = "image/Dockerfile"
+-   extra_args = ["--security-opt", "label=disable", "--device", "/dev/fuse"]
++   nested_containers = true
+    # no [repo.cache] here
+    ```
+ 
+@@ -221,14 +221,14 @@ The resident process has one `engine` for all repositories, but `runpool up` run
+    ```powershell
+    runpool config set engine podman
+    Copy-Item -Recurse $env:APPDATA\runpool-podman\image $env:APPDATA\runpool\image
+-   runpool repo set OWNER/REPO --dockerfile $env:APPDATA\runpool\image\Dockerfile --extra-arg=--security-opt --extra-arg=label=disable --extra-arg=--device --extra-arg=/dev/fuse
++   runpool repo set OWNER/REPO --dockerfile $env:APPDATA\runpool\image\Dockerfile --nested-containers
+    ```
+ 
+-   `--extra-arg` replaces the current list, so repeat any argument you already had. Add the `podman` label to `labels` if the check workflow should still run.
++   `extra_args` that only passed those two options can be emptied (`runpool config set repo.OWNER/REPO.extra_args []`). Add the `podman` label to `labels` if the check workflow should still run.
+ 7. When `runpool status` shows the pool running, stop the `up` pool with Ctrl+C.
+ 8. If you use `[repo.cache]`, run `runpool doctor` and check that `cache:OWNER/REPO` passes. `cache-redirect:OWNER/REPO` appears once runners have reported, and should pass too.
+ 
+-To go back, run the same steps with `engine` set to `docker`.
++To go back, set `isolation = "custom"` for each repository (Docker is refused otherwise) and run the same steps with `engine` set to `docker`.
+ 
+ ## Commands
+ 
+diff --git a/examples/Dockerfile b/examples/Dockerfile
+index 507565e3..f342d7f7 100644
+--- a/examples/Dockerfile
++++ b/examples/Dockerfile
+@@ -25,8 +25,8 @@ RUN apt-get update \
+ # root-owned. This is safe only because the container is single-use.
+ RUN chown runner /usr/local/bin /usr/local/lib/node_modules
+ 
+-# Rootless podman for jobs (`docker` is a link to it). Run the container with
+-# `--security-opt label=disable --device /dev/fuse`; without them jobs that use no containers still work.
++# Rootless podman for jobs (`docker` is a link to it). Set `nested_containers = true` for the
++# repository; without it jobs that use no containers still work.
+ # Only the non-root `runner` can run containers: podman as root fails inside, even with SYS_ADMIN.
+ # - newuidmap/newgidmap get file capabilities instead of setuid root: setuid cannot write the id map
+ #   of a user namespace owned by `runner` when the outer container is itself rootless.
+diff --git a/examples/runpool.toml b/examples/runpool.toml
+index 4cc265ac..73d38c5b 100644
+--- a/examples/runpool.toml
++++ b/examples/runpool.toml
+@@ -10,9 +10,9 @@ labels = ["self-hosted", "linux", "runpool"]
+ dockerfile = "examples/Dockerfile"
+ # With the default image runpool adds `--user runner --entrypoint /actions-runner/run.sh`
+ # itself. Custom images must start run.sh with ACTIONS_RUNNER_INPUT_JITCONFIG set.
+-# For containers inside jobs (rootless Podman), set `engine = "podman"` above and uncomment this.
++# For containers inside jobs (rootless Podman, private repositories only), uncomment this.
+ # See README, "Containers inside jobs".
+-# extra_args = ["--security-opt", "label=disable", "--device", "/dev/fuse"]
++# nested_containers = true
+ 
+ # Optional: an Actions cache server run beside the pool (nothing starts without `image`).
+ # [repo.cache]
+diff --git a/src/cmds.rs b/src/cmds.rs
+index 2b16d288..8c5be667 100644
+--- a/src/cmds.rs
++++ b/src/cmds.rs
+@@ -22,8 +22,8 @@ impl Resident for DaemonClient {
+ }
+ 
+ pub trait EngineProbe {
+-    /// The binary (`docker` / `podman`) that `engine` (auto|docker|podman) resolves to.
+-    async fn detect(&self, pref: &str) -> Result<String, String>;
++    /// The engine that `engine` (auto|docker|podman) resolves to.
++    async fn detect(&self, pref: &str) -> Result<crate::engine::Engine, String>;
+     async fn running(&self, bin: &str) -> Result<(), String>;
+     async fn has_image(&self, bin: &str, image: &str) -> bool;
+     /// Whether the cache server container of pool `pool` is running.
+@@ -45,10 +45,9 @@ impl RealEngine {
+ }
+ 
+ impl EngineProbe for RealEngine {
+-    async fn detect(&self, pref: &str) -> Result<String, String> {
++    async fn detect(&self, pref: &str) -> Result<crate::engine::Engine, String> {
+         crate::engine::Engine::detect(pref)
+             .await
+-            .map(|e| e.bin().to_string())
+             .map_err(|e| e.to_string())
+     }
+     async fn running(&self, bin: &str) -> Result<(), String> {
+@@ -388,7 +387,9 @@ pub async fn doctor<R: Resident, E: EngineProbe>(env: &DoctorEnv<'_, R, E>) -> O
+         .unwrap_or_default();
+     let pref = cfg.as_ref().map(|c| c.engine.as_str()).unwrap_or("auto");
+ 
+-    let bin = match env.engine.detect(pref).await {
++    let detected = env.engine.detect(pref).await;
++    let engine = detected.as_ref().ok().cloned();
++    let bin = match detected.map(|e| e.bin().to_string()) {
+         Ok(bin) => {
+             checks.push(check("engine", true, format!("found `{bin}`"), ""));
+             Some(bin)
+@@ -398,7 +399,7 @@ pub async fn doctor<R: Resident, E: EngineProbe>(env: &DoctorEnv<'_, R, E>) -> O
+                 "engine",
+                 false,
+                 e,
+-                "install Docker or Podman, or set `engine` in the config",
++                "install rootless Podman (Docker needs isolation = \"custom\"), or set `engine`",
+             ));
+             None
+         }
+@@ -483,6 +484,20 @@ pub async fn doctor<R: Resident, E: EngineProbe>(env: &DoctorEnv<'_, R, E>) -> O
+         });
+     }
+ 
++    for r in &repos {
++        let checked = match &engine {
++            Some(e) => crate::isolation::check_engine(r, e),
++            None => crate::isolation::check_config(pref, r),
++        };
++        let (ok, detail) = match checked {
++            Ok(()) if r.is_strict() => (true, "strict".to_string()),
++            Ok(()) => (true, "custom".to_string()),
++            Err(e) => (false, format!("{e:#}")),
++        };
++        let name = format!("isolation:{}", r.display_name());
++        checks.push(check(&name, ok, detail, "apply a fix named above"));
++    }
++
+     checks.push(permissions(env));
+ 
+     if let Some(reg) = &env.registered_exe {
+@@ -674,11 +689,12 @@ mod tests {
+         running: bool,
+         image: bool,
+         cache: bool,
++        rootless: Option<bool>,
+     }
+     impl EngineProbe for FakeEngine {
+-        async fn detect(&self, _: &str) -> Result<String, String> {
++        async fn detect(&self, _: &str) -> Result<crate::engine::Engine, String> {
+             if self.present {
+-                Ok("docker".into())
++                Ok(crate::engine::Engine::fake("podman", self.rootless))
+             } else {
+                 Err("no container engine found".into())
+             }
+@@ -821,6 +837,7 @@ mod tests {
+             running: true,
+             image: true,
+             cache: true,
++            rootless: Some(true),
+         }
+     }
+ 
+@@ -837,6 +854,25 @@ mod tests {
+         }
+     }
+ 
++    #[tokio::test]
++    async fn doctor_says_why_a_strict_repo_cannot_run_on_this_engine() {
++        let (dir, cfg) = tmp_cfg(CFG);
++        let store = MemoryStore::default();
++        let engine = FakeEngine {
++            rootless: Some(false),
++            ..good_engine()
++        };
++        let o = doctor(&env(&store, dir.path(), cfg, false, engine)).await;
++        let c = o.value["checks"]
++            .as_array()
++            .unwrap()
++            .iter()
++            .find(|c| c["name"] == "isolation:a/b")
++            .expect("an isolation check");
++        assert_eq!(c["ok"], false);
++        assert!(c["detail"].as_str().unwrap().contains("rootful"), "{c}");
++    }
++
+     #[tokio::test]
+     async fn doctor_surfaces_a_failed_image_build() {
+         let dir = tempfile::tempdir().unwrap();
+@@ -1046,6 +1082,7 @@ mod tests {
+             running: false,
+             image: false,
+             cache: true,
++            rootless: Some(true),
+         };
+         let o = doctor(&env(&store, d.path(), p, false, engine)).await;
+         assert_eq!(o.exit, 1);
+@@ -1084,6 +1121,7 @@ mod tests {
+             running: false,
+             image: false,
+             cache: true,
++            rootless: Some(true),
+         };
+         let o = doctor(&env(
+             &store,
+diff --git a/src/config.rs b/src/config.rs
+index 10d73cd2..4e2e4dc5 100644
+--- a/src/config.rs
++++ b/src/config.rs
+@@ -7,7 +7,7 @@ use std::path::{Path, PathBuf};
+ pub const DEFAULT_IMAGE: &str = "myoung34/github-runner:ubuntu-noble";
+ 
+ pub const TEMPLATE: &str = r#"# runpool configuration
+-# "docker", "podman" or "auto" (docker first, then podman).
++# "docker", "podman" or "auto" (rootless Podman first, then Docker, then any Podman).
+ engine = "auto"
+ # state_file = "runpool.state.json"
+ 
+@@ -41,6 +41,12 @@ image = "myoung34/github-runner:ubuntu-noble"
+ # `--user`/`--entrypoint` given here wins). Custom images must start `run.sh`
+ # themselves with ACTIONS_RUNNER_INPUT_JITCONFIG set.
+ extra_args = []
++# "strict" (the default) accepts only a rootless Podman and no extra_args. "custom" lifts
++# both limits.
++# isolation = "strict"
++# Lets jobs run containers inside the runner (see README, "Containers inside jobs").
++# With extra_args, a rootful engine or this, the repository has to be private.
++# nested_containers = false
+ # Optional command override (default: the image's own entrypoint).
+ # command = ["./run.sh"]
+ # Name of the env var that receives the JIT config inside the container.
+@@ -56,6 +62,15 @@ jit_env = "ACTIONS_RUNNER_INPUT_JITCONFIG"
+ # cleanup_days = 7           # remove entries unused this long; 0 keeps them
+ "#;
+ 
++/// How far a repository's runners are walled off from this machine.
++#[derive(Debug, Clone, Copy, Default, Serialize, Deserialize, PartialEq, Eq, clap::ValueEnum)]
++#[serde(rename_all = "lowercase")]
++pub enum Isolation {
++    #[default]
++    Strict,
++    Custom,
++}
++
+ /// One pool: the runners kept alive for a single repository (or organisation).
+ #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+ #[serde(deny_unknown_fields)]
+@@ -79,6 +94,11 @@ pub struct RepoConfig {
+     pub labels: Vec<String>,
+     #[serde(default)]
+     pub extra_args: Vec<String>,
++    #[serde(default)]
++    pub isolation: Isolation,
++    /// Jobs of this repository run containers inside the runner.
++    #[serde(default)]
++    pub nested_containers: bool,
+     #[serde(default = "default_prefix")]
+     pub name_prefix: String,
+     #[serde(default = "default_group")]
+@@ -204,6 +224,10 @@ mod legacy {
+         pub build_context: Option<PathBuf>,
+         #[serde(default)]
+         pub extra_args: Vec<String>,
++        #[serde(default)]
++        pub isolation: super::Isolation,
++        #[serde(default)]
++        pub nested_containers: bool,
+         pub command: Option<Vec<String>>,
+         #[serde(default = "default_jit_env")]
+         pub jit_env: String,
+@@ -227,6 +251,8 @@ mod legacy {
+                 dockerfile: None,
+                 build_context: None,
+                 extra_args: vec![],
++                isolation: Default::default(),
++                nested_containers: false,
+                 command: None,
+                 jit_env: default_jit_env(),
+             }
+@@ -249,6 +275,8 @@ mod legacy {
+                     size: c.pool.size,
+                     labels: c.pool.labels,
+                     extra_args: c.container.extra_args,
++                    isolation: c.container.isolation,
++                    nested_containers: c.container.nested_containers,
+                     name_prefix: c.pool.name_prefix,
+                     runner_group_id: c.pool.runner_group_id,
+                     command: c.container.command,
+@@ -344,6 +372,12 @@ impl RepoConfig {
+         }
+     }
+ 
++    /// Whether the strict rules apply. Every caller that treats a repository differently by
++    /// isolation asks here.
++    pub fn is_strict(&self) -> bool {
++        self.isolation == Isolation::Strict
++    }
++
+     /// Human-readable identity, used in error messages.
+     pub fn display_name(&self) -> String {
+         self.repo
+@@ -587,6 +621,8 @@ max_secs = 60
+                 size: 2,
+                 labels: vec!["x".into()],
+                 extra_args: vec!["--cpus=2".into()],
++                isolation: Isolation::Strict,
++                nested_containers: false,
+                 name_prefix: "bee".into(),
+                 runner_group_id: 7,
+                 command: None,
+@@ -610,6 +646,27 @@ max_secs = 60
+         assert_eq!(bare.repos[0].cache.as_ref().unwrap().image, None);
+     }
+ 
++    #[test]
++    fn isolation_is_strict_unless_written_custom() {
++        let plain = Config::parse(&one("")).unwrap();
++        assert!(plain.repos[0].is_strict());
++        assert!(!plain.repos[0].nested_containers);
++        let custom = Config::parse(&one("isolation=\"custom\"\nnested_containers=true\n")).unwrap();
++        assert!(!custom.repos[0].is_strict());
++        assert!(custom.repos[0].nested_containers);
++        assert!(Config::parse(&one("isolation=\"loose\"\n")).is_err());
++    }
++
++    #[test]
++    fn legacy_layout_can_say_custom() {
++        let cfg = Config::parse(
++            "[github]\nrepo=\"a/b\"\n[container]\nisolation=\"custom\"\nnested_containers=true\n",
++        )
++        .unwrap();
++        assert!(!cfg.repos[0].is_strict());
++        assert!(cfg.repos[0].nested_containers);
++    }
++
+     #[test]
+     fn legacy_minimal_uses_defaults() {
+         let cfg = Config::parse("[github]\norg = \"acme\"\n").unwrap();
+diff --git a/src/config_cmd.rs b/src/config_cmd.rs
+index 94f68795..ed339e53 100644
+--- a/src/config_cmd.rs
++++ b/src/config_cmd.rs
+@@ -41,6 +41,11 @@ pub fn run(cmd: ConfigCmd, path: &Path) -> Result<Outcome, CliError> {
+         )),
+         ConfigCmd::Validate => {
+             let cfg = load_config(path)?;
++            for r in cfg.repos.iter().filter(|r| r.enabled) {
++                crate::isolation::check_config(&cfg.engine, r).map_err(|e| {
++                    CliError::new("invalid_config", EXIT_BAD_ARGS, format!("{e:#}"))
++                })?;
++            }
+             Ok(Outcome::ok(
+                 json!({"valid": true, "path": path, "repos": cfg.repos.len()}),
+                 format!("{} is valid ({} repos)", path.display(), cfg.repos.len()),
+@@ -190,6 +195,20 @@ mod tests {
+         (d, p)
+     }
+ 
++    #[test]
++    fn validate_names_what_strict_does_not_allow_and_set_can_fix_it() {
++        let (_d, p) = cfg_file("[[repo]]\nrepo = \"a/b\"\nextra_args = [\"--cpus=2\"]\n");
++        let e = run(ConfigCmd::Validate, &p).err().expect("invalid");
++        assert_eq!(e.exit, EXIT_BAD_ARGS);
++        assert!(
++            e.message.contains("repo.a/b.isolation custom"),
++            "{}",
++            e.message
++        );
++        set_cmd(&p, "repo.a/b.isolation", "custom", false).unwrap();
++        assert!(run(ConfigCmd::Validate, &p).is_ok());
++    }
++
+     #[test]
+     fn path_reports_location() {
+         let (_d, p) = cfg_file(CFG);
+diff --git a/src/daemon.rs b/src/daemon.rs
+index 3681405a..6500f071 100644
+--- a/src/daemon.rs
++++ b/src/daemon.rs
+@@ -136,6 +136,7 @@ impl PoolFactory for RealPoolFactory {
+         let token = resolve_token(self.store.as_ref(), repo)?;
+         let gh = crate::github::GitHub::new(&repo.api_url, repo.scope()?, token)?;
+         let engine = crate::engine::Engine::detect(&globals.engine).await?;
++        crate::isolation::check_engine(repo, &engine)?;
+         let eng = &engine;
+         let image = image_for(repo, |df, ctx| async move {
+             eng.build(&df, ctx.as_deref()).await
+@@ -210,6 +211,8 @@ pub struct RepoStatus {
+     pub size: usize,
+     pub image: String,
+     pub labels: Vec<String>,
++    pub isolation: crate::config::Isolation,
++    pub nested_containers: bool,
+     /// running | draining | disabled | failed | stopped
+     pub state: &'static str,
+     pub error: Option<String>,
+@@ -383,6 +386,8 @@ impl<F: PoolFactory> Daemon<F> {
+                     size: 0,
+                     image: String::new(),
+                     labels: vec![],
++                    isolation: Default::default(),
++                    nested_containers: false,
+                     state: "draining",
+                     error: None,
+                     slots: h.slots(),
+@@ -660,6 +665,8 @@ fn status_of(g: &Inner, r: &RepoConfig) -> RepoStatus {
+             .unwrap_or(&r.image)
+             .to_string(),
+         labels: r.labels.clone(),
++        isolation: r.isolation,
++        nested_containers: r.nested_containers,
+         state,
+         error,
+         slots: pool
+diff --git a/src/engine.rs b/src/engine.rs
+index 02f9da35..3714a0d3 100644
+--- a/src/engine.rs
++++ b/src/engine.rs
+@@ -5,6 +5,7 @@ use std::collections::hash_map::DefaultHasher;
+ use std::hash::{Hash, Hasher};
+ use std::path::Path;
+ use std::process::Stdio;
++use std::time::Duration;
+ use tokio::process::Child;
+ 
+ use crate::proc::tokio_command;
+@@ -12,36 +13,100 @@ use crate::proc::tokio_command;
+ /// Container label carrying the id of the pool that started it.
+ pub const POOL_LABEL: &str = "runpool.pool";
+ 
++/// Whether `bin` runs at all, and then whether it says it is rootless.
++async fn probe(bin: &'static str) -> Result<Option<bool>, String> {
++    match tokio_command(bin).arg("--version").status().await {
++        Ok(s) if s.success() => Ok(rootless_of(bin).await),
++        Ok(s) => Err(format!("`{bin} --version` exited with {s}")),
++        Err(e) => Err(format!("`{bin}`: {e}")),
++    }
++}
++
++async fn rootless_of(bin: &str) -> Option<bool> {
++    let format = match bin {
++        "podman" => "{{.Host.Security.Rootless}}",
++        _ => "{{.SecurityOptions}}",
++    };
++    let mut cmd = tokio_command(bin);
++    cmd.args(["info", "--format", format]).kill_on_drop(true);
++    let out = tokio::time::timeout(Duration::from_secs(30), cmd.output())
++        .await
++        .ok()?
++        .ok()?;
++    if !out.status.success() {
++        return None;
++    }
++    let said = String::from_utf8_lossy(&out.stdout);
++    match bin {
++        "podman" => said.trim().parse().ok(),
++        _ => Some(said.contains("name=rootless")),
++    }
++}
++
+ #[derive(Debug, Clone)]
+ pub struct Engine {
+     bin: String,
++    /// What the engine said about itself; `None` when it did not answer.
++    rootless: Option<bool>,
+ }
+ 
+ impl Engine {
+     /// Resolve `auto` / `docker` / `podman` to a working binary.
+     pub async fn detect(pref: &str) -> Result<Self> {
+-        let candidates: Vec<&str> = match pref {
+-            "docker" => vec!["docker"],
+-            "podman" => vec!["podman"],
+-            _ => vec!["docker", "podman"],
++        Self::detect_with(pref, probe).await
++    }
++
++    /// `detect` with the question "is this binary there, and is it rootless" handed in.
++    /// `auto` takes a rootless Podman first, the only engine a strict repository accepts,
++    /// then Docker, then whatever Podman there is.
++    pub async fn detect_with<F, Fut>(pref: &str, probe: F) -> Result<Self>
++    where
++        F: Fn(&'static str) -> Fut,
++        Fut: std::future::Future<Output = Result<Option<bool>, String>>,
++    {
++        let candidates: &[&'static str] = match pref {
++            "docker" => &["docker"],
++            "podman" => &["podman"],
++            _ => &["podman", "docker"],
+         };
++        let mut fallback = None;
+         let mut failures = Vec::new();
+-        for c in &candidates {
+-            match tokio_command(c).arg("--version").status().await {
+-                Ok(s) if s.success() => {
+-                    return Ok(Self {
+-                        bin: (*c).to_string(),
+-                    })
++        for &bin in candidates {
++            match probe(bin).await {
++                Ok(rootless) => {
++                    let found = Self {
++                        bin: bin.into(),
++                        rootless,
++                    };
++                    if pref == "auto" && bin == "podman" && rootless != Some(true) {
++                        fallback = Some(found);
++                    } else {
++                        return Ok(found);
++                    }
+                 }
+-                Ok(s) => failures.push(format!("`{c} --version` exited with {s}")),
+-                Err(e) => failures.push(format!("`{c}`: {e}")),
++                Err(e) => failures.push(e),
+             }
+         }
+-        bail!(
+-            "no container engine found (tried: {}): {}",
+-            candidates.join(", "),
+-            failures.join("; ")
+-        )
++        match fallback {
++            Some(found) => Ok(found),
++            None => bail!(
++                "no container engine found (tried: {}): {}",
++                candidates.join(", "),
++                failures.join("; ")
++            ),
++        }
++    }
++
++    #[cfg(test)]
++    pub fn fake(bin: &str, rootless: Option<bool>) -> Self {
++        Self {
++            bin: bin.into(),
++            rootless,
++        }
++    }
++
++    pub fn rootless(&self) -> Option<bool> {
++        self.rootless
+     }
+ 
+     pub fn bin(&self) -> &str {
+@@ -201,6 +266,44 @@ mod tests {
+     use super::*;
+     use std::path::PathBuf;
+ 
++    /// What `detect` picks when each installed binary answers as listed; the rest are absent.
++    async fn pick(pref: &str, installed: &[(&str, Option<bool>)]) -> (String, Option<bool>) {
++        let e = Engine::detect_with(pref, |bin| {
++            let found = installed.iter().find(|(b, _)| *b == bin).map(|(_, r)| *r);
++            async move { found.ok_or_else(|| "not found".to_string()) }
++        })
++        .await
++        .unwrap();
++        (e.bin().to_string(), e.rootless())
++    }
++
++    #[tokio::test]
++    async fn auto_takes_rootless_podman_first() {
++        let both = [("docker", Some(false)), ("podman", Some(true))];
++        assert_eq!(pick("auto", &both).await, ("podman".into(), Some(true)));
++    }
++
++    #[tokio::test]
++    async fn auto_prefers_docker_to_a_podman_that_is_not_rootless() {
++        for podman in [Some(false), None] {
++            let both = [("docker", Some(false)), ("podman", podman)];
++            assert_eq!(pick("auto", &both).await.0, "docker");
++            assert_eq!(pick("auto", &both[1..]).await, ("podman".into(), podman));
++        }
++    }
++
++    #[tokio::test]
++    async fn a_named_engine_is_used_as_is() {
++        let both = [("docker", Some(false)), ("podman", Some(true))];
++        assert_eq!(pick("docker", &both).await.0, "docker");
++        assert_eq!(pick("podman", &both).await.0, "podman");
++        assert!(
++            Engine::detect_with("podman", |_| async { Err("not found".to_string()) })
++                .await
++                .is_err()
++        );
++    }
++
+     #[test]
+     fn run_args_never_contain_secret_value() {
+         let a = Engine::run_args(
+diff --git a/src/github.rs b/src/github.rs
+index 38178805..73a0eded 100644
+--- a/src/github.rs
++++ b/src/github.rs
+@@ -1,6 +1,6 @@
+ //! Minimal GitHub REST client for self-hosted runner registration (JIT config).
+ 
+-use anyhow::{Context, Result};
++use anyhow::{bail, Context, Result};
+ use reqwest::{header, Response, StatusCode};
+ use serde::Deserialize;
+ use serde_json::json;
+@@ -128,6 +128,47 @@ impl GitHub {
+             .context("unexpected generate-jitconfig response")
+     }
+ 
++    /// A public repository this scope's runners could take jobs from, if there is one. An
++    /// error means it could not be established, which is not the same as there being none.
++    pub async fn public_repo(&self) -> Result<Option<String>> {
++        if let Some(name) = self.scope.strip_prefix("repos/") {
++            let v = self
++                .get_json(format!("{}/{}", self.base, self.scope))
++                .await?;
++            return match v["private"].as_bool() {
++                Some(true) => Ok(None),
++                Some(false) => Ok(Some(name.to_string())),
++                None => bail!("GitHub did not say whether {name} is private"),
++            };
++        }
++        for page in 1..=100 {
++            let v = self
++                .get_json(format!(
++                    "{}/{}/repos?type=public&per_page=100&page={page}",
++                    self.base, self.scope
++                ))
++                .await?;
++            let list = v.as_array().context("unexpected repository list")?;
++            for r in list {
++                let name = r["full_name"].as_str().unwrap_or("a repository");
++                match r["private"].as_bool() {
++                    Some(true) => {}
++                    Some(false) => return Ok(Some(name.to_string())),
++                    None => bail!("GitHub did not say whether {name} is private"),
++                }
++            }
++            if list.len() < 100 {
++                return Ok(None);
++            }
++        }
++        bail!("too many repositories to look through")
++    }
++
++    async fn get_json(&self, url: String) -> Result<serde_json::Value> {
++        let resp = self.req(reqwest::Method::GET, url).send().await?;
++        Ok(Self::check(resp).await?.json().await?)
++    }
++
+     pub async fn get_runner(&self, id: u64) -> Result<RunnerInfo> {
+         let resp = self
+             .req(reqwest::Method::GET, self.url(&format!("/{id}")))
+@@ -176,6 +217,75 @@ pub fn retry_after_of(err: &anyhow::Error) -> Option<Duration> {
+     err.downcast_ref::<ApiError>().and_then(|a| a.retry_after)
+ }
+ 
++/// A GitHub stand-in: answers the visibility questions, records every request and refuses
++/// registration.
++#[cfg(test)]
++pub(crate) mod fake {
++    use super::GitHub;
++    use crate::config::RepoConfig;
++    use axum::http::{StatusCode, Uri};
++    use axum::response::IntoResponse;
++    use serde_json::json;
++    use std::sync::{Arc, Mutex};
++
++    #[derive(Clone, Copy)]
++    pub enum Visibility {
++        Private,
++        Public,
++        /// The lookup is refused.
++        Error,
++        /// The lookup succeeds but does not say.
++        Unreadable,
++    }
++
++    pub struct FakeGitHub {
++        url: String,
++        seen: Arc<Mutex<Vec<String>>>,
++    }
++
++    impl FakeGitHub {
++        pub async fn start(answer: Visibility) -> Self {
++            let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
++            let url = format!("http://{}", listener.local_addr().unwrap());
++            let seen: Arc<Mutex<Vec<String>>> = Arc::default();
++            let log = seen.clone();
++            let app = axum::Router::new().fallback(move |method: axum::http::Method, uri: Uri| {
++                let log = log.clone();
++                async move {
++                    log.lock().unwrap().push(format!("{method} {}", uri.path()));
++                    let org_list =
++                        uri.path().starts_with("/orgs/") && uri.path().ends_with("/repos");
++                    if uri.path().contains("/actions/runners") {
++                        return StatusCode::INTERNAL_SERVER_ERROR.into_response();
++                    }
++                    let body = match (answer, org_list) {
++                        (Visibility::Error, _) => return StatusCode::NOT_FOUND.into_response(),
++                        (Visibility::Unreadable, _) => json!({}),
++                        (Visibility::Private, true) => json!([]),
++                        (Visibility::Public, true) => {
++                            json!([{"full_name": "acme/open", "private": false}])
++                        }
++                        (Visibility::Private, false) => json!({"private": true}),
++                        (Visibility::Public, false) => json!({"private": false}),
++                    };
++                    axum::Json(body).into_response()
++                }
++            });
++            tokio::spawn(async move { axum::serve(listener, app).await });
++            Self { url, seen }
++        }
++
++        pub fn client(&self, repo: &RepoConfig) -> GitHub {
++            GitHub::new(&self.url, repo.scope().unwrap(), "t".into()).unwrap()
++        }
++
++        /// `METHOD /path` of each request so far.
++        pub fn requests(&self) -> Vec<String> {
++            self.seen.lock().unwrap().clone()
++        }
++    }
++}
++
+ #[cfg(test)]
+ mod tests {
+     use super::*;
+diff --git a/src/gui/settings.rs b/src/gui/settings.rs
+index 06aa78cb..dbabc37c 100644
+--- a/src/gui/settings.rs
++++ b/src/gui/settings.rs
+@@ -89,9 +89,23 @@ fn edit_form_of(row: &RepoRow) -> AddForm {
+         labels: row.labels.join(", "),
+         image,
+         dockerfile,
++        custom: row.custom,
++        nested_containers: row.nested_containers,
+     }
+ }
+ 
++fn isolation_rows(ui: &mut egui::Ui, f: &mut AddForm) {
++    ui.label("Isolation");
++    ui.checkbox(
++        &mut f.custom,
++        "custom (allows extra_args, Docker and rootful engines)",
++    );
++    ui.end_row();
++    ui.label("Containers in jobs");
++    ui.checkbox(&mut f.nested_containers, "private repositories only");
++    ui.end_row();
++}
++
+ /// Overwrite before dropping so the typed token does not linger in the allocation.
+ fn wipe(s: &mut String) {
+     let n = s.len();
+@@ -203,6 +217,7 @@ impl App {
+                 egui::TextEdit::singleline(&mut f.labels).hint_text("ubuntu-latest, self-hosted"),
+             );
+             ui.end_row();
++            isolation_rows(ui, f);
+         });
+         // The inactive source is blanked so the submitted body carries only the chosen one.
+         if *use_dockerfile {
+@@ -308,6 +323,12 @@ impl App {
+                         ui.label("Labels");
+                         ui.label(row.labels.join(", "));
+                         ui.end_row();
++                        ui.label("Isolation");
++                        ui.label(if row.custom { "custom" } else { "strict" });
++                        ui.end_row();
++                        ui.label("Containers in jobs");
++                        ui.label(if row.nested_containers { "yes" } else { "no" });
++                        ui.end_row();
+                     });
+                 if let Some((id, form)) = self.edit.as_mut().filter(|e| e.0 == row.id) {
+                     egui::Grid::new(format!("edit {id}"))
+@@ -328,6 +349,7 @@ impl App {
+                             ui.label("Labels");
+                             ui.text_edit_singleline(&mut form.labels);
+                             ui.end_row();
++                            isolation_rows(ui, form);
+                         });
+                     ui.label("To change the repository, remove it and add it again.");
+                     ui.label("Saving restarts the pool.");
+diff --git a/src/isolation.rs b/src/isolation.rs
+new file mode 100644
+index 00000000..ecb263b7
+--- /dev/null
++++ b/src/isolation.rs
+@@ -0,0 +1,236 @@
++//! What a repository's `isolation` allows, and when its runners may be registered.
++
++use crate::config::RepoConfig;
++use crate::engine::Engine;
++use crate::github::GitHub;
++use anyhow::{bail, Context, Result};
++
++/// The rules the file alone can break.
++pub fn check_config(engine_pref: &str, repo: &RepoConfig) -> Result<()> {
++    let engine = (engine_pref == "docker").then(|| docker_refused(engine_pref));
++    refuse(repo, engine)
++}
++
++/// Every rule a pool must pass before it starts on `engine`.
++pub fn check_engine(repo: &RepoConfig, engine: &Engine) -> Result<()> {
++    let problem = match (engine.bin(), engine.rootless()) {
++        ("podman", Some(true)) => None,
++        ("podman", Some(false)) => Some(
++            "the Podman engine is rootful. Use a rootless one (`runpool config set engine \
++             podman`, and make Podman rootless: on Windows and macOS `podman machine set \
++             --rootful=false`; on Linux run runpool as an ordinary user)"
++                .to_string(),
++        ),
++        ("podman", None) => Some(
++            "Podman did not answer whether it is rootless. Start it (on Windows and macOS: \
++             `podman machine start`; `runpool config set engine podman` if it is not the \
++             configured engine), then restart runpool"
++                .to_string(),
++        ),
++        (bin, _) => Some(docker_refused(bin)),
++    };
++    refuse(repo, problem)
++}
++
++fn docker_refused(bin: &str) -> String {
++    format!("the engine is {bin}. Install rootless Podman, then `runpool config set engine podman`")
++}
++
++/// One error naming everything `strict` does not allow here, each with its fix.
++fn refuse(repo: &RepoConfig, engine_problem: Option<String>) -> Result<()> {
++    if !repo.is_strict() {
++        return Ok(());
++    }
++    let id = repo.display_name();
++    let mut problems = Vec::new();
++    if !repo.extra_args.is_empty() {
++        problems.push(format!(
++            "extra_args is set. Remove it: `runpool config set repo.{id}.extra_args []` (if it \
++             was there to run containers inside jobs, set `nested_containers = true` instead: \
++             `runpool config set repo.{id}.nested_containers true`)"
++        ));
++    }
++    problems.extend(engine_problem);
++    if problems.is_empty() {
++        return Ok(());
++    }
++    bail!(
++        "{id}: isolation = \"strict\" (the default) does not allow this:\n- {}\n\
++         To keep it as it is instead (private repositories only): \
++         `runpool config set repo.{id}.isolation custom`.\n\
++         Restart runpool after changing the file. `config set` does not edit the old [github] \
++         layout: there, write these keys under [container].",
++        problems.join("\n- ")
++    )
++}
++
++/// Asked right before each registration. A repository that loosens the walls around its
++/// runners is registered only while GitHub confirms that nobody outside can send it jobs.
++pub async fn ensure_private(repo: &RepoConfig, engine: &Engine, gh: &GitHub) -> Result<()> {
++    let loosened = !repo.extra_args.is_empty()
++        || repo.nested_containers
++        // An engine that did not say is not known to be rootless.
++        || engine.rootless() != Some(true);
++    if !loosened {
++        return Ok(());
++    }
++    let id = repo.display_name();
++    let why = "a repository using extra_args, a rootful engine or nested_containers must be \
++               private";
++    let public = gh.public_repo().await.with_context(|| {
++        format!("{id}: not registering a runner: could not confirm it is private ({why})")
++    })?;
++    match public {
++        Some(name) => bail!("{id}: not registering a runner: {name} is public ({why})"),
++        None => Ok(()),
++    }
++}
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++    use crate::config::Config;
++    use crate::github::fake::{FakeGitHub, Visibility};
++
++    fn repo(entry: &str) -> RepoConfig {
++        Config::parse(&format!("[[repo]]\n{entry}"))
++            .unwrap()
++            .repos
++            .remove(0)
++    }
++
++    fn rootless() -> Engine {
++        Engine::fake("podman", Some(true))
++    }
++
++    fn refusal(r: Result<()>) -> String {
++        format!("{:#}", r.expect_err("should have been refused"))
++    }
++
++    #[test]
++    fn strict_refuses_extra_args_and_says_how_to_fix_it() {
++        let r = repo("repo=\"a/b\"\nextra_args=[\"--cpus=2\"]\n");
++        for msg in [
++            refusal(check_config("auto", &r)),
++            refusal(check_engine(&r, &rootless())),
++        ] {
++            assert!(msg.contains("a/b"), "{msg}");
++            assert!(msg.contains("repo.a/b.isolation custom"), "{msg}");
++            assert!(msg.contains("repo.a/b.extra_args []"), "{msg}");
++            assert!(msg.contains("nested_containers = true"), "{msg}");
++        }
++    }
++
++    #[test]
++    fn strict_refuses_every_engine_but_rootless_podman() {
++        let r = repo("repo=\"a/b\"\n");
++        assert!(check_engine(&r, &rootless()).is_ok());
++        for (bin, mode, names) in [
++            ("docker", Some(false), "docker"),
++            ("docker", Some(true), "docker"),
++            ("podman", Some(false), "rootful"),
++            ("podman", None, "did not answer"),
++        ] {
++            let msg = refusal(check_engine(&r, &Engine::fake(bin, mode)));
++            assert!(msg.contains(names), "{msg}");
++            assert!(msg.contains("engine podman"), "{msg}");
++            assert!(msg.contains("repo.a/b.isolation custom"), "{msg}");
++        }
++    }
++
++    #[test]
++    fn a_file_that_names_docker_for_a_strict_repo_is_already_wrong() {
++        let msg = refusal(check_config("docker", &repo("repo=\"a/b\"\n")));
++        assert!(msg.contains("engine podman"), "{msg}");
++    }
++
++    #[test]
++    fn every_broken_rule_is_reported_at_once() {
++        let r = repo("repo=\"a/b\"\nextra_args=[\"--cpus=2\"]\n");
++        let msg = refusal(check_engine(&r, &Engine::fake("docker", Some(false))));
++        assert!(
++            msg.contains("extra_args") && msg.contains("engine podman"),
++            "{msg}"
++        );
++    }
++
++    #[test]
++    fn custom_allows_extra_args_and_any_engine() {
++        let r = repo("repo=\"a/b\"\nisolation=\"custom\"\nextra_args=[\"--cpus=2\"]\n");
++        assert!(check_config("docker", &r).is_ok());
++        assert!(check_engine(&r, &Engine::fake("docker", Some(false))).is_ok());
++        assert!(check_engine(&r, &Engine::fake("podman", None)).is_ok());
++    }
++
++    #[test]
++    fn strict_allows_nested_containers() {
++        let r = repo("repo=\"a/b\"\nnested_containers=true\n");
++        assert!(check_config("auto", &r).is_ok());
++        assert!(check_engine(&r, &rootless()).is_ok());
++    }
++
++    /// The three things that make a repository have to be private.
++    fn risky(owner: &str) -> [(RepoConfig, Engine); 3] {
++        [
++            (
++                repo(&format!(
++                    "{owner}\nisolation=\"custom\"\nextra_args=[\"--cpus=2\"]\n"
++                )),
++                rootless(),
++            ),
++            (
++                repo(&format!("{owner}\nnested_containers=true\n")),
++                rootless(),
++            ),
++            (
++                repo(&format!("{owner}\nisolation=\"custom\"\n")),
++                Engine::fake("docker", Some(false)),
++            ),
++        ]
++    }
++
++    async fn ask(case: &(RepoConfig, Engine), answer: Visibility) -> Result<()> {
++        let fake = FakeGitHub::start(answer).await;
++        ensure_private(&case.0, &case.1, &fake.client(&case.0)).await
++    }
++
++    #[tokio::test]
++    async fn a_risky_repo_is_registered_only_when_private() {
++        for case in risky("repo=\"a/b\"") {
++            assert!(ask(&case, Visibility::Private).await.is_ok());
++            let msg = refusal(ask(&case, Visibility::Public).await);
++            assert!(msg.contains("a/b is public"), "{msg}");
++            for unknown in [Visibility::Error, Visibility::Unreadable] {
++                let msg = refusal(ask(&case, unknown).await);
++                assert!(msg.contains("could not confirm"), "{msg}");
++            }
++        }
++    }
++
++    #[tokio::test]
++    async fn a_risky_org_is_registered_only_without_public_repos() {
++        for case in risky("org=\"acme\"") {
++            assert!(ask(&case, Visibility::Private).await.is_ok());
++            let msg = refusal(ask(&case, Visibility::Public).await);
++            assert!(msg.contains("acme/open is public"), "{msg}");
++            for unknown in [Visibility::Error, Visibility::Unreadable] {
++                let msg = refusal(ask(&case, unknown).await);
++                assert!(msg.contains("could not confirm"), "{msg}");
++            }
++        }
++    }
++
++    #[tokio::test]
++    async fn a_repo_using_none_of_them_is_not_looked_up() {
++        for case in [
++            (repo("repo=\"a/b\"\n"), rootless()),
++            (repo("repo=\"a/b\"\nisolation=\"custom\"\n"), rootless()),
++        ] {
++            let fake = FakeGitHub::start(Visibility::Public).await;
++            assert!(ensure_private(&case.0, &case.1, &fake.client(&case.0))
++                .await
++                .is_ok());
++            assert_eq!(fake.requests(), Vec::<String>::new());
++        }
++    }
++}
+diff --git a/src/main.rs b/src/main.rs
+index 20a08ecf..85454846 100644
+--- a/src/main.rs
++++ b/src/main.rs
+@@ -12,6 +12,7 @@ mod github;
+ mod gui;
+ mod holders;
+ mod install;
++mod isolation;
+ mod logbuf;
+ mod output;
+ mod pathenv;
+@@ -361,6 +362,7 @@ async fn up(path: &std::path::Path, args: UpArgs) -> Result<()> {
+     let token = daemon::resolve_token(auth::select_store(&auth::config_dir()?).as_ref(), &repo)?;
+     let gh = github::GitHub::new(&repo.api_url, repo.scope()?, token)?;
+     let engine = engine::Engine::detect(&cfg.engine).await?;
++    isolation::check_engine(&repo, &engine)?;
+ 
+     let image = match &repo.dockerfile {
+         Some(df) => engine.build(df, repo.build_context.as_deref()).await?,
+diff --git a/src/pool.rs b/src/pool.rs
+index bc6599be..1d2cffd7 100644
+--- a/src/pool.rs
++++ b/src/pool.rs
+@@ -130,6 +130,12 @@ impl Pool {
+     /// network and starts through the script that points it at the server.
+     fn runner_args(&self) -> (Vec<String>, Option<Vec<String>>) {
+         let mut args = run_extra_args(&self.image, &self.cfg.extra_args);
++        if self.cfg.nested_containers {
++            // SELinux separation off and the device for the inner image storage.
++            args.extend(
++                ["--security-opt", "label=disable", "--device", "/dev/fuse"].map(String::from),
++            );
++        }
+         let Some(cache) = runner_cache(&self.cfg, self.cache_up.load(Ordering::Relaxed)) else {
+             return (args, self.cfg.command.clone());
+         };
+@@ -310,6 +316,8 @@ impl Pool {
+             s.results_url_replaced = None;
+         });
+ 
++        crate::isolation::ensure_private(&self.cfg, &self.engine, &self.gh).await?;
++
+         let jit = self
+             .gh
+             .generate_jit(&name, &self.cfg.labels, self.cfg.runner_group_id)
+@@ -427,6 +435,7 @@ fn run_extra_args(image: &str, extra: &[String]) -> Vec<String> {
+ #[cfg(test)]
+ mod tests {
+     use super::*;
++    use crate::github::fake::{FakeGitHub, Visibility};
+ 
+     fn v(a: &[&str]) -> Vec<String> {
+         a.iter().map(|s| s.to_string()).collect()
+@@ -479,6 +488,71 @@ mod tests {
+         assert!(runner_cache(&plain.repos[0], true).is_none());
+     }
+ 
++    /// One `run_once` of a pool against a GitHub that refuses registration; returns the error
++    /// and what GitHub was asked.
++    async fn register(entry: &str, answer: Visibility) -> (String, Vec<String>) {
++        let cfg = crate::config::Config::parse(&format!("[[repo]]\nrepo = \"a/b\"\n{entry}"))
++            .unwrap()
++            .repos
++            .remove(0);
++        let fake = FakeGitHub::start(answer).await;
++        let dir = tempfile::tempdir().unwrap();
++        let pool = pool_of(cfg.clone(), fake.client(&cfg), dir.path());
++        let (_tx, mut rx) = watch::channel(RUN);
++        let err = pool.run_once(0, &mut rx).await.err().expect("refused");
++        (format!("{err:#}"), fake.requests())
++    }
++
++    fn pool_of(cfg: RepoConfig, gh: GitHub, dir: &std::path::Path) -> Pool {
++        Pool {
++            backoff: Backoff::default(),
++            gh,
++            engine: Engine::fake("podman", Some(true)),
++            image: cfg.image.clone(),
++            state: Arc::new(State::new(dir.join("s.json"), 1, "podman", "img")),
++            host: "h".into(),
++            cache_dir: Default::default(),
++            cache_up: Default::default(),
++            cfg,
++        }
++    }
++
++    const JIT: &str = "POST /repos/a/b/actions/runners/generate-jitconfig";
++
++    #[tokio::test]
++    async fn a_public_repo_using_nested_containers_is_never_registered() {
++        let (err, asked) = register("nested_containers = true\n", Visibility::Public).await;
++        assert!(err.contains("is public"), "{err}");
++        assert_eq!(asked, ["GET /repos/a/b"]);
++    }
++
++    #[tokio::test]
++    async fn a_private_repo_is_looked_up_right_before_registering() {
++        let (_, asked) = register("nested_containers = true\n", Visibility::Private).await;
++        assert_eq!(asked, ["GET /repos/a/b", JIT]);
++    }
++
++    #[test]
++    fn nested_containers_gives_the_runner_what_inner_containers_need() {
++        let parse = |t: &str| {
++            crate::config::Config::parse(&format!("[[repo]]\nrepo = \"a/b\"\nimage = \"i\"\n{t}"))
++                .unwrap()
++                .repos
++                .remove(0)
++        };
++        let args = |t: &str| {
++            let cfg = parse(t);
++            let gh = GitHub::new("http://127.0.0.1:1", cfg.scope().unwrap(), "t".into()).unwrap();
++            let dir = tempfile::tempdir().unwrap();
++            pool_of(cfg, gh, dir.path()).runner_args().0
++        };
++        assert_eq!(
++            args("nested_containers = true\n"),
++            v(&["--security-opt", "label=disable", "--device", "/dev/fuse"])
++        );
++        assert!(args("").is_empty());
++    }
++
+     #[test]
+     fn backoff_grows_and_caps() {
+         let d = |f| backoff_delay(f, 2, 300, 0.0).as_secs();
+diff --git a/src/repo.rs b/src/repo.rs
+index f002a65c..4af63f4b 100644
+--- a/src/repo.rs
++++ b/src/repo.rs
+@@ -4,7 +4,7 @@
+ //! Without it the config file is edited directly (atomic save) and a change exits 3: saved,
+ //! but not applied live.
+ 
+-use crate::config::{self, Config, RepoConfig};
++use crate::config::{self, Config, Isolation, RepoConfig};
+ use crate::daemon_client::{ClientError, DaemonClient};
+ use crate::output::{CliError, EXIT_FAILURE, EXIT_NOT_APPLIED};
+ use crate::runtime::RuntimeFiles;
+@@ -56,6 +56,12 @@ pub struct AddArgs {
+     #[arg(long = "label", value_name = "L")]
+     labels: Vec<String>,
+     /// Add the entry without starting its pool.
++    /// `strict` (the default) or `custom`.
++    #[arg(long)]
++    isolation: Option<Isolation>,
++    /// Jobs run containers inside the runner.
++    #[arg(long)]
++    nested_containers: bool,
+     #[arg(long)]
+     disabled: bool,
+     /// Print the change as JSON without making it.
+@@ -89,6 +95,12 @@ pub struct SetArgs {
+     /// Extra container-engine argument; repeat for several (replaces the current ones).
+     #[arg(long = "extra-arg", value_name = "ARG", allow_hyphen_values = true)]
+     extra_args: Vec<String>,
++    /// `strict` or `custom`.
++    #[arg(long)]
++    isolation: Option<Isolation>,
++    /// Jobs run containers inside the runner; `--nested-containers=false` turns it off.
++    #[arg(long, num_args = 0..=1, require_equals = true, default_missing_value = "true")]
++    nested_containers: Option<bool>,
+     #[arg(long)]
+     dry_run: bool,
+ }
+@@ -213,6 +225,8 @@ fn status_json(r: &RepoConfig) -> Value {
+         "size": r.size,
+         "image": r.image,
+         "labels": r.labels,
++        "isolation": r.isolation,
++        "nested_containers": r.nested_containers,
+         "state": if r.enabled { "stopped" } else { "disabled" },
+         "error": null,
+         "slots": [],
+@@ -489,6 +503,12 @@ fn new_repo(args: &AddArgs) -> Result<RepoConfig, CliError> {
+     if args.disabled {
+         v["enabled"] = json!(false);
+     }
++    if let Some(i) = args.isolation {
++        v["isolation"] = json!(i);
++    }
++    if args.nested_containers {
++        v["nested_containers"] = json!(true);
++    }
+     if let Some(d) = &args.dockerfile {
+         v["dockerfile"] = json!(absolute_dockerfile(d)?);
+     }
+@@ -552,9 +572,11 @@ pub async fn run(cmd: RepoCmd, env: &Env) -> Result<Outcome, CliError> {
+                 && args.name_prefix.is_none()
+                 && args.labels.is_empty()
+                 && args.extra_args.is_empty()
++                && args.isolation.is_none()
++                && args.nested_containers.is_none()
+             {
+                 return Err(CliError::bad_args(
+-                    "nothing to change: give --image, --dockerfile, --size, --name-prefix, --label or --extra-arg",
++                    "nothing to change: give --image, --dockerfile, --size, --name-prefix, --label, --extra-arg, --isolation or --nested-containers",
+                 ));
+             }
+             let before = backend
+@@ -580,6 +602,12 @@ pub async fn run(cmd: RepoCmd, env: &Env) -> Result<Outcome, CliError> {
+             if !args.extra_args.is_empty() {
+                 after.extra_args = args.extra_args;
+             }
++            if let Some(i) = args.isolation {
++                after.isolation = i;
++            }
++            if let Some(n) = args.nested_containers {
++                after.nested_containers = n;
++            }
+             after
+                 .validate()
+                 .map_err(|e| CliError::bad_args(format!("{e:#}")))?;
+@@ -646,10 +674,11 @@ async fn list(env: &Env, backend: &Backend) -> Result<Outcome, CliError> {
+         .flatten()
+         .map(|r| {
+             format!(
+-                "{:<32} {:<5} size={} {}",
++                "{:<32} {:<5} size={} {:<6} {}",
+                 r["id"].as_str().unwrap_or(""),
+                 r["kind"].as_str().unwrap_or(""),
+                 r["size"],
++                r["isolation"].as_str().unwrap_or(""),
+                 r["state"].as_str().unwrap_or("")
+             )
+         })
+@@ -889,6 +918,39 @@ mod tests {
+         assert_eq!(names(&f.saved()), ["a/b", "c/d"]);
+     }
+ 
++    #[tokio::test]
++    async fn isolation_and_nested_containers_are_set_from_the_command_line() {
++        let f = Fixture::file("repo-isolation");
++        f.run(&["add", "c/d", "--isolation", "custom", "--nested-containers"])
++            .await
++            .unwrap();
++        let added = f.saved().repos[1].clone();
++        assert!(!added.is_strict() && added.nested_containers);
++        f.run(&[
++            "set",
++            "c/d",
++            "--isolation",
++            "strict",
++            "--nested-containers=false",
++        ])
++        .await
++        .unwrap();
++        let changed = f.saved().repos[1].clone();
++        assert!(changed.is_strict() && !changed.nested_containers);
++    }
++
++    #[tokio::test]
++    async fn list_shows_each_repos_isolation_with_and_without_the_daemon() {
++        for f in [
++            Fixture::file("repo-list-isolation-file"),
++            Fixture::live("repo-list-isolation-live").await,
++        ] {
++            let out = f.run(&["list"]).await.unwrap();
++            assert_eq!(out.value["repos"][0]["isolation"], "strict");
++            assert_eq!(out.value["repos"][0]["nested_containers"], false);
++        }
++    }
++
+     #[tokio::test]
+     async fn add_creates_a_missing_config_file() {
+         let f = Fixture::file("repo-add-new");
+diff --git a/src/settings_model.rs b/src/settings_model.rs
+index 6e390dcc..48e859be 100644
+--- a/src/settings_model.rs
++++ b/src/settings_model.rs
+@@ -146,6 +146,9 @@ pub struct RepoRow {
+     pub last_error: Option<String>,
+     /// The API says the repository is public: self-hosted runners there are a risk.
+     pub public: bool,
++    /// `isolation = "custom"`.
++    pub custom: bool,
++    pub nested_containers: bool,
+ }
+ 
+ impl RepoRow {
+@@ -248,6 +251,8 @@ fn parse_row(r: &Value) -> Option<RepoRow> {
+         total_slots: slots.len(),
+         last_error,
+         public: r["public"].as_bool().unwrap_or(false),
++        custom: r["isolation"] == "custom",
++        nested_containers: r["nested_containers"].as_bool().unwrap_or(false),
+         id,
+     })
+ }
+@@ -261,6 +266,9 @@ pub struct AddForm {
+     pub labels: String,
+     pub image: String,
+     pub dockerfile: String,
++    /// `isolation = "custom"`.
++    pub custom: bool,
++    pub nested_containers: bool,
+ }
+ 
+ /// Validate the form; on success the JSON body for `POST /v1/repos`.
+@@ -295,6 +303,12 @@ pub fn validate_add(f: &AddForm) -> Result<Value, String> {
+         (true, true) => return Err("give either an image or a Dockerfile".into()),
+         (false, false) => return Err("give an image or a Dockerfile, not both".into()),
+     }
++    if f.custom {
++        body["isolation"] = json!("custom");
++    }
++    if f.nested_containers {
++        body["nested_containers"] = json!(true);
++    }
+     Ok(body)
+ }
+ 
+@@ -366,6 +380,13 @@ fn apply_edit(config: &mut Value, body: &Value) {
+     config[set] = body[set].clone();
+     if let Some(o) = config.as_object_mut() {
+         o.remove(unset);
++        // `validate_add` leaves defaults out, so a missing key means "back to the default".
++        for key in ["isolation", "nested_containers"] {
++            match body.get(key) {
++                Some(v) => o.insert(key.into(), v.clone()),
++                None => o.remove(key),
++            };
++        }
+     }
+ }
+ 
+@@ -711,6 +732,8 @@ mod tests {
+             labels: "a, b,".into(),
+             image: "img".into(),
+             dockerfile: String::new(),
++            custom: false,
++            nested_containers: false,
+         }
+     }
+ 
+@@ -1008,6 +1031,32 @@ mod tests {
+         assert_eq!(m.add_form.repo, "x/y");
+     }
+ 
++    #[test]
++    fn add_sends_isolation_only_when_it_differs_from_the_default() {
++        let mut f = AddForm {
++            repo: "o/n".into(),
++            size: "1".into(),
++            image: "i".into(),
++            ..Default::default()
++        };
++        let plain = validate_add(&f).unwrap();
++        assert!(plain.get("isolation").is_none() && plain.get("nested_containers").is_none());
++        f.custom = true;
++        f.nested_containers = true;
++        let body = validate_add(&f).unwrap();
++        assert_eq!(body["isolation"], "custom");
++        assert_eq!(body["nested_containers"], true);
++    }
++
++    #[test]
++    fn rows_carry_isolation() {
++        let (rows, _) = parse_repos(&json!({"repos": [
++            {"id": "o/a", "isolation": "custom", "nested_containers": true},
++            {"id": "o/b", "isolation": "strict", "nested_containers": false}]}));
++        assert!(rows[0].custom && rows[0].nested_containers);
++        assert!(!rows[1].custom && !rows[1].nested_containers);
++    }
++
+     fn edit_form() -> AddForm {
+         AddForm {
+             repo: "ignored/x".into(),
+@@ -1015,6 +1064,8 @@ mod tests {
+             labels: "p, q".into(),
+             image: String::new(),
+             dockerfile: "Dockerfile.ci".into(),
++            custom: true,
++            nested_containers: true,
+         }
+     }
+ 
+@@ -1041,10 +1092,26 @@ mod tests {
+         assert_eq!(
+             calls[1].body,
+             Some(json!({"repo": "o/a", "size": 4, "labels": ["p", "q"],
+-                "dockerfile": "Dockerfile.ci", "future_key": {"k": 1}}))
++                "dockerfile": "Dockerfile.ci", "isolation": "custom", "nested_containers": true,
++                "future_key": {"k": 1}}))
+         );
+     }
+ 
++    #[test]
++    fn edit_can_go_back_to_strict_without_nested_containers() {
++        let c = Fake::new(json!({"config": {"repo": "o/a", "size": 1, "image": "i",
++            "isolation": "custom", "nested_containers": true}}));
++        let form = AddForm {
++            custom: false,
++            nested_containers: false,
++            ..edit_form()
++        };
++        assert!(SettingsModel::default().update(&c, "o/a", &form));
++        let sent = c.calls.borrow()[1].body.clone().unwrap();
++        let repo: crate::config::RepoConfig = serde_json::from_value(sent).unwrap();
++        assert!(repo.is_strict() && !repo.nested_containers);
++    }
++
+     #[test]
+     fn edit_can_empty_labels_and_switch_to_an_image() {
+         let c = Fake::new(json!({"config": {"repo": "o/a", "size": 1, "dockerfile": "D"}}));
+@@ -1052,6 +1119,8 @@ mod tests {
+             labels: String::new(),
+             image: "i:2".into(),
+             dockerfile: String::new(),
++            custom: false,
++            nested_containers: false,
+             ..edit_form()
+         };
+         assert!(SettingsModel::default().update(&c, "o/a", &f));
