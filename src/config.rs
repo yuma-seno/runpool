@@ -451,6 +451,7 @@ impl RepoConfig {
 
 impl Config {
     /// How many runners the enabled pools keep, all of them on the same machine.
+    #[allow(dead_code)] // Until the implementation calls it.
     pub fn runner_count(&self) -> usize {
         0
     }

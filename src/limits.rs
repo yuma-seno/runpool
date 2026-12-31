@@ -1,5 +1,8 @@
 //! What a `strict` runner may use of the machine: CPU, memory, processes, time and disk.
 
+// Until the implementation calls these.
+#![allow(dead_code)]
+
 use crate::config::RepoConfig;
 use std::time::Duration;
 

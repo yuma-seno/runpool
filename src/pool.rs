@@ -35,11 +35,14 @@ pub struct Pool {
     /// with no network, `--network` would make every runner fail to start.
     pub cache_up: AtomicBool,
     /// Runners of all pools on this machine, which share it (see [`crate::limits`]).
+    #[allow(dead_code)] // Until the implementation reads it.
     pub runners: Arc<AtomicUsize>,
+    #[allow(dead_code)] // Until the implementation reads it.
     pub watch: Watch,
 }
 
 /// How a running `strict` runner is watched.
+#[allow(dead_code)] // Until the implementation reads it.
 pub struct Watch {
     /// How often its job and its disk use are looked at.
     pub every: Duration,
@@ -872,6 +875,7 @@ mod tests {
     }
 
     /// The stand-in has 8 CPUs and 16 GiB, shared by the 4 runners of `pool_of`.
+    #[cfg(unix)]
     const MEMORY: u64 = ((16 << 30) - (16 << 30) / 10) / 4;
 
     #[cfg(unix)]
@@ -907,8 +911,15 @@ mod tests {
             assert!(!job.ok && job.why.contains(names), "{marker}: {}", job.why);
             assert_eq!(job.runner(), None, "{marker}");
             assert!(job.asked.is_empty(), "{marker}: {:?}", job.asked);
-            let probe = job.at("probe", |c| c.contains("memory.max"));
-            assert!(job.helper_is_removed_after(probe), "{:#?}", job.calls);
+            job.at("probe", |c| c.contains("memory.max"));
+            // Refusing before the helper is started leaves nothing to remove.
+            if job.calls.iter().any(|c| c.starts_with("run -d ")) {
+                assert!(
+                    job.helper_is_removed_after(job.helper()),
+                    "{:#?}",
+                    job.calls
+                );
+            }
         }
     }
 
