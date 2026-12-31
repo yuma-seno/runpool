@@ -5144,6 +5144,52 @@
       ]
     },
     {
+      "path": "sessions/issue-196/reviewer.json",
+      "agent": "reviewer",
+      "messages": 78,
+      "calls": 35,
+      "failed": 0,
+      "refused": 0,
+      "skills": [
+        "japanese"
+      ],
+      "reported": true,
+      "tools": {
+        "grep": 8,
+        "glob": 1,
+        "read": 22,
+        "get_pr_reviews": 1,
+        "search_remote_code": 1,
+        "check_merge_readiness": 1,
+        "load_skill": 1
+      },
+      "acts": {},
+      "runs": [
+        {
+          "started": "2026-12-31T14:18:58Z",
+          "ended": "2026-12-31T14:20:01Z",
+          "seconds": 63,
+          "ended_because": "completed",
+          "messages": 78,
+          "compactions": 0,
+          "iterations": 12,
+          "server_calls": {
+            "files_readonly": {
+              "glob": 1,
+              "grep": 8,
+              "read": 22
+            },
+            "github": {
+              "check_merge_readiness": 1,
+              "get_pr_reviews": 1,
+              "search_remote_code": 1
+            }
+          },
+          "loop_recoveries": 0
+        }
+      ]
+    },
+    {
       "path": "sessions/issue-201/engineer.json",
       "agent": "engineer",
       "messages": 51,
@@ -5212,6 +5258,55 @@
             },
             "shell": {
               "bash": 11
+            }
+          },
+          "loop_recoveries": 0
+        }
+      ]
+    },
+    {
+      "path": "sessions/issue-201/reviewer.json",
+      "agent": "reviewer",
+      "messages": 39,
+      "calls": 15,
+      "failed": 1,
+      "refused": 0,
+      "skills": [
+        "testing",
+        "japanese"
+      ],
+      "reported": true,
+      "tools": {
+        "get_workflow_run": 1,
+        "load_skill": 2,
+        "read": 4,
+        "grep": 5,
+        "get_job_log": 1,
+        "check_merge_readiness": 1,
+        "fetch": 1
+      },
+      "acts": {},
+      "runs": [
+        {
+          "started": "2026-12-31T14:19:53Z",
+          "ended": "2026-12-31T14:20:32Z",
+          "seconds": 39,
+          "ended_because": "completed",
+          "messages": 39,
+          "compactions": 0,
+          "iterations": 7,
+          "server_calls": {
+            "files_readonly": {
+              "grep": 5,
+              "read": 4
+            },
+            "github": {
+              "check_merge_readiness": 1,
+              "get_job_log": 1,
+              "get_workflow_run": 1
+            },
+            "web": {
+              "fetch": 1
             }
           },
           "loop_recoveries": 0
