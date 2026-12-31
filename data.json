@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "repo": "yuma-seno/runpool",
-  "generatedAt": "2026-12-31T14:38:16.671Z",
+  "generatedAt": "2026-12-31T14:40:20.028Z",
   "fullReadAt": "2026-12-31T14:05:19.116Z",
   "runNumber": "279",
   "truncated": [],
@@ -32,58 +32,6 @@
       "agent": "atomaton",
       "parent": null,
       "children": [
-        {
-          "number": 201,
-          "title": "D-Bus セッションの無い Linux で runpool up が keyring の参照中に panic する",
-          "url": "https://github.com/yuma-seno/runpool/issues/201",
-          "state": "running",
-          "subtreeState": "running",
-          "labels": [
-            "atomaton/in-progress",
-            "atomaton/sub-issue",
-            "atomaton/launched"
-          ],
-          "author": {
-            "login": "github-actions",
-            "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
-          },
-          "commenters": [],
-          "lastHumanComment": {
-            "login": "yuma-seno",
-            "at": "2026-12-31T14:04:57Z"
-          },
-          "agent": "engineer",
-          "parent": 186,
-          "children": [],
-          "progress": {
-            "done": 0,
-            "total": 0
-          },
-          "updatedAt": "2026-12-31T14:38:04Z",
-          "prs": [
-            {
-              "number": 203,
-              "title": "fix: keyring を非同期コードから使うと panic する (#201)",
-              "url": "https://github.com/yuma-seno/runpool/pull/203",
-              "state": "MERGED",
-              "turnState": "done",
-              "draft": false,
-              "checks": "SUCCESS",
-              "labels": [],
-              "updatedAt": "2026-12-31T14:37:52Z",
-              "author": {
-                "login": "github-actions",
-                "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
-              },
-              "commenters": [],
-              "lastHumanComment": null,
-              "agent": "reviewer",
-              "issues": [
-                201
-              ]
-            }
-          ]
-        },
         {
           "number": 196,
           "title": "README に隔離の仕組みと限界、公開前の実機確認の手順を書く",
@@ -139,6 +87,57 @@
               "agent": "reviewer",
               "issues": [
                 196
+              ]
+            }
+          ]
+        },
+        {
+          "number": 201,
+          "title": "D-Bus セッションの無い Linux で runpool up が keyring の参照中に panic する",
+          "url": "https://github.com/yuma-seno/runpool/issues/201",
+          "state": "done",
+          "subtreeState": "done",
+          "labels": [
+            "atomaton/sub-issue",
+            "atomaton/launched"
+          ],
+          "author": {
+            "login": "github-actions",
+            "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
+          },
+          "commenters": [],
+          "lastHumanComment": {
+            "login": "yuma-seno",
+            "at": "2026-12-31T14:04:57Z"
+          },
+          "agent": "engineer",
+          "parent": 186,
+          "children": [],
+          "progress": {
+            "done": 0,
+            "total": 0
+          },
+          "updatedAt": "2026-12-31T14:40:17Z",
+          "prs": [
+            {
+              "number": 203,
+              "title": "fix: keyring を非同期コードから使うと panic する (#201)",
+              "url": "https://github.com/yuma-seno/runpool/pull/203",
+              "state": "MERGED",
+              "turnState": "done",
+              "draft": false,
+              "checks": "SUCCESS",
+              "labels": [],
+              "updatedAt": "2026-12-31T14:37:52Z",
+              "author": {
+                "login": "github-actions",
+                "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
+              },
+              "commenters": [],
+              "lastHumanComment": null,
+              "agent": "reviewer",
+              "issues": [
+                201
               ]
             }
           ]
@@ -337,10 +336,10 @@
         }
       ],
       "progress": {
-        "done": 4,
+        "done": 5,
         "total": 6
       },
-      "updatedAt": "2026-12-31T12:44:47Z",
+      "updatedAt": "2026-12-31T14:39:31Z",
       "prs": []
     },
     {
