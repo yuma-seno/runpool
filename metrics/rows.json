@@ -11726,6 +11726,49 @@
       "runs": []
     },
     {
+      "path": "sessions/pr-205/archive/reviewer-6.json",
+      "agent": "reviewer",
+      "messages": 92,
+      "calls": 42,
+      "failed": 0,
+      "refused": 0,
+      "skills": [],
+      "reported": true,
+      "tools": {
+        "read": 36,
+        "grep": 2,
+        "check_merge_readiness": 2,
+        "get_pr": 1,
+        "list_workflow_runs": 1
+      },
+      "acts": {},
+      "runs": [
+        {
+          "started": "2026-12-31T17:26:55Z",
+          "ended": "2026-12-31T17:31:50Z",
+          "seconds": 295,
+          "ended_because": "completed",
+          "messages": 87,
+          "compactions": 5,
+          "iterations": 42,
+          "server_calls": {
+            "files_readonly": {
+              "grep": 10,
+              "read": 145
+            },
+            "github": {
+              "check_merge_readiness": 2,
+              "get_pr": 2,
+              "get_pr_diff": 1,
+              "get_pr_reviews": 1,
+              "list_workflow_runs": 1
+            }
+          },
+          "loop_recoveries": 0
+        }
+      ]
+    },
+    {
       "path": "sessions/pr-205/engineer.json",
       "agent": "engineer",
       "messages": 20,
@@ -11765,16 +11808,15 @@
     {
       "path": "sessions/pr-205/reviewer.json",
       "agent": "reviewer",
-      "messages": 87,
-      "calls": 42,
+      "messages": 43,
+      "calls": 17,
       "failed": 0,
       "refused": 0,
       "skills": [],
       "reported": true,
       "tools": {
-        "read": 36,
-        "grep": 2,
-        "check_merge_readiness": 2,
+        "read": 12,
+        "check_merge_readiness": 3,
         "get_pr": 1,
         "list_workflow_runs": 1
       },
@@ -11799,6 +11841,21 @@
               "get_pr_diff": 1,
               "get_pr_reviews": 1,
               "list_workflow_runs": 1
+            }
+          },
+          "loop_recoveries": 0
+        },
+        {
+          "started": "2026-12-31T17:35:16Z",
+          "ended": "2026-12-31T17:35:54Z",
+          "seconds": 38,
+          "ended_because": "completed",
+          "messages": 43,
+          "compactions": 1,
+          "iterations": 3,
+          "server_calls": {
+            "github": {
+              "check_merge_readiness": 1
             }
           },
           "loop_recoveries": 0
