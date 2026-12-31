@@ -26,6 +26,7 @@ mod settings_model;
 mod state;
 mod token;
 mod update;
+mod wall;
 
 use anyhow::{bail, Context, Result};
 use clap::{Args, Parser, Subcommand};

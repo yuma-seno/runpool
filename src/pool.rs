@@ -532,6 +532,211 @@ mod tests {
         assert_eq!(asked, ["GET /repos/a/b", JIT]);
     }
 
+    /// One job of a pool of `a/b` on a stand-in engine; `marker` is a file that changes how
+    /// the stand-in behaves (see tests/fake-engine.sh).
+    #[cfg(unix)]
+    struct OneJob {
+        ok: bool,
+        /// The engine's calls, one per line, in order.
+        calls: Vec<String>,
+        rules: String,
+        asked: Vec<String>,
+        prefix: String,
+    }
+
+    #[cfg(unix)]
+    impl OneJob {
+        async fn run(entry: &str, cache_up: bool, marker: Option<&str>) -> Self {
+            let cfg = crate::config::Config::parse(&format!("[[repo]]\nrepo = \"a/b\"\n{entry}"))
+                .unwrap()
+                .repos
+                .remove(0);
+            let fake = FakeGitHub::registering().await;
+            let dir = tempfile::tempdir().unwrap();
+            let bin = dir.path().join("engine");
+            std::os::unix::fs::symlink(
+                concat!(env!("CARGO_MANIFEST_DIR"), "/tests/fake-engine.sh"),
+                &bin,
+            )
+            .unwrap();
+            if let Some(m) = marker {
+                std::fs::write(dir.path().join(m), "").unwrap();
+            }
+            let mut pool = pool_of(cfg.clone(), fake.client(&cfg), dir.path());
+            pool.engine = Engine::fake(bin.to_str().unwrap(), Some(true));
+            pool.cache_up.store(cache_up, Ordering::Relaxed);
+            let (_tx, mut rx) = watch::channel(RUN);
+            let ok = matches!(pool.run_once(0, &mut rx).await, Ok(Outcome::Job));
+            let read = |f: &str| std::fs::read_to_string(dir.path().join(f)).unwrap_or_default();
+            Self {
+                ok,
+                calls: read("calls").lines().map(String::from).collect(),
+                rules: read("rules"),
+                asked: fake.requests(),
+                prefix: pool.runner_prefix(),
+            }
+        }
+
+        fn at(&self, what: &str, is: impl Fn(&str) -> bool) -> usize {
+            self.calls
+                .iter()
+                .position(|c| is(c))
+                .unwrap_or_else(|| panic!("no {what} in {:#?}", self.calls))
+        }
+
+        fn helper(&self) -> usize {
+            self.at("helper", |c| c.starts_with("run -d "))
+        }
+
+        fn runner(&self) -> Option<&String> {
+            self.calls
+                .iter()
+                .find(|c| c.starts_with("run --rm --name "))
+        }
+
+        fn helper_name(&self) -> String {
+            after(&self.calls[self.helper()], "--name")
+        }
+
+        fn helper_is_removed_after(&self, call: usize) -> bool {
+            let name = self.helper_name();
+            self.calls[call + 1..]
+                .iter()
+                .any(|c| c.starts_with("rm ") && c.split(' ').any(|w| w == name))
+        }
+    }
+
+    /// The word following `flag` in a recorded call.
+    #[cfg(unix)]
+    fn after(call: &str, flag: &str) -> String {
+        let mut words = call.split(' ');
+        words
+            .find(|w| *w == flag)
+            .and_then(|_| words.next())
+            .unwrap_or_else(|| panic!("no {flag} in {call}"))
+            .to_string()
+    }
+
+    #[cfg(unix)]
+    #[tokio::test]
+    async fn a_strict_runner_starts_only_after_its_rules_are_confirmed() {
+        let job = OneJob::run("", false, None).await;
+        assert!(job.ok, "{:#?}", job.calls);
+        let load = job.at("rule load", |c| c.contains("nft -f"));
+        let confirm = job.at("rule listing", |c| c.contains("nft list"));
+        let runner = job.at("runner", |c| c.starts_with("run --rm --name "));
+        assert!(job.helper() < load && load < confirm && confirm < runner);
+    }
+
+    #[cfg(unix)]
+    #[tokio::test]
+    async fn the_runner_lives_in_the_helpers_namespaces_and_cannot_change_the_rules() {
+        let job = OneJob::run("", false, None).await;
+        let helper = &job.calls[job.helper()];
+        let name = job.helper_name();
+        assert_eq!(after(helper, "--network"), crate::wall::network_name("a/b"));
+        assert!(helper.contains(" --userns=nomap "), "{helper}");
+        assert!(helper.contains(" --cap-drop all "), "{helper}");
+        assert!(helper.contains(" --cap-add NET_ADMIN "), "{helper}");
+        let runner = job.runner().expect("a runner");
+        assert!(
+            runner.contains(&format!(" --network container:{name} ")),
+            "{runner}"
+        );
+        assert!(
+            runner.contains(&format!(" --userns=container:{name} ")),
+            "{runner}"
+        );
+        assert!(runner.contains(" --cap-drop NET_ADMIN "), "{runner}");
+        assert!(runner.contains(" --cap-drop NET_RAW "), "{runner}");
+        assert_eq!(runner.matches("--network").count(), 1, "{runner}");
+    }
+
+    #[cfg(unix)]
+    #[tokio::test]
+    async fn the_hosts_addresses_and_the_runners_resolver_reach_the_rules() {
+        let job = OneJob::run("", false, None).await;
+        assert!(job.rules.contains("203.0.113.7"), "{}", job.rules);
+        assert!(job.rules.contains("10.89.0.1"), "{}", job.rules);
+    }
+
+    /// Startup cleanup finds leftovers by name prefix and pool label.
+    #[cfg(unix)]
+    #[tokio::test]
+    async fn the_helper_is_removed_with_its_runner_and_can_be_found_after_a_crash() {
+        let job = OneJob::run("", false, None).await;
+        let runner = job.at("runner", |c| c.starts_with("run --rm --name "));
+        assert!(job.helper_is_removed_after(runner), "{:#?}", job.calls);
+        assert!(job.helper_name().starts_with(&job.prefix));
+        assert!(job.calls[job.helper()].contains("--label runpool.pool=a/b "));
+    }
+
+    #[cfg(unix)]
+    #[tokio::test]
+    async fn no_runner_starts_when_the_rules_are_not_in_place() {
+        for marker in ["fail-load", "drop-rules"] {
+            let job = OneJob::run("", false, Some(marker)).await;
+            assert!(!job.ok, "{marker}");
+            assert_eq!(job.runner(), None, "{marker}");
+            assert!(job.asked.is_empty(), "{marker}: {:?}", job.asked);
+            let load = job.at("rule load", |c| c.contains("nft -f"));
+            assert!(
+                job.helper_is_removed_after(load),
+                "{marker}: {:#?}",
+                job.calls
+            );
+        }
+    }
+
+    #[cfg(unix)]
+    #[tokio::test]
+    async fn a_strict_runner_reaches_its_own_repositorys_cache() {
+        let job = OneJob::run("[repo.cache]\nimage = \"srv\"\n", true, None).await;
+        let url = crate::cache::results_url(
+            crate::config::Config::parse("[[repo]]\nrepo = \"a/b\"\n[repo.cache]\n")
+                .unwrap()
+                .repos[0]
+                .cache
+                .as_ref()
+                .unwrap(),
+            "a/b",
+        );
+        let host = crate::cache::container_name("a/b");
+        assert!(job.calls[job.helper()].contains(&format!("--add-host {host}:10.89.0.2 ")));
+        assert!(
+            job.rules
+                .contains("ip daddr 10.89.0.2 tcp dport 3000 accept"),
+            "{}",
+            job.rules
+        );
+        let runner = job.runner().expect("a runner");
+        assert!(
+            runner.contains(&format!("ACTIONS_RESULTS_URL={url} ")),
+            "{runner}"
+        );
+        assert_eq!(runner.matches("--network").count(), 1, "{runner}");
+    }
+
+    #[cfg(unix)]
+    #[tokio::test]
+    async fn a_custom_runner_has_no_helper_and_joins_its_own_repositorys_cache_network() {
+        let job = OneJob::run(
+            "isolation = \"custom\"\n[repo.cache]\nimage = \"srv\"\n",
+            true,
+            None,
+        )
+        .await;
+        assert!(job.ok, "{:#?}", job.calls);
+        assert!(!job
+            .calls
+            .iter()
+            .any(|c| c.starts_with("run -d ") || c.contains("nft")));
+        let runner = job.runner().expect("a runner");
+        assert_eq!(after(runner, "--network"), crate::wall::network_name("a/b"));
+        assert!(!runner.contains("--userns"), "{runner}");
+        assert!(!runner.contains("--cap-drop"), "{runner}");
+    }
+
     #[test]
     fn nested_containers_gives_the_runner_what_inner_containers_need() {
         let parse = |t: &str| {
