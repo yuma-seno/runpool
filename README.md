@@ -172,7 +172,7 @@ Before each runner, runpool starts a short-lived container with the same limits 
 
 Job time and disk use are checked once a minute, so either limit can be passed by about a minute's worth. The job time counts from when runpool first sees the runner busy. Disk use is what the runner wrote to its own container; volumes are not counted.
 
-The engine's size and free space are those the engine reports: under `podman machine` (Windows, macOS) they are the virtual machine's, not your drive's (`C:`).
+The free space is what a user without root can still write, read in that trial container. It and the engine's size are the engine's own: under `podman machine` (Windows, macOS) they are the virtual machine's, not your drive's (`C:`).
 
 ## Containers inside jobs
 

@@ -14,29 +14,18 @@ pub struct Host {
     pub memory: u64,
 }
 
-/// The engine's size, asked right before a runner starts; refused when its disk has less than
-/// `min_free_disk_gb` left.
-pub async fn survey(engine: &Engine, repo: &RepoConfig) -> Result<Host> {
-    let format = "{{.Host.CPUs}} {{.Host.MemTotal}} {{.Store.GraphRootAllocated}} \
-                  {{.Store.GraphRootUsed}}";
+/// The engine's size, asked right before a runner starts.
+pub async fn survey(engine: &Engine) -> Result<Host> {
+    let format = "{{.Host.CPUs}} {{.Host.MemTotal}}";
     let said = engine.stdout(&["info", "--format", format], None).await?;
     let numbers: Vec<u64> = said
         .split_whitespace()
         .map(str::parse)
         .collect::<Result<_, _>>()
         .with_context(|| format!("cannot read the engine's size from {said:?}"))?;
-    let [cpus, memory, disk, used] = numbers[..] else {
+    let [cpus, memory] = numbers[..] else {
         bail!("cannot read the engine's size from {said:?}");
     };
-    let free = disk.saturating_sub(used);
-    if free < repo.min_free_disk_gb.saturating_mul(GIB) {
-        bail!(
-            "the engine's disk has {} MiB free, less than min_free_disk_gb = {}, so no runner \
-             is started",
-            free / MIB,
-            repo.min_free_disk_gb
-        );
-    }
     Ok(Host { cpus, memory })
 }
 
@@ -79,12 +68,15 @@ impl Limits {
     /// These limits as far as they take effect, read from the cgroup of a container made with
     /// them: an engine may accept a limit and silently not apply it, whatever `info` lists.
     /// Without the memory or process limit this is an error; without the CPU limit it is not.
+    /// The same container tells the free disk space, and less than `min_free_disk_gb` of it is
+    /// an error too.
     pub async fn verified(
         mut self,
         engine: &Engine,
         runner: &str,
         pool: &str,
         image: &str,
+        min_free_disk_gb: u64,
     ) -> Result<Self> {
         let seen = match self.read_back(engine, runner, pool, image).await {
             // An engine without the CPU controller refuses `--cpus` outright.
@@ -101,6 +93,19 @@ impl Limits {
                 .find_map(|l| l.strip_prefix(file))
                 .map_or("", str::trim)
         };
+        if min_free_disk_gb > 0 {
+            let kib: u64 = value("disk.avail").parse().with_context(|| {
+                format!("cannot tell the engine's free disk space from {seen:?}")
+            })?;
+            let free = kib.saturating_mul(1024);
+            if free < min_free_disk_gb.saturating_mul(GIB) {
+                bail!(
+                    "the engine's disk has {} MiB free, less than min_free_disk_gb = \
+                     {min_free_disk_gb}, so no runner is started",
+                    free / MIB
+                );
+            }
+        }
         for (file, name, asked) in [
             ("memory.max", "memory", self.memory),
             ("pids.max", "process", self.pids),
@@ -145,8 +150,11 @@ impl Limits {
         let mut args = vec!["run", "--rm", "--userns=nomap", "--network", "none"];
         args.extend(["--cap-drop", "all", "--name", &name, "--label", &label]);
         args.extend(limits.iter().map(String::as_str));
+        // Free space is what `df` calls available: `info` counts the blocks reserved for
+        // root as free, and a rootless runner cannot write those. In KiB.
         let read = "cd /sys/fs/cgroup && for f in memory.max pids.max cpu.max; \
-                    do echo \"$f $(cat $f)\"; done";
+                    do echo \"$f $(cat $f)\"; done; \
+                    echo \"disk.avail $(df -P -k / | awk 'NR==2 {print $4}')\"";
         args.extend([image, "sh", "-c", read]);
         engine.stdout(&args, None).await
     }

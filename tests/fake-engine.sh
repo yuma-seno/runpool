@@ -3,7 +3,8 @@
 # its folder is the test's own. Each call is one line of `calls`; a file `fail-load` or
 # `drop-rules` there makes loading the rules fail, or succeed without leaving them behind,
 # and `no-image` says the helper image is not built yet. No network exists beforehand.
-# The engine has 8 CPUs, 16 GiB of memory and 90 GiB free (`disk-full`: 1 GiB). `no-memory`,
+# The engine has 8 CPUs, 16 GiB of memory and 90 GiB free; with `disk-full` only 1 GiB of that
+# can be written without root, which `info` does not tell. `stop-fails` fails the first stop. `no-memory`,
 # `low-pids`, `cpu-ignored` and `cpu-refused` are limits that do not take effect; `big-disk`
 # is a runner that has written 40 GiB, and `slow` or `big-disk` one that runs until stopped.
 # Committed rather than written by the test: executing a file just written races with other
@@ -20,9 +21,7 @@ value() {
 }
 case "$*" in
 info*)
-  used=10737418240
-  [ ! -e "$d/disk-full" ] || used=106300440576
-  echo "8 17179869184 107374182400 $used"
+  echo "8 17179869184"
   ;;
 *memory.max*)
   memory=$(value --memory "$@")
@@ -36,6 +35,9 @@ info*)
   echo "memory.max ${memory:-max}"
   echo "pids.max ${pids:-max}"
   echo "cpu.max $quota 100000"
+  avail=94371840
+  [ ! -e "$d/disk-full" ] || avail=1048576
+  echo "disk.avail $avail"
   ;;
 "start --attach"*)
   if [ -e "$d/slow" ] || [ -e "$d/big-disk" ]; then
@@ -46,7 +48,13 @@ info*)
     done
   fi
   ;;
-stop*) : >"$d/stopped" ;;
+stop*)
+  if [ -e "$d/stop-fails" ]; then
+    rm "$d/stop-fails"
+    exit 125
+  fi
+  : >"$d/stopped"
+  ;;
 "container inspect --size"*)
   if [ -e "$d/big-disk" ]; then echo 42949672960; else echo 1000; fi
   ;;

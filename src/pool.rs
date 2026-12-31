@@ -413,7 +413,7 @@ impl Pool {
 
     /// Raise the wall of the runner `name` and see that its limits take effect.
     async fn enclose(&self, name: &str) -> Result<Strict> {
-        let host = crate::limits::survey(&self.engine, &self.cfg).await?;
+        let host = crate::limits::survey(&self.engine).await?;
         let pool = self.cfg.display_name();
         let cache = runner_cache(&self.cfg, self.cache_up.load(Ordering::Relaxed))
             .map(|c| (crate::cache::container_name(&pool), c.port));
@@ -421,7 +421,13 @@ impl Pool {
         let wall = Wall::raise(&self.engine, name, &pool, cache).await?;
         let planned = Limits::plan(&self.cfg, &host, self.runners.load(Ordering::Relaxed));
         match planned
-            .verified(&self.engine, name, &pool, wall.image())
+            .verified(
+                &self.engine,
+                name,
+                &pool,
+                wall.image(),
+                self.cfg.min_free_disk_gb,
+            )
             .await
         {
             Ok(limits) => Ok(Strict { wall, limits }),
@@ -498,6 +504,8 @@ impl Pool {
         let mut stopped = false;
         let mut rx_closed = false;
         let mut tick = tokio::time::interval(Duration::from_secs(3));
+        // A tick that waited out a long job is not made up for in a burst.
+        tick.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Delay);
         // Pinned outside the loop: it keeps the job's start time between the other events.
         let overrun = self.overrun(name, id);
         tokio::pin!(overrun);
@@ -530,7 +538,12 @@ impl Pool {
                         self.engine.stop(name).await;
                     }
                 }
-                _ = tick.tick(), if level >= DRAIN && !stopped => {
+                _ = tick.tick(), if exceeded.is_some() || (level >= DRAIN && !stopped) => {
+                    // Still running after being told to stop for its limits: tell it again.
+                    if exceeded.is_some() {
+                        self.engine.stop(name).await;
+                        continue;
+                    }
                     // Idle runners would wait for a job forever; busy ones are left to finish.
                     if let Ok(r) = self.gh.get_runner(id).await {
                         if !r.busy {
@@ -726,7 +739,7 @@ mod tests {
                 &bin,
             )
             .unwrap();
-            if let Some(m) = marker {
+            for m in marker.iter().flat_map(|m| m.split(' ')) {
                 std::fs::write(dir.path().join(m), "").unwrap();
             }
             let mut pool = pool_of(cfg.clone(), fake.client(&cfg), dir.path());
@@ -1007,6 +1020,16 @@ mod tests {
         assert!(!job.ok && job.why.contains("free"), "{}", job.why);
         assert_eq!(job.runner(), None);
         assert!(job.asked.is_empty(), "{:?}", job.asked);
+        let probe = job.at("probe", |c| c.contains("memory.max"));
+        assert!(job.helper_is_removed_after(probe), "{:#?}", job.calls);
+    }
+
+    #[cfg(unix)]
+    #[tokio::test]
+    async fn a_stop_that_fails_is_tried_again() {
+        let job = OneJob::run("disk_gb = 30\n", false, Some("big-disk stop-fails")).await;
+        let stops = job.calls.iter().filter(|c| c.starts_with("stop ")).count();
+        assert_eq!(stops, 2, "{:#?}", job.calls);
     }
 
     /// The stand-in's `slow` job ends only when it is stopped, and GitHub says it is busy.
