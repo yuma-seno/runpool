@@ -9,3 +9,6 @@ Plan:
 - run_runner: tick watch.every: busy (get_runner) since -> timeout = watch.minute*minutes; inspect --size; kill -> Outcome::Failed(reason).
 - Globals gets Arc<AtomicUsize> runners, stored in daemon settle(); main.rs up: repo.size. Add daemon test if cheap.
 - config validate zero; TEMPLATE + README (strict only; Windows free space = VM disk not C:).
+## Review 1 (tests-only) fixed; on "implement":
+- remove every `allow(dead_code)` added for the tests-only state (limits.rs top, config.rs runner_count, pool.rs Pool.runners/watch, Watch).
+- reviewer: replace `runners: Default::default()` in daemon.rs/main.rs with the real count (no test catches it -> add one). Update PR body (drop "Tests only" line).
