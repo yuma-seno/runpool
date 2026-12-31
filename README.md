@@ -153,6 +153,27 @@ For each runner runpool starts a small helper container that owns the network na
 
 Each repository has a network of its own (`runpool-net-...`), for `custom` repositories with a cache too. The `runpool-cache` network of earlier versions is no longer used and can be removed with `podman network rm runpool-cache` (or `docker`). The default cache folder under the state directory has a new name as well, so the cache starts empty after an upgrade and the old folder can be deleted.
 
+## Limits of a strict runner
+
+Each `strict` runner is limited as below. The keys go in its `[[repo]]` table. `custom` repositories get no limits and no checks.
+
+| Key | Default | What it limits |
+|---|---|---|
+| `cpus` | engine CPUs / runners, at least 1 | CPUs of one runner; never more than the engine has |
+| `memory_mb` | (engine memory - the larger of 10% and 1 GiB) / runners, at least 512 | memory of one runner |
+| `pids` | 4096 | processes and threads of one runner |
+| `job_timeout_minutes` | 360 | a job running this long has its runner stopped |
+| `disk_gb` | 30 | a runner whose container has written more (GiB) is stopped |
+| `min_free_disk_gb` | 10 | with less free space (GiB) no runner starts; 0 does not check |
+
+"Runners" is the sum of `size` over all enabled repositories (`runpool up` runs one pool, so it counts that one). A changed number applies from the next runner that starts. The floors of 1 CPU and 512 MiB can add up to more than a small machine has.
+
+Before each runner, runpool starts a short-lived container with the same limits and reads them back from its cgroup, because an engine can accept a limit and not apply it. If the memory or process limit does not take effect, no runner starts and the slot shows why. If only the CPU limit does not, the runner starts without it and a warning is logged.
+
+Job time and disk use are checked once a minute, so either limit can be passed by about a minute's worth. The job time counts from when runpool first sees the runner busy. Disk use is what the runner wrote to its own container; volumes are not counted.
+
+The free space is what a user without root can still write, read in that trial container. It and the engine's size are the engine's own: under `podman machine` (Windows, macOS) they are the virtual machine's, not your drive's (`C:`).
+
 ## Containers inside jobs
 
 `examples/Dockerfile` lets jobs run containers with rootless Podman inside the runner (`podman build`, `podman run`; `docker` is a link to `podman`, and the Docker CLI stays at `/usr/bin/docker`). The engine outside must be rootless Podman too, and the repository must be private: runpool checks this before it registers a runner. Neither `--privileged` nor `SYS_ADMIN` is used.
@@ -172,7 +193,7 @@ Limits:
 
 - **Run containers as `runner`, never as root.** Do not use `sudo podman` or `sudo docker`: inner root cannot run containers, even with `SYS_ADMIN`.
 - **Inner containers share the runner's network.** Reach a server at `127.0.0.1:<its own port>`. `-p` does not remap ports, two containers cannot listen on the same port, and a container cannot be started on a network made with `docker network create`.
-- **No resource limits** on inner containers (cgroups are off). Limiting the runner itself through `extra_args` needs `isolation = "custom"`.
+- **No resource limits of their own** on inner containers (cgroups are off). The runner's [limits](#limits-of-a-strict-runner) are set on the runner as a whole.
 - **`services:` and `container:` in a workflow do not work**: the runner puts them on a network of their own. Start the container in a step instead, for example `docker run -d -e POSTGRES_PASSWORD=x postgres:16-alpine`.
 - **Docker actions (`uses: docker://...` or an action with a Dockerfile) do not work**: the runner mounts `/var/run/docker.sock`, which does not exist.
 - **Compose** needs Podman's API socket and `network_mode: host` on every service:

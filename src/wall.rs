@@ -62,6 +62,7 @@ pub fn rules(resolvers: &[Ipv4Addr], cache: Option<SocketAddrV4>, host: &[Ipv4Ad
 #[derive(Debug)]
 pub struct Wall {
     helper: String,
+    image: String,
 }
 
 impl Wall {
@@ -86,6 +87,7 @@ impl Wall {
 
         let wall = Self {
             helper: format!("{runner}-net"),
+            image: image.clone(),
         };
         let label = format!("{POOL_LABEL}={pool}");
         let add_host = cache.map(|(name, at)| format!("{name}:{}", at.ip()));
@@ -121,6 +123,11 @@ impl Wall {
                 Err(e.context("the network rules are not in place, so no runner is started"))
             }
         }
+    }
+
+    /// The helper's image, which also serves to try out a runner's limits.
+    pub fn image(&self) -> &str {
+        &self.image
     }
 
     async fn load(

@@ -324,10 +324,9 @@ impl Engine {
     }
 
     pub async fn stop(&self, name: &str) {
-        let _ = tokio_command(&self.bin)
-            .args(["stop", "-t", "10", name])
-            .status()
-            .await;
+        if let Err(e) = self.stdout(&["stop", "-t", "10", name], None).await {
+            tracing::warn!(container = %name, error = %e, "could not stop the container");
+        }
     }
 
     /// `ps` arguments selecting one pool's containers. The label is what scopes it: two
