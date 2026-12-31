@@ -12,6 +12,7 @@ mod github;
 mod gui;
 mod holders;
 mod install;
+mod isolation;
 mod logbuf;
 mod output;
 mod pathenv;

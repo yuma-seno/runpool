@@ -191,6 +191,20 @@ mod tests {
     }
 
     #[test]
+    fn validate_names_what_strict_does_not_allow_and_set_can_fix_it() {
+        let (_d, p) = cfg_file("[[repo]]\nrepo = \"a/b\"\nextra_args = [\"--cpus=2\"]\n");
+        let e = run(ConfigCmd::Validate, &p).err().expect("invalid");
+        assert_eq!(e.exit, EXIT_BAD_ARGS);
+        assert!(
+            e.message.contains("repo.a/b.isolation custom"),
+            "{}",
+            e.message
+        );
+        set_cmd(&p, "repo.a/b.isolation", "custom", false).unwrap();
+        assert!(run(ConfigCmd::Validate, &p).is_ok());
+    }
+
+    #[test]
     fn path_reports_location() {
         let (_d, p) = cfg_file(CFG);
         let o = run(ConfigCmd::Path, &p).unwrap();

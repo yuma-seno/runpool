@@ -146,6 +146,9 @@ pub struct RepoRow {
     pub last_error: Option<String>,
     /// The API says the repository is public: self-hosted runners there are a risk.
     pub public: bool,
+    /// `isolation = "custom"`.
+    pub custom: bool,
+    pub nested_containers: bool,
 }
 
 impl RepoRow {
@@ -248,6 +251,8 @@ fn parse_row(r: &Value) -> Option<RepoRow> {
         total_slots: slots.len(),
         last_error,
         public: r["public"].as_bool().unwrap_or(false),
+        custom: false,
+        nested_containers: false,
         id,
     })
 }
@@ -261,6 +266,9 @@ pub struct AddForm {
     pub labels: String,
     pub image: String,
     pub dockerfile: String,
+    /// `isolation = "custom"`.
+    pub custom: bool,
+    pub nested_containers: bool,
 }
 
 /// Validate the form; on success the JSON body for `POST /v1/repos`.
@@ -711,6 +719,8 @@ mod tests {
             labels: "a, b,".into(),
             image: "img".into(),
             dockerfile: String::new(),
+            custom: false,
+            nested_containers: false,
         }
     }
 
@@ -1008,6 +1018,32 @@ mod tests {
         assert_eq!(m.add_form.repo, "x/y");
     }
 
+    #[test]
+    fn add_sends_isolation_only_when_it_differs_from_the_default() {
+        let mut f = AddForm {
+            repo: "o/n".into(),
+            size: "1".into(),
+            image: "i".into(),
+            ..Default::default()
+        };
+        let plain = validate_add(&f).unwrap();
+        assert!(plain.get("isolation").is_none() && plain.get("nested_containers").is_none());
+        f.custom = true;
+        f.nested_containers = true;
+        let body = validate_add(&f).unwrap();
+        assert_eq!(body["isolation"], "custom");
+        assert_eq!(body["nested_containers"], true);
+    }
+
+    #[test]
+    fn rows_carry_isolation() {
+        let (rows, _) = parse_repos(&json!({"repos": [
+            {"id": "o/a", "isolation": "custom", "nested_containers": true},
+            {"id": "o/b", "isolation": "strict", "nested_containers": false}]}));
+        assert!(rows[0].custom && rows[0].nested_containers);
+        assert!(!rows[1].custom && !rows[1].nested_containers);
+    }
+
     fn edit_form() -> AddForm {
         AddForm {
             repo: "ignored/x".into(),
@@ -1015,6 +1051,8 @@ mod tests {
             labels: "p, q".into(),
             image: String::new(),
             dockerfile: "Dockerfile.ci".into(),
+            custom: true,
+            nested_containers: true,
         }
     }
 
@@ -1041,7 +1079,8 @@ mod tests {
         assert_eq!(
             calls[1].body,
             Some(json!({"repo": "o/a", "size": 4, "labels": ["p", "q"],
-                "dockerfile": "Dockerfile.ci", "future_key": {"k": 1}}))
+                "dockerfile": "Dockerfile.ci", "isolation": "custom", "nested_containers": true,
+                "future_key": {"k": 1}}))
         );
     }
 

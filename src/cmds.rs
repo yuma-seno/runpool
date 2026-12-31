@@ -22,8 +22,8 @@ impl Resident for DaemonClient {
 }
 
 pub trait EngineProbe {
-    /// The binary (`docker` / `podman`) that `engine` (auto|docker|podman) resolves to.
-    async fn detect(&self, pref: &str) -> Result<String, String>;
+    /// The engine that `engine` (auto|docker|podman) resolves to.
+    async fn detect(&self, pref: &str) -> Result<crate::engine::Engine, String>;
     async fn running(&self, bin: &str) -> Result<(), String>;
     async fn has_image(&self, bin: &str, image: &str) -> bool;
     /// Whether the cache server container of pool `pool` is running.
@@ -45,10 +45,9 @@ impl RealEngine {
 }
 
 impl EngineProbe for RealEngine {
-    async fn detect(&self, pref: &str) -> Result<String, String> {
+    async fn detect(&self, pref: &str) -> Result<crate::engine::Engine, String> {
         crate::engine::Engine::detect(pref)
             .await
-            .map(|e| e.bin().to_string())
             .map_err(|e| e.to_string())
     }
     async fn running(&self, bin: &str) -> Result<(), String> {
@@ -388,7 +387,7 @@ pub async fn doctor<R: Resident, E: EngineProbe>(env: &DoctorEnv<'_, R, E>) -> O
         .unwrap_or_default();
     let pref = cfg.as_ref().map(|c| c.engine.as_str()).unwrap_or("auto");
 
-    let bin = match env.engine.detect(pref).await {
+    let bin = match env.engine.detect(pref).await.map(|e| e.bin().to_string()) {
         Ok(bin) => {
             checks.push(check("engine", true, format!("found `{bin}`"), ""));
             Some(bin)
@@ -674,11 +673,12 @@ mod tests {
         running: bool,
         image: bool,
         cache: bool,
+        rootless: Option<bool>,
     }
     impl EngineProbe for FakeEngine {
-        async fn detect(&self, _: &str) -> Result<String, String> {
+        async fn detect(&self, _: &str) -> Result<crate::engine::Engine, String> {
             if self.present {
-                Ok("docker".into())
+                Ok(crate::engine::Engine::fake("podman", self.rootless))
             } else {
                 Err("no container engine found".into())
             }
@@ -821,6 +821,7 @@ mod tests {
             running: true,
             image: true,
             cache: true,
+            rootless: Some(true),
         }
     }
 
@@ -835,6 +836,25 @@ mod tests {
                 p => panic!("unexpected {p}"),
             })
         }
+    }
+
+    #[tokio::test]
+    async fn doctor_says_why_a_strict_repo_cannot_run_on_this_engine() {
+        let (dir, cfg) = tmp_cfg(CFG);
+        let store = MemoryStore::default();
+        let engine = FakeEngine {
+            rootless: Some(false),
+            ..good_engine()
+        };
+        let o = doctor(&env(&store, dir.path(), cfg, false, engine)).await;
+        let c = o.value["checks"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|c| c["name"] == "isolation:a/b")
+            .expect("an isolation check");
+        assert_eq!(c["ok"], false);
+        assert!(c["detail"].as_str().unwrap().contains("rootful"), "{c}");
     }
 
     #[tokio::test]
@@ -1046,6 +1066,7 @@ mod tests {
             running: false,
             image: false,
             cache: true,
+            rootless: Some(true),
         };
         let o = doctor(&env(&store, d.path(), p, false, engine)).await;
         assert_eq!(o.exit, 1);
@@ -1084,6 +1105,7 @@ mod tests {
             running: false,
             image: false,
             cache: true,
+            rootless: Some(true),
         };
         let o = doctor(&env(
             &store,

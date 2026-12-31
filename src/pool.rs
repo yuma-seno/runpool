@@ -427,6 +427,7 @@ fn run_extra_args(image: &str, extra: &[String]) -> Vec<String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::github::fake::{FakeGitHub, Visibility};
 
     fn v(a: &[&str]) -> Vec<String> {
         a.iter().map(|s| s.to_string()).collect()
@@ -477,6 +478,71 @@ mod tests {
         assert!(runner_cache(repo, true).is_some());
         let plain = crate::config::Config::parse("[[repo]]\nrepo = \"a/b\"\n").unwrap();
         assert!(runner_cache(&plain.repos[0], true).is_none());
+    }
+
+    /// One `run_once` of a pool against a GitHub that refuses registration; returns the error
+    /// and what GitHub was asked.
+    async fn register(entry: &str, answer: Visibility) -> (String, Vec<String>) {
+        let cfg = crate::config::Config::parse(&format!("[[repo]]\nrepo = \"a/b\"\n{entry}"))
+            .unwrap()
+            .repos
+            .remove(0);
+        let fake = FakeGitHub::start(answer).await;
+        let dir = tempfile::tempdir().unwrap();
+        let pool = pool_of(cfg.clone(), fake.client(&cfg), dir.path());
+        let (_tx, mut rx) = watch::channel(RUN);
+        let err = pool.run_once(0, &mut rx).await.err().expect("refused");
+        (format!("{err:#}"), fake.requests())
+    }
+
+    fn pool_of(cfg: RepoConfig, gh: GitHub, dir: &std::path::Path) -> Pool {
+        Pool {
+            backoff: Backoff::default(),
+            gh,
+            engine: Engine::fake("podman", Some(true)),
+            image: cfg.image.clone(),
+            state: Arc::new(State::new(dir.join("s.json"), 1, "podman", "img")),
+            host: "h".into(),
+            cache_dir: Default::default(),
+            cache_up: Default::default(),
+            cfg,
+        }
+    }
+
+    const JIT: &str = "POST /repos/a/b/actions/runners/generate-jitconfig";
+
+    #[tokio::test]
+    async fn a_public_repo_using_nested_containers_is_never_registered() {
+        let (err, asked) = register("nested_containers = true\n", Visibility::Public).await;
+        assert!(err.contains("is public"), "{err}");
+        assert_eq!(asked, ["GET /repos/a/b"]);
+    }
+
+    #[tokio::test]
+    async fn a_private_repo_is_looked_up_right_before_registering() {
+        let (_, asked) = register("nested_containers = true\n", Visibility::Private).await;
+        assert_eq!(asked, ["GET /repos/a/b", JIT]);
+    }
+
+    #[test]
+    fn nested_containers_gives_the_runner_what_inner_containers_need() {
+        let parse = |t: &str| {
+            crate::config::Config::parse(&format!("[[repo]]\nrepo = \"a/b\"\nimage = \"i\"\n{t}"))
+                .unwrap()
+                .repos
+                .remove(0)
+        };
+        let args = |t: &str| {
+            let cfg = parse(t);
+            let gh = GitHub::new("http://127.0.0.1:1", cfg.scope().unwrap(), "t".into()).unwrap();
+            let dir = tempfile::tempdir().unwrap();
+            pool_of(cfg, gh, dir.path()).runner_args().0
+        };
+        assert_eq!(
+            args("nested_containers = true\n"),
+            v(&["--security-opt", "label=disable", "--device", "/dev/fuse"])
+        );
+        assert!(args("").is_empty());
     }
 
     #[test]

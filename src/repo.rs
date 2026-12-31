@@ -890,6 +890,39 @@ mod tests {
     }
 
     #[tokio::test]
+    async fn isolation_and_nested_containers_are_set_from_the_command_line() {
+        let f = Fixture::file("repo-isolation");
+        f.run(&["add", "c/d", "--isolation", "custom", "--nested-containers"])
+            .await
+            .unwrap();
+        let added = f.saved().repos[1].clone();
+        assert!(!added.is_strict() && added.nested_containers);
+        f.run(&[
+            "set",
+            "c/d",
+            "--isolation",
+            "strict",
+            "--nested-containers=false",
+        ])
+        .await
+        .unwrap();
+        let changed = f.saved().repos[1].clone();
+        assert!(changed.is_strict() && !changed.nested_containers);
+    }
+
+    #[tokio::test]
+    async fn list_shows_each_repos_isolation_with_and_without_the_daemon() {
+        for f in [
+            Fixture::file("repo-list-isolation-file"),
+            Fixture::live("repo-list-isolation-live").await,
+        ] {
+            let out = f.run(&["list"]).await.unwrap();
+            assert_eq!(out.value["repos"][0]["isolation"], "strict");
+            assert_eq!(out.value["repos"][0]["nested_containers"], false);
+        }
+    }
+
+    #[tokio::test]
     async fn add_creates_a_missing_config_file() {
         let f = Fixture::file("repo-add-new");
         std::fs::remove_file(&f.env.config_path).unwrap();

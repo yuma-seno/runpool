@@ -89,6 +89,8 @@ fn edit_form_of(row: &RepoRow) -> AddForm {
         labels: row.labels.join(", "),
         image,
         dockerfile,
+        custom: row.custom,
+        nested_containers: row.nested_containers,
     }
 }
 

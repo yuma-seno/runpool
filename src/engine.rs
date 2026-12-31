@@ -15,6 +15,8 @@ pub const POOL_LABEL: &str = "runpool.pool";
 #[derive(Debug, Clone)]
 pub struct Engine {
     bin: String,
+    /// What the engine said about itself; `None` when it did not answer.
+    rootless: Option<bool>,
 }
 
 impl Engine {
@@ -31,6 +33,7 @@ impl Engine {
                 Ok(s) if s.success() => {
                     return Ok(Self {
                         bin: (*c).to_string(),
+                        rootless: None,
                     })
                 }
                 Ok(s) => failures.push(format!("`{c} --version` exited with {s}")),
@@ -42,6 +45,28 @@ impl Engine {
             candidates.join(", "),
             failures.join("; ")
         )
+    }
+
+    /// `detect` with the question "is this binary there, and is it rootless" handed in.
+    pub async fn detect_with<F, Fut>(pref: &str, probe: F) -> Result<Self>
+    where
+        F: Fn(&'static str) -> Fut,
+        Fut: std::future::Future<Output = Result<Option<bool>, String>>,
+    {
+        let _ = probe;
+        bail!("not implemented: {pref}")
+    }
+
+    #[cfg(test)]
+    pub fn fake(bin: &str, rootless: Option<bool>) -> Self {
+        Self {
+            bin: bin.into(),
+            rootless,
+        }
+    }
+
+    pub fn rootless(&self) -> Option<bool> {
+        self.rootless
     }
 
     pub fn bin(&self) -> &str {
@@ -200,6 +225,44 @@ impl Engine {
 mod tests {
     use super::*;
     use std::path::PathBuf;
+
+    /// What `detect` picks when each installed binary answers as listed; the rest are absent.
+    async fn pick(pref: &str, installed: &[(&str, Option<bool>)]) -> (String, Option<bool>) {
+        let e = Engine::detect_with(pref, |bin| {
+            let found = installed.iter().find(|(b, _)| *b == bin).map(|(_, r)| *r);
+            async move { found.ok_or_else(|| "not found".to_string()) }
+        })
+        .await
+        .unwrap();
+        (e.bin().to_string(), e.rootless())
+    }
+
+    #[tokio::test]
+    async fn auto_takes_rootless_podman_first() {
+        let both = [("docker", Some(false)), ("podman", Some(true))];
+        assert_eq!(pick("auto", &both).await, ("podman".into(), Some(true)));
+    }
+
+    #[tokio::test]
+    async fn auto_prefers_docker_to_a_podman_that_is_not_rootless() {
+        for podman in [Some(false), None] {
+            let both = [("docker", Some(false)), ("podman", podman)];
+            assert_eq!(pick("auto", &both).await.0, "docker");
+            assert_eq!(pick("auto", &both[1..]).await, ("podman".into(), podman));
+        }
+    }
+
+    #[tokio::test]
+    async fn a_named_engine_is_used_as_is() {
+        let both = [("docker", Some(false)), ("podman", Some(true))];
+        assert_eq!(pick("docker", &both).await.0, "docker");
+        assert_eq!(pick("podman", &both).await.0, "podman");
+        assert!(
+            Engine::detect_with("podman", |_| async { Err("not found".to_string()) })
+                .await
+                .is_err()
+        );
+    }
 
     #[test]
     fn run_args_never_contain_secret_value() {
