@@ -1592,7 +1592,10 @@
       "parentNumber": 186
     },
     {
-      "lastHumanComment": null,
+      "lastHumanComment": {
+        "login": "yuma-seno",
+        "at": "2026-12-31T14:02:25Z"
+      },
       "number": 196,
       "title": "README に隔離の仕組みと限界、公開前の実機確認の手順を書く",
       "labels": [
