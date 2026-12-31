@@ -1,9 +1,9 @@
 {
   "schemaVersion": 2,
   "repo": "yuma-seno/runpool",
-  "generatedAt": "2026-12-31T14:18:17.216Z",
+  "generatedAt": "2026-12-31T14:19:09.476Z",
   "fullReadAt": "2026-12-31T14:05:19.116Z",
-  "runNumber": "270",
+  "runNumber": "271",
   "truncated": [],
   "issues": [
     {
@@ -71,11 +71,13 @@
               "title": "fix: keyring を非同期コードから使うと panic する (#201)",
               "url": "https://github.com/yuma-seno/runpool/pull/203",
               "state": "OPEN",
-              "turnState": "open",
+              "turnState": "running",
               "draft": false,
               "checks": "FAILURE",
-              "labels": [],
-              "updatedAt": "2026-12-31T14:18:02Z",
+              "labels": [
+                "atomaton/in-progress"
+              ],
+              "updatedAt": "2026-12-31T14:19:06Z",
               "author": {
                 "login": "github-actions",
                 "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
