@@ -43,7 +43,9 @@ const RESULTS_URL_ALIAS: &str = "RUNPOOL_RESULTS_URL";
 /// Where a runner container's own start is looked for. Custom images must start `run.sh` too.
 const RUNNER_ROOT: &str = "/actions-runner";
 const RUNNER_ENTRYPOINT: &str = "/actions-runner/run.sh";
-const JOB_HOOK_PATH: &str = "/tmp/runpool-job-started.sh";
+/// Created by the start script when the job-started hook has to warn that the cache is out of
+/// reach.
+pub const UNREDIRECTED_MARKER: &str = "/tmp/runpool-cache-unredirected";
 
 /// The line the start script prints for `runpool` to read from the container's output.
 const REPORT_PREFIX: &str = "runpool: results-url-replaced ";
@@ -64,11 +66,13 @@ fn utf16le_pattern(s: &str) -> String {
 /// A POSIX shell script that runs before the runner and ends in `exec "$@"`.
 ///
 /// It replaces every UTF-16 `ACTIONS_RESULTS_URL` in each `Runner.Worker.dll` under `root` with
-/// the alias, prints how many it replaced (`REPORT_PREFIX`), and when that is 0 points the
-/// runner's job-started hook at `hook` so the job log carries a warning. Nothing here knows a
-/// runner version or a file hash: it counts occurrences of the string, so a new runner works the
-/// same, and a runner that dropped the string is reported as 0 instead of failing the job.
-pub fn start_script(root: &str, hook: &str) -> String {
+/// the alias, prints how many it replaced (`REPORT_PREFIX`), and when that is 0 creates `marker`
+/// and points the runner at the job-started hook, which then warns in the job log. Nothing here
+/// knows a runner version or a file hash: it counts occurrences of the string, so a new runner
+/// works the same, and a runner that dropped the string is reported as 0 instead of failing the
+/// job.
+pub fn start_script(root: &str, marker: &str) -> String {
+    let hook = crate::hook::PATH;
     let from = utf16le_pattern(RESULTS_URL_VAR);
     let to = utf16le_pattern(RESULTS_URL_ALIAS);
     format!(
@@ -79,9 +83,7 @@ for f in $(find '{root}' -name Runner.Worker.dll 2>/dev/null); do
 done
 echo "{REPORT_PREFIX}$n"
 if [ "$n" -eq 0 ]; then
-  printf '%s
-' '#!/bin/sh' 'echo "::warning::runpool: the runner no longer contains {RESULTS_URL_VAR}, so actions/cache cannot reach the pool cache server"' > '{hook}'
-  chmod +x '{hook}'
+  touch '{marker}'
   export ACTIONS_RUNNER_HOOK_JOB_STARTED='{hook}'
 fi
 exec "$@"
@@ -122,7 +124,7 @@ pub fn route_runner(
     ]);
     let mut cmd = vec![
         "-c".to_string(),
-        start_script(RUNNER_ROOT, JOB_HOOK_PATH),
+        start_script(RUNNER_ROOT, UNREDIRECTED_MARKER),
         "runpool-start".to_string(),
         entrypoint,
     ];
@@ -409,7 +411,7 @@ mod tests {
 
     #[cfg(target_os = "linux")]
     #[test]
-    fn zero_replacements_report_zero_and_leave_a_job_warning_hook() {
+    fn zero_replacements_report_zero_and_turn_the_job_warning_on() {
         let d = tempfile::tempdir().unwrap();
         std::fs::write(
             d.path().join("Runner.Worker.dll"),
@@ -419,8 +421,10 @@ mod tests {
         let hook = d.path().join("hook.sh");
         let (n, hook_line, body) = run_script(d.path(), &hook);
         assert_eq!(n, 0);
-        assert_eq!(hook_line, format!("hook={}", hook.display()));
-        assert!(body.contains("::warning::"), "{body}");
+        // The path given to the script marks the cache as out of reach; the installed hook
+        // reads it.
+        assert_eq!(hook_line, format!("hook={}", crate::hook::PATH));
+        assert!(hook.exists(), "{body}");
         // No dll at all is the same state, and the job still starts.
         let empty = tempfile::tempdir().unwrap();
         assert_eq!(run_script(empty.path(), &empty.path().join("h.sh")).0, 0);

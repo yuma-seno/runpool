@@ -3,6 +3,7 @@
 use anyhow::{bail, Context, Result};
 use std::collections::hash_map::DefaultHasher;
 use std::hash::{Hash, Hasher};
+use std::io::Write;
 use std::path::Path;
 use std::process::Stdio;
 use std::time::Duration;
@@ -233,8 +234,11 @@ impl Engine {
         a
     }
 
+    /// Start a runner container; the child's output is the container's. With `hook`, the
+    /// container is created, given the hook file and only then started, so that an image keeps
+    /// its own entrypoint. A container that did not get its hook is removed, never started.
     #[allow(clippy::too_many_arguments)]
-    pub fn spawn_runner(
+    pub async fn spawn_runner(
         &self,
         name: &str,
         pool: &str,
@@ -243,15 +247,80 @@ impl Engine {
         jit: &str,
         extra: &[String],
         command: Option<&[String]>,
+        hook: Option<&str>,
     ) -> Result<Child> {
-        tokio_command(&self.bin)
-            .args(Self::run_args(name, pool, image, jit_env, extra, command))
-            .env(jit_env, jit)
-            .stdout(Stdio::piped())
+        let mut args = Self::run_args(name, pool, image, jit_env, extra, command);
+        let Some(hook) = hook else {
+            let mut run = tokio_command(&self.bin);
+            run.args(args).env(jit_env, jit);
+            return self.attached(run);
+        };
+        // A container's variables are fixed when it is made, so the value goes with this call.
+        args[0] = "create".into();
+        let mut create = tokio_command(&self.bin);
+        create.args(args).env(jit_env, jit);
+        self.finish(create, "create").await?;
+        let started = async {
+            self.copy_hook(name, hook).await?;
+            let mut start = tokio_command(&self.bin);
+            start.args(["start", "--attach", name]);
+            self.attached(start)
+        }
+        .await;
+        if started.is_err() {
+            let _ = tokio_command(&self.bin)
+                .args(["rm", "-f", name])
+                .status()
+                .await;
+        }
+        started
+    }
+
+    fn attached(&self, mut cmd: tokio::process::Command) -> Result<Child> {
+        cmd.stdout(Stdio::piped())
             .stderr(Stdio::piped())
             .kill_on_drop(true)
             .spawn()
-            .with_context(|| format!("failed to spawn `{} run`", self.bin))
+            .with_context(|| format!("failed to spawn `{}`", self.bin))
+    }
+
+    /// Run a command to its end; a failure carries what the engine said.
+    async fn finish(&self, mut cmd: tokio::process::Command, what: &str) -> Result<()> {
+        let out = cmd
+            .stdout(Stdio::piped())
+            .stderr(Stdio::piped())
+            .kill_on_drop(true)
+            .output()
+            .await
+            .with_context(|| format!("failed to run `{} {what}`", self.bin))?;
+        if !out.status.success() {
+            bail!(
+                "`{} {what}` failed ({}): {}",
+                self.bin,
+                out.status,
+                String::from_utf8_lossy(&out.stderr).trim()
+            );
+        }
+        Ok(())
+    }
+
+    async fn copy_hook(&self, name: &str, hook: &str) -> Result<()> {
+        let mut file = tempfile::NamedTempFile::new()?;
+        file.write_all(hook.as_bytes())?;
+        // The copy keeps the mode, and the runner is not the file's owner.
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            file.as_file()
+                .set_permissions(std::fs::Permissions::from_mode(0o644))?;
+        }
+        // Closed before the engine reads it: Windows may refuse to share an open file.
+        let file = file.into_temp_path();
+        let mut cp = tokio_command(&self.bin);
+        cp.arg("cp")
+            .arg(&file)
+            .arg(format!("{name}:{}", crate::hook::PATH));
+        self.finish(cp, "cp").await
     }
 
     pub async fn stop(&self, name: &str) {

@@ -11,6 +11,7 @@ mod github;
 #[cfg(feature = "gui")]
 mod gui;
 mod holders;
+mod hook;
 mod install;
 mod isolation;
 mod logbuf;

@@ -141,10 +141,10 @@ impl Pool {
         format!("{}-{}-", sanitize(&self.cfg.name_prefix), self.host)
     }
 
-    /// `run` arguments and command of a runner: with a running cache server it starts through
-    /// the script that points it at the server, and a `custom` one joins the server's network
-    /// (a `strict` one gets its network from its [`Wall`]).
-    fn runner_args(&self) -> (Vec<String>, Option<Vec<String>>) {
+    /// `run` arguments, command and job-started hook of a runner: with a running cache server it
+    /// starts through the script that points it at the server, and a `custom` one joins the
+    /// server's network (a `strict` one gets its network from its [`Wall`]).
+    fn runner_args(&self) -> (Vec<String>, Option<Vec<String>>, Option<String>) {
         let mut args = run_extra_args(&self.image, &self.cfg.extra_args);
         if self.cfg.nested_containers {
             // SELinux separation off and the device for the inner image storage.
@@ -152,8 +152,20 @@ impl Pool {
                 ["--security-opt", "label=disable", "--device", "/dev/fuse"].map(String::from),
             );
         }
-        let Some(cache) = runner_cache(&self.cfg, self.cache_up.load(Ordering::Relaxed)) else {
-            return (args, self.cfg.command.clone());
+        let strict = self.cfg.is_strict();
+        if strict {
+            args.extend([
+                "-e".to_string(),
+                format!("ACTIONS_RUNNER_HOOK_JOB_STARTED={}", crate::hook::PATH),
+            ]);
+        }
+        let cache = runner_cache(&self.cfg, self.cache_up.load(Ordering::Relaxed));
+        // Without the guard the hook only warns about the cache, and the start script points the
+        // runner at it when there is something to warn about.
+        let hook = (strict || cache.is_some())
+            .then(|| crate::hook::script(strict, crate::cache::UNREDIRECTED_MARKER));
+        let Some(cache) = cache else {
+            return (args, self.cfg.command.clone(), hook);
         };
         let has_network = args
             .iter()
@@ -168,7 +180,32 @@ impl Pool {
             args,
             self.cfg.command.as_deref(),
         );
-        (args, Some(cmd))
+        (args, Some(cmd), hook)
+    }
+
+    /// Start the container of one registered runner; its output is the child's.
+    async fn spawn(
+        &self,
+        name: &str,
+        jit: &str,
+        wall: Option<&Wall>,
+    ) -> Result<tokio::process::Child> {
+        let (mut run_args, command, hook) = self.runner_args();
+        if let Some(wall) = wall {
+            run_args.extend(wall.runner_args());
+        }
+        self.engine
+            .spawn_runner(
+                name,
+                &self.cfg.display_name(),
+                &self.image,
+                &self.cfg.jit_env,
+                jit,
+                &run_args,
+                command.as_deref(),
+                hook.as_deref(),
+            )
+            .await
     }
 
     fn runner_name(&self, slot: usize) -> String {
@@ -371,21 +408,8 @@ impl Pool {
             return Ok(Outcome::Stopped);
         }
 
-        let c = &self.cfg;
-        let (mut run_args, command) = self.runner_args();
-        if let Some(wall) = wall {
-            run_args.extend(wall.runner_args());
-        }
         let cached = self.cache_up.load(Ordering::Relaxed);
-        let mut child = match self.engine.spawn_runner(
-            name,
-            &c.display_name(),
-            &self.image,
-            &c.jit_env,
-            &jit.encoded_jit_config,
-            &run_args,
-            command.as_deref(),
-        ) {
+        let mut child = match self.spawn(name, &jit.encoded_jit_config, wall).await {
             Ok(ch) => ch,
             Err(e) => {
                 let _ = self.gh.delete_runner(id).await;
@@ -636,10 +660,14 @@ mod tests {
             self.at("helper", |c| c.starts_with("run -d "))
         }
 
+        /// The call that makes the runner's container: `create` when a hook is copied into it
+        /// before it starts, `run` otherwise.
         fn runner(&self) -> Option<&String> {
-            self.calls
-                .iter()
-                .find(|c| c.starts_with("run --rm --name "))
+            self.calls.iter().find(|c| is_runner(c))
+        }
+
+        fn runner_at(&self) -> usize {
+            self.at("runner", is_runner)
         }
 
         fn helper_name(&self) -> String {
@@ -652,6 +680,11 @@ mod tests {
                 .iter()
                 .any(|c| c.starts_with("rm ") && c.split(' ').any(|w| w == name))
         }
+    }
+
+    #[cfg(unix)]
+    fn is_runner(call: &str) -> bool {
+        call.starts_with("run --rm --name ") || call.starts_with("create --rm --name ")
     }
 
     /// The word following `flag` in a recorded call.
@@ -672,8 +705,11 @@ mod tests {
         assert!(job.ok, "{:#?}", job.calls);
         let load = job.at("rule load", |c| c.contains("nft -f"));
         let confirm = job.at("rule listing", |c| c.contains("nft list"));
-        let runner = job.at("runner", |c| c.starts_with("run --rm --name "));
+        let runner = job.runner_at();
         assert!(job.helper() < load && load < confirm && confirm < runner);
+        let hook = job.at("hook copy", |c| c.starts_with("cp "));
+        let start = job.at("start", |c| c.starts_with("start --attach "));
+        assert!(runner < hook && hook < start, "{:#?}", job.calls);
     }
 
     #[cfg(unix)]
@@ -713,8 +749,8 @@ mod tests {
     #[tokio::test]
     async fn the_helper_is_removed_with_its_runner_and_can_be_found_after_a_crash() {
         let job = OneJob::run("", false, None).await;
-        let runner = job.at("runner", |c| c.starts_with("run --rm --name "));
-        assert!(job.helper_is_removed_after(runner), "{:#?}", job.calls);
+        let start = job.at("start", |c| c.starts_with("start --attach "));
+        assert!(job.helper_is_removed_after(start), "{:#?}", job.calls);
         assert!(job.helper_name().starts_with(&job.prefix));
         assert!(job.calls[job.helper()].contains("--label runpool.pool=a/b "));
     }
@@ -816,11 +852,177 @@ mod tests {
             let dir = tempfile::tempdir().unwrap();
             pool_of(cfg, gh, dir.path()).runner_args().0
         };
+        let hook = "ACTIONS_RUNNER_HOOK_JOB_STARTED=/runpool-job-started.sh";
         assert_eq!(
             args("nested_containers = true\n"),
-            v(&["--security-opt", "label=disable", "--device", "/dev/fuse"])
+            v(&[
+                "--security-opt",
+                "label=disable",
+                "--device",
+                "/dev/fuse",
+                "-e",
+                hook
+            ])
         );
-        assert!(args("").is_empty());
+        assert_eq!(args(""), v(&["-e", hook]));
+    }
+
+    /// What a pool asked of the engine to start one runner.
+    #[cfg(target_os = "linux")]
+    struct Started {
+        dir: tempfile::TempDir,
+        result: Result<()>,
+    }
+
+    #[cfg(target_os = "linux")]
+    impl Started {
+        const HOOK: &'static str = "ACTIONS_RUNNER_HOOK_JOB_STARTED=/runpool-job-started.sh";
+
+        async fn new(entry: &str, cache_up: bool, copy_fails: bool) -> Self {
+            let dir = tempfile::tempdir().unwrap();
+            let engine = dir.path().join("podman");
+            let script = concat!(env!("CARGO_MANIFEST_DIR"), "/src/testdata/fake-engine.sh");
+            std::os::unix::fs::symlink(script, &engine).unwrap();
+            if copy_fails {
+                std::fs::write(dir.path().join("fail-cp"), "").unwrap();
+            }
+            let cfg = crate::config::Config::parse(&format!(
+                "[[repo]]\nrepo = \"a/b\"\nimage = \"i\"\ncommand = [\"./go\"]\n{entry}"
+            ))
+            .unwrap()
+            .repos
+            .remove(0);
+            let gh = GitHub::new("http://127.0.0.1:1", cfg.scope().unwrap(), "t".into()).unwrap();
+            let mut pool = pool_of(cfg, gh, dir.path());
+            pool.engine = Engine::fake(engine.to_str().unwrap(), Some(true));
+            pool.cache_up.store(cache_up, Ordering::SeqCst);
+            let result = match pool.spawn("r1", "secret-jit", None).await {
+                Ok(mut child) => {
+                    child.wait().await.unwrap();
+                    Ok(())
+                }
+                Err(e) => Err(e),
+            };
+            Self { dir, result }
+        }
+
+        fn read(&self, name: &str) -> String {
+            std::fs::read_to_string(self.dir.path().join(name)).unwrap_or_default()
+        }
+
+        fn calls(&self) -> Vec<String> {
+            self.read("calls").lines().map(String::from).collect()
+        }
+
+        /// The arguments the container was made with.
+        fn container(&self) -> Vec<String> {
+            let made = if self.calls().iter().any(|c| c == "create") {
+                "create.args"
+            } else {
+                "run.args"
+            };
+            self.read(made).lines().map(String::from).collect()
+        }
+
+        /// The arguments only name the variable, so the value has to come with that call.
+        fn assert_jit_reached_the_container(&self) {
+            let made = self.container();
+            assert!(
+                made.windows(2)
+                    .any(|w| w == ["-e", "ACTIONS_RUNNER_INPUT_JITCONFIG"]),
+                "{made:?}"
+            );
+            assert_eq!(self.read("jitconfig"), "secret-jit");
+        }
+
+        /// Run the hook that was copied into the container against a pull request from `head`.
+        fn job_from(&self, head: &str) -> Vec<crate::hook::harness::Run> {
+            let event = self.dir.path().join("event.json");
+            let payload =
+                format!(r#"{{"pull_request":{{"head":{{"repo":{{"full_name":"{head}"}}}}}}}}"#);
+            std::fs::write(&event, payload).unwrap();
+            let env = [
+                ("GITHUB_EVENT_NAME", "pull_request"),
+                ("GITHUB_EVENT_PATH", event.to_str().unwrap()),
+                ("GITHUB_REPOSITORY", "a/b"),
+            ];
+            crate::hook::harness::SHELLS
+                .iter()
+                .map(|s| crate::hook::harness::run(s, &self.dir.path().join("copied"), &env))
+                .collect()
+        }
+    }
+
+    #[cfg(target_os = "linux")]
+    #[tokio::test]
+    async fn a_strict_runner_starts_with_the_hook_that_stops_forks() {
+        use std::os::unix::fs::PermissionsExt;
+        let s = Started::new("", false, false).await;
+        s.result.as_ref().unwrap();
+        assert_eq!(
+            s.calls(),
+            ["create", "cp", "start"],
+            "copied before it starts"
+        );
+        assert!(s.container().iter().any(|a| a == Started::HOOK));
+        assert_eq!(s.read("copied-to"), "/runpool-job-started.sh\n");
+        // The runner is not the file's owner, so others must be able to read it.
+        let mode = std::fs::metadata(s.dir.path().join("copied"))
+            .unwrap()
+            .permissions()
+            .mode();
+        assert_eq!(mode & 0o004, 0o004, "{mode:o}");
+        assert!(s.job_from("outsider/b").iter().all(|r| r.worker_killed));
+        assert!(s.job_from("a/b").iter().all(|r| r.passed));
+        // The image starts the way it always did, and the secret stays out of the arguments.
+        let made = s.container();
+        assert!(!made.iter().any(|a| a == "--entrypoint"), "{made:?}");
+        assert_eq!(made[made.len() - 2..], ["i", "./go"]);
+        assert!(!made.iter().any(|a| a.contains("secret-jit")));
+        s.assert_jit_reached_the_container();
+    }
+
+    /// The cache changes how the runner starts, which must not cost it the guard.
+    #[cfg(target_os = "linux")]
+    #[tokio::test]
+    async fn a_strict_runner_with_a_cache_still_stops_forks() {
+        let s = Started::new("[repo.cache]\nimage = \"srv\"\n", true, false).await;
+        s.result.as_ref().unwrap();
+        assert_eq!(s.calls(), ["create", "cp", "start"]);
+        assert!(s.container().iter().any(|a| a == Started::HOOK));
+        assert!(s.job_from("outsider/b").iter().all(|r| r.worker_killed));
+        assert!(s.job_from("a/b").iter().all(|r| r.passed));
+        s.assert_jit_reached_the_container();
+    }
+
+    #[cfg(target_os = "linux")]
+    #[tokio::test]
+    async fn a_strict_runner_without_the_hook_is_never_started() {
+        let s = Started::new("", false, true).await;
+        assert!(s.result.is_err());
+        assert_eq!(s.calls(), ["create", "cp", "rm"]);
+    }
+
+    #[cfg(target_os = "linux")]
+    #[tokio::test]
+    async fn a_custom_runner_gets_no_guard() {
+        let s = Started::new("isolation = \"custom\"\n", false, false).await;
+        s.result.as_ref().unwrap();
+        assert_eq!(s.calls(), ["run"]);
+        s.assert_jit_reached_the_container();
+        assert!(!s.container().iter().any(|a| a == Started::HOOK));
+    }
+
+    #[cfg(target_os = "linux")]
+    #[tokio::test]
+    async fn a_custom_runner_with_a_cache_gets_the_warning_hook_only() {
+        let entry = "isolation = \"custom\"\n[repo.cache]\nimage = \"srv\"\n";
+        let s = Started::new(entry, true, false).await;
+        s.result.as_ref().unwrap();
+        assert_eq!(s.calls(), ["create", "cp", "start"]);
+        // The start script points the runner at it only when the cache is out of reach.
+        assert!(!s.container().iter().any(|a| a == Started::HOOK));
+        assert!(s.job_from("outsider/b").iter().all(|r| r.passed));
     }
 
     #[test]
