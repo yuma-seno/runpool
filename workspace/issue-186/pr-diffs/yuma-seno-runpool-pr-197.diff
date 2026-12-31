@@ -1168,7 +1168,7 @@ index bc6599be..1d2cffd7 100644
      fn backoff_grows_and_caps() {
          let d = |f| backoff_delay(f, 2, 300, 0.0).as_secs();
 diff --git a/src/repo.rs b/src/repo.rs
-index f002a65c..4af63f4b 100644
+index f002a65c..72f177c1 100644
 --- a/src/repo.rs
 +++ b/src/repo.rs
 @@ -4,7 +4,7 @@
@@ -1180,19 +1180,19 @@ index f002a65c..4af63f4b 100644
  use crate::daemon_client::{ClientError, DaemonClient};
  use crate::output::{CliError, EXIT_FAILURE, EXIT_NOT_APPLIED};
  use crate::runtime::RuntimeFiles;
-@@ -56,6 +56,12 @@ pub struct AddArgs {
+@@ -55,6 +55,12 @@ pub struct AddArgs {
+     /// Runner label; repeat for several (replaces the default labels).
      #[arg(long = "label", value_name = "L")]
      labels: Vec<String>,
-     /// Add the entry without starting its pool.
 +    /// `strict` (the default) or `custom`.
 +    #[arg(long)]
 +    isolation: Option<Isolation>,
 +    /// Jobs run containers inside the runner.
 +    #[arg(long)]
 +    nested_containers: bool,
+     /// Add the entry without starting its pool.
      #[arg(long)]
      disabled: bool,
-     /// Print the change as JSON without making it.
 @@ -89,6 +95,12 @@ pub struct SetArgs {
      /// Extra container-engine argument; repeat for several (replaces the current ones).
      #[arg(long = "extra-arg", value_name = "ARG", allow_hyphen_values = true)]
