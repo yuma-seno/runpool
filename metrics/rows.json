@@ -3954,28 +3954,28 @@
     {
       "path": "sessions/issue-192/engineer.json",
       "agent": "engineer",
-      "messages": 51,
-      "calls": 25,
-      "failed": 1,
+      "messages": 63,
+      "calls": 27,
+      "failed": 0,
       "refused": 0,
       "skills": [
         "testing",
         "object-design"
       ],
-      "reported": false,
+      "reported": true,
       "tools": {
         "load_skill": 2,
-        "bash": 11,
-        "read": 9,
-        "merge_base_into_branch": 1,
+        "bash": 13,
+        "read": 10,
         "commit_and_push": 1,
-        "create_pr": 1
+        "update_pr": 1
       },
       "acts": {
-        "open": 4,
-        "other": 3,
-        "edit": 1,
-        "verify": 3
+        "other": 1,
+        "open": 6,
+        "edit": 3,
+        "search": 1,
+        "verify": 2
       },
       "runs": [
         {
@@ -3999,6 +3999,28 @@
             },
             "shell": {
               "bash": 15
+            }
+          },
+          "loop_recoveries": 0
+        },
+        {
+          "started": "2026-12-31T09:31:58Z",
+          "ended": "2026-12-31T09:39:50Z",
+          "seconds": 472,
+          "ended_because": "completed",
+          "messages": 63,
+          "compactions": 1,
+          "iterations": 16,
+          "server_calls": {
+            "files": {
+              "read": 10
+            },
+            "github": {
+              "commit_and_push": 1,
+              "update_pr": 1
+            },
+            "shell": {
+              "bash": 13
             }
           },
           "loop_recoveries": 0
@@ -8822,6 +8844,60 @@
             "github": {
               "check_merge_readiness": 1,
               "get_branch": 1
+            }
+          },
+          "loop_recoveries": 0
+        }
+      ]
+    },
+    {
+      "path": "sessions/pr-197/archive/engineer-1.json",
+      "agent": "engineer",
+      "messages": 57,
+      "calls": 25,
+      "failed": 1,
+      "refused": 0,
+      "skills": [
+        "testing",
+        "object-design"
+      ],
+      "reported": false,
+      "tools": {
+        "load_skill": 2,
+        "bash": 11,
+        "read": 9,
+        "merge_base_into_branch": 1,
+        "commit_and_push": 1,
+        "create_pr": 1
+      },
+      "acts": {
+        "open": 4,
+        "other": 3,
+        "edit": 1,
+        "verify": 3
+      },
+      "runs": [
+        {
+          "started": "2026-12-31T09:17:20Z",
+          "ended": "2026-12-31T09:22:41Z",
+          "seconds": 321,
+          "ended_because": "completed",
+          "messages": 51,
+          "compactions": 1,
+          "iterations": 21,
+          "server_calls": {
+            "files": {
+              "read": 22
+            },
+            "github": {
+              "commit_and_push": 1,
+              "create_pr": 1,
+              "get_issue_comments": 3,
+              "get_issue_family": 1,
+              "merge_base_into_branch": 1
+            },
+            "shell": {
+              "bash": 15
             }
           },
           "loop_recoveries": 0
