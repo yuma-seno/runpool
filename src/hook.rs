@@ -1,15 +1,68 @@
 //! The job-started hook runpool installs in its runner containers.
 
 /// Where the hook sits inside a runner container.
-// Unused until the hook is implemented.
-#[allow(dead_code)]
 pub const PATH: &str = "/runpool-job-started.sh";
+
+/// Events whose head can be another repository: the workflow can then run an outsider's code, so
+/// the head has to be this repository.
+const FROM_A_PULL_REQUEST: &str =
+    "pull_request|pull_request_target|pull_request_review|pull_request_review_comment";
+
+/// Only someone with write access, or GitHub on the repository's behalf, can start these.
+const STARTED_BY_WRITERS: &str = "push|create|delete|release|deployment|deployment_status|\
+     merge_group|schedule|workflow_dispatch|repository_dispatch";
+
+/// Anyone can start these, but the workflow that runs is the default branch's. A workflow that
+/// checks out a fork in one of its own steps cannot be told apart here.
+const RUNNING_THE_DEFAULT_BRANCH: &str = "issues|issue_comment|discussion|discussion_comment";
 
 /// The hook's text. `guard` stops jobs that run an outsider's code; `cache_marker` is the file
 /// whose presence means the pool's cache server is out of the runner's reach.
-#[allow(dead_code)]
-pub fn script(_guard: bool, _cache_marker: &str) -> String {
-    String::new()
+///
+/// The runner does not pass a workflow's `env:` to the hook, and values from the event are only
+/// ever compared or printed, never evaluated.
+pub fn script(guard: bool, cache_marker: &str) -> String {
+    let guard = if guard { guard_script() } else { String::new() };
+    format!(
+        r#"#!/bin/sh
+{guard}if [ -e '{cache_marker}' ]; then
+  echo "::warning::runpool: the runner no longer contains ACTIONS_RESULTS_URL, so actions/cache cannot reach the pool cache server"
+fi
+"#
+    )
+}
+
+/// Kill the hook's parent, `Runner.Worker`, unless the job is known to be the repository's own.
+/// A hook that only fails still lets `if: always()` steps run.
+///
+/// Every way out that has not decided kills too: the traps cover an unexpected error and the
+/// signals of a cancel. Only shell builtins are needed to get there.
+fn guard_script() -> String {
+    format!(
+        r#"stop() {{
+  trap - EXIT
+  printf '%s\n' "runpool: stopping this job: $1"
+  kill -KILL "$PPID"
+  exit 1
+}}
+trap 'stop "the hook could not finish judging the job"' EXIT HUP INT TERM
+head_is_ours() {{
+  [ -n "${{GITHUB_REPOSITORY:-}}" ] || stop "GITHUB_REPOSITORY is not set"
+  [ -n "${{GITHUB_EVENT_PATH:-}}" ] || stop "GITHUB_EVENT_PATH is not set"
+  head=$(jq -r "$1 // empty" "$GITHUB_EVENT_PATH") || stop "the event payload could not be read with jq"
+  [ -n "$head" ] || stop "the event does not name the head repository"
+  [ "$head" = "$GITHUB_REPOSITORY" ] || stop "the head repository is $head, not $GITHUB_REPOSITORY"
+}}
+case "${{GITHUB_EVENT_NAME:-}}" in
+  {FROM_A_PULL_REQUEST}) head_is_ours .pull_request.head.repo.full_name ;;
+  workflow_run) head_is_ours .workflow_run.head_repository.full_name ;;
+  {STARTED_BY_WRITERS}) ;;
+  {RUNNING_THE_DEFAULT_BRANCH}) ;;
+  *) stop "the event '${{GITHUB_EVENT_NAME:-}}' is not one runpool lets through" ;;
+esac
+trap - EXIT HUP INT TERM
+"#
+    )
 }
 
 /// Runs the hook the way the runner does: as a child of the process it may have to kill.

@@ -126,9 +126,9 @@ impl Pool {
         format!("{}-{}-", sanitize(&self.cfg.name_prefix), self.host)
     }
 
-    /// `run` arguments and command of a runner: with a running cache server it joins the shared
-    /// network and starts through the script that points it at the server.
-    fn runner_args(&self) -> (Vec<String>, Option<Vec<String>>) {
+    /// `run` arguments, command and job-started hook of a runner: with a running cache server it
+    /// joins the shared network and starts through the script that points it at the server.
+    fn runner_args(&self) -> (Vec<String>, Option<Vec<String>>, Option<String>) {
         let mut args = run_extra_args(&self.image, &self.cfg.extra_args);
         if self.cfg.nested_containers {
             // SELinux separation off and the device for the inner image storage.
@@ -136,8 +136,20 @@ impl Pool {
                 ["--security-opt", "label=disable", "--device", "/dev/fuse"].map(String::from),
             );
         }
-        let Some(cache) = runner_cache(&self.cfg, self.cache_up.load(Ordering::Relaxed)) else {
-            return (args, self.cfg.command.clone());
+        let strict = self.cfg.is_strict();
+        if strict {
+            args.extend([
+                "-e".to_string(),
+                format!("ACTIONS_RUNNER_HOOK_JOB_STARTED={}", crate::hook::PATH),
+            ]);
+        }
+        let cache = runner_cache(&self.cfg, self.cache_up.load(Ordering::Relaxed));
+        // Without the guard the hook only warns about the cache, and the start script points the
+        // runner at it when there is something to warn about.
+        let hook = (strict || cache.is_some())
+            .then(|| crate::hook::script(strict, crate::cache::UNREDIRECTED_MARKER));
+        let Some(cache) = cache else {
+            return (args, self.cfg.command.clone(), hook);
         };
         if !args
             .iter()
@@ -151,21 +163,24 @@ impl Pool {
             args,
             self.cfg.command.as_deref(),
         );
-        (args, Some(cmd))
+        (args, Some(cmd), hook)
     }
 
     /// Start the container of one registered runner; its output is the child's.
     async fn spawn(&self, name: &str, jit: &str) -> Result<tokio::process::Child> {
-        let (run_args, command) = self.runner_args();
-        self.engine.spawn_runner(
-            name,
-            &self.cfg.display_name(),
-            &self.image,
-            &self.cfg.jit_env,
-            jit,
-            &run_args,
-            command.as_deref(),
-        )
+        let (run_args, command, hook) = self.runner_args();
+        self.engine
+            .spawn_runner(
+                name,
+                &self.cfg.display_name(),
+                &self.image,
+                &self.cfg.jit_env,
+                jit,
+                &run_args,
+                command.as_deref(),
+                hook.as_deref(),
+            )
+            .await
     }
 
     fn runner_name(&self, slot: usize) -> String {
