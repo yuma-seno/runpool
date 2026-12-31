@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "repo": "yuma-seno/runpool",
-  "generatedAt": "2026-12-31T11:29:36.649Z",
+  "generatedAt": "2026-12-31T11:35:09.169Z",
   "fullReadAt": "2026-12-31T11:04:55.589Z",
   "runNumber": "257",
   "truncated": [],
@@ -104,14 +104,36 @@
           },
           "commenters": [],
           "lastHumanComment": null,
+          "agent": "engineer",
           "parent": 186,
           "children": [],
           "progress": {
             "done": 0,
             "total": 0
           },
-          "updatedAt": "2026-12-31T11:29:35Z",
-          "prs": []
+          "updatedAt": "2026-12-31T11:34:48Z",
+          "prs": [
+            {
+              "number": 200,
+              "title": "strict の runner に資源の上限と監視を付け、効かない環境では起動しない (#195)",
+              "url": "https://github.com/yuma-seno/runpool/pull/200",
+              "state": "OPEN",
+              "turnState": "open",
+              "draft": false,
+              "checks": "NONE",
+              "labels": [],
+              "updatedAt": "2026-12-31T11:34:45Z",
+              "author": {
+                "login": "github-actions",
+                "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
+              },
+              "commenters": [],
+              "lastHumanComment": null,
+              "issues": [
+                195
+              ]
+            }
+          ]
         },
         {
           "number": 196,
