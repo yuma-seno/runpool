@@ -622,6 +622,17 @@ mod tests {
             self.read(made).lines().map(String::from).collect()
         }
 
+        /// The arguments only name the variable, so the value has to come with that call.
+        fn assert_jit_reached_the_container(&self) {
+            let made = self.container();
+            assert!(
+                made.windows(2)
+                    .any(|w| w == ["-e", "ACTIONS_RUNNER_INPUT_JITCONFIG"]),
+                "{made:?}"
+            );
+            assert_eq!(self.read("jitconfig"), "secret-jit");
+        }
+
         /// Run the hook that was copied into the container against a pull request from `head`.
         fn job_from(&self, head: &str) -> Vec<crate::hook::harness::Run> {
             let event = self.dir.path().join("event.json");
@@ -666,6 +677,20 @@ mod tests {
         assert!(!made.iter().any(|a| a == "--entrypoint"), "{made:?}");
         assert_eq!(made[made.len() - 2..], ["i", "./go"]);
         assert!(!made.iter().any(|a| a.contains("secret-jit")));
+        s.assert_jit_reached_the_container();
+    }
+
+    /// The cache changes how the runner starts, which must not cost it the guard.
+    #[cfg(target_os = "linux")]
+    #[tokio::test]
+    async fn a_strict_runner_with_a_cache_still_stops_forks() {
+        let s = Started::new("[repo.cache]\nimage = \"srv\"\n", true, false).await;
+        s.result.as_ref().unwrap();
+        assert_eq!(s.calls(), ["create", "cp", "start"]);
+        assert!(s.container().iter().any(|a| a == Started::HOOK));
+        assert!(s.job_from("outsider/b").iter().all(|r| r.worker_killed));
+        assert!(s.job_from("a/b").iter().all(|r| r.passed));
+        s.assert_jit_reached_the_container();
     }
 
     #[cfg(target_os = "linux")]
@@ -682,6 +707,7 @@ mod tests {
         let s = Started::new("isolation = \"custom\"\n", false, false).await;
         s.result.as_ref().unwrap();
         assert_eq!(s.calls(), ["run"]);
+        s.assert_jit_reached_the_container();
         assert!(!s.container().iter().any(|a| a == Started::HOOK));
     }
 

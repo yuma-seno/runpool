@@ -1,10 +1,13 @@
 //! The job-started hook runpool installs in its runner containers.
 
 /// Where the hook sits inside a runner container.
+// Unused until the hook is implemented.
+#[allow(dead_code)]
 pub const PATH: &str = "/runpool-job-started.sh";
 
 /// The hook's text. `guard` stops jobs that run an outsider's code; `cache_marker` is the file
 /// whose presence means the pool's cache server is out of the runner's reach.
+#[allow(dead_code)]
 pub fn script(_guard: bool, _cache_marker: &str) -> String {
     String::new()
 }
