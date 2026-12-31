@@ -1621,7 +1621,10 @@
       "parentNumber": 186
     },
     {
-      "lastHumanComment": null,
+      "lastHumanComment": {
+        "login": "yuma-seno",
+        "at": "2026-12-31T14:04:57Z"
+      },
       "number": 201,
       "title": "D-Bus セッションの無い Linux で runpool up が keyring の参照中に panic する",
       "labels": [
