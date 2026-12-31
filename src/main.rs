@@ -14,6 +14,7 @@ mod holders;
 mod hook;
 mod install;
 mod isolation;
+mod limits;
 mod logbuf;
 mod output;
 mod pathenv;
@@ -390,6 +391,8 @@ async fn up(path: &std::path::Path, args: UpArgs) -> Result<()> {
         image,
         state: std::sync::Arc::new(st),
         cache_up: Default::default(),
+        runners: Default::default(),
+        watch: Default::default(),
     });
 
     let (tx, rx) = watch::channel(pool::RUN);

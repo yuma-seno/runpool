@@ -7,7 +7,7 @@ use crate::state::State;
 use crate::wall::Wall;
 use anyhow::{anyhow, Result};
 use sha2::{Digest, Sha256};
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::sync::Arc;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 use tokio::io::{AsyncBufReadExt, AsyncRead, BufReader};
@@ -34,6 +34,26 @@ pub struct Pool {
     /// Set by `run` once the cache server started. Runners join the cache network only then:
     /// with no network, `--network` would make every runner fail to start.
     pub cache_up: AtomicBool,
+    /// Runners of all pools on this machine, which share it (see [`crate::limits`]).
+    pub runners: Arc<AtomicUsize>,
+    pub watch: Watch,
+}
+
+/// How a running `strict` runner is watched.
+pub struct Watch {
+    /// How often its job and its disk use are looked at.
+    pub every: Duration,
+    /// The length of a configured minute; tests shorten it.
+    pub minute: Duration,
+}
+
+impl Default for Watch {
+    fn default() -> Self {
+        Self {
+            every: Duration::from_secs(60),
+            minute: Duration::from_secs(60),
+        }
+    }
 }
 
 enum Outcome {
@@ -582,6 +602,11 @@ mod tests {
             host: "h".into(),
             cache_dir: Default::default(),
             cache_up: Default::default(),
+            runners: Arc::new(AtomicUsize::new(4)),
+            watch: Watch {
+                every: Duration::from_millis(20),
+                minute: Duration::from_millis(1),
+            },
             cfg,
         }
     }
@@ -609,6 +634,8 @@ mod tests {
     #[cfg(unix)]
     struct OneJob {
         ok: bool,
+        /// Why the run failed.
+        why: String,
         /// The engine's calls, one per line, in order.
         calls: Vec<String>,
         rules: String,
@@ -638,10 +665,16 @@ mod tests {
             pool.engine = Engine::fake(bin.to_str().unwrap(), Some(true));
             pool.cache_up.store(cache_up, Ordering::Relaxed);
             let (_tx, mut rx) = watch::channel(RUN);
-            let ok = matches!(pool.run_once(0, &mut rx).await, Ok(Outcome::Job));
+            let (ok, why) = match pool.run_once(0, &mut rx).await {
+                Ok(Outcome::Job) => (true, String::new()),
+                Ok(Outcome::Stopped) => (false, "stopped".into()),
+                Ok(Outcome::Failed(m)) => (false, m),
+                Err(e) => (false, format!("{e:#}")),
+            };
             let read = |f: &str| std::fs::read_to_string(dir.path().join(f)).unwrap_or_default();
             Self {
                 ok,
+                why,
                 calls: read("calls").lines().map(String::from).collect(),
                 rules: read("rules"),
                 asked: fake.requests(),
@@ -836,6 +869,96 @@ mod tests {
         assert_eq!(after(runner, "--network"), crate::wall::network_name("a/b"));
         assert!(!runner.contains("--userns"), "{runner}");
         assert!(!runner.contains("--cap-drop"), "{runner}");
+    }
+
+    /// The stand-in has 8 CPUs and 16 GiB, shared by the 4 runners of `pool_of`.
+    const MEMORY: u64 = ((16 << 30) - (16 << 30) / 10) / 4;
+
+    #[cfg(unix)]
+    fn limit_flags() -> [String; 3] {
+        [
+            format!(" --memory={MEMORY}b "),
+            " --pids-limit=4096 ".into(),
+            " --cpus=2 ".into(),
+        ]
+    }
+
+    /// Read back from the cgroup of a container made with the same limits.
+    #[cfg(unix)]
+    #[tokio::test]
+    async fn a_strict_runner_gets_limits_that_were_seen_to_take_effect() {
+        let job = OneJob::run("", false, None).await;
+        assert!(job.ok, "{}: {:#?}", job.why, job.calls);
+        let probe = job.at("probe", |c| c.contains("memory.max"));
+        assert!(probe < job.runner_at(), "{:#?}", job.calls);
+        let runner = job.runner().expect("a runner");
+        for flag in limit_flags() {
+            assert!(job.calls[probe].contains(&flag), "{}", job.calls[probe]);
+            assert!(runner.contains(&flag), "{runner}");
+        }
+    }
+
+    /// `low-pids`: the engine's own default is left in place of the limit asked for.
+    #[cfg(unix)]
+    #[tokio::test]
+    async fn no_runner_starts_when_the_memory_or_process_limit_has_no_effect() {
+        for (marker, names) in [("no-memory", "memory"), ("low-pids", "process")] {
+            let job = OneJob::run("", false, Some(marker)).await;
+            assert!(!job.ok && job.why.contains(names), "{marker}: {}", job.why);
+            assert_eq!(job.runner(), None, "{marker}");
+            assert!(job.asked.is_empty(), "{marker}: {:?}", job.asked);
+            let probe = job.at("probe", |c| c.contains("memory.max"));
+            assert!(job.helper_is_removed_after(probe), "{:#?}", job.calls);
+        }
+    }
+
+    #[cfg(unix)]
+    #[tokio::test]
+    async fn a_runner_goes_on_without_a_cpu_limit_that_has_no_effect() {
+        for marker in ["cpu-ignored", "cpu-refused"] {
+            let job = OneJob::run("", false, Some(marker)).await;
+            assert!(job.ok, "{marker}: {}", job.why);
+            let runner = job.runner().expect("a runner");
+            assert!(!runner.contains("--cpus"), "{marker}: {runner}");
+            assert!(runner.contains(" --pids-limit=4096 "), "{runner}");
+        }
+    }
+
+    #[cfg(unix)]
+    #[tokio::test]
+    async fn no_runner_starts_when_the_disk_is_nearly_full() {
+        let job = OneJob::run("", false, Some("disk-full")).await;
+        assert!(!job.ok && job.why.contains("free"), "{}", job.why);
+        assert_eq!(job.runner(), None);
+        assert!(job.asked.is_empty(), "{:?}", job.asked);
+    }
+
+    /// The stand-in's `slow` job ends only when it is stopped, and GitHub says it is busy.
+    #[cfg(unix)]
+    #[tokio::test]
+    async fn a_job_that_runs_too_long_is_stopped() {
+        let job = OneJob::run("job_timeout_minutes = 100\n", false, Some("slow")).await;
+        assert!(!job.ok && job.why.contains("100 minutes"), "{}", job.why);
+        job.at("stop", |c| c.starts_with("stop "));
+    }
+
+    #[cfg(unix)]
+    #[tokio::test]
+    async fn a_runner_that_writes_too_much_is_stopped() {
+        let job = OneJob::run("", false, Some("big-disk")).await;
+        assert!(!job.ok && job.why.contains("30 GiB"), "{}", job.why);
+        job.at("stop", |c| c.starts_with("stop "));
+    }
+
+    #[cfg(unix)]
+    #[tokio::test]
+    async fn a_custom_runner_is_neither_limited_nor_checked() {
+        let job = OneJob::run("isolation = \"custom\"\n", false, Some("no-memory")).await;
+        assert!(job.ok, "{}", job.why);
+        let runner = job.runner().expect("a runner");
+        for flag in ["--memory", "--pids-limit", "--cpus"] {
+            assert!(!runner.contains(flag), "{runner}");
+        }
     }
 
     #[test]

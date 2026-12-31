@@ -161,6 +161,8 @@ impl PoolFactory for RealPoolFactory {
                 None => Default::default(),
             },
             cache_up: Default::default(),
+            runners: Default::default(),
+            watch: Default::default(),
         });
         let for_slots = pool.clone();
         let image = pool.image.clone();

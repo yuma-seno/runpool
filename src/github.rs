@@ -272,6 +272,12 @@ pub(crate) mod fake {
                         }))
                         .into_response();
                     }
+                    if registers && method == "GET" && uri.path().ends_with("/actions/runners/1") {
+                        return axum::Json(json!({
+                            "id": 1, "name": "r", "status": "online", "busy": true,
+                        }))
+                        .into_response();
+                    }
                     if uri.path().contains("/actions/runners") {
                         return StatusCode::INTERNAL_SERVER_ERROR.into_response();
                     }

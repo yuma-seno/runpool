@@ -99,6 +99,23 @@ pub struct RepoConfig {
     /// Jobs of this repository run containers inside the runner.
     #[serde(default)]
     pub nested_containers: bool,
+    /// The limits below apply to `strict` runners only. Unset: an equal share of the
+    /// engine's CPUs.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub cpus: Option<u32>,
+    /// MiB. Unset: an equal share of the engine's memory.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub memory_mb: Option<u64>,
+    #[serde(default = "default_pids")]
+    pub pids: u64,
+    #[serde(default = "default_job_timeout")]
+    pub job_timeout_minutes: u64,
+    /// GiB a runner container may write before it is stopped.
+    #[serde(default = "default_disk_gb")]
+    pub disk_gb: u64,
+    /// GiB that must be free for a new runner to start.
+    #[serde(default = "default_min_free_disk_gb")]
+    pub min_free_disk_gb: u64,
     #[serde(default = "default_prefix")]
     pub name_prefix: String,
     #[serde(default = "default_group")]
@@ -137,6 +154,22 @@ pub struct CacheConfig {
     /// Entries unused for this many days are removed; 0 keeps them forever.
     #[serde(default = "default_cache_cleanup_days")]
     pub cleanup_days: u64,
+}
+
+fn default_pids() -> u64 {
+    4096
+}
+
+fn default_job_timeout() -> u64 {
+    360
+}
+
+fn default_disk_gb() -> u64 {
+    30
+}
+
+fn default_min_free_disk_gb() -> u64 {
+    10
 }
 
 fn default_cache_port() -> u16 {
@@ -277,6 +310,12 @@ mod legacy {
                     extra_args: c.container.extra_args,
                     isolation: c.container.isolation,
                     nested_containers: c.container.nested_containers,
+                    cpus: None,
+                    memory_mb: None,
+                    pids: default_pids(),
+                    job_timeout_minutes: default_job_timeout(),
+                    disk_gb: default_disk_gb(),
+                    min_free_disk_gb: default_min_free_disk_gb(),
                     name_prefix: c.pool.name_prefix,
                     runner_group_id: c.pool.runner_group_id,
                     command: c.container.command,
@@ -411,6 +450,11 @@ impl RepoConfig {
 }
 
 impl Config {
+    /// How many runners the enabled pools keep, all of them on the same machine.
+    pub fn runner_count(&self) -> usize {
+        0
+    }
+
     /// Parse either the multi-repo layout or a legacy single-repo file.
     pub fn parse(text: &str) -> Result<Self> {
         let table: toml::Table = toml::from_str(text).context("invalid TOML configuration")?;
@@ -525,6 +569,44 @@ image = "img:1"
     }
 
     #[test]
+    fn resource_limits_have_defaults_and_can_be_changed() {
+        let c = Config::parse(&one("")).unwrap();
+        let r = &c.repos[0];
+        assert_eq!((r.cpus, r.memory_mb, r.pids), (None, None, 4096));
+        assert_eq!(
+            (r.job_timeout_minutes, r.disk_gb, r.min_free_disk_gb),
+            (360, 30, 10)
+        );
+        let c = Config::parse(&one("cpus = 3\nmemory_mb = 2048\npids = 100\n")).unwrap();
+        let r = &c.repos[0];
+        assert_eq!((r.cpus, r.memory_mb, r.pids), (Some(3), Some(2048), 100));
+    }
+
+    #[test]
+    fn a_limit_of_zero_is_refused() {
+        for key in [
+            "cpus",
+            "memory_mb",
+            "pids",
+            "job_timeout_minutes",
+            "disk_gb",
+        ] {
+            let err = Config::parse(&one(&format!("{key} = 0\n"))).unwrap_err();
+            assert!(format!("{err:#}").contains(key), "{err:#}");
+        }
+    }
+
+    #[test]
+    fn the_runners_of_every_enabled_pool_are_counted() {
+        let c = Config::parse(
+            "[[repo]]\nrepo=\"a/b\"\nsize=2\n[[repo]]\nrepo=\"a/c\"\nsize=3\n\
+             [[repo]]\nrepo=\"a/d\"\nsize=9\nenabled=false\n",
+        )
+        .unwrap();
+        assert_eq!(c.runner_count(), 5);
+    }
+
+    #[test]
     fn template_parses_as_current_format() {
         let table: toml::Table = toml::from_str(TEMPLATE).unwrap();
         assert!(
@@ -623,6 +705,12 @@ max_secs = 60
                 extra_args: vec!["--cpus=2".into()],
                 isolation: Isolation::Strict,
                 nested_containers: false,
+                cpus: None,
+                memory_mb: None,
+                pids: default_pids(),
+                job_timeout_minutes: default_job_timeout(),
+                disk_gb: default_disk_gb(),
+                min_free_disk_gb: default_min_free_disk_gb(),
                 name_prefix: "bee".into(),
                 runner_group_id: 7,
                 command: None,
