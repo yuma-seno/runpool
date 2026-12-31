@@ -1,5 +1,5 @@
 diff --git a/README.md b/README.md
-index 93035286..bc53673f 100644
+index 93035286..2beee524 100644
 --- a/README.md
 +++ b/README.md
 @@ -6,7 +6,7 @@ A small, resident manager that keeps **N ephemeral GitHub Actions self-hosted ru
@@ -94,7 +94,7 @@ index 93035286..bc53673f 100644
 +| The memory or process limit does not take effect | Run under a user that is given those cgroup controllers, or set `custom` |
 +| Less than 10 GiB free for the engine | Free space, or lower `min_free_disk_gb` |
 +
-+In the old `[github]` layout, `isolation`, `nested_containers` and `extra_args` go under `[container]`, but the [limit](#limits-of-a-strict-runner) keys cannot. To change `min_free_disk_gb` or another limit, rewrite the file in the `[[repo]]` layout: an unknown key under `[container]` stops the whole file from loading.
++In the old `[github]` layout, `[container]` takes only `engine`, `isolation`, `nested_containers` and `extra_args`. To change `min_free_disk_gb` or another [limit](#limits-of-a-strict-runner), rewrite the file in the `[[repo]]` layout: an unknown key under `[container]` stops the whole file from loading.
 +
 +These start, but jobs may fail or behave differently:
 +
@@ -117,7 +117,7 @@ index 93035286..bc53673f 100644
  For each runner runpool starts a small helper container that owns the network namespace, loads the rules with nft, and is removed with the runner. The runner joins it without `NET_ADMIN` and `NET_RAW`. If the rules cannot be loaded and confirmed, no runner starts. The helper image is built on this machine the first time (from a pinned Alpine plus `nftables`).
  
  Each repository has a network of its own (`runpool-net-...`), for `custom` repositories with a cache too. The `runpool-cache` network of earlier versions is no longer used and can be removed with `podman network rm runpool-cache` (or `docker`). The default cache folder under the state directory has a new name as well, so the cache starts empty after an upgrade and the old folder can be deleted.
-@@ -174,6 +223,154 @@ Job time and disk use are checked once a minute, so either limit can be passed b
+@@ -174,6 +223,150 @@ Job time and disk use are checked once a minute, so either limit can be passed b
  
  The free space is what a user without root can still write, read in that trial container. It and the engine's size are the engine's own: under `podman machine` (Windows, macOS) they are the virtual machine's, not your drive's (`C:`).
  
@@ -156,7 +156,7 @@ index 93035286..bc53673f 100644
 +Use a **new public repository made for this test**, with no secrets, registered with the default `strict` settings and the labels below (no other runner may have `runpool-check`). Remove its entry and delete the repository afterwards. Use the resident process, and keep `runpool logs -f` open. Add the test repository like this:
 +
 +```sh
-+runpool repo add OWNER/REPO --label self-hosted --label runpool --label runpool-check --name-prefix runpool-check --disabled
++runpool repo add OWNER/REPO --label self-hosted --label runpool --label runpool-check --disabled
 +runpool token set OWNER/REPO
 +runpool repo enable OWNER/REPO
 +```
@@ -203,11 +203,7 @@ index 93035286..bc53673f 100644
 +- The job does not succeed.
 +- Its log on GitHub shows `runpool: stopping this job: the head repository is ...`.
 +- The log has no `RUNPOOL-CHECK-` line, no `Initialize containers` step and no `Post Run actions/checkout` step.
-+- The runner that took the `steps` job is replaced less than 5 minutes after the job started. A longer wait means the `sleep` ran. To check:
-+  1. In the job's `Set up job` log, find the runner's name (`runpool-check-...`).
-+  2. In `runpool logs`, find `runner container started` with that name, and note its `slot`.
-+  3. Find the next `runner container started` line with the same `slot` **and** a name starting with `runpool-check-` (other repositories use the same slot numbers).
-+  4. The number at the start of that line is Unix time in seconds. Convert it to UTC (Linux: `date -u -d @NUMBER`; macOS: `date -u -r NUMBER`; PowerShell: `[DateTimeOffset]::FromUnixTimeSeconds(NUMBER).UtcDateTime`) and compare it with the first timestamp of the job's raw log (**View raw logs**, UTC).
++- In `runpool logs`, find `runner container started` with the name of the runner that took the `steps` job (the name is in the job's `Set up job` log). The next `runner container started` with the same `slot` follows less than 5 minutes after the job started. A longer wait means the `sleep` ran.
 +
 +If the reason is missing from the log, or GitHub shows the job as running for a long time, that is a fail: report it.
 +
@@ -272,7 +268,7 @@ index 93035286..bc53673f 100644
  ## Containers inside jobs
  
  `examples/Dockerfile` lets jobs run containers with rootless Podman inside the runner (`podman build`, `podman run`; `docker` is a link to `podman`, and the Docker CLI stays at `/usr/bin/docker`). The engine outside must be rootless Podman too, and the repository must be private: runpool checks this before it registers a runner. Neither `--privileged` nor `SYS_ADMIN` is used.
-@@ -303,7 +500,7 @@ On Linux the tray is a StatusNotifierItem over D-Bus (no GTK needed). Without a
+@@ -303,7 +496,7 @@ On Linux the tray is a StatusNotifierItem over D-Bus (no GTK needed). Without a
  
  - One runpool instance per host. Startup cleanup only removes the containers (label `runpool.pool`) and offline registrations of its own pool.
  - Mounting `/var/run/docker.sock` through `extra_args` gives jobs control of the host's Docker — only do that for trusted repositories.
