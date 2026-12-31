@@ -1,9 +1,9 @@
 {
   "schemaVersion": 2,
   "repo": "yuma-seno/runpool",
-  "generatedAt": "2026-12-31T09:15:56.888Z",
+  "generatedAt": "2026-12-31T09:16:28.034Z",
   "fullReadAt": "2026-12-31T09:05:11.482Z",
-  "runNumber": "104",
+  "runNumber": "229",
   "truncated": [],
   "issues": [
     {
@@ -91,9 +91,10 @@
           "number": 192,
           "title": "isolation 設定（既定 strict）と custom の条件、登録前の公開状態の確認を入れる",
           "url": "https://github.com/yuma-seno/runpool/issues/192",
-          "state": "open",
-          "subtreeState": "open",
+          "state": "running",
+          "subtreeState": "running",
           "labels": [
+            "atomaton/in-progress",
             "atomaton/sub-issue",
             "atomaton/launched"
           ],
@@ -109,7 +110,7 @@
             "done": 0,
             "total": 0
           },
-          "updatedAt": "2026-12-31T09:15:33Z",
+          "updatedAt": "2026-12-31T09:16:25Z",
           "prs": []
         },
         {
