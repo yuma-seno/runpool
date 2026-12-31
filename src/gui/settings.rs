@@ -89,7 +89,21 @@ fn edit_form_of(row: &RepoRow) -> AddForm {
         labels: row.labels.join(", "),
         image,
         dockerfile,
+        custom: row.custom,
+        nested_containers: row.nested_containers,
     }
+}
+
+fn isolation_rows(ui: &mut egui::Ui, f: &mut AddForm) {
+    ui.label("Isolation");
+    ui.checkbox(
+        &mut f.custom,
+        "custom (allows extra_args, Docker and rootful engines)",
+    );
+    ui.end_row();
+    ui.label("Containers in jobs");
+    ui.checkbox(&mut f.nested_containers, "private repositories only");
+    ui.end_row();
 }
 
 /// Overwrite before dropping so the typed token does not linger in the allocation.
@@ -203,6 +217,7 @@ impl App {
                 egui::TextEdit::singleline(&mut f.labels).hint_text("ubuntu-latest, self-hosted"),
             );
             ui.end_row();
+            isolation_rows(ui, f);
         });
         // The inactive source is blanked so the submitted body carries only the chosen one.
         if *use_dockerfile {
@@ -308,6 +323,12 @@ impl App {
                         ui.label("Labels");
                         ui.label(row.labels.join(", "));
                         ui.end_row();
+                        ui.label("Isolation");
+                        ui.label(if row.custom { "custom" } else { "strict" });
+                        ui.end_row();
+                        ui.label("Containers in jobs");
+                        ui.label(if row.nested_containers { "yes" } else { "no" });
+                        ui.end_row();
                     });
                 if let Some((id, form)) = self.edit.as_mut().filter(|e| e.0 == row.id) {
                     egui::Grid::new(format!("edit {id}"))
@@ -328,6 +349,7 @@ impl App {
                             ui.label("Labels");
                             ui.text_edit_singleline(&mut form.labels);
                             ui.end_row();
+                            isolation_rows(ui, form);
                         });
                     ui.label("To change the repository, remove it and add it again.");
                     ui.label("Saving restarts the pool.");

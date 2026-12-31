@@ -1,16 +1,14 @@
-//! The Actions cache server container that runs beside a pool, on a network its runners join.
+//! The Actions cache server container that runs beside a pool, on the pool's own network.
 //! Runners reach it by container name, so no host-gateway address is involved.
 
 use crate::config::{CacheConfig, RepoConfig};
 use crate::engine::{Engine, POOL_LABEL};
-use crate::pool::sanitize;
+use crate::pool::slug;
 use crate::proc::tokio_command;
+use crate::wall::network_name;
 use anyhow::{bail, Result};
 use std::path::{Path, PathBuf};
 use std::process::Stdio;
-
-/// The network shared by every cache server and the runners that use it.
-pub const NETWORK: &str = "runpool-cache";
 
 /// Where the server keeps its data inside the container.
 const DATA_MOUNT: &str = "/data";
@@ -24,14 +22,14 @@ pub fn enabled(repo: &RepoConfig) -> Option<(&CacheConfig, &str)> {
 }
 
 pub fn container_name(pool: &str) -> String {
-    format!("runpool-cache-{}", sanitize(pool))
+    format!("runpool-cache-{}", slug(pool))
 }
 
 /// Default host folder: one per pool under the state directory, so pools never share data.
 pub fn data_dir(cfg: &CacheConfig, state_dir: &Path, pool: &str) -> PathBuf {
     cfg.dir
         .clone()
-        .unwrap_or_else(|| state_dir.join("cache").join(sanitize(pool)))
+        .unwrap_or_else(|| state_dir.join("cache").join(slug(pool)))
 }
 
 /// The variable the runner reads the cache service address from. runpool sets it on the runner
@@ -45,7 +43,9 @@ const RESULTS_URL_ALIAS: &str = "RUNPOOL_RESULTS_URL";
 /// Where a runner container's own start is looked for. Custom images must start `run.sh` too.
 const RUNNER_ROOT: &str = "/actions-runner";
 const RUNNER_ENTRYPOINT: &str = "/actions-runner/run.sh";
-const JOB_HOOK_PATH: &str = "/tmp/runpool-job-started.sh";
+/// Created by the start script when the job-started hook has to warn that the cache is out of
+/// reach.
+pub const UNREDIRECTED_MARKER: &str = "/tmp/runpool-cache-unredirected";
 
 /// The line the start script prints for `runpool` to read from the container's output.
 const REPORT_PREFIX: &str = "runpool: results-url-replaced ";
@@ -66,11 +66,13 @@ fn utf16le_pattern(s: &str) -> String {
 /// A POSIX shell script that runs before the runner and ends in `exec "$@"`.
 ///
 /// It replaces every UTF-16 `ACTIONS_RESULTS_URL` in each `Runner.Worker.dll` under `root` with
-/// the alias, prints how many it replaced (`REPORT_PREFIX`), and when that is 0 points the
-/// runner's job-started hook at `hook` so the job log carries a warning. Nothing here knows a
-/// runner version or a file hash: it counts occurrences of the string, so a new runner works the
-/// same, and a runner that dropped the string is reported as 0 instead of failing the job.
-pub fn start_script(root: &str, hook: &str) -> String {
+/// the alias, prints how many it replaced (`REPORT_PREFIX`), and when that is 0 creates `marker`
+/// and points the runner at the job-started hook, which then warns in the job log. Nothing here
+/// knows a runner version or a file hash: it counts occurrences of the string, so a new runner
+/// works the same, and a runner that dropped the string is reported as 0 instead of failing the
+/// job.
+pub fn start_script(root: &str, marker: &str) -> String {
+    let hook = crate::hook::PATH;
     let from = utf16le_pattern(RESULTS_URL_VAR);
     let to = utf16le_pattern(RESULTS_URL_ALIAS);
     format!(
@@ -81,9 +83,7 @@ for f in $(find '{root}' -name Runner.Worker.dll 2>/dev/null); do
 done
 echo "{REPORT_PREFIX}$n"
 if [ "$n" -eq 0 ]; then
-  printf '%s
-' '#!/bin/sh' 'echo "::warning::runpool: the runner no longer contains {RESULTS_URL_VAR}, so actions/cache cannot reach the pool cache server"' > '{hook}'
-  chmod +x '{hook}'
+  touch '{marker}'
   export ACTIONS_RUNNER_HOOK_JOB_STARTED='{hook}'
 fi
 exec "$@"
@@ -124,7 +124,7 @@ pub fn route_runner(
     ]);
     let mut cmd = vec![
         "-c".to_string(),
-        start_script(RUNNER_ROOT, JOB_HOOK_PATH),
+        start_script(RUNNER_ROOT, UNREDIRECTED_MARKER),
         "runpool-start".to_string(),
         entrypoint,
     ];
@@ -146,7 +146,7 @@ pub fn run_args(cfg: &CacheConfig, image: &str, pool: &str, dir: &Path) -> Vec<S
         "--label".into(),
         format!("{POOL_LABEL}={pool}"),
         "--network".into(),
-        NETWORK.into(),
+        network_name(pool),
         "-v".into(),
         format!("{}:{DATA_MOUNT}", dir.display()),
     ];
@@ -170,42 +170,24 @@ pub fn run_args(cfg: &CacheConfig, image: &str, pool: &str, dir: &Path) -> Vec<S
 }
 
 impl Engine {
-    async fn quiet(&self, args: &[&str]) -> Result<std::process::Output> {
-        Ok(tokio_command(self.bin())
-            .args(args)
-            .stdout(Stdio::piped())
-            .stderr(Stdio::piped())
-            .output()
-            .await?)
-    }
-
-    async fn ensure_network(&self) -> Result<()> {
-        if self
-            .quiet(&["network", "inspect", NETWORK])
-            .await?
-            .status
-            .success()
-        {
+    pub async fn ensure_network(&self, network: &str) -> Result<()> {
+        let inspect = ["network", "inspect", network];
+        if self.output(&inspect).await?.status.success() {
             return Ok(());
         }
-        let out = self.quiet(&["network", "create", NETWORK]).await?;
-        // Pools start concurrently: another may have created it between our inspect and create.
-        let exists_now = !out.status.success()
-            && self
-                .quiet(&["network", "inspect", NETWORK])
-                .await?
-                .status
-                .success();
+        let out = self.output(&["network", "create", network]).await?;
+        // Slots start concurrently: another may have created it between our inspect and create.
+        let exists_now = !out.status.success() && self.output(&inspect).await?.status.success();
         if !network_ready(out.status.success(), exists_now) {
             bail!(
-                "cannot create network {NETWORK}: {}",
+                "cannot create network {network}: {}",
                 String::from_utf8_lossy(&out.stderr).trim()
             );
         }
         Ok(())
     }
 
-    /// Start the pool's cache server, replacing a leftover container of the same name.
+    /// Start the pool's cache server, replacing any leftover one of this pool.
     pub async fn start_cache(
         &self,
         cfg: &CacheConfig,
@@ -214,9 +196,10 @@ impl Engine {
         dir: &Path,
     ) -> Result<()> {
         std::fs::create_dir_all(dir)?;
-        self.ensure_network().await?;
+        self.ensure_network(&network_name(pool)).await?;
         let name = container_name(pool);
-        let _ = self.quiet(&["rm", "-f", &name]).await;
+        // By prefix and pool label, so that a server left under an earlier name goes too.
+        self.remove_by_prefix("runpool-cache-", pool).await;
         let args = run_args(cfg, image, pool, dir);
         let out = tokio_command(self.bin())
             .args(&args)
@@ -234,7 +217,7 @@ impl Engine {
     }
 
     pub async fn stop_cache(&self, pool: &str) {
-        let _ = self.quiet(&["rm", "-f", &container_name(pool)]).await;
+        let _ = self.output(&["rm", "-f", &container_name(pool)]).await;
     }
 }
 
@@ -274,12 +257,35 @@ mod tests {
         let has = |s: &str| a.iter().any(|x| x == s);
         assert!(has("CACHE_MAX_SIZE_BYTES=10737418240"));
         assert!(has("CACHE_CLEANUP_OLDER_THAN_DAYS=7"));
-        assert!(has("API_BASE_URL=http://runpool-cache-a-b:3000"));
+        assert!(has(&format!(
+            "API_BASE_URL=http://{}:3000",
+            container_name("a/b")
+        )));
         assert!(has("/d:/data"));
         assert_eq!(a.last().unwrap(), "srv");
         assert!(!a
             .iter()
             .any(|x| x.contains("host-gateway") || x.contains("host.containers")));
+    }
+
+    #[test]
+    fn the_server_joins_its_own_repositorys_network() {
+        let a = run_args(&cfg(), "srv", "a/b", Path::new("/d"));
+        let network = crate::wall::network_name("a/b");
+        assert!(
+            a.windows(2)
+                .any(|w| w == ["--network".to_string(), network.clone()]),
+            "{a:?}"
+        );
+    }
+
+    /// `a-b/c` and `a/b-c` read the same once the slash is gone; sharing a name would let one
+    /// repository's jobs read the other's cache, and starting one server would remove the other.
+    #[test]
+    fn repositories_that_differ_only_in_where_the_slash_is_share_nothing() {
+        let (c, s) = (cfg(), Path::new("/state"));
+        assert_ne!(container_name("a-b/c"), container_name("a/b-c"));
+        assert_ne!(data_dir(&c, s, "a-b/c"), data_dir(&c, s, "a/b-c"));
     }
 
     #[test]
@@ -405,7 +411,7 @@ mod tests {
 
     #[cfg(target_os = "linux")]
     #[test]
-    fn zero_replacements_report_zero_and_leave_a_job_warning_hook() {
+    fn zero_replacements_report_zero_and_turn_the_job_warning_on() {
         let d = tempfile::tempdir().unwrap();
         std::fs::write(
             d.path().join("Runner.Worker.dll"),
@@ -415,8 +421,10 @@ mod tests {
         let hook = d.path().join("hook.sh");
         let (n, hook_line, body) = run_script(d.path(), &hook);
         assert_eq!(n, 0);
-        assert_eq!(hook_line, format!("hook={}", hook.display()));
-        assert!(body.contains("::warning::"), "{body}");
+        // The path given to the script marks the cache as out of reach; the installed hook
+        // reads it.
+        assert_eq!(hook_line, format!("hook={}", crate::hook::PATH));
+        assert!(hook.exists(), "{body}");
         // No dll at all is the same state, and the job still starts.
         let empty = tempfile::tempdir().unwrap();
         assert_eq!(run_script(empty.path(), &empty.path().join("h.sh")).0, 0);
@@ -444,9 +452,11 @@ mod tests {
             "--cpus=2".into(),
         ];
         let (args, cmd) = route_runner(&c, "a/b", extra, Some(&["--once".to_string()]));
-        assert!(args
-            .windows(2)
-            .any(|w| w == ["-e", "ACTIONS_RESULTS_URL=http://runpool-cache-a-b:3000/"]));
+        assert!(args.windows(2).any(|w| w
+            == [
+                "-e".to_string(),
+                format!("ACTIONS_RESULTS_URL=http://{}:3000/", container_name("a/b")),
+            ]));
         assert!(args.windows(2).any(|w| w == ["--entrypoint", "/bin/sh"]));
         assert!(args.contains(&"--cpus=2".to_string()));
         assert!(!args.contains(&"/x/run".to_string()));

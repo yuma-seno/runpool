@@ -12,7 +12,7 @@ use serde::Serialize;
 use std::collections::{HashMap, HashSet};
 use std::future::Future;
 use std::path::PathBuf;
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::sync::Arc;
 use std::time::Instant;
 use tokio::sync::{watch, Mutex, Notify};
@@ -22,6 +22,8 @@ use tokio::sync::{watch, Mutex, Notify};
 pub struct Globals {
     pub engine: String,
     pub backoff: Backoff,
+    /// Runners of all enabled pools, kept current while the daemon runs.
+    pub runners: Arc<AtomicUsize>,
 }
 
 /// A started pool: a shutdown level to send it and a way to see when it has finished.
@@ -136,6 +138,7 @@ impl PoolFactory for RealPoolFactory {
         let token = resolve_token(self.store.as_ref(), repo)?;
         let gh = crate::github::GitHub::new(&repo.api_url, repo.scope()?, token)?;
         let engine = crate::engine::Engine::detect(&globals.engine).await?;
+        crate::isolation::check_engine(repo, &engine)?;
         let eng = &engine;
         let image = image_for(repo, |df, ctx| async move {
             eng.build(&df, ctx.as_deref()).await
@@ -160,6 +163,8 @@ impl PoolFactory for RealPoolFactory {
                 None => Default::default(),
             },
             cache_up: Default::default(),
+            runners: globals.runners.clone(),
+            watch: Default::default(),
         });
         let for_slots = pool.clone();
         let image = pool.image.clone();
@@ -210,6 +215,8 @@ pub struct RepoStatus {
     pub size: usize,
     pub image: String,
     pub labels: Vec<String>,
+    pub isolation: crate::config::Isolation,
+    pub nested_containers: bool,
     /// running | draining | disabled | failed | stopped
     pub state: &'static str,
     pub error: Option<String>,
@@ -231,6 +238,8 @@ pub struct Daemon<F: PoolFactory> {
     inner: Mutex<Inner>,
     started: Instant,
     shutting_down: AtomicBool,
+    /// Shared with every pool (see [`Globals::runners`]).
+    runners: Arc<AtomicUsize>,
     /// Set by the API: the same requests as the first and second Ctrl+C. `notify_one` keeps a
     /// permit, so a request that arrives before the resident loop waits is not lost.
     drain_requested: Notify,
@@ -249,7 +258,9 @@ impl<F: PoolFactory> Daemon<F> {
         config: Config,
         logs: Arc<LogBuffer>,
     ) -> Arc<Self> {
+        let runners = Arc::new(AtomicUsize::new(config.runner_count()));
         Arc::new(Self {
+            runners,
             factory,
             config_path,
             inner: Mutex::new(Inner {
@@ -291,6 +302,9 @@ impl<F: PoolFactory> Daemon<F> {
     /// Drain what no longer matches the configuration. Returns the spec to start when `id`
     /// needs a new pool, and marks it as starting so nobody else starts it too.
     fn settle(self: &Arc<Self>, g: &mut Inner, id: &str) -> Option<(RepoConfig, Globals)> {
+        // Every change of the configuration comes through here.
+        self.runners
+            .store(g.config.runner_count(), Ordering::Relaxed);
         if self.shutting_down.load(Ordering::SeqCst) {
             return None;
         }
@@ -305,6 +319,7 @@ impl<F: PoolFactory> Daemon<F> {
                 let globals = Globals {
                     engine: g.config.engine.clone(),
                     backoff: g.config.backoff.clone(),
+                    runners: self.runners.clone(),
                 };
                 return Some((w, globals));
             }
@@ -383,6 +398,8 @@ impl<F: PoolFactory> Daemon<F> {
                     size: 0,
                     image: String::new(),
                     labels: vec![],
+                    isolation: Default::default(),
+                    nested_containers: false,
                     state: "draining",
                     error: None,
                     slots: h.slots(),
@@ -660,6 +677,8 @@ fn status_of(g: &Inner, r: &RepoConfig) -> RepoStatus {
             .unwrap_or(&r.image)
             .to_string(),
         labels: r.labels.clone(),
+        isolation: r.isolation,
+        nested_containers: r.nested_containers,
         state,
         error,
         slots: pool
@@ -700,6 +719,29 @@ mod tests {
         daemon.set_paused(false).await;
         assert!(!daemon.is_paused().await);
         assert_eq!(fake.started.lock().unwrap().len(), 2);
+    }
+
+    #[tokio::test]
+    async fn pools_are_told_how_many_runners_share_the_machine() {
+        let fake = Arc::new(FakeFactory::default());
+        let config = Config::parse(
+            "[[repo]]\nrepo = \"a/b\"\nsize = 2\n[[repo]]\nrepo = \"c/d\"\nsize = 3\n",
+        )
+        .unwrap();
+        let dir = tempfile::tempdir().unwrap();
+        let daemon = Daemon::new(
+            fake.clone(),
+            dir.path().join("config.toml"),
+            config,
+            LogBuffer::new(),
+        );
+        daemon.start_enabled().await;
+        let runners = fake.runners.lock().unwrap().clone();
+        assert_eq!(runners.load(Ordering::Relaxed), 5);
+
+        // A pool that keeps running sees the change too.
+        daemon.set_enabled("c/d", false, true).await.unwrap();
+        assert_eq!(runners.load(Ordering::Relaxed), 2);
     }
 
     fn repo_with(extra: &str) -> RepoConfig {
@@ -790,12 +832,15 @@ pub mod testing {
         pub started: StdMutex<Vec<RepoConfig>>,
         pub stopped: Arc<StdMutex<Vec<String>>>,
         pub fail_for: StdMutex<Option<String>>,
+        /// The runner count the last started pool was handed.
+        pub runners: StdMutex<Arc<AtomicUsize>>,
         /// How long `start` takes, to stand in for an image build.
         pub start_delay: StdMutex<std::time::Duration>,
     }
 
     impl PoolFactory for Arc<FakeFactory> {
-        async fn start(&self, repo: &RepoConfig, _g: &Globals) -> Result<Arc<PoolHandle>> {
+        async fn start(&self, repo: &RepoConfig, g: &Globals) -> Result<Arc<PoolHandle>> {
+            *self.runners.lock().unwrap() = g.runners.clone();
             let delay = *self.start_delay.lock().unwrap();
             tokio::time::sleep(delay).await;
             if self.fail_for.lock().unwrap().as_deref() == Some(&repo.display_name()) {

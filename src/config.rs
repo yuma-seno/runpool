@@ -7,7 +7,7 @@ use std::path::{Path, PathBuf};
 pub const DEFAULT_IMAGE: &str = "myoung34/github-runner:ubuntu-noble";
 
 pub const TEMPLATE: &str = r#"# runpool configuration
-# "docker", "podman" or "auto" (docker first, then podman).
+# "docker", "podman" or "auto" (rootless Podman first, then Docker, then any Podman).
 engine = "auto"
 # state_file = "runpool.state.json"
 
@@ -41,6 +41,21 @@ image = "myoung34/github-runner:ubuntu-noble"
 # `--user`/`--entrypoint` given here wins). Custom images must start `run.sh`
 # themselves with ACTIONS_RUNNER_INPUT_JITCONFIG set.
 extra_args = []
+# "strict" (the default) accepts only a rootless Podman and no extra_args. "custom" lifts
+# both limits.
+# isolation = "strict"
+# Limits of each "strict" runner ("custom" has none; see README, "Limits of a strict
+# runner"). No runner starts where the memory or process limit does not take effect.
+# cpus = 2                   # default: the engine's CPUs / runners of all pools, at least 1
+# memory_mb = 4096           # default: the engine's memory less a tenth (at least 1 GiB),
+#                            # / runners of all pools, at least 512
+# pids = 4096
+# job_timeout_minutes = 360
+# disk_gb = 30               # written by one runner's container before it is stopped
+# min_free_disk_gb = 10      # free space needed to start a runner; 0 does not check
+# Lets jobs run containers inside the runner (see README, "Containers inside jobs").
+# With extra_args, a rootful engine or this, the repository has to be private.
+# nested_containers = false
 # Optional command override (default: the image's own entrypoint).
 # command = ["./run.sh"]
 # Name of the env var that receives the JIT config inside the container.
@@ -55,6 +70,15 @@ jit_env = "ACTIONS_RUNNER_INPUT_JITCONFIG"
 # max_size_gb = 10
 # cleanup_days = 7           # remove entries unused this long; 0 keeps them
 "#;
+
+/// How far a repository's runners are walled off from this machine.
+#[derive(Debug, Clone, Copy, Default, Serialize, Deserialize, PartialEq, Eq, clap::ValueEnum)]
+#[serde(rename_all = "lowercase")]
+pub enum Isolation {
+    #[default]
+    Strict,
+    Custom,
+}
 
 /// One pool: the runners kept alive for a single repository (or organisation).
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
@@ -79,6 +103,28 @@ pub struct RepoConfig {
     pub labels: Vec<String>,
     #[serde(default)]
     pub extra_args: Vec<String>,
+    #[serde(default)]
+    pub isolation: Isolation,
+    /// Jobs of this repository run containers inside the runner.
+    #[serde(default)]
+    pub nested_containers: bool,
+    /// The limits below apply to `strict` runners only. Unset: an equal share of the
+    /// engine's CPUs.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub cpus: Option<u32>,
+    /// MiB. Unset: an equal share of the engine's memory.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub memory_mb: Option<u64>,
+    #[serde(default = "default_pids")]
+    pub pids: u64,
+    #[serde(default = "default_job_timeout")]
+    pub job_timeout_minutes: u64,
+    /// GiB a runner container may write before it is stopped.
+    #[serde(default = "default_disk_gb")]
+    pub disk_gb: u64,
+    /// GiB that must be free for a new runner to start.
+    #[serde(default = "default_min_free_disk_gb")]
+    pub min_free_disk_gb: u64,
     #[serde(default = "default_prefix")]
     pub name_prefix: String,
     #[serde(default = "default_group")]
@@ -117,6 +163,22 @@ pub struct CacheConfig {
     /// Entries unused for this many days are removed; 0 keeps them forever.
     #[serde(default = "default_cache_cleanup_days")]
     pub cleanup_days: u64,
+}
+
+fn default_pids() -> u64 {
+    4096
+}
+
+fn default_job_timeout() -> u64 {
+    360
+}
+
+fn default_disk_gb() -> u64 {
+    30
+}
+
+fn default_min_free_disk_gb() -> u64 {
+    10
 }
 
 fn default_cache_port() -> u16 {
@@ -204,6 +266,10 @@ mod legacy {
         pub build_context: Option<PathBuf>,
         #[serde(default)]
         pub extra_args: Vec<String>,
+        #[serde(default)]
+        pub isolation: super::Isolation,
+        #[serde(default)]
+        pub nested_containers: bool,
         pub command: Option<Vec<String>>,
         #[serde(default = "default_jit_env")]
         pub jit_env: String,
@@ -227,6 +293,8 @@ mod legacy {
                 dockerfile: None,
                 build_context: None,
                 extra_args: vec![],
+                isolation: Default::default(),
+                nested_containers: false,
                 command: None,
                 jit_env: default_jit_env(),
             }
@@ -249,6 +317,14 @@ mod legacy {
                     size: c.pool.size,
                     labels: c.pool.labels,
                     extra_args: c.container.extra_args,
+                    isolation: c.container.isolation,
+                    nested_containers: c.container.nested_containers,
+                    cpus: None,
+                    memory_mb: None,
+                    pids: default_pids(),
+                    job_timeout_minutes: default_job_timeout(),
+                    disk_gb: default_disk_gb(),
+                    min_free_disk_gb: default_min_free_disk_gb(),
                     name_prefix: c.pool.name_prefix,
                     runner_group_id: c.pool.runner_group_id,
                     command: c.container.command,
@@ -344,6 +420,12 @@ impl RepoConfig {
         }
     }
 
+    /// Whether the strict rules apply. Every caller that treats a repository differently by
+    /// isolation asks here.
+    pub fn is_strict(&self) -> bool {
+        self.isolation == Isolation::Strict
+    }
+
     /// Human-readable identity, used in error messages.
     pub fn display_name(&self) -> String {
         self.repo
@@ -369,6 +451,17 @@ impl RepoConfig {
         if self.size == 0 {
             bail!("size must be at least 1");
         }
+        for (key, value) in [
+            ("cpus", self.cpus.map(u64::from)),
+            ("memory_mb", self.memory_mb),
+            ("pids", Some(self.pids)),
+            ("job_timeout_minutes", Some(self.job_timeout_minutes)),
+            ("disk_gb", Some(self.disk_gb)),
+        ] {
+            if value == Some(0) {
+                bail!("{key} must be at least 1");
+            }
+        }
         if self.labels.is_empty() {
             bail!("labels must not be empty");
         }
@@ -377,6 +470,14 @@ impl RepoConfig {
 }
 
 impl Config {
+    /// How many runners the enabled pools keep, all of them on the same machine.
+    pub fn runner_count(&self) -> usize {
+        self.repos
+            .iter()
+            .filter(|r| r.enabled)
+            .fold(0, |n, r| n.saturating_add(r.size))
+    }
+
     /// Parse either the multi-repo layout or a legacy single-repo file.
     pub fn parse(text: &str) -> Result<Self> {
         let table: toml::Table = toml::from_str(text).context("invalid TOML configuration")?;
@@ -491,6 +592,44 @@ image = "img:1"
     }
 
     #[test]
+    fn resource_limits_have_defaults_and_can_be_changed() {
+        let c = Config::parse(&one("")).unwrap();
+        let r = &c.repos[0];
+        assert_eq!((r.cpus, r.memory_mb, r.pids), (None, None, 4096));
+        assert_eq!(
+            (r.job_timeout_minutes, r.disk_gb, r.min_free_disk_gb),
+            (360, 30, 10)
+        );
+        let c = Config::parse(&one("cpus = 3\nmemory_mb = 2048\npids = 100\n")).unwrap();
+        let r = &c.repos[0];
+        assert_eq!((r.cpus, r.memory_mb, r.pids), (Some(3), Some(2048), 100));
+    }
+
+    #[test]
+    fn a_limit_of_zero_is_refused() {
+        for key in [
+            "cpus",
+            "memory_mb",
+            "pids",
+            "job_timeout_minutes",
+            "disk_gb",
+        ] {
+            let err = Config::parse(&one(&format!("{key} = 0\n"))).unwrap_err();
+            assert!(format!("{err:#}").contains(key), "{err:#}");
+        }
+    }
+
+    #[test]
+    fn the_runners_of_every_enabled_pool_are_counted() {
+        let c = Config::parse(
+            "[[repo]]\nrepo=\"a/b\"\nsize=2\n[[repo]]\nrepo=\"a/c\"\nsize=3\n\
+             [[repo]]\nrepo=\"a/d\"\nsize=9\nenabled=false\n",
+        )
+        .unwrap();
+        assert_eq!(c.runner_count(), 5);
+    }
+
+    #[test]
     fn template_parses_as_current_format() {
         let table: toml::Table = toml::from_str(TEMPLATE).unwrap();
         assert!(
@@ -587,6 +726,14 @@ max_secs = 60
                 size: 2,
                 labels: vec!["x".into()],
                 extra_args: vec!["--cpus=2".into()],
+                isolation: Isolation::Strict,
+                nested_containers: false,
+                cpus: None,
+                memory_mb: None,
+                pids: default_pids(),
+                job_timeout_minutes: default_job_timeout(),
+                disk_gb: default_disk_gb(),
+                min_free_disk_gb: default_min_free_disk_gb(),
                 name_prefix: "bee".into(),
                 runner_group_id: 7,
                 command: None,
@@ -608,6 +755,27 @@ max_secs = 60
         assert_eq!(cache.cleanup_days, 7);
         let bare = Config::parse("[[repo]]\nrepo = \"a/b\"\n[repo.cache]\n").unwrap();
         assert_eq!(bare.repos[0].cache.as_ref().unwrap().image, None);
+    }
+
+    #[test]
+    fn isolation_is_strict_unless_written_custom() {
+        let plain = Config::parse(&one("")).unwrap();
+        assert!(plain.repos[0].is_strict());
+        assert!(!plain.repos[0].nested_containers);
+        let custom = Config::parse(&one("isolation=\"custom\"\nnested_containers=true\n")).unwrap();
+        assert!(!custom.repos[0].is_strict());
+        assert!(custom.repos[0].nested_containers);
+        assert!(Config::parse(&one("isolation=\"loose\"\n")).is_err());
+    }
+
+    #[test]
+    fn legacy_layout_can_say_custom() {
+        let cfg = Config::parse(
+            "[github]\nrepo=\"a/b\"\n[container]\nisolation=\"custom\"\nnested_containers=true\n",
+        )
+        .unwrap();
+        assert!(!cfg.repos[0].is_strict());
+        assert!(cfg.repos[0].nested_containers);
     }
 
     #[test]

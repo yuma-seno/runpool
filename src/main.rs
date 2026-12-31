@@ -11,7 +11,10 @@ mod github;
 #[cfg(feature = "gui")]
 mod gui;
 mod holders;
+mod hook;
 mod install;
+mod isolation;
+mod limits;
 mod logbuf;
 mod output;
 mod pathenv;
@@ -25,6 +28,7 @@ mod settings_model;
 mod state;
 mod token;
 mod update;
+mod wall;
 
 use anyhow::{bail, Context, Result};
 use clap::{Args, Parser, Subcommand};
@@ -225,7 +229,7 @@ fn real_main(cli: Cli, logs: Arc<logbuf::LogBuffer>) -> Result<()> {
         Some(Cmd::Doctor) => {
             let dir = auth::config_dir()?;
             let runtime = runtime::RuntimeFiles::new(runtime::RuntimeFiles::default_dir()?);
-            let store = tokio::task::block_in_place(|| auth::select_store(&dir));
+            let store = auth::select_store(&dir);
             let env = cmds::DoctorEnv {
                 config_path: match cli.config {
                     Some(p) => p,
@@ -361,6 +365,7 @@ async fn up(path: &std::path::Path, args: UpArgs) -> Result<()> {
     let token = daemon::resolve_token(auth::select_store(&auth::config_dir()?).as_ref(), &repo)?;
     let gh = github::GitHub::new(&repo.api_url, repo.scope()?, token)?;
     let engine = engine::Engine::detect(&cfg.engine).await?;
+    isolation::check_engine(&repo, &engine)?;
 
     let image = match &repo.dockerfile {
         Some(df) => engine.build(df, repo.build_context.as_deref()).await?,
@@ -376,6 +381,8 @@ async fn up(path: &std::path::Path, args: UpArgs) -> Result<()> {
         None => Default::default(),
     };
     let st = state::State::new(state_path, repo.size, engine.bin(), &image);
+    // `up` runs this one pool, so it has the machine to itself.
+    let size = repo.size;
     let pool = Arc::new(pool::Pool {
         cache_dir,
         host: pool::host_name(),
@@ -386,6 +393,8 @@ async fn up(path: &std::path::Path, args: UpArgs) -> Result<()> {
         image,
         state: std::sync::Arc::new(st),
         cache_up: Default::default(),
+        runners: Arc::new(size.into()),
+        watch: Default::default(),
     });
 
     let (tx, rx) = watch::channel(pool::RUN);
