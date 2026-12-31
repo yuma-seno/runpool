@@ -55,13 +55,13 @@ pub struct AddArgs {
     /// Runner label; repeat for several (replaces the default labels).
     #[arg(long = "label", value_name = "L")]
     labels: Vec<String>,
-    /// Add the entry without starting its pool.
     /// `strict` (the default) or `custom`.
     #[arg(long)]
     isolation: Option<Isolation>,
     /// Jobs run containers inside the runner.
     #[arg(long)]
     nested_containers: bool,
+    /// Add the entry without starting its pool.
     #[arg(long)]
     disabled: bool,
     /// Print the change as JSON without making it.
