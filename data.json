@@ -1,9 +1,8 @@
 {
   "schemaVersion": 2,
   "repo": "yuma-seno/runpool",
-  "generatedAt": "2026-12-31T08:29:47.804Z",
-  "fullReadAt": "2026-12-31T08:06:15.919Z",
-  "runNumber": "103",
+  "generatedAt": "2026-12-31T09:05:11.482Z",
+  "fullReadAt": "2026-12-31T09:05:11.482Z",
   "truncated": [],
   "issues": [
     {
@@ -1544,36 +1543,6 @@
           ]
         }
       ]
-    },
-    {
-      "number": 79,
-      "title": "Restore the local changes v0.45.2 overwrote",
-      "url": "https://github.com/yuma-seno/runpool/issues/79",
-      "state": "done",
-      "subtreeState": "done",
-      "labels": [],
-      "author": {
-        "login": "github-actions",
-        "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
-      },
-      "commenters": [
-        {
-          "login": "yuma-seno",
-          "avatarUrl": "https://avatars.githubusercontent.com/u/118330057?u=21aaa84b2d2c2c5de74ac83557d30c7a94fff204&v=4"
-        }
-      ],
-      "lastHumanComment": {
-        "login": "yuma-seno",
-        "at": "2026-12-17T09:00:42Z"
-      },
-      "parent": null,
-      "children": [],
-      "progress": {
-        "done": 0,
-        "total": 0
-      },
-      "updatedAt": "2026-12-17T09:00:42Z",
-      "prs": []
     }
   ],
   "unlinkedPrs": [
