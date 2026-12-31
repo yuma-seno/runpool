@@ -1,9 +1,9 @@
 {
   "schemaVersion": 2,
   "repo": "yuma-seno/runpool",
-  "generatedAt": "2026-12-31T14:37:05.472Z",
+  "generatedAt": "2026-12-31T14:37:56.310Z",
   "fullReadAt": "2026-12-31T14:05:19.116Z",
-  "runNumber": "277",
+  "runNumber": "278",
   "truncated": [],
   "issues": [
     {
@@ -47,12 +47,7 @@
             "login": "github-actions",
             "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
           },
-          "commenters": [
-            {
-              "login": "yuma-seno",
-              "avatarUrl": "https://avatars.githubusercontent.com/u/118330057?u=21aaa84b2d2c2c5de74ac83557d30c7a94fff204&v=4"
-            }
-          ],
+          "commenters": [],
           "lastHumanComment": {
             "login": "yuma-seno",
             "at": "2026-12-31T14:04:57Z"
@@ -64,20 +59,18 @@
             "done": 0,
             "total": 0
           },
-          "updatedAt": "2026-12-31T14:10:14Z",
+          "updatedAt": "2026-12-31T14:37:11Z",
           "prs": [
             {
               "number": 203,
               "title": "fix: keyring を非同期コードから使うと panic する (#201)",
               "url": "https://github.com/yuma-seno/runpool/pull/203",
-              "state": "OPEN",
-              "turnState": "running",
+              "state": "MERGED",
+              "turnState": "done",
               "draft": false,
               "checks": "SUCCESS",
-              "labels": [
-                "atomaton/in-progress"
-              ],
-              "updatedAt": "2026-12-31T14:35:34Z",
+              "labels": [],
+              "updatedAt": "2026-12-31T14:37:52Z",
               "author": {
                 "login": "github-actions",
                 "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
