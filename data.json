@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "repo": "yuma-seno/runpool",
-  "generatedAt": "2026-12-31T15:14:30.717Z",
+  "generatedAt": "2026-12-31T15:17:26.126Z",
   "fullReadAt": "2026-12-31T15:05:03.570Z",
   "runNumber": "284",
   "truncated": [],
@@ -10,10 +10,10 @@
       "number": 186,
       "title": "公開のリポジトリの job も、安全に runpool の runner で動かせるようにする",
       "url": "https://github.com/yuma-seno/runpool/issues/186",
-      "state": "running",
-      "subtreeState": "running",
+      "state": "needs",
+      "subtreeState": "needs",
       "labels": [
-        "atomaton/in-progress"
+        "atomaton/waiting-for-person"
       ],
       "author": {
         "login": "yuma-seno",
@@ -331,7 +331,7 @@
         "done": 6,
         "total": 6
       },
-      "updatedAt": "2026-12-31T15:13:59Z",
+      "updatedAt": "2026-12-31T15:17:23Z",
       "prs": [
         {
           "number": 204,
