@@ -519,16 +519,19 @@ mod tests {
 
     const JIT: &str = "POST /repos/a/b/actions/runners/generate-jitconfig";
 
+    /// `custom`, so that no engine is needed on the way to the registration.
+    const VISIBILITY_CHECKED: &str = "isolation = \"custom\"\nnested_containers = true\n";
+
     #[tokio::test]
     async fn a_public_repo_using_nested_containers_is_never_registered() {
-        let (err, asked) = register("nested_containers = true\n", Visibility::Public).await;
+        let (err, asked) = register(VISIBILITY_CHECKED, Visibility::Public).await;
         assert!(err.contains("is public"), "{err}");
         assert_eq!(asked, ["GET /repos/a/b"]);
     }
 
     #[tokio::test]
     async fn a_private_repo_is_looked_up_right_before_registering() {
-        let (_, asked) = register("nested_containers = true\n", Visibility::Private).await;
+        let (_, asked) = register(VISIBILITY_CHECKED, Visibility::Private).await;
         assert_eq!(asked, ["GET /repos/a/b", JIT]);
     }
 

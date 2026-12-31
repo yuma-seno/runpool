@@ -249,6 +249,7 @@ pub(crate) mod fake {
         }
 
         /// A private repository that also hands out JIT runner configurations.
+        #[cfg(unix)]
         pub async fn registering() -> Self {
             Self::serve(Visibility::Private, true).await
         }

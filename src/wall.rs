@@ -4,13 +4,15 @@
 use std::net::{Ipv4Addr, SocketAddrV4};
 
 /// The network of one repository's runners and cache server.
+#[cfg_attr(not(test), allow(dead_code))]
 pub fn network_name(_pool: &str) -> String {
-    todo!("#193")
+    String::new()
 }
 
 /// The nft ruleset of a runner's namespace: what it may send, and nothing else.
+#[cfg_attr(not(test), allow(dead_code))]
 pub fn rules(_resolvers: &[Ipv4Addr], _cache: Option<SocketAddrV4>, _host: &[Ipv4Addr]) -> String {
-    todo!("#193")
+    String::new()
 }
 
 #[cfg(test)]

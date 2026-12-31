@@ -274,12 +274,35 @@ mod tests {
         let has = |s: &str| a.iter().any(|x| x == s);
         assert!(has("CACHE_MAX_SIZE_BYTES=10737418240"));
         assert!(has("CACHE_CLEANUP_OLDER_THAN_DAYS=7"));
-        assert!(has("API_BASE_URL=http://runpool-cache-a-b:3000"));
+        assert!(has(&format!(
+            "API_BASE_URL=http://{}:3000",
+            container_name("a/b")
+        )));
         assert!(has("/d:/data"));
         assert_eq!(a.last().unwrap(), "srv");
         assert!(!a
             .iter()
             .any(|x| x.contains("host-gateway") || x.contains("host.containers")));
+    }
+
+    #[test]
+    fn the_server_joins_its_own_repositorys_network() {
+        let a = run_args(&cfg(), "srv", "a/b", Path::new("/d"));
+        let network = crate::wall::network_name("a/b");
+        assert!(
+            a.windows(2)
+                .any(|w| w == ["--network".to_string(), network.clone()]),
+            "{a:?}"
+        );
+    }
+
+    /// `a-b/c` and `a/b-c` read the same once the slash is gone; sharing a name would let one
+    /// repository's jobs read the other's cache, and starting one server would remove the other.
+    #[test]
+    fn repositories_that_differ_only_in_where_the_slash_is_share_nothing() {
+        let (c, s) = (cfg(), Path::new("/state"));
+        assert_ne!(container_name("a-b/c"), container_name("a/b-c"));
+        assert_ne!(data_dir(&c, s, "a-b/c"), data_dir(&c, s, "a/b-c"));
     }
 
     #[test]
@@ -444,9 +467,11 @@ mod tests {
             "--cpus=2".into(),
         ];
         let (args, cmd) = route_runner(&c, "a/b", extra, Some(&["--once".to_string()]));
-        assert!(args
-            .windows(2)
-            .any(|w| w == ["-e", "ACTIONS_RESULTS_URL=http://runpool-cache-a-b:3000/"]));
+        assert!(args.windows(2).any(|w| w
+            == [
+                "-e".to_string(),
+                format!("ACTIONS_RESULTS_URL=http://{}:3000/", container_name("a/b")),
+            ]));
         assert!(args.windows(2).any(|w| w == ["--entrypoint", "/bin/sh"]));
         assert!(args.contains(&"--cpus=2".to_string()));
         assert!(!args.contains(&"/x/run".to_string()));
