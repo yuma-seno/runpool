@@ -274,6 +274,14 @@ mod tests {
         assert!(!format!("{r:?}").contains("supersecret"));
     }
 
+    /// The daemon and the CLI commands reach the keyring from async code. Whatever the
+    /// keyring answers here (there may be none), asking must not panic. The key is one no
+    /// real entry has, so a developer's keyring is not prompted for anything.
+    #[tokio::test(flavor = "multi_thread")]
+    async fn keyring_can_be_used_from_async_code() {
+        let _ = KeyringStore.get("runpool/test/no-such-entry");
+    }
+
     #[test]
     fn file_store_roundtrip_and_mode() {
         let d = tempfile::tempdir().unwrap();
