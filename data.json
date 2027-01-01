@@ -1,8 +1,9 @@
 {
   "schemaVersion": 2,
   "repo": "yuma-seno/runpool",
-  "generatedAt": "2027-01-01T12:05:49.605Z",
+  "generatedAt": "2027-01-01T12:24:33.716Z",
   "fullReadAt": "2027-01-01T12:05:49.605Z",
+  "runNumber": "291",
   "truncated": [],
   "issues": [
     {
@@ -1516,6 +1517,26 @@
   ],
   "unlinkedPrs": [
     {
+      "number": 207,
+      "title": "Take Atomaton v0.46.0 onto this tree",
+      "url": "https://github.com/yuma-seno/runpool/pull/207",
+      "state": "OPEN",
+      "turnState": "running",
+      "draft": false,
+      "checks": "SUCCESS",
+      "labels": [
+        "atomaton/in-progress"
+      ],
+      "updatedAt": "2027-01-01T12:24:30Z",
+      "author": {
+        "login": "github-actions",
+        "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
+      },
+      "commenters": [],
+      "lastHumanComment": null,
+      "issues": []
+    },
+    {
       "number": 206,
       "title": "Take Atomaton v0.45.56 onto this tree",
       "url": "https://github.com/yuma-seno/runpool/pull/206",
@@ -2698,29 +2719,6 @@
       "checks": "SUCCESS",
       "labels": [],
       "updatedAt": "2026-12-19T06:24:27Z",
-      "author": {
-        "login": "yuma-seno",
-        "avatarUrl": "https://avatars.githubusercontent.com/u/118330057?u=21aaa84b2d2c2c5de74ac83557d30c7a94fff204&v=4"
-      },
-      "commenters": [
-        {
-          "login": "github-actions",
-          "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
-        }
-      ],
-      "lastHumanComment": null,
-      "issues": []
-    },
-    {
-      "number": 91,
-      "title": "Take Atomaton v0.45.6 onto this tree",
-      "url": "https://github.com/yuma-seno/runpool/pull/91",
-      "state": "MERGED",
-      "turnState": "done",
-      "draft": false,
-      "checks": "SUCCESS",
-      "labels": [],
-      "updatedAt": "2026-12-18T12:20:28Z",
       "author": {
         "login": "yuma-seno",
         "avatarUrl": "https://avatars.githubusercontent.com/u/118330057?u=21aaa84b2d2c2c5de74ac83557d30c7a94fff204&v=4"
