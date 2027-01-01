@@ -1,8 +1,9 @@
 {
   "schemaVersion": 2,
   "repo": "yuma-seno/runpool",
-  "generatedAt": "2027-01-01T19:03:53.530Z",
+  "generatedAt": "2027-01-01T19:35:20.766Z",
   "fullReadAt": "2027-01-01T19:03:53.530Z",
+  "runNumber": "34",
   "truncated": [],
   "issues": [
     {
@@ -354,6 +355,35 @@
           ]
         }
       ]
+    },
+    {
+      "number": 210,
+      "title": "strict のまま、公開 IPv4 向けに許すポートをリポジトリごとに足せるようにする（外部 DB へつなぐため）",
+      "url": "https://github.com/yuma-seno/runpool/issues/210",
+      "state": "running",
+      "subtreeState": "running",
+      "labels": [
+        "atomaton/in-progress"
+      ],
+      "author": {
+        "login": "yuma-seno",
+        "avatarUrl": "https://avatars.githubusercontent.com/u/118330057?u=21aaa84b2d2c2c5de74ac83557d30c7a94fff204&v=4"
+      },
+      "commenters": [
+        {
+          "login": "github-actions",
+          "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
+        }
+      ],
+      "lastHumanComment": null,
+      "parent": null,
+      "children": [],
+      "progress": {
+        "done": 0,
+        "total": 0
+      },
+      "updatedAt": "2027-01-01T19:35:18Z",
+      "prs": []
     },
     {
       "number": 6,
