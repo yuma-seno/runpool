@@ -1,9 +1,9 @@
 {
   "schemaVersion": 2,
   "repo": "yuma-seno/runpool",
-  "generatedAt": "2027-01-01T19:42:37.655Z",
+  "generatedAt": "2027-01-01T19:46:36.088Z",
   "fullReadAt": "2027-01-01T19:03:53.530Z",
-  "runNumber": "295",
+  "runNumber": "296",
   "truncated": [],
   "issues": [
     {
@@ -390,11 +390,13 @@
           "title": "test: allowed_egress_ports の受け入れ条件テストを追加 (#210)",
           "url": "https://github.com/yuma-seno/runpool/pull/211",
           "state": "OPEN",
-          "turnState": "open",
+          "turnState": "running",
           "draft": false,
-          "checks": "PENDING",
-          "labels": [],
-          "updatedAt": "2027-01-01T19:42:11Z",
+          "checks": "FAILURE",
+          "labels": [
+            "atomaton/in-progress"
+          ],
+          "updatedAt": "2027-01-01T19:46:17Z",
           "author": {
             "login": "github-actions",
             "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
