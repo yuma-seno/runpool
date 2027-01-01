@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "repo": "yuma-seno/runpool",
-  "generatedAt": "2027-01-01T19:35:20.766Z",
+  "generatedAt": "2027-01-01T19:38:08.573Z",
   "fullReadAt": "2027-01-01T19:03:53.530Z",
   "runNumber": "34",
   "truncated": [],
@@ -376,13 +376,14 @@
         }
       ],
       "lastHumanComment": null,
+      "agent": "atomaton",
       "parent": null,
       "children": [],
       "progress": {
         "done": 0,
         "total": 0
       },
-      "updatedAt": "2027-01-01T19:35:18Z",
+      "updatedAt": "2027-01-01T19:37:49Z",
       "prs": []
     },
     {
