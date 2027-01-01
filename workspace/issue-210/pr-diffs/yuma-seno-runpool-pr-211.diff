@@ -1,0 +1,223 @@
+diff --git a/src/config.rs b/src/config.rs
+index 1e66c3b3..f277e394 100644
+--- a/src/config.rs
++++ b/src/config.rs
+@@ -567,6 +567,7 @@ impl Config {
+ #[cfg(test)]
+ mod tests {
+     use super::*;
++    use std::num::NonZeroU16;
+ 
+     const MULTI: &str = r#"
+ engine = "podman"
+@@ -605,6 +606,33 @@ image = "img:1"
+         assert_eq!((r.cpus, r.memory_mb, r.pids), (Some(3), Some(2048), 100));
+     }
+ 
++    #[test]
++    fn allowed_egress_ports_default_to_empty_and_accept_duplicates() {
++        let c = Config::parse(&one("")).unwrap();
++        assert!(c.repos[0].allowed_egress_ports.is_empty());
++
++        let c = Config::parse(&one("allowed_egress_ports = [5432, 3306]\n")).unwrap();
++        assert_eq!(
++            c.repos[0].allowed_egress_ports,
++            [5432, 3306].map(|p| NonZeroU16::new(p).unwrap())
++        );
++
++        let c = Config::parse(&one("allowed_egress_ports = [443, 5432, 5432]\n")).unwrap();
++        assert_eq!(
++            c.repos[0].allowed_egress_ports,
++            [443, 5432, 5432].map(|p| NonZeroU16::new(p).unwrap())
++        );
++    }
++
++    #[test]
++    fn invalid_allowed_egress_ports_are_refused() {
++        for raw in ["[0]", "[65536]", "[-1]", "[\"5432\"]", "[5432.5]"] {
++            let text = one(&format!("allowed_egress_ports = {raw}\n"));
++            let err = Config::parse(&text).unwrap_err();
++            assert!(format!("{err:#}").contains("allowed_egress_ports"), "{raw}: {err:#}");
++        }
++    }
++
+     #[test]
+     fn a_limit_of_zero_is_refused() {
+         for key in [
+@@ -728,6 +756,7 @@ max_secs = 60
+                 extra_args: vec!["--cpus=2".into()],
+                 isolation: Isolation::Strict,
+                 nested_containers: false,
++                allowed_egress_ports: vec![],
+                 cpus: None,
+                 memory_mb: None,
+                 pids: default_pids(),
+diff --git a/src/pool.rs b/src/pool.rs
+index 3de90c71..d83d0216 100644
+--- a/src/pool.rs
++++ b/src/pool.rs
+@@ -858,6 +858,25 @@ mod tests {
+         assert!(job.rules.contains("10.89.0.1"), "{}", job.rules);
+     }
+ 
++    #[cfg(unix)]
++    #[tokio::test]
++    async fn allowed_egress_ports_reach_the_rules_after_inward_rejections() {
++        let entry = "allowed_egress_ports = [5432, 3306, 443, 5432]\n";
++        let job = OneJob::run(entry, false, None).await;
++        assert!(job.ok, "{}", job.why);
++        let pos = |parts: &[&str]| {
++            job.rules
++                .lines()
++                .position(|l| parts.iter().all(|p| l.contains(p)))
++                .unwrap_or_else(|| panic!("no line with {parts:?} in:\n{}", job.rules))
++        };
++        let egress = pos(&["tcp dport { 80, 443, 3306, 5432 } accept"]);
++        assert!(pos(&["meta nfproto ipv6", "reject"]) < egress, "{}", job.rules);
++        assert!(pos(&["203.0.113.7", "reject"]) < egress, "{}", job.rules);
++        assert!(pos(&["10.0.0.0/8", "reject"]) < egress, "{}", job.rules);
++        assert!(pos(&["168.63.129.16", "reject"]) < egress, "{}", job.rules);
++    }
++
+     /// Startup cleanup finds leftovers by name prefix and pool label.
+     #[cfg(unix)]
+     #[tokio::test]
+diff --git a/src/wall.rs b/src/wall.rs
+index eb0ab214..63553604 100644
+--- a/src/wall.rs
++++ b/src/wall.rs
+@@ -267,17 +267,46 @@ fn nameservers(resolv_conf: &str) -> Vec<Ipv4Addr> {
+ #[cfg(test)]
+ mod tests {
+     use super::*;
++    use std::num::NonZeroU16;
+ 
+     const RESOLVER: Ipv4Addr = Ipv4Addr::new(10, 89, 0, 1);
+     const PUBLIC_HOST: Ipv4Addr = Ipv4Addr::new(203, 0, 113, 7);
+     const WEB: &str = "tcp dport { 80, 443 } accept";
++    const INWARD_RANGES: &[&str] = &[
++        "0.0.0.0/8",
++        "10.0.0.0/8",
++        "100.64.0.0/10",
++        "127.0.0.0/8",
++        "169.254.0.0/16",
++        "172.16.0.0/12",
++        "192.0.0.0/24",
++        "192.168.0.0/16",
++        "198.18.0.0/15",
++        "224.0.0.0/3",
++        // Azure's host endpoint: a public-looking address that answers on port 80.
++        "168.63.129.16",
++    ];
++
++    fn ports(raw: &[u16]) -> Vec<NonZeroU16> {
++        raw.iter().map(|&p| NonZeroU16::new(p).unwrap()).collect()
++    }
+ 
+     fn cache() -> SocketAddrV4 {
+         "10.89.0.2:3000".parse().unwrap()
+     }
+ 
+     fn full() -> String {
+-        rules(&[RESOLVER], Some(cache()), &[PUBLIC_HOST])
++        rules(&[RESOLVER], Some(cache()), &[PUBLIC_HOST], &[])
++    }
++
++    fn accepted_lines(rules: &str) -> Vec<&str> {
++        let mut lines: Vec<&str> = rules
++            .lines()
++            .map(str::trim)
++            .filter(|l| l.ends_with("accept") && !l.contains("policy"))
++            .collect();
++        lines.sort_unstable();
++        lines
+     }
+ 
+     /// Where the first line containing every one of `parts` is: nft takes the first match, so
+@@ -298,11 +327,6 @@ mod tests {
+     #[test]
+     fn only_these_are_accepted() {
+         let r = full();
+-        let accepted: Vec<&str> = r
+-            .lines()
+-            .map(str::trim)
+-            .filter(|l| l.ends_with("accept") && !l.contains("policy"))
+-            .collect();
+         let mut expected = vec![
+             "oif lo accept",
+             "ct state established,related accept",
+@@ -311,35 +335,48 @@ mod tests {
+             "ip daddr 10.89.0.2 tcp dport 3000 accept",
+             WEB,
+         ];
+-        let mut got = accepted.clone();
+-        got.sort_unstable();
+         expected.sort_unstable();
+-        assert_eq!(got, expected, "{r}");
++        assert_eq!(accepted_lines(&r), expected, "{r}");
++    }
++
++    #[test]
++    fn extra_egress_ports_are_sorted_and_deduplicated_with_web_ports() {
++        let extra = ports(&[5432, 3306, 443, 5432]);
++        let r = rules(&[RESOLVER], Some(cache()), &[PUBLIC_HOST], &extra);
++        let mut expected = vec![
++            "oif lo accept",
++            "ct state established,related accept",
++            "ip daddr { 10.89.0.1 } udp dport 53 accept",
++            "ip daddr { 10.89.0.1 } tcp dport 53 accept",
++            "ip daddr 10.89.0.2 tcp dport 3000 accept",
++            "tcp dport { 80, 443, 3306, 5432 } accept",
++        ];
++        expected.sort_unstable();
++        assert_eq!(accepted_lines(&r), expected, "{r}");
+     }
+ 
+     #[test]
+     fn inward_addresses_are_rejected_before_the_web_is_accepted() {
+         let r = full();
+         let web = line(&r, &[WEB]);
+-        for range in [
+-            "0.0.0.0/8",
+-            "10.0.0.0/8",
+-            "100.64.0.0/10",
+-            "127.0.0.0/8",
+-            "169.254.0.0/16",
+-            "172.16.0.0/12",
+-            "192.0.0.0/24",
+-            "192.168.0.0/16",
+-            "198.18.0.0/15",
+-            "224.0.0.0/3",
+-            // Azure's host endpoint: a public-looking address that answers on port 80.
+-            "168.63.129.16",
+-        ] {
++        for range in INWARD_RANGES {
+             assert!(line(&r, &[range, "reject"]) < web, "{range}:\n{r}");
+         }
+         assert!(line(&r, &["meta nfproto ipv6", "reject"]) < web, "{r}");
+     }
+ 
++    #[test]
++    fn inward_ipv6_and_host_addresses_are_rejected_before_extra_egress_ports() {
++        let extra = ports(&[5432, 3306]);
++        let r = rules(&[RESOLVER], Some(cache()), &[PUBLIC_HOST], &extra);
++        let egress = line(&r, &["tcp dport { 80, 443, 3306, 5432 } accept"]);
++        for range in INWARD_RANGES {
++            assert!(line(&r, &[range, "reject"]) < egress, "{range}:\n{r}");
++        }
++        assert!(line(&r, &["meta nfproto ipv6", "reject"]) < egress, "{r}");
++        assert!(line(&r, &["203.0.113.7", "reject"]) < egress, "{r}");
++    }
++
+     #[test]
+     fn the_hosts_own_public_address_is_rejected() {
+         let r = full();
+@@ -360,7 +397,7 @@ mod tests {
+ 
+     #[test]
+     fn without_a_cache_or_a_host_address_nothing_is_left_empty() {
+-        let r = rules(&[RESOLVER], None, &[]);
++        let r = rules(&[RESOLVER], None, &[], &[]);
+         assert!(!r.contains("dport 3000"), "{r}");
+         // nft refuses an empty set.
+         assert!(!r.replace(' ', "").contains("{}"), "{r}");
