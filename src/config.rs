@@ -567,6 +567,7 @@ impl Config {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::num::NonZeroU16;
 
     const MULTI: &str = r#"
 engine = "podman"
@@ -603,6 +604,33 @@ image = "img:1"
         let c = Config::parse(&one("cpus = 3\nmemory_mb = 2048\npids = 100\n")).unwrap();
         let r = &c.repos[0];
         assert_eq!((r.cpus, r.memory_mb, r.pids), (Some(3), Some(2048), 100));
+    }
+
+    #[test]
+    fn allowed_egress_ports_default_to_empty_and_accept_duplicates() {
+        let c = Config::parse(&one("")).unwrap();
+        assert!(c.repos[0].allowed_egress_ports.is_empty());
+
+        let c = Config::parse(&one("allowed_egress_ports = [5432, 3306]\n")).unwrap();
+        assert_eq!(
+            c.repos[0].allowed_egress_ports,
+            [5432, 3306].map(|p| NonZeroU16::new(p).unwrap())
+        );
+
+        let c = Config::parse(&one("allowed_egress_ports = [443, 5432, 5432]\n")).unwrap();
+        assert_eq!(
+            c.repos[0].allowed_egress_ports,
+            [443, 5432, 5432].map(|p| NonZeroU16::new(p).unwrap())
+        );
+    }
+
+    #[test]
+    fn invalid_allowed_egress_ports_are_refused() {
+        for raw in ["[0]", "[65536]", "[-1]", "[\"5432\"]", "[5432.5]"] {
+            let text = one(&format!("allowed_egress_ports = {raw}\n"));
+            let err = Config::parse(&text).unwrap_err();
+            assert!(format!("{err:#}").contains("allowed_egress_ports"), "{raw}: {err:#}");
+        }
     }
 
     #[test]
@@ -728,6 +756,7 @@ max_secs = 60
                 extra_args: vec!["--cpus=2".into()],
                 isolation: Isolation::Strict,
                 nested_containers: false,
+                allowed_egress_ports: vec![],
                 cpus: None,
                 memory_mb: None,
                 pids: default_pids(),

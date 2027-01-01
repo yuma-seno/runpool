@@ -858,6 +858,25 @@ mod tests {
         assert!(job.rules.contains("10.89.0.1"), "{}", job.rules);
     }
 
+    #[cfg(unix)]
+    #[tokio::test]
+    async fn allowed_egress_ports_reach_the_rules_after_inward_rejections() {
+        let entry = "allowed_egress_ports = [5432, 3306, 443, 5432]\n";
+        let job = OneJob::run(entry, false, None).await;
+        assert!(job.ok, "{}", job.why);
+        let pos = |parts: &[&str]| {
+            job.rules
+                .lines()
+                .position(|l| parts.iter().all(|p| l.contains(p)))
+                .unwrap_or_else(|| panic!("no line with {parts:?} in:\n{}", job.rules))
+        };
+        let egress = pos(&["tcp dport { 80, 443, 3306, 5432 } accept"]);
+        assert!(pos(&["meta nfproto ipv6", "reject"]) < egress, "{}", job.rules);
+        assert!(pos(&["203.0.113.7", "reject"]) < egress, "{}", job.rules);
+        assert!(pos(&["10.0.0.0/8", "reject"]) < egress, "{}", job.rules);
+        assert!(pos(&["168.63.129.16", "reject"]) < egress, "{}", job.rules);
+    }
+
     /// Startup cleanup finds leftovers by name prefix and pool label.
     #[cfg(unix)]
     #[tokio::test]
