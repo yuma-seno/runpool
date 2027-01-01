@@ -5854,8 +5854,8 @@
     {
       "path": "sessions/issue-210/engineer.json",
       "agent": "engineer",
-      "messages": 121,
-      "calls": 56,
+      "messages": 158,
+      "calls": 73,
       "failed": 0,
       "refused": 0,
       "skills": [
@@ -5868,16 +5868,16 @@
       "tools": {
         "load_skill": 4,
         "read": 25,
-        "grep": 5,
+        "grep": 7,
         "list": 1,
         "list_prs": 2,
-        "edit": 12,
-        "commit_and_push": 2,
+        "edit": 24,
+        "commit_and_push": 3,
         "create_pr": 1,
         "get_job_log": 1,
         "glob": 1,
-        "update_pr": 1,
-        "hand_off_after_ci": 1
+        "update_pr": 2,
+        "hand_off_after_ci": 2
       },
       "acts": {},
       "runs": [
@@ -5922,6 +5922,27 @@
             "github": {
               "commit_and_push": 1,
               "get_job_log": 1,
+              "hand_off_after_ci": 1,
+              "update_pr": 1
+            }
+          },
+          "loop_recoveries": 0
+        },
+        {
+          "started": "2027-01-01T20:15:19Z",
+          "ended": "2027-01-01T20:16:38Z",
+          "seconds": 79,
+          "ended_because": "completed",
+          "messages": 158,
+          "compactions": 0,
+          "iterations": 6,
+          "server_calls": {
+            "files": {
+              "edit": 12,
+              "grep": 2
+            },
+            "github": {
+              "commit_and_push": 1,
               "hand_off_after_ci": 1,
               "update_pr": 1
             }
