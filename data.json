@@ -1,8 +1,8 @@
 {
   "schemaVersion": 2,
   "repo": "yuma-seno/runpool",
-  "generatedAt": "2027-01-01T13:04:17.815Z",
-  "fullReadAt": "2027-01-01T13:04:17.815Z",
+  "generatedAt": "2027-01-01T14:05:14.022Z",
+  "fullReadAt": "2027-01-01T14:05:14.022Z",
   "truncated": [],
   "issues": [
     {
@@ -1519,14 +1519,12 @@
       "number": 207,
       "title": "Take Atomaton v0.46.0 onto this tree",
       "url": "https://github.com/yuma-seno/runpool/pull/207",
-      "state": "OPEN",
-      "turnState": "needs",
+      "state": "MERGED",
+      "turnState": "done",
       "draft": false,
       "checks": "SUCCESS",
-      "labels": [
-        "atomaton/waiting-for-person"
-      ],
-      "updatedAt": "2027-01-01T13:03:24Z",
+      "labels": [],
+      "updatedAt": "2027-01-01T13:05:21Z",
       "author": {
         "login": "github-actions",
         "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
