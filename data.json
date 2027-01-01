@@ -1,8 +1,8 @@
 {
   "schemaVersion": 2,
   "repo": "yuma-seno/runpool",
-  "generatedAt": "2027-01-01T07:05:02.135Z",
-  "fullReadAt": "2027-01-01T07:05:02.135Z",
+  "generatedAt": "2027-01-01T08:05:29.388Z",
+  "fullReadAt": "2027-01-01T08:05:29.388Z",
   "truncated": [],
   "issues": [
     {
@@ -1512,167 +1512,6 @@
       },
       "updatedAt": "2026-12-19T17:55:13Z",
       "prs": []
-    },
-    {
-      "number": 59,
-      "title": "設定窓の続き：dockerfile の変更・解除、cargo deny、runpool open",
-      "url": "https://github.com/yuma-seno/runpool/issues/59",
-      "state": "done",
-      "subtreeState": "done",
-      "labels": [],
-      "author": {
-        "login": "yuma-seno",
-        "avatarUrl": "https://avatars.githubusercontent.com/u/118330057?u=21aaa84b2d2c2c5de74ac83557d30c7a94fff204&v=4"
-      },
-      "commenters": [
-        {
-          "login": "github-actions",
-          "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
-        }
-      ],
-      "lastHumanComment": {
-        "login": "yuma-seno",
-        "at": "2026-12-18T07:19:09Z"
-      },
-      "agent": "engineer",
-      "parent": null,
-      "children": [
-        {
-          "number": 61,
-          "title": "cargo deny によるライセンス検査を CI に追加",
-          "url": "https://github.com/yuma-seno/runpool/issues/61",
-          "state": "done",
-          "subtreeState": "done",
-          "labels": [
-            "atomaton/sub-issue",
-            "atomaton/launched"
-          ],
-          "author": {
-            "login": "github-actions",
-            "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
-          },
-          "commenters": [],
-          "lastHumanComment": {
-            "login": "yuma-seno",
-            "at": "2026-12-18T01:40:27Z"
-          },
-          "agent": "engineer",
-          "parent": 59,
-          "children": [],
-          "progress": {
-            "done": 0,
-            "total": 0
-          },
-          "updatedAt": "2026-12-18T01:47:57Z",
-          "prs": [
-            {
-              "number": 62,
-              "title": "cargo deny によるライセンス検査を追加",
-              "url": "https://github.com/yuma-seno/runpool/pull/62",
-              "state": "MERGED",
-              "turnState": "done",
-              "draft": false,
-              "checks": "SUCCESS",
-              "labels": [],
-              "updatedAt": "2026-12-16T16:36:17Z",
-              "author": {
-                "login": "github-actions",
-                "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
-              },
-              "commenters": [
-                {
-                  "login": "yuma-seno",
-                  "avatarUrl": "https://avatars.githubusercontent.com/u/118330057?u=21aaa84b2d2c2c5de74ac83557d30c7a94fff204&v=4"
-                }
-              ],
-              "lastHumanComment": {
-                "login": "yuma-seno",
-                "at": "2026-12-16T16:33:15Z"
-              },
-              "agent": "reviewer",
-              "issues": [
-                61
-              ]
-            }
-          ]
-        },
-        {
-          "number": 60,
-          "title": "設定窓：dockerfile の変更・解除、runpool open、追加後の更新失敗の穴",
-          "url": "https://github.com/yuma-seno/runpool/issues/60",
-          "state": "done",
-          "subtreeState": "done",
-          "labels": [
-            "atomaton/sub-issue",
-            "atomaton/launched"
-          ],
-          "author": {
-            "login": "github-actions",
-            "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
-          },
-          "commenters": [],
-          "lastHumanComment": null,
-          "agent": "engineer",
-          "parent": 59,
-          "children": [],
-          "progress": {
-            "done": 0,
-            "total": 0
-          },
-          "updatedAt": "2026-12-16T16:34:18Z",
-          "prs": [
-            {
-              "number": 63,
-              "title": "設定窓: dockerfile の変更・解除、runpool open、追加後の更新失敗の穴",
-              "url": "https://github.com/yuma-seno/runpool/pull/63",
-              "state": "MERGED",
-              "turnState": "done",
-              "draft": false,
-              "checks": "SUCCESS",
-              "labels": [],
-              "updatedAt": "2026-12-16T16:32:42Z",
-              "author": {
-                "login": "github-actions",
-                "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
-              },
-              "commenters": [],
-              "lastHumanComment": null,
-              "agent": "reviewer",
-              "issues": [
-                60
-              ]
-            }
-          ]
-        }
-      ],
-      "progress": {
-        "done": 2,
-        "total": 2
-      },
-      "updatedAt": "2026-12-18T07:19:24Z",
-      "prs": [
-        {
-          "number": 88,
-          "title": "設定窓の続き：dockerfile 編集、cargo deny、runpool open、追加後の更新失敗の穴",
-          "url": "https://github.com/yuma-seno/runpool/pull/88",
-          "state": "MERGED",
-          "turnState": "done",
-          "draft": false,
-          "checks": "SUCCESS",
-          "labels": [],
-          "updatedAt": "2026-12-18T01:57:10Z",
-          "author": {
-            "login": "github-actions",
-            "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
-          },
-          "commenters": [],
-          "lastHumanComment": null,
-          "agent": "reviewer",
-          "issues": [
-            59
-          ]
-        }
-      ]
     }
   ],
   "unlinkedPrs": [
@@ -2905,29 +2744,6 @@
       "checks": "SUCCESS",
       "labels": [],
       "updatedAt": "2026-12-18T08:21:08Z",
-      "author": {
-        "login": "yuma-seno",
-        "avatarUrl": "https://avatars.githubusercontent.com/u/118330057?u=21aaa84b2d2c2c5de74ac83557d30c7a94fff204&v=4"
-      },
-      "commenters": [
-        {
-          "login": "github-actions",
-          "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
-        }
-      ],
-      "lastHumanComment": null,
-      "issues": []
-    },
-    {
-      "number": 89,
-      "title": "Take Atomaton v0.45.4 onto this tree",
-      "url": "https://github.com/yuma-seno/runpool/pull/89",
-      "state": "MERGED",
-      "turnState": "done",
-      "draft": false,
-      "checks": "SUCCESS",
-      "labels": [],
-      "updatedAt": "2026-12-18T07:19:04Z",
       "author": {
         "login": "yuma-seno",
         "avatarUrl": "https://avatars.githubusercontent.com/u/118330057?u=21aaa84b2d2c2c5de74ac83557d30c7a94fff204&v=4"
