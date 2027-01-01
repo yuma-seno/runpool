@@ -1,65 +1,10 @@
 {
   "schemaVersion": 2,
   "repo": "yuma-seno/runpool",
-  "generatedAt": "2027-01-01T20:47:49.371Z",
+  "generatedAt": "2027-01-01T20:48:13.262Z",
   "fullReadAt": "2027-01-01T20:04:56.164Z",
   "truncated": [],
   "issues": [
-    {
-      "number": 210,
-      "title": "strict のまま、公開 IPv4 向けに許すポートをリポジトリごとに足せるようにする（外部 DB へつなぐため）",
-      "url": "https://github.com/yuma-seno/runpool/issues/210",
-      "state": "needs",
-      "subtreeState": "needs",
-      "labels": [
-        "atomaton/waiting-for-person"
-      ],
-      "author": {
-        "login": "yuma-seno",
-        "avatarUrl": "https://avatars.githubusercontent.com/u/118330057?u=21aaa84b2d2c2c5de74ac83557d30c7a94fff204&v=4"
-      },
-      "commenters": [
-        {
-          "login": "github-actions",
-          "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
-        }
-      ],
-      "lastHumanComment": {
-        "login": "yuma-seno",
-        "at": "2027-01-01T20:47:32Z"
-      },
-      "agent": "engineer",
-      "parent": null,
-      "children": [],
-      "progress": {
-        "done": 0,
-        "total": 0
-      },
-      "updatedAt": "2027-01-01T20:46:57Z",
-      "prs": [
-        {
-          "number": 211,
-          "title": "test: allowed_egress_ports の受け入れ条件テストを追加 (#210)",
-          "url": "https://github.com/yuma-seno/runpool/pull/211",
-          "state": "MERGED",
-          "turnState": "done",
-          "draft": false,
-          "checks": "SUCCESS",
-          "labels": [],
-          "updatedAt": "2027-01-01T20:45:18Z",
-          "author": {
-            "login": "github-actions",
-            "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
-          },
-          "commenters": [],
-          "lastHumanComment": null,
-          "agent": "reviewer",
-          "issues": [
-            210
-          ]
-        }
-      ]
-    },
     {
       "number": 186,
       "title": "公開のリポジトリの job も、安全に runpool の runner で動かせるようにする",
@@ -431,6 +376,59 @@
       },
       "updatedAt": "2026-12-20T11:32:58Z",
       "prs": []
+    },
+    {
+      "number": 210,
+      "title": "strict のまま、公開 IPv4 向けに許すポートをリポジトリごとに足せるようにする（外部 DB へつなぐため）",
+      "url": "https://github.com/yuma-seno/runpool/issues/210",
+      "state": "done",
+      "subtreeState": "done",
+      "labels": [],
+      "author": {
+        "login": "yuma-seno",
+        "avatarUrl": "https://avatars.githubusercontent.com/u/118330057?u=21aaa84b2d2c2c5de74ac83557d30c7a94fff204&v=4"
+      },
+      "commenters": [
+        {
+          "login": "github-actions",
+          "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
+        }
+      ],
+      "lastHumanComment": {
+        "login": "yuma-seno",
+        "at": "2027-01-01T20:47:32Z"
+      },
+      "agent": "engineer",
+      "parent": null,
+      "children": [],
+      "progress": {
+        "done": 0,
+        "total": 0
+      },
+      "updatedAt": "2027-01-01T20:47:58Z",
+      "prs": [
+        {
+          "number": 211,
+          "title": "test: allowed_egress_ports の受け入れ条件テストを追加 (#210)",
+          "url": "https://github.com/yuma-seno/runpool/pull/211",
+          "state": "MERGED",
+          "turnState": "done",
+          "draft": false,
+          "checks": "SUCCESS",
+          "labels": [],
+          "updatedAt": "2027-01-01T20:45:18Z",
+          "author": {
+            "login": "github-actions",
+            "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
+          },
+          "commenters": [],
+          "lastHumanComment": null,
+          "agent": "reviewer",
+          "issues": [
+            210
+          ]
+        }
+      ]
     },
     {
       "number": 136,
