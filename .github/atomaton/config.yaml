@@ -17,7 +17,7 @@ base_branch: ""
 
 # Run before checks, before deployments, and before an agent starts.
 environment:
-  setup_commands:
+  system_commands:
     - rustup toolchain install 1.95.0 --profile minimal --component rustfmt --component clippy
     # Rootless podman defaults to storage under the runner's tool cache, whose default
     # ACL denies `other`. Image layers inherit it and a non-root container cannot exec
@@ -34,6 +34,7 @@ environment:
           '[storage.options.overlay]' \
           'mountopt = "nodev"' | sudo tee /etc/containers/storage.conf >/dev/null
       fi
+  setup_commands: []
   # Rebuilds of the environment one piece of work may ask for. The refusal goes
   # to the agent, which carries on -- unlike the counters under `chain`.
   max_reloads: 3
