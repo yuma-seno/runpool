@@ -123,7 +123,10 @@ impl Wall {
         }
         run.extend([image.as_str(), "sleep", "infinity"]);
         let up = match engine.stdout(&run, None).await {
-            Ok(_) => wall.load(engine, cache.map(|c| c.1), &host, extra_ports).await,
+            Ok(_) => {
+                wall.load(engine, cache.map(|c| c.1), &host, extra_ports)
+                    .await
+            }
             Err(e) => Err(e),
         };
         match up {
