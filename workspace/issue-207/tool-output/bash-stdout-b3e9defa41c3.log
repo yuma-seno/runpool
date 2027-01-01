@@ -1,0 +1,65 @@
+diff --git a/.github/atomaton/agent-definitions/reviewer.md b/.github/atomaton/agent-definitions/reviewer.md
+index 1918ce3..9f88a53 100644
+--- a/.github/atomaton/agent-definitions/reviewer.md
++++ b/.github/atomaton/agent-definitions/reviewer.md
+@@ -238,7 +238,7 @@ your comment as it arrived and treat it as the last row.
+ | --- | --- | --- |
+ | `checks-missing` | a required check has not run on the head commit | do not retry the merge: call `hand_off_after_ci` with `on_green="reviewer"`, `on_red` naming the agent the body's `Opened by` line names (`reviewer` when it names none), and a `report` saying which check is missing. It waits for CI on the head, then starts that agent. Do not write a `/reviewer` line instead: it can start you before any check exists |
+ | `validation-not-started` | no validation was ever started for this head commit, so no check will ever land | person: report it and end by calling the person this work belongs to — they must start "Atomaton Validate PR"; do not wait and do not retry the merge |
+-| `checks-pending` | a required check has not finished | the same: report which one and end, with `/reviewer` on a line of its own to be called back on the verdict |
++| `checks-pending` | a required check has not finished | not a reason to wait or to come back: call `merge_pr`, which queues it and merges once CI passes |
+ | `checks-failing` | a real defect | return to the agent the body's `Opened by` line names, with the failing check and its location; never retry the merge hoping it passes |
+ | `checks-stale` | the mirror the ruleset reads holds an older verdict than CI's own run of the same name — CI has moved on and the check run the merge is judged by has not | person, like `validation-not-started`: report it and end by calling the person this work belongs to — they must start "Atomaton Validate PR" to rewrite the mirror; readiness starts nothing, so do not wait and do not retry the merge. Beside `checks-failing`, that row's return still wins |
+ | `conflicting` | the branch and its base changed the same lines | return to whoever opened the pull request, as "A conflict with the base comes first" says |
+diff --git a/.github/atomaton/config.yaml b/.github/atomaton/config.yaml
+index b414441..917380f 100644
+--- a/.github/atomaton/config.yaml
++++ b/.github/atomaton/config.yaml
+@@ -17,7 +17,7 @@ base_branch: ""
+ 
+ # Run before checks, before deployments, and before an agent starts.
+ environment:
+-  setup_commands:
++  system_commands:
+     - rustup toolchain install 1.95.0 --profile minimal --component rustfmt --component clippy
+     # Rootless podman defaults to storage under the runner's tool cache, whose default
+     # ACL denies `other`. Image layers inherit it and a non-root container cannot exec
+@@ -34,6 +34,7 @@ environment:
+           '[storage.options.overlay]' \
+           'mountopt = "nodev"' | sudo tee /etc/containers/storage.conf >/dev/null
+       fi
++  setup_commands: []
+   # Rebuilds of the environment one piece of work may ask for. The refusal goes
+   # to the agent, which carries on -- unlike the counters under `chain`.
+   max_reloads: 3
+2 []
+::warning::.github/atomaton/config.yaml: `chain.after_runs_without_change` in config.yaml is a setting Atomaton no longer reads. The line can be deleted.
+The deliverable in . is internally consistent.
+292:          bun --config=/dev/null --no-env-file run "${AT
+296:          bun --config=/dev/null --no-env-file run "${AT"
+421:          bun --config=/dev/null --no-env-file run "./.g
+431:          bun --config=/dev/null --no-env-file run "./.g
+609:          bun --config=/dev/null --no-env-file run "${AT
+613:          bun --config=/dev/null --no-env-file run "${AT"
+740:          bun --config=/dev/null --no-env-file run "./.g
+750:          bun --config=/dev/null --no-env-file run "./.g
+928:          bun --config=/dev/null --no-env-file run "${AT
+932:          bun --config=/dev/null --no-env-file run "${AT"
+1059:          bun --config=/dev/null --no-env-file run "./.
+1069:          bun --config=/dev/null --no-env-file run "./.
+1247:          bun --config=/dev/null --no-env-file run "${A"
+1251:          bun --config=/dev/null --no-env-file run "${At"
+1378:          bun --config=/dev/null --no-env-file run "./.
+1388:          bun --config=/dev/null --no-env-file run "./.
+1566:          bun --config=/dev/null --no-env-file run "${A"
+1570:          bun --config=/dev/null --no-env-file run "${At"
+1697:          bun --config=/dev/null --no-env-file run "./.
+1707:          bun --config=/dev/null --no-env-file run "./.
+1867:          bun --config=/dev/null --no-env-file run "${A"
+1871:          bun --config=/dev/null --no-env-file run "${At"
+80:request has no merge-blocking defects, do not call `merge_pr`, and end by calling the
+184:| `get_pr_diff` answered `truncated` | no `merge_pr` and no directive line: report the defects found and the files not read, and end by calling the person this work belongs to (see "Read all of the diff in this run") |
+185:| No defects, and `check_merge_readiness(pull_number=...)` reports ready | `merge_pr` |
+203:a truncated diff, the files not read), and end without `merge_pr`, without a
+227:and not yours to fix, and `merge_pr` returns the same list rather than
+241:| `checks-pending` | a required check has not finished | not a reason to wait or to come back: call `merge_pr`, which queues it and merges once CI passes |
