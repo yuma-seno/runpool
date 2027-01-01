@@ -1,0 +1,101 @@
+plan-environment-extras.ts
+run-environment-setup.ts
+validate-deliverable.ts
+validate-pull-request.ts
+atomaton-runtime/scripts/run-environment-setup.ts:748:    environment: { children: { system_commands: null, setup_commands: null, extras: null, max_reloads: null } },
+atomaton-runtime/scripts/run-environment-setup.ts:1132:    commands: [...loadConfig().environment?.system_commands ?? [], ...extras.flatMap((extra) => extra.commands)],
+atomaton-runtime/scripts/run-environment-setup.ts:1139:  const commands = loadConfig().environment?.setup_commands ?? [];
+atomaton-runtime/scripts/run-environment-setup.ts:1151:  console.log(`setup_commands run as ${user}, without sudo`);
+atomaton-runtime/scripts/run-environment-setup.ts:1163:    console.log(`No ${project ? "environment.setup_commands" : "environment.system_commands or extras"} configured; skipping.`);
+atomaton-runtime/scripts/run-environment-setup.ts:1172:        console.error("::error::`environment.setup_commands` run without sudo and cannot write $HOME, $GITHUB_ENV or $GITHUB_PATH. " + "Move a line that needs one of those to `environment.system_commands`, which is read from the default branch.");
+atomaton-runtime/scripts/validate-deliverable.ts:856:    environment: { children: { system_commands: null, setup_commands: null, extras: null, max_reloads: null } },
+745-        env:
+746-          ATOMATON_EXTRAS: ${{ steps.environment-extras.outputs.names }}
+747-        run: |
+748:          bun --config=/dev/null --no-env-file run "${ATOMATON_MACHINERY_ROOT:?the machinery checkout step has not run}/.github/atomaton-runtime/scripts/run-environment-setup.ts" --stage "system"
+749-      - name: Save the environment extras' cache
+750-        with:
+751-          path: ${{ steps.environment-extras.outputs.cache-paths }}
+--
+844-          rm -f "$SUDOERS_TMP"
+845-
+846-          # Traversal to the temp directory and the programs the tool users run is granted by
+847:          # the steps that need it (run-environment-setup.ts, grant-tool-traversal.ts), from the
+848-          # paths actually used rather than from a guess about where the runner lives. The way
+849-          # to the workspace cannot wait for them and is opened at the end of this one.
+850-
+--
+1024-            sudo -u "atomaton-untrusted" test -x "$1" || sudo setfacl -m "u:atomaton-untrusted:x" "$1"
+1025-          }
+1026-          open_way "$(dirname "$GITHUB_WORKSPACE")"
+1027:          echo "ATOMATON_UNTRUSTED_USER=atomaton-untrusted" >> "$GITHUB_ENV"
+1028-
+1029-          echo "tool servers run as atomaton-tools (credentials) and atomaton-untrusted (shell and third-party), caches in ${RUNNER_TEMP}/atomaton-tool-cache"
+1030-      - name: Run configured environment setup
+1031-        shell: bash
+1032-        env:
+1033:          ATOMATON_UNTRUSTED_USER: atomaton-untrusted
+1034-          ATOMATON_UNTRUSTED_BUN_CACHE: ${{ runner.temp }}/atomaton-shell-cache/bun
+1035-          ATOMATON_TOOL_CACHE: ${{ runner.temp }}/atomaton-tool-cache
+1036-        run: |
+1037:          bun --config=/dev/null --no-env-file run "${ATOMATON_MACHINERY_ROOT:?the machinery checkout step has not run}/.github/atomaton-runtime/scripts/run-environment-setup.ts" --stage "project"
+1038-      - name: Resolve which repository secrets may reach this run
+1039-        id: secret-names
+1040-        shell: bash
+--
+1127-          ATOMATON_ASK_ID: ${{ inputs.ask || steps.claim.outputs.ask }}
+1128-          NOTIFY: ${{ steps.notify.outputs.notify }}
+1129-          ATOMATON_DISPATCHED_BY: ${{ inputs.dispatched_by }}
+1130:          ATOMATON_UNTRUSTED_USER: atomaton-untrusted
+1131-          ATOMATON_UNTRUSTED_BUN_CACHE: ${{ runner.temp }}/atomaton-shell-cache/bun
+1132-          ATOMATON_OPS_LOG: ${{ runner.temp }}/atomaton-run/atomaton_ops.log
+1133-          OPENAI_BASE_URL_IN: ${{ vars.OPENAI_BASE_URL }}
+--
+1148-          # Exported because the invocation below passes each one explicitly to `env`, and a
+1149-          # step's `env:` block is present in the shell's environment already -- this makes
+1150-          # the dependency visible rather than implicit.
+1151:          export GITHUB_RUN_ID NUMBER NOTIFY TYPE ATOMATON_OPS_LOG ATOMATON_DISPATCHED_BY ATOMATON_ASK_ID ATOMATON_UNTRUSTED_USER ATOMATON_UNTRUSTED_BUN_CACHE
+1152-
+1153-          # The tools file is written now, from the config, rather than shipped. See
+1154-          # `scripts/write-tools-file.ts` for what shipping a generated file cost.
+--
+1193-
+1194-          # Preflighting `sudo`, because the real invocation cannot separate a sudo refusal
+1195-          # from atoma's own exit: `|| EXIT_CODE=$?` below catches both, and a failure once
+1196:          # atoma has run is attributed to atoma. `sudo -n -u "$TOOL_USER" true` is everything
+1197-          # the invocation needs from sudo — the user, the passwordless grant — at no cost, so
+1198-          # a refusal is caught here, while it is still nameable and while the boundary flag is
+1199-          # still unwritten: "Post result comment" reads that as the machinery's. The residue is a
+1200-          # sudo that passes the preflight and fails the real invocation, which arrives as
+1201-          # atoma's exit code and is attributed to atoma; nothing in this script can
+1202-          # distinguish the two, and the log will say.
+1203:          if ! sudo -n -u "atomaton-tools" true 2>/dev/null; then
+1204-            echo "::error::cannot run the tool servers as atomaton-tools: sudo refused; atoma never started"
+1205-            exit 1
+1206-          fi
+--
+1220-          # project's image credential vanishes. The wrapper sends the environment entry
+1221-          # by entry for exactly this reason (run_as_untrusted.sh); the value must survive
+1222-          # that path, and empty means it does not.
+1223:          if ! sudo -n -u "atomaton-tools" sudo -n -u "atomaton-untrusted" true 2>/dev/null; then
+1224-            echo "::error::cannot run the shell and third-party servers as atomaton-untrusted: the sudo rule is missing; atoma never started"
+1225-            exit 1
+1226-          fi
+1227-
+1228:          CARRY_RESULT="$(sudo -n -u "atomaton-tools" sudo -n -u "atomaton-untrusted" env ATOMATON_PREFLIGHT_CARRY=pass bash -c 'printf %s "$ATOMATON_PREFLIGHT_CARRY"' 2>/dev/null)" || {
+1229-            echo "::error::the sudo grant to atomaton-untrusted refused an explicit environment entry; atoma never started"
+1230-            exit 1
+1231-          }
+--
+1271-          ATOMATON_ASK_ID: ${{ inputs.ask || steps.claim.outputs.ask }}
+1272-          NOTIFY: ${{ steps.notify.outputs.notify }}
+1273-          ATOMATON_DISPATCHED_BY: ${{ inputs.dispatched_by }}
+1274:          ATOMATON_UNTRUSTED_USER: atomaton-untrusted
+1275-          ATOMATON_UNTRUSTED_BUN_CACHE: ${{ runner.temp }}/atomaton-shell-cache/bun
+1276-          ATOMATON_OPS_LOG: ${{ runner.temp }}/atomaton-run/atomaton_ops.log
+1277-          OPENAI_BASE_URL_IN: ${{ vars.OPENAI_BASE_URL }}
+--
+1297-          ATOMATON_ASK_ID: ${{ inputs.ask || steps.claim.outputs.ask }}
+1298-          NOTIFY: ${{ steps.notify.outputs.notify }}
+1299-          ATOMATON_DISPATCHED_BY: ${{ inputs.dispatched_by }}
+1300:          ATOMATON_UNTRUSTED_USER: atomaton-untrusted

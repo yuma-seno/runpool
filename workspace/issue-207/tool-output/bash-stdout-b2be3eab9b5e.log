@@ -1,0 +1,60 @@
+37:  # spends is the one `actions/checkout` left in the checkout's own `.git/config`.
+239:| `checks-missing` | a required check has not run on the head commit | report which one and end — you cannot wait for it inside your turn, and retrying the merge does not make it land. End with `/reviewer` as a line of its own: a verdict routes only the call a comment asks for, so that line is what brings you back once the check lands |
+118: * environment's decision (`environment.setup_commands` for a run, `pip --target`
+delegates/delegate_readonly/tools.yaml-27-    command: bun
+delegates/delegate_readonly/tools.yaml-28-    args:
+delegates/delegate_readonly/tools.yaml-29-      - run
+delegates/delegate_readonly/tools.yaml:30:      - "${ATOMATON_MACHINERY_ROOT:-.}/.github/atomaton-runtime/tools/mcp/files.ts"
+delegates/delegate_readonly/tools.yaml-31-      - --mode
+delegates/delegate_readonly/tools.yaml-32-      - readonly
+delegates/delegate_readonly/tools.yaml-33-    env: {}
+--
+delegates/delegate_readonly_large/tools.yaml-27-    command: bun
+delegates/delegate_readonly_large/tools.yaml-28-    args:
+delegates/delegate_readonly_large/tools.yaml-29-      - run
+delegates/delegate_readonly_large/tools.yaml:30:      - "${ATOMATON_MACHINERY_ROOT:-.}/.github/atomaton-runtime/tools/mcp/files.ts"
+delegates/delegate_readonly_large/tools.yaml-31-      - --mode
+delegates/delegate_readonly_large/tools.yaml-32-      - readonly
+delegates/delegate_readonly_large/tools.yaml-33-    env: {}
+--
+delegates/delegate_large/tools.yaml-49-    command: bun
+delegates/delegate_large/tools.yaml-50-    args:
+delegates/delegate_large/tools.yaml-51-      - run
+delegates/delegate_large/tools.yaml:52:      - "${ATOMATON_MACHINERY_ROOT:-.}/.github/atomaton-runtime/tools/mcp/files.ts"
+delegates/delegate_large/tools.yaml-53-      # This sub-run may change the tree — its caller commits what it writes — so it is
+delegates/delegate_large/tools.yaml-54-      # started in the mode that offers `edit` and `write`. The read-only folders name
+delegates/delegate_large/tools.yaml-55-      # the same program with `readonly`.
+--
+delegates/delegate_large/tools.yaml-62-    command: bun
+delegates/delegate_large/tools.yaml-63-    args:
+delegates/delegate_large/tools.yaml-64-      - run
+delegates/delegate_large/tools.yaml:65:      - "${ATOMATON_MACHINERY_ROOT:-.}/.github/atomaton-runtime/tools/mcp/shell.ts"
+delegates/delegate_large/tools.yaml-66-    env: {}
+delegates/delegate_large/tools.yaml-67-    # A backstop for the server itself dying, not a limit on the work: the sub-run's
+delegates/delegate_large/tools.yaml-68-    # own ten-minute limit is what stops a long command, and it is enforced by the
+--
+delegates/delegate/tools.yaml-49-    command: bun
+delegates/delegate/tools.yaml-50-    args:
+delegates/delegate/tools.yaml-51-      - run
+delegates/delegate/tools.yaml:52:      - "${ATOMATON_MACHINERY_ROOT:-.}/.github/atomaton-runtime/tools/mcp/files.ts"
+delegates/delegate/tools.yaml-53-      # This sub-run may change the tree — its caller commits what it writes — so it is
+delegates/delegate/tools.yaml-54-      # started in the mode that offers `edit` and `write`. The read-only folders name
+delegates/delegate/tools.yaml-55-      # the same program with `readonly`.
+--
+delegates/delegate/tools.yaml-62-    command: bun
+delegates/delegate/tools.yaml-63-    args:
+delegates/delegate/tools.yaml-64-      - run
+delegates/delegate/tools.yaml:65:      - "${ATOMATON_MACHINERY_ROOT:-.}/.github/atomaton-runtime/tools/mcp/shell.ts"
+delegates/delegate/tools.yaml-66-    env: {}
+delegates/delegate/tools.yaml-67-    # A backstop for the server itself dying, not a limit on the work: the sub-run's
+delegates/delegate/tools.yaml-68-    # own ten-minute limit is what stops a long command, and it is enforced by the
+./skills/design/explainer-video/scripts/deps.mjs:118: * environment's decision (`environment.setup_commands` for a run, `pip --target`
+./skills/docs/customer-doc/SKILL.md:22:`environment.setup_commands`. `bun "${ATOMATON_MACHINERY_ROOT:-.}/.github/atomaton/skills/docs/customer-doc/scripts/customer-doc.mjs" deps` installs and reports
+./skills/docs/customer-doc/scripts/deps.mjs:8: * added to `environment.setup_commands` — and the release tarball is a 213MB
+./skills/delivery/pipeline-setup/SKILL.md:39:  setup_commands:
+./skills/delivery/pipeline-setup/SKILL.md:51:in the pull request's own tree, from the default branch's `setup_commands`, before
+./skills/engineering/environment/SKILL.md:57:delivers — and `environment.setup_commands` is read from the default branch. A fix
+./skills/engineering/environment/SKILL.md:64:  setup_commands:
+./skills/engineering/environment/SKILL.md:69:`setup_commands` run on every job. Something heavy (an Android SDK, an emulator
+./skills/engineering/environment/SKILL.md:84:**`reload_environment`.** It re-runs `environment.setup_commands` as a
+./skills/engineering/environment/SKILL.md:103:`environment.setup_commands` and nothing else, so a passing test in your shell and

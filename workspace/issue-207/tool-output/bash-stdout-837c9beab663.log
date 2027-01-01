@@ -1,0 +1,81 @@
+19:environment:
+20-  setup_commands:
+21-    - rustup toolchain install 1.95.0 --profile minimal --component rustfmt --component clippy
+22-    # Rootless podman defaults to storage under the runner's tool cache, whose default
+23-    # ACL denies `other`. Image layers inherit it and a non-root container cannot exec
+24-    # anything (#182). Move it to /var/tmp. The other lines repeat the distro's
+25-    # defaults, because this file replaces /usr/share/containers/storage.conf.
+26-    - |
+27-      if [ "$(uname -s)" = Linux ] && [ -d /etc/containers ] && [ ! -e /etc/containers/storage.conf ]; then
+28-        printf '%s\n' \
+29-          '[storage]' \
+30-          'driver = "overlay"' \
+31-          'runroot = "/run/containers/storage"' \
+32-          'graphroot = "/var/lib/containers/storage"' \
+33-          'rootless_storage_path = "/var/tmp/containers-storage-$UID"' \
+34-          '[storage.options.overlay]' \
+35-          'mountopt = "nodev"' | sudo tee /etc/containers/storage.conf >/dev/null
+36-      fi
+37-  # Rebuilds of the environment one piece of work may ask for. The refusal goes
+38-  # to the agent, which carries on -- unlike the counters under `chain`.
+39-  max_reloads: 3
+40-
+41-
+42-# How a change is verified. Either let Atomaton run your checks, or name
+43-# `your_workflow` instead. Both is a configuration error.
+44-#
+45-# Every check's commands are read from the DEFAULT BRANCH, so a pull request cannot
+46-# add a check, rename one, or widen what one reaches, and an entry may name its own
+47-# secrets.
+48-checks:
+49-  # Each entry is its own job: it picks its own runner, they run in parallel, and a
+50-  # failure names itself. `commands` run in order, stopping at the first failure.
+51-  #
+52-  # `wave` groups them: entries in the same wave run at the same time, and a wave
+53-  # starts when the one before it has finished. Default 1, so a list that never
+54-  # mentions it is one wave and everything in it runs together. Use it when one
+55-  # check has to see what another left behind. Number the waves from 1 with no
+56-  # gaps, and no higher than 5 — the workflow has one job per wave.
+57-  #
+58-  # `timeout_minutes` is that entry's own job ceiling, in whole minutes from 1 to
+59-  # 360. Default 30. Raise it for a check that is slow, not for one that hangs:
+60-  # the validation waits for the whole plan, and a check whose total would outlast
+61-  # a waiting job is refused rather than waited for.
+62-  #
+63-  # `secrets` is optional, and it decides which tree the commands run in.
+64-  #
+.github/atomaton/agent-definitions/reviewer.md:239:| `checks-missing` | a required check has not run on the head commit | report which one and end — you cannot wait for it inside your turn, and retryi
+.github/atomaton/agent-definitions/designer.md:37:  # spends is the one `actions/checkout` left in the checkout's own `.git/config`.
+.github/atomaton/delegates/delegate_readonly/tools.yaml:27:    command: bun
+.github/atomaton/delegates/delegate_readonly/tools.yaml:30:      - "${ATOMATON_MACHINERY_ROOT:-.}/.github/atomaton-runtime/tools/mcp/files.ts"
+.github/atomaton/delegates/delegate_readonly_large/tools.yaml:27:    command: bun
+.github/atomaton/delegates/delegate_readonly_large/tools.yaml:30:      - "${ATOMATON_MACHINERY_ROOT:-.}/.github/atomaton-runtime/tools/mcp/files.ts"
+.github/atomaton/delegates/delegate_large/tools.yaml:49:    command: bun
+.github/atomaton/delegates/delegate_large/tools.yaml:52:      - "${ATOMATON_MACHINERY_ROOT:-.}/.github/atomaton-runtime/tools/mcp/files.ts"
+.github/atomaton/delegates/delegate_large/tools.yaml:62:    command: bun
+.github/atomaton/delegates/delegate_large/tools.yaml:65:      - "${ATOMATON_MACHINERY_ROOT:-.}/.github/atomaton-runtime/tools/mcp/shell.ts"
+.github/atomaton/delegates/delegate/tools.yaml:49:    command: bun
+.github/atomaton/delegates/delegate/tools.yaml:52:      - "${ATOMATON_MACHINERY_ROOT:-.}/.github/atomaton-runtime/tools/mcp/files.ts"
+.github/atomaton/delegates/delegate/tools.yaml:62:    command: bun
+.github/atomaton/delegates/delegate/tools.yaml:65:      - "${ATOMATON_MACHINERY_ROOT:-.}/.github/atomaton-runtime/tools/mcp/shell.ts"
+.github/atomaton/config.yaml:70:        - bun run "${ATOMATON_MACHINERY_ROOT:-.}/.github/atomaton-runtime/scripts/scan-secrets.ts"
+.github/atomaton/skills/design/screenshot/SKILL.md:18:   bun "${ATOMATON_MACHINERY_ROOT:-.}/.github/atomaton/skills/design/screenshot/scripts/shot.mjs" card.html card.png --width 1200 --height 630
+.github/atomaton/skills/design/diagram/SKILL.md:37:   bun "${ATOMATON_MACHINERY_ROOT:-.}/.github/atomaton/skills/design/diagram/scripts/render.mjs" spec.json -o out.svg
+.github/atomaton/skills/design/diagram/scripts/spec.schema.md:6:bun "${ATOMATON_MACHINERY_ROOT:-.}/.github/atomaton/skills/design/diagram/scripts/render.mjs" spec.json -o out.svg   # ファイルに書き出す
+.github/atomaton/skills/design/diagram/scripts/spec.schema.md:7:bun "${ATOMATON_MACHINERY_ROOT:-.}/.github/atomaton/skills/design/diagram/scripts/render.mjs" spec.json              # stdout に出す
+.github/atomaton/skills/design/explainer-video/SKILL.md:106:`${ATOMATON_MACHINERY_ROOT:-.}` is where a run's copy of the machinery lives; the
+.github/atomaton/skills/design/explainer-video/SKILL.md:117:bun "${ATOMATON_MACHINERY_ROOT:-.}/.github/atomaton/skills/design/explainer-video/scripts/doctor.mjs"
+.github/atomaton/skills/design/explainer-video/SKILL.md:118:bun "${ATOMATON_MACHINERY_ROOT:-.}/.github/atomaton/skills/design/explainer-video/scripts/check.mjs" out/page.html --sheet
+.github/atomaton/skills/design/explainer-video/SKILL.md:119:bun "${ATOMATON_MACHINERY_ROOT:-.}/.github/atomaton/skills/design/explainer-video/scripts/make-video.mjs" out/page.html
+.github/atomaton/skills/docs/customer-doc/SKILL.md:22:`environment.setup_commands`. `bun "${ATOMATON_MACHINERY_ROOT:-.}/.github/atomaton/skills/docs/customer-doc/scripts/customer-doc.mjs" deps` instal
+.github/atomaton/skills/docs/customer-doc/SKILL.md:37:bun "${ATOMATON_MACHINERY_ROOT:-.}/.github/atomaton/skills/docs/customer-doc/scripts/customer-doc.mjs" fill --template docx --data data.json --out
+.github/atomaton/skills/docs/customer-doc/SKILL.md:38:bun "${ATOMATON_MACHINERY_ROOT:-.}/.github/atomaton/skills/docs/customer-doc/scripts/customer-doc.mjs" fill --template /path/to/customer-form.docx
+.github/atomaton/skills/docs/customer-doc/SKILL.md:39:bun "${ATOMATON_MACHINERY_ROOT:-.}/.github/atomaton/skills/docs/customer-doc/scripts/customer-doc.mjs" render out/report.docx --outdir out/render 
+.github/atomaton/skills/docs/customer-doc/SKILL.md:43:example spells the shipped location — `${ATOMATON_MACHINERY_ROOT:-.}` is where the
+.github/atomaton/skills/docs/customer-doc/SKILL.md:182:bun "${ATOMATON_MACHINERY_ROOT:-.}/.github/atomaton/skills/docs/customer-doc/scripts/customer-doc.mjs" fill --template customer-form.docx --data 
+.github/atomaton/skills/docs/customer-doc/SKILL.md:202:`bun "${ATOMATON_MACHINERY_ROOT:-.}/.github/atomaton/skills/docs/customer-doc/scripts/customer-doc.mjs" uno --script <file.py>` runs any UNO prog
+.github/atomaton/skills/docs/customer-doc/SKILL.md:208:bun "${ATOMATON_MACHINERY_ROOT:-.}/.github/atomaton/skills/docs/customer-doc/scripts/customer-doc.mjs" render out/report.docx --outdir out/render
+.github/atomaton/skills/docs/customer-doc/SKILL.md:209:bun "${ATOMATON_MACHINERY_ROOT:-.}/.github/atomaton/skills/docs/customer-doc/scripts/customer-doc.mjs" render out/deck.pptx --outdir out/render -
+.github/atomaton/skills/docs/customer-doc/SKILL.md:261:| dependencies | `bun "${ATOMATON_MACHINERY_ROOT:-.}/.github/atomaton/skills/docs/customer-doc/scripts/customer-doc.mjs" deps` | 46 s first run, 
+.github/atomaton/skills/docs/customer-doc/SKILL.md:262:| fill | `bun "${ATOMATON_MACHINERY_ROOT:-.}/.github/atomaton/skills/docs/customer-doc/scripts/customer-doc.mjs" fill …` | about 0.3 s flat, 0.5–
+.github/atomaton/skills/docs/customer-doc/SKILL.md:263:| render | `bun "${ATOMATON_MACHINERY_ROOT:-.}/.github/atomaton/skills/docs/customer-doc/scripts/customer-doc.mjs" render …` | 0.6–0.8 s for 3–4 
