@@ -5,6 +5,7 @@ use crate::engine::{Engine, POOL_LABEL};
 use crate::pool::slug;
 use anyhow::{bail, Context, Result};
 use sha2::{Digest, Sha256};
+use std::collections::BTreeSet;
 use std::net::{IpAddr, Ipv4Addr, SocketAddrV4, UdpSocket};
 
 /// The helper's image. The base is pinned by digest (the multi-arch index), so a rebuild
@@ -25,7 +26,12 @@ pub fn network_name(pool: &str) -> String {
 }
 
 /// The nft ruleset of a runner's namespace: what it may send, and nothing else.
-pub fn rules(resolvers: &[Ipv4Addr], cache: Option<SocketAddrV4>, host: &[Ipv4Addr]) -> String {
+pub fn rules(
+    resolvers: &[Ipv4Addr],
+    cache: Option<SocketAddrV4>,
+    host: &[Ipv4Addr],
+    extra_ports: &[std::num::NonZeroU16],
+) -> String {
     // nft refuses an empty set, so a line with no address is left out.
     let set = |a: &[Ipv4Addr]| {
         let a: Vec<String> = a.iter().map(Ipv4Addr::to_string).collect();
@@ -51,7 +57,10 @@ pub fn rules(resolvers: &[Ipv4Addr], cache: Option<SocketAddrV4>, host: &[Ipv4Ad
         lines.push(format!("ip daddr {h} reject"));
     }
     lines.push(format!("ip daddr {{ {INWARD} }} reject"));
-    lines.push("tcp dport { 80, 443 } accept".into());
+    let mut ports = BTreeSet::from([80u16, 443]);
+    ports.extend(extra_ports.iter().map(|p| p.get()));
+    let ports: Vec<String> = ports.into_iter().map(|p| p.to_string()).collect();
+    lines.push(format!("tcp dport {{ {} }} accept", ports.join(", ")));
     format!(
         "table inet runpool {{\n  chain out {{\n    {}\n  }}\n}}\n",
         lines.join("\n    ")
@@ -73,6 +82,7 @@ impl Wall {
         runner: &str,
         pool: &str,
         cache: Option<(&str, u16)>,
+        extra_ports: &[std::num::NonZeroU16],
     ) -> Result<Self> {
         let image = helper_image(engine).await?;
         let network = network_name(pool);
@@ -113,7 +123,10 @@ impl Wall {
         }
         run.extend([image.as_str(), "sleep", "infinity"]);
         let up = match engine.stdout(&run, None).await {
-            Ok(_) => wall.load(engine, cache.map(|c| c.1), &host).await,
+            Ok(_) => {
+                wall.load(engine, cache.map(|c| c.1), &host, extra_ports)
+                    .await
+            }
             Err(e) => Err(e),
         };
         match up {
@@ -135,6 +148,7 @@ impl Wall {
         engine: &Engine,
         cache: Option<SocketAddrV4>,
         host: &[Ipv4Addr],
+        extra_ports: &[std::num::NonZeroU16],
     ) -> Result<()> {
         let h = self.helper.as_str();
         let resolv = engine
@@ -144,7 +158,7 @@ impl Wall {
         if resolvers.is_empty() {
             bail!("the container has no IPv4 nameserver: {resolv:?}");
         }
-        let rules = rules(&resolvers, cache, host);
+        let rules = rules(&resolvers, cache, host, extra_ports);
         engine
             .stdout(&["exec", "-i", h, "nft", "-f", "-"], Some(&rules))
             .await?;
@@ -267,17 +281,46 @@ fn nameservers(resolv_conf: &str) -> Vec<Ipv4Addr> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::num::NonZeroU16;
 
     const RESOLVER: Ipv4Addr = Ipv4Addr::new(10, 89, 0, 1);
     const PUBLIC_HOST: Ipv4Addr = Ipv4Addr::new(203, 0, 113, 7);
     const WEB: &str = "tcp dport { 80, 443 } accept";
+    const INWARD_RANGES: &[&str] = &[
+        "0.0.0.0/8",
+        "10.0.0.0/8",
+        "100.64.0.0/10",
+        "127.0.0.0/8",
+        "169.254.0.0/16",
+        "172.16.0.0/12",
+        "192.0.0.0/24",
+        "192.168.0.0/16",
+        "198.18.0.0/15",
+        "224.0.0.0/3",
+        // Azure's host endpoint: a public-looking address that answers on port 80.
+        "168.63.129.16",
+    ];
+
+    fn ports(raw: &[u16]) -> Vec<NonZeroU16> {
+        raw.iter().map(|&p| NonZeroU16::new(p).unwrap()).collect()
+    }
 
     fn cache() -> SocketAddrV4 {
         "10.89.0.2:3000".parse().unwrap()
     }
 
     fn full() -> String {
-        rules(&[RESOLVER], Some(cache()), &[PUBLIC_HOST])
+        rules(&[RESOLVER], Some(cache()), &[PUBLIC_HOST], &[])
+    }
+
+    fn accepted_lines(rules: &str) -> Vec<&str> {
+        let mut lines: Vec<&str> = rules
+            .lines()
+            .map(str::trim)
+            .filter(|l| l.ends_with("accept") && !l.contains("policy"))
+            .collect();
+        lines.sort_unstable();
+        lines
     }
 
     /// Where the first line containing every one of `parts` is: nft takes the first match, so
@@ -298,11 +341,6 @@ mod tests {
     #[test]
     fn only_these_are_accepted() {
         let r = full();
-        let accepted: Vec<&str> = r
-            .lines()
-            .map(str::trim)
-            .filter(|l| l.ends_with("accept") && !l.contains("policy"))
-            .collect();
         let mut expected = vec![
             "oif lo accept",
             "ct state established,related accept",
@@ -311,33 +349,46 @@ mod tests {
             "ip daddr 10.89.0.2 tcp dport 3000 accept",
             WEB,
         ];
-        let mut got = accepted.clone();
-        got.sort_unstable();
         expected.sort_unstable();
-        assert_eq!(got, expected, "{r}");
+        assert_eq!(accepted_lines(&r), expected, "{r}");
+    }
+
+    #[test]
+    fn extra_egress_ports_are_sorted_and_deduplicated_with_web_ports() {
+        let extra = ports(&[5432, 3306, 443, 5432]);
+        let r = rules(&[RESOLVER], Some(cache()), &[PUBLIC_HOST], &extra);
+        let mut expected = vec![
+            "oif lo accept",
+            "ct state established,related accept",
+            "ip daddr { 10.89.0.1 } udp dport 53 accept",
+            "ip daddr { 10.89.0.1 } tcp dport 53 accept",
+            "ip daddr 10.89.0.2 tcp dport 3000 accept",
+            "tcp dport { 80, 443, 3306, 5432 } accept",
+        ];
+        expected.sort_unstable();
+        assert_eq!(accepted_lines(&r), expected, "{r}");
     }
 
     #[test]
     fn inward_addresses_are_rejected_before_the_web_is_accepted() {
         let r = full();
         let web = line(&r, &[WEB]);
-        for range in [
-            "0.0.0.0/8",
-            "10.0.0.0/8",
-            "100.64.0.0/10",
-            "127.0.0.0/8",
-            "169.254.0.0/16",
-            "172.16.0.0/12",
-            "192.0.0.0/24",
-            "192.168.0.0/16",
-            "198.18.0.0/15",
-            "224.0.0.0/3",
-            // Azure's host endpoint: a public-looking address that answers on port 80.
-            "168.63.129.16",
-        ] {
+        for range in INWARD_RANGES {
             assert!(line(&r, &[range, "reject"]) < web, "{range}:\n{r}");
         }
         assert!(line(&r, &["meta nfproto ipv6", "reject"]) < web, "{r}");
+    }
+
+    #[test]
+    fn inward_ipv6_and_host_addresses_are_rejected_before_extra_egress_ports() {
+        let extra = ports(&[5432, 3306]);
+        let r = rules(&[RESOLVER], Some(cache()), &[PUBLIC_HOST], &extra);
+        let egress = line(&r, &["tcp dport { 80, 443, 3306, 5432 } accept"]);
+        for range in INWARD_RANGES {
+            assert!(line(&r, &[range, "reject"]) < egress, "{range}:\n{r}");
+        }
+        assert!(line(&r, &["meta nfproto ipv6", "reject"]) < egress, "{r}");
+        assert!(line(&r, &["203.0.113.7", "reject"]) < egress, "{r}");
     }
 
     #[test]
@@ -360,7 +411,7 @@ mod tests {
 
     #[test]
     fn without_a_cache_or_a_host_address_nothing_is_left_empty() {
-        let r = rules(&[RESOLVER], None, &[]);
+        let r = rules(&[RESOLVER], None, &[], &[]);
         assert!(!r.contains("dport 3000"), "{r}");
         // nft refuses an empty set.
         assert!(!r.replace(' ', "").contains("{}"), "{r}");

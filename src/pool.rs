@@ -418,7 +418,14 @@ impl Pool {
         let cache = runner_cache(&self.cfg, self.cache_up.load(Ordering::Relaxed))
             .map(|c| (crate::cache::container_name(&pool), c.port));
         let cache = cache.as_ref().map(|(name, port)| (name.as_str(), *port));
-        let wall = Wall::raise(&self.engine, name, &pool, cache).await?;
+        let wall = Wall::raise(
+            &self.engine,
+            name,
+            &pool,
+            cache,
+            &self.cfg.allowed_egress_ports,
+        )
+        .await?;
         let planned = Limits::plan(&self.cfg, &host, self.runners.load(Ordering::Relaxed));
         match planned
             .verified(
@@ -856,6 +863,29 @@ mod tests {
         let job = OneJob::run("", false, None).await;
         assert!(job.rules.contains("203.0.113.7"), "{}", job.rules);
         assert!(job.rules.contains("10.89.0.1"), "{}", job.rules);
+    }
+
+    #[cfg(unix)]
+    #[tokio::test]
+    async fn allowed_egress_ports_reach_the_rules_after_inward_rejections() {
+        let entry = "allowed_egress_ports = [5432, 3306, 443, 5432]\n";
+        let job = OneJob::run(entry, false, None).await;
+        assert!(job.ok, "{}", job.why);
+        let pos = |parts: &[&str]| {
+            job.rules
+                .lines()
+                .position(|l| parts.iter().all(|p| l.contains(p)))
+                .unwrap_or_else(|| panic!("no line with {parts:?} in:\n{}", job.rules))
+        };
+        let egress = pos(&["tcp dport { 80, 443, 3306, 5432 } accept"]);
+        assert!(
+            pos(&["meta nfproto ipv6", "reject"]) < egress,
+            "{}",
+            job.rules
+        );
+        assert!(pos(&["203.0.113.7", "reject"]) < egress, "{}", job.rules);
+        assert!(pos(&["10.0.0.0/8", "reject"]) < egress, "{}", job.rules);
+        assert!(pos(&["168.63.129.16", "reject"]) < egress, "{}", job.rules);
     }
 
     /// Startup cleanup finds leftovers by name prefix and pool label.

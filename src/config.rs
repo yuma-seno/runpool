@@ -44,6 +44,10 @@ extra_args = []
 # "strict" (the default) accepts only a rootless Podman and no extra_args. "custom" lifts
 # both limits.
 # isolation = "strict"
+# Extra TCP ports a "strict" runner may reach on public IPv4 addresses, in addition to
+# 80 and 443 (for example an external database: [5432]). Ports must be 1-65535; duplicates
+# are ignored when the rules are built. Inward ranges, the host and IPv6 stay refused.
+# allowed_egress_ports = []
 # Limits of each "strict" runner ("custom" has none; see README, "Limits of a strict
 # runner"). No runner starts where the memory or process limit does not take effect.
 # cpus = 2                   # default: the engine's CPUs / runners of all pools, at least 1
@@ -108,6 +112,10 @@ pub struct RepoConfig {
     /// Jobs of this repository run containers inside the runner.
     #[serde(default)]
     pub nested_containers: bool,
+    /// Extra TCP ports a `strict` runner may reach on public IPv4 addresses, in addition to
+    /// 80 and 443. Duplicates are collapsed when building the rules.
+    #[serde(default)]
+    pub allowed_egress_ports: Vec<std::num::NonZeroU16>,
     /// The limits below apply to `strict` runners only. Unset: an equal share of the
     /// engine's CPUs.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -319,6 +327,7 @@ mod legacy {
                     extra_args: c.container.extra_args,
                     isolation: c.container.isolation,
                     nested_containers: c.container.nested_containers,
+                    allowed_egress_ports: vec![],
                     cpus: None,
                     memory_mb: None,
                     pids: default_pids(),
@@ -567,6 +576,7 @@ impl Config {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::num::NonZeroU16;
 
     const MULTI: &str = r#"
 engine = "podman"
@@ -603,6 +613,36 @@ image = "img:1"
         let c = Config::parse(&one("cpus = 3\nmemory_mb = 2048\npids = 100\n")).unwrap();
         let r = &c.repos[0];
         assert_eq!((r.cpus, r.memory_mb, r.pids), (Some(3), Some(2048), 100));
+    }
+
+    #[test]
+    fn allowed_egress_ports_default_to_empty_and_accept_duplicates() {
+        let c = Config::parse(&one("")).unwrap();
+        assert!(c.repos[0].allowed_egress_ports.is_empty());
+
+        let c = Config::parse(&one("allowed_egress_ports = [5432, 3306]\n")).unwrap();
+        assert_eq!(
+            c.repos[0].allowed_egress_ports,
+            [5432, 3306].map(|p| NonZeroU16::new(p).unwrap())
+        );
+
+        let c = Config::parse(&one("allowed_egress_ports = [443, 5432, 5432]\n")).unwrap();
+        assert_eq!(
+            c.repos[0].allowed_egress_ports,
+            [443, 5432, 5432].map(|p| NonZeroU16::new(p).unwrap())
+        );
+    }
+
+    #[test]
+    fn invalid_allowed_egress_ports_are_refused() {
+        for raw in ["[0]", "[65536]", "[-1]", "[\"5432\"]", "[5432.5]"] {
+            let text = one(&format!("allowed_egress_ports = {raw}\n"));
+            let msg = format!("{:#}", Config::parse(&text).unwrap_err());
+            assert!(
+                msg.contains("allowed_egress_ports") && !msg.contains("unknown field"),
+                "{raw}: {msg}"
+            );
+        }
     }
 
     #[test]
@@ -728,6 +768,7 @@ max_secs = 60
                 extra_args: vec!["--cpus=2".into()],
                 isolation: Isolation::Strict,
                 nested_containers: false,
+                allowed_egress_ports: vec![],
                 cpus: None,
                 memory_mb: None,
                 pids: default_pids(),

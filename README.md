@@ -175,12 +175,12 @@ Every repository becomes `strict`. **These setups stop starting until you change
 | The memory or process limit does not take effect | Run under a user that is given those cgroup controllers, or set `custom` |
 | Less than 10 GiB free for the engine | Free space, or lower `min_free_disk_gb` |
 
-In the old `[github]` layout, `isolation`, `nested_containers` and `extra_args` go under `[container]`, but the [limit](#limits-of-a-strict-runner) keys cannot. To change `min_free_disk_gb` or another limit, rewrite the file in the `[[repo]]` layout: an unknown key under `[container]` stops the whole file from loading.
+In the old `[github]` layout, `isolation`, `nested_containers` and `extra_args` go under `[container]`, but `allowed_egress_ports` and the [limit](#limits-of-a-strict-runner) keys cannot. To change `allowed_egress_ports`, `min_free_disk_gb` or another limit, rewrite the file in the `[[repo]]` layout: an unknown key under `[container]` stops the whole file from loading.
 
 These start, but jobs may fail or behave differently:
 
 - A custom image without `jq`: every job is stopped.
-- Jobs that need the LAN, the host, IPv6 or a port other than 80 and 443 (`git` over SSH).
+- Jobs that need the LAN, the host, IPv6 or a port other than 80 and 443 (`git` over SSH), unless that TCP port is listed in `allowed_egress_ports`.
 - Jobs for [events that are not let through](#fork-jobs-are-stopped), such as `check_run` or `status`.
 - An image's own `ACTIONS_RUNNER_HOOK_JOB_STARTED` is replaced.
 - A Dockerfile copied from an older `examples/Dockerfile`: copy it again. Its `/etc/subuid` and `/etc/subgid` ranges must stay within ids 0-65535.
@@ -190,11 +190,11 @@ These start, but jobs may fail or behave differently:
 
 With `isolation = "strict"` (the default) a job reaches only:
 
-- public IPv4 addresses on TCP 80 and 443,
+- public IPv4 addresses on TCP 80, 443 and any extra ports listed in `allowed_egress_ports` (per `[[repo]]`, default `[]`; each port must be 1-65535, and duplicates are removed in ascending order when the rules are built),
 - name resolution,
 - the cache server of its own repository.
 
-Private, carrier-grade NAT and link-local ranges, IPv6, and the host's own addresses (a public one too) are refused. So `git` or `ssh` over port 22 does not work: use HTTPS.
+Private, carrier-grade NAT and link-local ranges, IPv6, and the host's own addresses (a public one too) are refused, including on ports added with `allowed_egress_ports`. So `git` or `ssh` over port 22 does not work by default: use HTTPS (or add `22` to `allowed_egress_ports` if you need it for a public host).
 
 "The host's own addresses" are those on its network interfaces (and, under `podman machine`, the one your computer sends from), read when a runner starts. A public address that is **not** on an interface is not refused: a cloud machine behind 1:1 NAT, or your router's public address, which may forward back into your LAN. The same goes for a LAN numbered with public addresses.
 
@@ -246,7 +246,7 @@ It also stops the job when it cannot judge it: no `jq`, or a missing or unreadab
 | Windows `C:` | Under WSL your drives are mounted in the VM (`/mnt/c`): a job that gets out of its container may read and write them. `--userns=nomap` does not prevent it |
 | CPU limit | Where rootless Podman is not given the CPU controller it does not apply; runpool warns and goes on |
 | Disk | Checked once a minute, volumes not counted: a fast writer can fill the disk in between |
-| Ports 80 and 443 | A job can send anything out, mine within its limits and use your bandwidth |
+| Ports 80, 443 and `allowed_egress_ports` | A job can send anything out on those ports, mine within its limits and use your bandwidth |
 | Secrets given to the job | The job can read and send them (`GITHUB_TOKEN`, API keys). The same is true on GitHub-hosted runners |
 
 ## Public repositories
