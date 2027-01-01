@@ -5790,6 +5790,19 @@
       ]
     },
     {
+      "path": "sessions/issue-210/archive/reviewer-1.json",
+      "agent": "reviewer",
+      "messages": 6,
+      "calls": 0,
+      "failed": 0,
+      "refused": 0,
+      "skills": [],
+      "reported": false,
+      "tools": {},
+      "acts": {},
+      "runs": []
+    },
+    {
       "path": "sessions/issue-210/atomaton.json",
       "agent": "atomaton",
       "messages": 72,
@@ -5883,6 +5896,74 @@
               "commit_and_push": 1,
               "create_pr": 1,
               "list_prs": 2
+            }
+          },
+          "loop_recoveries": 0
+        }
+      ]
+    },
+    {
+      "path": "sessions/issue-210/reviewer.json",
+      "agent": "reviewer",
+      "messages": 119,
+      "calls": 59,
+      "failed": 0,
+      "refused": 0,
+      "skills": [
+        "testing",
+        "object-design",
+        "japanese",
+        "invariant-shape"
+      ],
+      "reported": true,
+      "tools": {
+        "load_skill": 4,
+        "get_issue_comments": 4,
+        "read": 26,
+        "get_workflow_run": 2,
+        "get_job_log": 3,
+        "check_merge_readiness": 2,
+        "grep": 8,
+        "glob": 1,
+        "list": 2,
+        "get_pr": 1,
+        "get_pr_reviews": 1,
+        "list_pr_review_comments": 1,
+        "get_pr_diff": 1,
+        "get_branch": 1,
+        "list_workflow_runs": 1,
+        "get_issue": 1
+      },
+      "acts": {},
+      "runs": [
+        {
+          "started": "2027-01-01T19:47:20Z",
+          "ended": "2027-01-01T19:58:39Z",
+          "seconds": 679,
+          "ended_because": "completed",
+          "messages": 119,
+          "compactions": 1,
+          "iterations": 36,
+          "server_calls": {
+            "files_readonly": {
+              "glob": 1,
+              "grep": 8,
+              "list": 4,
+              "read": 43
+            },
+            "github": {
+              "check_merge_readiness": 2,
+              "get_branch": 1,
+              "get_issue": 1,
+              "get_issue_comments": 7,
+              "get_job_log": 5,
+              "get_pr": 1,
+              "get_pr_diff": 1,
+              "get_pr_reviews": 2,
+              "get_workflow_run": 3,
+              "list_pr_review_comments": 2,
+              "list_prs": 1,
+              "list_workflow_runs": 1
             }
           },
           "loop_recoveries": 0
