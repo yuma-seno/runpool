@@ -108,6 +108,9 @@ pub struct RepoConfig {
     /// Jobs of this repository run containers inside the runner.
     #[serde(default)]
     pub nested_containers: bool,
+    #[cfg_attr(not(test), allow(dead_code))]
+    #[serde(skip)]
+    pub allowed_egress_ports: Vec<std::num::NonZeroU16>,
     /// The limits below apply to `strict` runners only. Unset: an equal share of the
     /// engine's CPUs.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -319,6 +322,7 @@ mod legacy {
                     extra_args: c.container.extra_args,
                     isolation: c.container.isolation,
                     nested_containers: c.container.nested_containers,
+                    allowed_egress_ports: vec![],
                     cpus: None,
                     memory_mb: None,
                     pids: default_pids(),
@@ -628,8 +632,11 @@ image = "img:1"
     fn invalid_allowed_egress_ports_are_refused() {
         for raw in ["[0]", "[65536]", "[-1]", "[\"5432\"]", "[5432.5]"] {
             let text = one(&format!("allowed_egress_ports = {raw}\n"));
-            let err = Config::parse(&text).unwrap_err();
-            assert!(format!("{err:#}").contains("allowed_egress_ports"), "{raw}: {err:#}");
+            let msg = format!("{:#}", Config::parse(&text).unwrap_err());
+            assert!(
+                msg.contains("allowed_egress_ports") && !msg.contains("unknown field"),
+                "{raw}: {msg}"
+            );
         }
     }
 

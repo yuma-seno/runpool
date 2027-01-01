@@ -25,7 +25,12 @@ pub fn network_name(pool: &str) -> String {
 }
 
 /// The nft ruleset of a runner's namespace: what it may send, and nothing else.
-pub fn rules(resolvers: &[Ipv4Addr], cache: Option<SocketAddrV4>, host: &[Ipv4Addr]) -> String {
+pub fn rules(
+    resolvers: &[Ipv4Addr],
+    cache: Option<SocketAddrV4>,
+    host: &[Ipv4Addr],
+    _extra_ports: &[std::num::NonZeroU16],
+) -> String {
     // nft refuses an empty set, so a line with no address is left out.
     let set = |a: &[Ipv4Addr]| {
         let a: Vec<String> = a.iter().map(Ipv4Addr::to_string).collect();
@@ -144,7 +149,7 @@ impl Wall {
         if resolvers.is_empty() {
             bail!("the container has no IPv4 nameserver: {resolv:?}");
         }
-        let rules = rules(&resolvers, cache, host);
+        let rules = rules(&resolvers, cache, host, &[]);
         engine
             .stdout(&["exec", "-i", h, "nft", "-f", "-"], Some(&rules))
             .await?;

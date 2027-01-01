@@ -871,7 +871,11 @@ mod tests {
                 .unwrap_or_else(|| panic!("no line with {parts:?} in:\n{}", job.rules))
         };
         let egress = pos(&["tcp dport { 80, 443, 3306, 5432 } accept"]);
-        assert!(pos(&["meta nfproto ipv6", "reject"]) < egress, "{}", job.rules);
+        assert!(
+            pos(&["meta nfproto ipv6", "reject"]) < egress,
+            "{}",
+            job.rules
+        );
         assert!(pos(&["203.0.113.7", "reject"]) < egress, "{}", job.rules);
         assert!(pos(&["10.0.0.0/8", "reject"]) < egress, "{}", job.rules);
         assert!(pos(&["168.63.129.16", "reject"]) < egress, "{}", job.rules);
