@@ -44,6 +44,10 @@ extra_args = []
 # "strict" (the default) accepts only a rootless Podman and no extra_args. "custom" lifts
 # both limits.
 # isolation = "strict"
+# Extra TCP ports a "strict" runner may reach on public IPv4 addresses, in addition to
+# 80 and 443 (for example an external database: [5432]). Ports must be 1-65535; duplicates
+# are ignored when the rules are built. Inward ranges, the host and IPv6 stay refused.
+# allowed_egress_ports = []
 # Limits of each "strict" runner ("custom" has none; see README, "Limits of a strict
 # runner"). No runner starts where the memory or process limit does not take effect.
 # cpus = 2                   # default: the engine's CPUs / runners of all pools, at least 1
@@ -108,8 +112,9 @@ pub struct RepoConfig {
     /// Jobs of this repository run containers inside the runner.
     #[serde(default)]
     pub nested_containers: bool,
-    #[cfg_attr(not(test), allow(dead_code))]
-    #[serde(skip)]
+    /// Extra TCP ports a `strict` runner may reach on public IPv4 addresses, in addition to
+    /// 80 and 443. Duplicates are collapsed when building the rules.
+    #[serde(default)]
     pub allowed_egress_ports: Vec<std::num::NonZeroU16>,
     /// The limits below apply to `strict` runners only. Unset: an equal share of the
     /// engine's CPUs.

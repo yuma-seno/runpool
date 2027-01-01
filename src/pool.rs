@@ -418,7 +418,14 @@ impl Pool {
         let cache = runner_cache(&self.cfg, self.cache_up.load(Ordering::Relaxed))
             .map(|c| (crate::cache::container_name(&pool), c.port));
         let cache = cache.as_ref().map(|(name, port)| (name.as_str(), *port));
-        let wall = Wall::raise(&self.engine, name, &pool, cache).await?;
+        let wall = Wall::raise(
+            &self.engine,
+            name,
+            &pool,
+            cache,
+            &self.cfg.allowed_egress_ports,
+        )
+        .await?;
         let planned = Limits::plan(&self.cfg, &host, self.runners.load(Ordering::Relaxed));
         match planned
             .verified(

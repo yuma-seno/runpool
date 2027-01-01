@@ -5,6 +5,7 @@ use crate::engine::{Engine, POOL_LABEL};
 use crate::pool::slug;
 use anyhow::{bail, Context, Result};
 use sha2::{Digest, Sha256};
+use std::collections::BTreeSet;
 use std::net::{IpAddr, Ipv4Addr, SocketAddrV4, UdpSocket};
 
 /// The helper's image. The base is pinned by digest (the multi-arch index), so a rebuild
@@ -29,7 +30,7 @@ pub fn rules(
     resolvers: &[Ipv4Addr],
     cache: Option<SocketAddrV4>,
     host: &[Ipv4Addr],
-    _extra_ports: &[std::num::NonZeroU16],
+    extra_ports: &[std::num::NonZeroU16],
 ) -> String {
     // nft refuses an empty set, so a line with no address is left out.
     let set = |a: &[Ipv4Addr]| {
@@ -56,7 +57,10 @@ pub fn rules(
         lines.push(format!("ip daddr {h} reject"));
     }
     lines.push(format!("ip daddr {{ {INWARD} }} reject"));
-    lines.push("tcp dport { 80, 443 } accept".into());
+    let mut ports = BTreeSet::from([80u16, 443]);
+    ports.extend(extra_ports.iter().map(|p| p.get()));
+    let ports: Vec<String> = ports.into_iter().map(|p| p.to_string()).collect();
+    lines.push(format!("tcp dport {{ {} }} accept", ports.join(", ")));
     format!(
         "table inet runpool {{\n  chain out {{\n    {}\n  }}\n}}\n",
         lines.join("\n    ")
@@ -78,6 +82,7 @@ impl Wall {
         runner: &str,
         pool: &str,
         cache: Option<(&str, u16)>,
+        extra_ports: &[std::num::NonZeroU16],
     ) -> Result<Self> {
         let image = helper_image(engine).await?;
         let network = network_name(pool);
@@ -118,7 +123,7 @@ impl Wall {
         }
         run.extend([image.as_str(), "sleep", "infinity"]);
         let up = match engine.stdout(&run, None).await {
-            Ok(_) => wall.load(engine, cache.map(|c| c.1), &host).await,
+            Ok(_) => wall.load(engine, cache.map(|c| c.1), &host, extra_ports).await,
             Err(e) => Err(e),
         };
         match up {
@@ -140,6 +145,7 @@ impl Wall {
         engine: &Engine,
         cache: Option<SocketAddrV4>,
         host: &[Ipv4Addr],
+        extra_ports: &[std::num::NonZeroU16],
     ) -> Result<()> {
         let h = self.helper.as_str();
         let resolv = engine
@@ -149,7 +155,7 @@ impl Wall {
         if resolvers.is_empty() {
             bail!("the container has no IPv4 nameserver: {resolv:?}");
         }
-        let rules = rules(&resolvers, cache, host, &[]);
+        let rules = rules(&resolvers, cache, host, extra_ports);
         engine
             .stdout(&["exec", "-i", h, "nft", "-f", "-"], Some(&rules))
             .await?;

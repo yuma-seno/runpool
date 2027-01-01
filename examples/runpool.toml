@@ -13,6 +13,8 @@ dockerfile = "examples/Dockerfile"
 # For containers inside jobs (rootless Podman, private repositories only), uncomment this.
 # See README, "Containers inside jobs".
 # nested_containers = true
+# Extra TCP ports a "strict" runner may reach on public IPv4 addresses (in addition to 80 and 443).
+# allowed_egress_ports = [5432]
 
 # Optional: an Actions cache server run beside the pool (nothing starts without `image`).
 # [repo.cache]
