@@ -1638,7 +1638,10 @@
       "parentReadAt": "2027-01-01T20:04:56.164Z"
     },
     {
-      "lastHumanComment": null,
+      "lastHumanComment": {
+        "login": "yuma-seno",
+        "at": "2027-01-01T20:47:32Z"
+      },
       "number": 210,
       "title": "strict のまま、公開 IPv4 向けに許すポートをリポジトリごとに足せるようにする（外部 DB へつなぐため）",
       "labels": [
