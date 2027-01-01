@@ -1,0 +1,124 @@
+== dispatch-agent
+1022:  let state = "waiting";
+1032:    when: ended?.checksSha === undefined ? { kind: "none" } : { kind: "checks", sha: ended.checksSha },
+1045:  return ended.to !== undefined || ended.verb === "handoff" || ended.verb === "waiting";
+1048:  return verb === "waiting" ? "subtree" : "agent";
+1194:  return newest === "asked" || newest === "handed-off" || newest === "waiting";
+1228:  if (answeredHere === "waiting")
+1229:    return "waiting";
+1310:        if (answered !== undefined && answered === openClaim && event !== "waiting")
+1329:  if (request === undefined || request.state !== "waiting" || request.to !== "agent")
+1381:    return newest === "waiting" ? { kind: "parked" } : { kind: "in-flight" };
+1385:  if (newest === "waiting")
+1642:  const checksSha = match[5];
+1648:    ...checksSha === undefined ? {} : { checksSha }
+1650:}, ({ verb, answers, run, to, checksSha }) => `${verb} answers=${answers} run=${run}${to === undefined ? "" : ` to=${to}`}${checksSha === undefined ? "" : ` when=checks@${checksSha}`}`, ({ verb }
+1759:  return verb !== "waiting" || CHANGED_TAG.hasProse(body);
+2244:  const review = hold?.head !== undefined && hold.next !== undefined ? { verb: "waiting", answers: 0, to: "agent", checksSha: hold.head } : undefined;
+2256:        ...ended.checksSha === undefined ? {} : { checksSha: ended.checksSha }
+2612:    if (on !== undefined || verb === "waiting")
+2617:    } else if (!["waiting", "refused"].includes(verb ?? "waiting")) {
+3913:    if (ended === "waiting")
+3914:      return "waiting";
+3992:  const park = shaped.events[shaped.events.length - 1] === "waiting" ? newestWaiting(entries) : undefined;
+4014:  return isResultComment(body) || ENDED_TAG.readProse(body)?.checksSha !== undefined;
+4022:    if (ended?.verb === "waiting")
+4029:  if (shaped.events[shaped.events.length - 1] !== "waiting")
+4037:    if (ENDED_TAG.readProse(entry.body)?.verb === "waiting")
+5754:    "headRefOid",
+5767:  const headSha = (view.headRefOid ?? "").trim();
+5818:  const sha = (pr.headRefOid ?? "").trim();
+5970:  if (request?.state === "waiting" && request.to === "person")
+5984:  if (request?.state === "waiting" && request.to === "person") {
+5992:  if (request?.state === "waiting" && !handedBackSince) {
+6193:    "headRefOid",
+6217:  const sha = view.headRefOid ?? "";
+6245:      requiredChecksEnforceable: required.known ? required.enforceable : true,
+6250:      requiredChecks: required.known ? required.contexts : [],
+6264:      headRefOid: sha,
+6316:    ...source.checks === true ? { checks: () => checksHaveConclusion(source.repo, number) } : {},
+6336:    "headRefOid",
+== launch-gate
+1017:  const checksSha = match[5];
+1023:    ...checksSha === undefined ? {} : { checksSha }
+1025:}, ({ verb, answers, run, to, checksSha }) => `${verb} answers=${answers} run=${run}${to === undefined ? "" : ` to=${to}`}${checksSha === undefined ? "" : ` when=checks@${checksSha}`}`, ({ verb }
+1134:  return verb !== "waiting" || CHANGED_TAG.hasProse(body);
+1454:  const review = hold?.head !== undefined && hold.next !== undefined ? { verb: "waiting", answers: 0, to: "agent", checksSha: hold.head } : undefined;
+1466:        ...ended.checksSha === undefined ? {} : { checksSha: ended.checksSha }
+1776:    if (on !== undefined || verb === "waiting")
+1781:    } else if (!["waiting", "refused"].includes(verb ?? "waiting")) {
+3297:  let state = "waiting";
+3307:    when: ended?.checksSha === undefined ? { kind: "none" } : { kind: "checks", sha: ended.checksSha },
+3320:  return ended.to !== undefined || ended.verb === "handoff" || ended.verb === "waiting";
+3323:  return verb === "waiting" ? "subtree" : "agent";
+3369:  return newest === "asked" || newest === "handed-off" || newest === "waiting";
+3403:  if (answeredHere === "waiting")
+3404:    return "waiting";
+3485:        if (answered !== undefined && answered === openClaim && event !== "waiting")
+3504:  if (request === undefined || request.state !== "waiting" || request.to !== "agent")
+3556:    return newest === "waiting" ? { kind: "parked" } : { kind: "in-flight" };
+3560:  if (newest === "waiting")
+3587:    if (ended === "waiting")
+3588:      return "waiting";
+3666:  const park = shaped.events[shaped.events.length - 1] === "waiting" ? newestWaiting(entries) : undefined;
+3688:  return isResultComment(body) || ENDED_TAG.readProse(body)?.checksSha !== undefined;
+3696:    if (ended?.verb === "waiting")
+3703:  if (shaped.events[shaped.events.length - 1] !== "waiting")
+3711:    if (ENDED_TAG.readProse(entry.body)?.verb === "waiting")
+5251:  return run.head_sha === prHead || run.display_title.includes(prHead);
+== dispatch-pr-validation
+1276:  const checksSha = match[5];
+1282:    ...checksSha === undefined ? {} : { checksSha }
+1284:}, ({ verb, answers, run, to, checksSha }) => `${verb} answers=${answers} run=${run}${to === undefined ? "" : ` to=${to}`}${checksSha === undefined ? "" : ` when=checks@${checksSha}`}`, ({ verb }
+1419:  const review = hold?.head !== undefined && hold.next !== undefined ? { verb: "waiting", answers: 0, to: "agent", checksSha: hold.head } : undefined;
+1431:        ...ended.checksSha === undefined ? {} : { checksSha: ended.checksSha }
+2076:  let state = "waiting";
+2086:    when: ended?.checksSha === undefined ? { kind: "none" } : { kind: "checks", sha: ended.checksSha },
+2099:  return ended.to !== undefined || ended.verb === "handoff" || ended.verb === "waiting";
+2102:  return verb === "waiting" ? "subtree" : "agent";
+2138:  return newest === "asked" || newest === "handed-off" || newest === "waiting";
+2163:        if (answered !== undefined && answered === openClaim && event !== "waiting")
+2182:  if (request === undefined || request.state !== "waiting" || request.to !== "agent")
+2200:    if (ended === "waiting")
+2201:      return "waiting";
+== validate-pull-request
+883:  let state = "waiting";
+893:    when: ended?.checksSha === undefined ? { kind: "none" } : { kind: "checks", sha: ended.checksSha },
+906:  return ended.to !== undefined || ended.verb === "handoff" || ended.verb === "waiting";
+909:  return verb === "waiting" ? "subtree" : "agent";
+928:  if (request === undefined || request.state !== "waiting" || request.when.kind !== "checks")
+1051:  return newest === "asked" || newest === "handed-off" || newest === "waiting";
+1119:        if (answered !== undefined && answered === openClaim && event !== "waiting")
+1138:  if (request === undefined || request.state !== "waiting" || request.to !== "agent")
+1190:    return newest === "waiting" ? { kind: "parked" } : { kind: "in-flight" };
+1194:  if (newest === "waiting")
+1319:  return ["queued", "requested", "pending", "waiting"].includes(status.trim().toLowerCase());
+1524:  const checksSha = match[5];
+1530:    ...checksSha === undefined ? {} : { checksSha }
+1532:}, ({ verb, answers, run, to, checksSha }) => `${verb} answers=${answers} run=${run}${to === undefined ? "" : ` to=${to}`}${checksSha === undefined ? "" : ` when=checks@${checksSha}`}`, ({ verb }
+1640:  return verb !== "waiting" || CHANGED_TAG.hasProse(body);
+2198:  const review = hold?.head !== undefined && hold.next !== undefined ? { verb: "waiting", answers: 0, to: "agent", checksSha: hold.head } : undefined;
+2210:        ...ended.checksSha === undefined ? {} : { checksSha: ended.checksSha }
+2556:    if (on !== undefined || verb === "waiting")
+2561:    } else if (!["waiting", "refused"].includes(verb ?? "waiting")) {
+3840:    if (ended === "waiting")
+3841:      return "waiting";
+3916:  const park = shaped.events[shaped.events.length - 1] === "waiting" ? newestWaiting(entries) : undefined;
+3938:  return isResultComment(body) || ENDED_TAG.readProse(body)?.checksSha !== undefined;
+3946:    if (ended?.verb === "waiting")
+4884:  return run.head_sha === prHead || run.display_title.includes(prHead);
+5160:  if (request?.state === "waiting" && request.to === "person")
+5174:  if (request?.state === "waiting" && request.to === "person") {
+5182:  if (request?.state === "waiting" && !handedBackSince) {
+5371:    "headRefOid",
+5395:  const sha = view.headRefOid ?? "";
+5423:      requiredChecksEnforceable: required.known ? required.enforceable : true,
+5428:      requiredChecks: required.known ? required.contexts : [],
+5442:      headRefOid: sha,
+5554:    "headRefOid",
+5567:  const headSha = (view.headRefOid ?? "").trim();
+5618:  const sha = (pr.headRefOid ?? "").trim();
+5639:    ...source.checks === true ? { checks: () => checksHaveConclusion(source.repo, number) } : {},
+5659:    "headRefOid",
+5804:  const read = readPullRequest(repo, Number(number), ["headRefOid"]);
+5805:  return read.known ? read.value.headRefOid ?? "" : "";

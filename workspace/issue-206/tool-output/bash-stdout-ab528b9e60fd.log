@@ -1,0 +1,60 @@
+18995:    ...to === "agent" && command === undefined && entry.nextOnRed !== undefined ? { onRed: entry.nextOnRed } : {},
+20760:          kind: "checks-pending",
+20765:          kind: "checks-missing",
+20771:        kind: "checks-pending",
+20791:          kind: "checks-pending",
+20798:        kind: "checks-missing",
+20815:      return [{ kind: "checks-pending", detail: `"${CHECK_JOB_NAME}" is ${check.evidence?.status ?? "pending"}. ${why}` }];
+20984:    const rest = blockers.filter((b) => b.kind !== "checks-missing");
+27179:  const onRed = reviewer === "" ? "" : agentArgument("on_red", redGiven);
+27227:    const next = reviewer ? `Running CI; \`${reviewer}\` follows if it passes, \`${onRed}\` if it does not.` : "Running CI.";
+27246:      NEXT_ON_RED_TAG.write(onRed),
+27413:  const onRed = agentArgument("on_red", a.on_red);
+27439:    NEXT_ON_RED_TAG.write(onRed),
+27442:    `Atomaton: waiting for CI on ${head.slice(0, 7)}. \`${onGreen}\` follows if it passes, \`${onRed}\` if it does not.`
+27448:  logOp("hand_off_after_ci", { number, onGreen, onRed });
+27559:          report("warning", `CI validation for PR #${pr.number} was NOT dispatched after this push: the push is out on ${branch}, ` + `but nothing validates it and no agent is scheduled. Nothing this run can call starts one: ` + `check_merge_readiness only reads, and reports validation-not-started for this head until ` + `a person starts "Atomaton Validate PR" for the pull request, so tell the person this work belongs to.` + (cleared ? "" : ` The push comment still says this pull request is held for a validation and could not be ` + `edited, which cuts both ways: until a validation runs, a comment a person posts there is ` + "removed with a notice to wait, and `check_merge_readiness` reads that marker as a validation " + `already on its way, so it reports checks-missing rather than validation-not-started. ` + `Removing comment #${pushAsk} clears it \u2014 the read stops trusting the marker after twenty ` + "minutes either way."));
+28538:  "checks-pending",
+28539:  "checks-missing",
+28549:  const settlesByItself = (k) => k === "checks-pending" || k === "mergeability-unknown" || k === "checks-missing" && validationInFlight;
+29320:    description: 'Report whether a pull request can be merged right now, and every reason it cannot. Read the `blockers` array rather than assuming a fixed set: kinds include failing, pending and absent required checks, merge conflicts, a branch behind its base, branch protection, draft state, a human author, a change under a governed path, a condition this project declared in `merge.gates`, and merge policy. Call this before merge_pr, and to explain a refused merge. A head commit no validation was ever started for is `validation-not-started`: a person must start "Atomaton Validate PR", and this call starts nothing. A required check whose mirror on the head commit holds an older verdict than CI\'s own run of the same name is `checks-stale`. A required check that has not registered yet while a workflow run for the head commit is still going is `checks-pending`, not `checks-missing`: the run in flight will create it. Read-only.',
+# Which delegate each server offers.
+#
+# A server in `defaults.yaml` names ONE key here, and that key is the list
+# of folders under this directory whose `agent.md` becomes a tool. The key is the
+# server, not the folder, because a server is what an agent's `mcp_servers` names —
+# so `delegate` and `delegate_readonly` stay two entries there, and this file says
+# what each of them offers.
+#
+# ## What a folder holds
+#
+#   <name>/agent.md     the sub-run's definition: frontmatter (provider, model,
+#                       vision, extra_headers, extra_body, mcp_servers) and the
+#                       role prompt.
+#   <name>/tools.yaml   the servers the sub-run is actually handed.
+#
+# Both are required. `agent.md`'s `mcp_servers` and `tools.yaml`'s `servers` must
+# list the same names: atoma resolves the definition against the tools file, and a
+# name in one that is not in the other is a server that does not start.
+#
+# The folder name IS the tool name, which is why there is no `--agent-defs` beside
+# the server any more. Adding a delegate is a folder and a line here.
+#
+# ## Setting the model
+#
+# `provider`, `model`, `extra_headers` and `extra_body` are in each folder's
+# `agent.md`, and editing them is the expected thing to do: one provider is not
+# another's, and neither is one model. What ships is OrcaRouter, because that is
+# what this template was built against — see
+# https://github.com/yuma-seno/atomaton/blob/main/docs/reference/agent-definition.md
+# for what each field accepts.
+.github/atomaton/delegates/delegate/tools.yaml:4:# and this is the surface of a run that is not an agent: no `github`, no `web`, no
+.github/atomaton/delegates/delegate/tools.yaml:13:# `github` nor `fetch` — so its guard names the files tools and the caller that
+.github/atomaton/delegates/delegate/tools.yaml:52:      - "${ATOMATON_MACHINERY_ROOT:-.}/.github/atomaton-runtime/tools/mcp/files.ts"
+.github/atomaton/delegates/delegate/tools.yaml:65:      - "${ATOMATON_MACHINERY_ROOT:-.}/.github/atomaton-runtime/tools/mcp/shell.ts"
+.github/atomaton/delegates/delegate_large/tools.yaml:4:# and this is the surface of a run that is not an agent: no `github`, no `web`, no
+.github/atomaton/delegates/delegate_large/tools.yaml:13:# `github` nor `fetch` — so its guard names the files tools and the caller that
+.github/atomaton/delegates/delegate_large/tools.yaml:52:      - "${ATOMATON_MACHINERY_ROOT:-.}/.github/atomaton-runtime/tools/mcp/files.ts"
+.github/atomaton/delegates/delegate_large/tools.yaml:65:      - "${ATOMATON_MACHINERY_ROOT:-.}/.github/atomaton-runtime/tools/mcp/shell.ts"
+.github/atomaton/delegates/delegate_readonly/tools.yaml:30:      - "${ATOMATON_MACHINERY_ROOT:-.}/.github/atomaton-runtime/tools/mcp/files.ts"
+.github/atomaton/delegates/delegate_readonly_large/tools.yaml:30:      - "${ATOMATON_MACHINERY_ROOT:-.}/.github/atomaton-runtime/tools/mcp/files.ts"

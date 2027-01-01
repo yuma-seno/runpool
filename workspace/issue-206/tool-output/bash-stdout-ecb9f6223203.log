@@ -1,0 +1,255 @@
+9:+var NEXT_ON_RED_TAG = stringTag("next-on-red", AGENT_NAME_PATTERN);
+10:+  const nextOnRed = NEXT_ON_RED_TAG.readProse(body);
+11:+    ...nextOnRed === undefined ? {} : { nextOnRed },
+12:+    ...to === "agent" && command === undefined && entry.nextOnRed !== undefined ? { onRed: entry.nextOnRed } : {},
+21:+var NEXT_ON_RED_TAG = stringTag("next-on-red", AGENT_NAME_PATTERN);
+22:+  const nextOnRed = NEXT_ON_RED_TAG.readProse(body);
+23:+    ...nextOnRed === undefined ? {} : { nextOnRed },
+24:+    ...to === "agent" && command === undefined && entry.nextOnRed !== undefined ? { onRed: entry.nextOnRed } : {},
+33:+var NEXT_ON_RED_TAG = stringTag("next-on-red", AGENT_NAME_PATTERN);
+126:+var NEXT_ON_RED_TAG = stringTag("next-on-red", AGENT_NAME_PATTERN);
+127:+  const nextOnRed = NEXT_ON_RED_TAG.readProse(body);
+128:+    ...nextOnRed === undefined ? {} : { nextOnRed },
+129:+    ...to === "agent" && command === undefined && entry.nextOnRed !== undefined ? { onRed: entry.nextOnRed } : {},
+138:+var NEXT_ON_RED_TAG = stringTag("next-on-red", AGENT_NAME_PATTERN);
+139:+  const nextOnRed = NEXT_ON_RED_TAG.readProse(body);
+140:+    ...nextOnRed === undefined ? {} : { nextOnRed },
+141:+    ...to === "agent" && command === undefined && entry.nextOnRed !== undefined ? { onRed: entry.nextOnRed } : {},
+150:+var NEXT_ON_RED_TAG = stringTag("next-on-red", AGENT_NAME_PATTERN);
+151:+  const nextOnRed = NEXT_ON_RED_TAG.readProse(body);
+152:+    ...nextOnRed === undefined ? {} : { nextOnRed },
+153:+    ...to === "agent" && command === undefined && entry.nextOnRed !== undefined ? { onRed: entry.nextOnRed } : {},
+154:+var NEXT_ON_RED_TAG = stringTag("next-on-red", AGENT_NAME_PATTERN);
+155:+    ...to === "agent" && command === undefined && entry.nextOnRed !== undefined ? { onRed: entry.nextOnRed } : {},
+164:+  const nextOnRed = NEXT_ON_RED_TAG.readProse(body);
+165:+    ...nextOnRed === undefined ? {} : { nextOnRed },
+174:+    ...to === "agent" && command === undefined && entry.nextOnRed !== undefined ? { onRed: entry.nextOnRed } : {},
+175:+var NEXT_ON_RED_TAG = stringTag("next-on-red", AGENT_NAME_PATTERN);
+176:+  const nextOnRed = NEXT_ON_RED_TAG.readProse(body);
+177:+    ...nextOnRed === undefined ? {} : { nextOnRed },
+186:+var NEXT_ON_RED_TAG = stringTag("next-on-red", AGENT_NAME_PATTERN);
+187:+  const nextOnRed = NEXT_ON_RED_TAG.readProse(body);
+188:+    ...nextOnRed === undefined ? {} : { nextOnRed },
+197:+var NEXT_ON_RED_TAG = stringTag("next-on-red", AGENT_NAME_PATTERN);
+198:+  const nextOnRed = NEXT_ON_RED_TAG.readProse(body);
+199:+    ...nextOnRed === undefined ? {} : { nextOnRed },
+208:+var NEXT_ON_RED_TAG = stringTag("next-on-red", AGENT_NAME_PATTERN);
+209:+  const nextOnRed = NEXT_ON_RED_TAG.readProse(body);
+210:+    ...nextOnRed === undefined ? {} : { nextOnRed },
+211:+    ...to === "agent" && command === undefined && entry.nextOnRed !== undefined ? { onRed: entry.nextOnRed } : {},
+220:+var NEXT_ON_RED_TAG = stringTag("next-on-red", AGENT_NAME_PATTERN);
+221:+  const nextOnRed = NEXT_ON_RED_TAG.readProse(body);
+222:+    ...nextOnRed === undefined ? {} : { nextOnRed },
+231:+var NEXT_ON_RED_TAG = stringTag("next-on-red", AGENT_NAME_PATTERN);
+232:+  const nextOnRed = NEXT_ON_RED_TAG.readProse(body);
+233:+    ...nextOnRed === undefined ? {} : { nextOnRed },
+234:+    ...to === "agent" && command === undefined && entry.nextOnRed !== undefined ? { onRed: entry.nextOnRed } : {},
+246:+var NEXT_ON_RED_TAG = stringTag("next-on-red", AGENT_NAME_PATTERN);
+247:+  const nextOnRed = NEXT_ON_RED_TAG.readProse(body);
+248:+    ...nextOnRed === undefined ? {} : { nextOnRed },
+249:+    ...to === "agent" && command === undefined && entry.nextOnRed !== undefined ? { onRed: entry.nextOnRed } : {},
+268:+var NEXT_ON_RED_TAG = stringTag("next-on-red", AGENT_NAME_PATTERN);
+269:+  const nextOnRed = NEXT_ON_RED_TAG.readProse(body);
+270:+    ...nextOnRed === undefined ? {} : { nextOnRed },
+279:+var NEXT_ON_RED_TAG = stringTag("next-on-red", AGENT_NAME_PATTERN);
+280:+    ...to === "agent" && command === undefined && entry.nextOnRed !== undefined ? { onRed: entry.nextOnRed } : {},
+281:+  const nextOnRed = NEXT_ON_RED_TAG.readProse(body);
+282:+    ...nextOnRed === undefined ? {} : { nextOnRed },
+291:+var NEXT_ON_RED_TAG = stringTag("next-on-red", AGENT_NAME_PATTERN);
+292:+  const nextOnRed = NEXT_ON_RED_TAG.readProse(body);
+293:+    ...nextOnRed === undefined ? {} : { nextOnRed },
+294:+    ...to === "agent" && command === undefined && entry.nextOnRed !== undefined ? { onRed: entry.nextOnRed } : {},
+303:+var NEXT_ON_RED_TAG = stringTag("next-on-red", AGENT_NAME_PATTERN);
+304:+    ...to === "agent" && command === undefined && entry.nextOnRed !== undefined ? { onRed: entry.nextOnRed } : {},
+305:+  const nextOnRed = NEXT_ON_RED_TAG.readProse(body);
+306:+    ...nextOnRed === undefined ? {} : { nextOnRed },
+315:+var NEXT_ON_RED_TAG = stringTag("next-on-red", AGENT_NAME_PATTERN);
+316:+  const nextOnRed = NEXT_ON_RED_TAG.readProse(body);
+317:+    ...nextOnRed === undefined ? {} : { nextOnRed },
+318:+    ...to === "agent" && command === undefined && entry.nextOnRed !== undefined ? { onRed: entry.nextOnRed } : {},
+327:+var NEXT_ON_RED_TAG = stringTag("next-on-red", AGENT_NAME_PATTERN);
+336:+var NEXT_ON_RED_TAG = stringTag("next-on-red", AGENT_NAME_PATTERN);
+337:+    ...to === "agent" && command === undefined && entry.nextOnRed !== undefined ? { onRed: entry.nextOnRed } : {},
+338:+  const nextOnRed = NEXT_ON_RED_TAG.readProse(body);
+339:+    ...nextOnRed === undefined ? {} : { nextOnRed },
+348:+var NEXT_ON_RED_TAG = stringTag("next-on-red", AGENT_NAME_PATTERN);
+349:+  const nextOnRed = NEXT_ON_RED_TAG.readProse(body);
+350:+    ...nextOnRed === undefined ? {} : { nextOnRed },
+362:+var NEXT_ON_RED_TAG = stringTag("next-on-red", AGENT_NAME_PATTERN);
+363:+  const nextOnRed = NEXT_ON_RED_TAG.readProse(body);
+364:+    ...nextOnRed === undefined ? {} : { nextOnRed },
+365:+    ...to === "agent" && command === undefined && entry.nextOnRed !== undefined ? { onRed: entry.nextOnRed } : {},
+372:-    const handoff = handoffOf(body);
+373:+    const handoff = handoffOf(body, handoffs.at(-1));
+382:+var NEXT_ON_RED_TAG = stringTag("next-on-red", AGENT_NAME_PATTERN);
+383:+  const nextOnRed = NEXT_ON_RED_TAG.readProse(body);
+384:+    ...nextOnRed === undefined ? {} : { nextOnRed },
+385:-function handoffOf(body) {
+386:+function handoffOf(body, newer) {
+389:+  const red = NEXT_ON_RED_TAG.readProse(body);
+400:-var TAG_PREFIX = `atomaton:`, EVERY_TAG_PATTERN, STOP_TAG, PERSON_ASKED_TAG, STOP_FROM_TAG, STOP_BY_MERGE_TAG, FREEZE_TAG, UNFREEZE_TAG, FREEZE_STOP_TAG, FROZEN_COMMAND_TAG, AUTO_MERGE_TAG, ENDED_TAG, TOOK_TAG, LEFT_FOR_PATROL_TAG, QUEUE_TAG, HANDOVER_TAG, SUPERSEDE_TAG, PARENT_ISSUE_TAG, WAITI
+401:+var TAG_PREFIX = `atomaton:`, EVERY_TAG_PATTERN, STOP_TAG, PERSON_ASKED_TAG, STOP_FROM_TAG, STOP_BY_MERGE_TAG, FREEZE_TAG, UNFREEZE_TAG, FREEZE_STOP_TAG, FROZEN_COMMAND_TAG, AUTO_MERGE_TAG, ENDED_TAG, TOOK_TAG, LEFT_FOR_PATROL_TAG, QUEUE_TAG, HANDOVER_TAG, SUPERSEDE_TAG, PARENT_ISSUE_TAG, WAITI
+402:+  NEXT_ON_RED_TAG = stringTag("next-on-red", AGENT_NAME_PATTERN);
+403:+  const nextOnRed = NEXT_ON_RED_TAG.readProse(body);
+404:+    ...nextOnRed === undefined ? {} : { nextOnRed },
+405:+    ...to === "agent" && command === undefined && entry.nextOnRed !== undefined ? { onRed: entry.nextOnRed } : {},
+414:-var TAG_PREFIX = `atomaton:`, EVERY_TAG_PATTERN, STOP_TAG, PERSON_ASKED_TAG, STOP_FROM_TAG, STOP_BY_MERGE_TAG, FREEZE_TAG, UNFREEZE_TAG, FREEZE_STOP_TAG, FROZEN_COMMAND_TAG, AUTO_MERGE_TAG, ENDED_TAG, TOOK_TAG, LEFT_FOR_PATROL_TAG, QUEUE_TAG, HANDOVER_TAG, SUPERSEDE_TAG, PARENT_ISSUE_TAG, WAITI
+415:+var TAG_PREFIX = `atomaton:`, EVERY_TAG_PATTERN, STOP_TAG, PERSON_ASKED_TAG, STOP_FROM_TAG, STOP_BY_MERGE_TAG, FREEZE_TAG, UNFREEZE_TAG, FREEZE_STOP_TAG, FROZEN_COMMAND_TAG, AUTO_MERGE_TAG, ENDED_TAG, TOOK_TAG, LEFT_FOR_PATROL_TAG, QUEUE_TAG, HANDOVER_TAG, SUPERSEDE_TAG, PARENT_ISSUE_TAG, WAITI
+416:+  NEXT_ON_RED_TAG = stringTag("next-on-red", AGENT_NAME_PATTERN);
+417:+  const nextOnRed = NEXT_ON_RED_TAG.readProse(body);
+418:+    ...nextOnRed === undefined ? {} : { nextOnRed },
+419:+    ...to === "agent" && command === undefined && entry.nextOnRed !== undefined ? { onRed: entry.nextOnRed } : {},
+428:+var NEXT_ON_RED_TAG = stringTag("next-on-red", AGENT_NAME_PATTERN);
+429:+  const nextOnRed = NEXT_ON_RED_TAG.readProse(body);
+430:+    ...nextOnRed === undefined ? {} : { nextOnRed },
+431:+    ...to === "agent" && command === undefined && entry.nextOnRed !== undefined ? { onRed: entry.nextOnRed } : {},
+442:+var NEXT_ON_RED_TAG = stringTag("next-on-red", AGENT_NAME_PATTERN);
+443:+  const nextOnRed = NEXT_ON_RED_TAG.readProse(body);
+444:+    ...nextOnRed === undefined ? {} : { nextOnRed },
+456:+var NEXT_ON_RED_TAG = stringTag("next-on-red", AGENT_NAME_PATTERN);
+465:+  const nextOnRed = NEXT_ON_RED_TAG.readProse(body);
+466:+    ...nextOnRed === undefined ? {} : { nextOnRed },
+467:+    ...to === "agent" && command === undefined && entry.nextOnRed !== undefined ? { onRed: entry.nextOnRed } : {},
+468:+var NEXT_ON_RED_TAG = stringTag("next-on-red", AGENT_NAME_PATTERN);
+477:+var NEXT_ON_RED_TAG = stringTag("next-on-red", AGENT_NAME_PATTERN);
+486:+var NEXT_ON_RED_TAG = stringTag("next-on-red", AGENT_NAME_PATTERN);
+498:-var TAG_PREFIX = `atomaton:`, EVERY_TAG_PATTERN, STOP_TAG, PERSON_ASKED_TAG, STOP_FROM_TAG, STOP_BY_MERGE_TAG, FREEZE_TAG, UNFREEZE_TAG, FREEZE_STOP_TAG, FROZEN_COMMAND_TAG, AUTO_MERGE_TAG, ENDED_TAG, TOOK_TAG, LEFT_FOR_PATROL_TAG, QUEUE_TAG, HANDOVER_TAG, SUPERSEDE_TAG, PARENT_ISSUE_TAG, WAITI
+499:+var TAG_PREFIX = `atomaton:`, EVERY_TAG_PATTERN, STOP_TAG, PERSON_ASKED_TAG, STOP_FROM_TAG, STOP_BY_MERGE_TAG, FREEZE_TAG, UNFREEZE_TAG, FREEZE_STOP_TAG, FROZEN_COMMAND_TAG, AUTO_MERGE_TAG, ENDED_TAG, TOOK_TAG, LEFT_FOR_PATROL_TAG, QUEUE_TAG, HANDOVER_TAG, SUPERSEDE_TAG, PARENT_ISSUE_TAG, WAITI
+500:+  NEXT_ON_RED_TAG = stringTag("next-on-red", AGENT_NAME_PATTERN);
+501:+  const nextOnRed = NEXT_ON_RED_TAG.readProse(body);
+502:+    ...nextOnRed === undefined ? {} : { nextOnRed },
+503:+    ...to === "agent" && command === undefined && entry.nextOnRed !== undefined ? { onRed: entry.nextOnRed } : {},
+518:+var NEXT_ON_RED_TAG = stringTag("next-on-red", AGENT_NAME_PATTERN);
+527:+var NEXT_ON_RED_TAG = stringTag("next-on-red", AGENT_NAME_PATTERN);
+536:+var NEXT_ON_RED_TAG = stringTag("next-on-red", AGENT_NAME_PATTERN);
+537:+  const nextOnRed = NEXT_ON_RED_TAG.readProse(body);
+538:+    ...nextOnRed === undefined ? {} : { nextOnRed },
+539:+    ...to === "agent" && command === undefined && entry.nextOnRed !== undefined ? { onRed: entry.nextOnRed } : {},
+548:+var NEXT_ON_RED_TAG = stringTag("next-on-red", AGENT_NAME_PATTERN);
+549:+  const nextOnRed = NEXT_ON_RED_TAG.readProse(body);
+550:+    ...nextOnRed === undefined ? {} : { nextOnRed },
+551:+    ...to === "agent" && command === undefined && entry.nextOnRed !== undefined ? { onRed: entry.nextOnRed } : {},
+560:+var NEXT_ON_RED_TAG = stringTag("next-on-red", AGENT_NAME_PATTERN);
+561:+    ...to === "agent" && command === undefined && entry.nextOnRed !== undefined ? { onRed: entry.nextOnRed } : {},
+562:+  const nextOnRed = NEXT_ON_RED_TAG.readProse(body);
+563:+    ...nextOnRed === undefined ? {} : { nextOnRed },
+572:+var NEXT_ON_RED_TAG = stringTag("next-on-red", AGENT_NAME_PATTERN);
+573:+  const nextOnRed = NEXT_ON_RED_TAG.readProse(body);
+574:+    ...nextOnRed === undefined ? {} : { nextOnRed },
+583:-var TAG_PREFIX = `atomaton:`, EVERY_TAG_PATTERN, STOP_TAG, PERSON_ASKED_TAG, STOP_FROM_TAG, STOP_BY_MERGE_TAG, FREEZE_TAG, UNFREEZE_TAG, FREEZE_STOP_TAG, FROZEN_COMMAND_TAG, AUTO_MERGE_TAG, ENDED_TAG, TOOK_TAG, LEFT_FOR_PATROL_TAG, QUEUE_TAG, HANDOVER_TAG, SUPERSEDE_TAG, PARENT_ISSUE_TAG, WAITI
+584:+var TAG_PREFIX = `atomaton:`, EVERY_TAG_PATTERN, STOP_TAG, PERSON_ASKED_TAG, STOP_FROM_TAG, STOP_BY_MERGE_TAG, FREEZE_TAG, UNFREEZE_TAG, FREEZE_STOP_TAG, FROZEN_COMMAND_TAG, AUTO_MERGE_TAG, ENDED_TAG, TOOK_TAG, LEFT_FOR_PATROL_TAG, QUEUE_TAG, HANDOVER_TAG, SUPERSEDE_TAG, PARENT_ISSUE_TAG, WAITI
+585:+  NEXT_ON_RED_TAG = stringTag("next-on-red", AGENT_NAME_PATTERN);
+586:+  const nextOnRed = NEXT_ON_RED_TAG.readProse(body);
+587:+    ...nextOnRed === undefined ? {} : { nextOnRed },
+588:+    ...to === "agent" && command === undefined && entry.nextOnRed !== undefined ? { onRed: entry.nextOnRed } : {},
+605:+var NEXT_ON_RED_TAG = stringTag("next-on-red", AGENT_NAME_PATTERN);
+606:-var TAG_PREFIX = `atomaton:`, EVERY_TAG_PATTERN, STOP_TAG, PERSON_ASKED_TAG, STOP_FROM_TAG, STOP_BY_MERGE_TAG, FREEZE_TAG, UNFREEZE_TAG, FREEZE_STOP_TAG, FROZEN_COMMAND_TAG, AUTO_MERGE_TAG, ENDED_TAG, TOOK_TAG, LEFT_FOR_PATROL_TAG, QUEUE_TAG, HANDOVER_TAG, SUPERSEDE_TAG, PARENT_ISSUE_TAG, WAITI
+607:+var TAG_PREFIX = `atomaton:`, EVERY_TAG_PATTERN, STOP_TAG, PERSON_ASKED_TAG, STOP_FROM_TAG, STOP_BY_MERGE_TAG, FREEZE_TAG, UNFREEZE_TAG, FREEZE_STOP_TAG, FROZEN_COMMAND_TAG, AUTO_MERGE_TAG, ENDED_TAG, TOOK_TAG, LEFT_FOR_PATROL_TAG, QUEUE_TAG, HANDOVER_TAG, SUPERSEDE_TAG, PARENT_ISSUE_TAG, WAITI
+608:+  NEXT_ON_RED_TAG = stringTag("next-on-red", AGENT_NAME_PATTERN);
+617:+  const nextOnRed = NEXT_ON_RED_TAG.readProse(body);
+618:+    ...nextOnRed === undefined ? {} : { nextOnRed },
+619:+    ...to === "agent" && command === undefined && entry.nextOnRed !== undefined ? { onRed: entry.nextOnRed } : {},
+628:+var NEXT_ON_RED_TAG = stringTag("next-on-red", AGENT_NAME_PATTERN);
+629:+  const nextOnRed = NEXT_ON_RED_TAG.readProse(body);
+630:+    ...nextOnRed === undefined ? {} : { nextOnRed },
+631:+    ...to === "agent" && command === undefined && entry.nextOnRed !== undefined ? { onRed: entry.nextOnRed } : {},
+640:-var TAG_PREFIX = `atomaton:`, EVERY_TAG_PATTERN, STOP_TAG, PERSON_ASKED_TAG, STOP_FROM_TAG, STOP_BY_MERGE_TAG, FREEZE_TAG, UNFREEZE_TAG, FREEZE_STOP_TAG, FROZEN_COMMAND_TAG, AUTO_MERGE_TAG, ENDED_TAG, TOOK_TAG, LEFT_FOR_PATROL_TAG, QUEUE_TAG, HANDOVER_TAG, SUPERSEDE_TAG, PARENT_ISSUE_TAG, WAITI
+641:+var TAG_PREFIX = `atomaton:`, EVERY_TAG_PATTERN, STOP_TAG, PERSON_ASKED_TAG, STOP_FROM_TAG, STOP_BY_MERGE_TAG, FREEZE_TAG, UNFREEZE_TAG, FREEZE_STOP_TAG, FROZEN_COMMAND_TAG, AUTO_MERGE_TAG, ENDED_TAG, TOOK_TAG, LEFT_FOR_PATROL_TAG, QUEUE_TAG, HANDOVER_TAG, SUPERSEDE_TAG, PARENT_ISSUE_TAG, WAITI
+642:+  NEXT_ON_RED_TAG = stringTag("next-on-red", AGENT_NAME_PATTERN);
+643:+  const nextOnRed = NEXT_ON_RED_TAG.readProse(body);
+644:+    ...nextOnRed === undefined ? {} : { nextOnRed },
+645:+    ...to === "agent" && command === undefined && entry.nextOnRed !== undefined ? { onRed: entry.nextOnRed } : {},
+662:+    ...to === "agent" && command === undefined && entry.nextOnRed !== undefined ? { onRed: entry.nextOnRed } : {},
+663:+var NEXT_ON_RED_TAG = stringTag("next-on-red", AGENT_NAME_PATTERN);
+664:+  const nextOnRed = NEXT_ON_RED_TAG.readProse(body);
+665:+    ...nextOnRed === undefined ? {} : { nextOnRed },
+674:+var NEXT_ON_RED_TAG = stringTag("next-on-red", AGENT_NAME_PATTERN);
+675:+  const nextOnRed = NEXT_ON_RED_TAG.readProse(body);
+676:+    ...nextOnRed === undefined ? {} : { nextOnRed },
+677:+    ...to === "agent" && command === undefined && entry.nextOnRed !== undefined ? { onRed: entry.nextOnRed } : {},
+678:+var NEXT_ON_RED_TAG = stringTag("next-on-red", AGENT_NAME_PATTERN);
+698:+var NEXT_ON_RED_TAG = stringTag("next-on-red", AGENT_NAME_PATTERN);
+709:+var NEXT_ON_RED_TAG = stringTag("next-on-red", AGENT_NAME_PATTERN);
+718:+var NEXT_ON_RED_TAG = stringTag("next-on-red", AGENT_NAME_PATTERN);
+784:+var NEXT_ON_RED_TAG = stringTag("next-on-red", AGENT_NAME_PATTERN);
+785:+  const nextOnRed = NEXT_ON_RED_TAG.readProse(body);
+786:+    ...nextOnRed === undefined ? {} : { nextOnRed },
+795:+var NEXT_ON_RED_TAG = stringTag("next-on-red", AGENT_NAME_PATTERN);
+804:+var NEXT_ON_RED_TAG = stringTag("next-on-red", AGENT_NAME_PATTERN);
+805:+    ...to === "agent" && command === undefined && entry.nextOnRed !== undefined ? { onRed: entry.nextOnRed } : {},
+806:+  const nextOnRed = NEXT_ON_RED_TAG.readProse(body);
+807:+    ...nextOnRed === undefined ? {} : { nextOnRed },
+816:+var NEXT_ON_RED_TAG = stringTag("next-on-red", AGENT_NAME_PATTERN);
+817:+  const nextOnRed = NEXT_ON_RED_TAG.readProse(body);
+818:+    ...nextOnRed === undefined ? {} : { nextOnRed },
+819:+    ...to === "agent" && command === undefined && entry.nextOnRed !== undefined ? { onRed: entry.nextOnRed } : {},
+828:+var NEXT_ON_RED_TAG = stringTag("next-on-red", AGENT_NAME_PATTERN);
+863:+    ...to === "agent" && command === undefined && entry.nextOnRed !== undefined ? { onRed: entry.nextOnRed } : {},
+872:+var NEXT_ON_RED_TAG = stringTag("next-on-red", AGENT_NAME_PATTERN);
+873:+  const nextOnRed = NEXT_ON_RED_TAG.readProse(body);
+874:+    ...nextOnRed === undefined ? {} : { nextOnRed },
+875:+var NEXT_ON_RED_TAG = stringTag("next-on-red", AGENT_NAME_PATTERN);
+884:+  const nextOnRed = NEXT_ON_RED_TAG.readProse(body);
+885:+    ...nextOnRed === undefined ? {} : { nextOnRed },
+886:+    ...to === "agent" && command === undefined && entry.nextOnRed !== undefined ? { onRed: entry.nextOnRed } : {},
+887:+var NEXT_ON_RED_TAG = stringTag("next-on-red", AGENT_NAME_PATTERN);
+896:+  const nextOnRed = NEXT_ON_RED_TAG.readProse(body);
+897:+    ...nextOnRed === undefined ? {} : { nextOnRed },
+898:+    ...to === "agent" && command === undefined && entry.nextOnRed !== undefined ? { onRed: entry.nextOnRed } : {},
+907:+var NEXT_ON_RED_TAG = stringTag("next-on-red", AGENT_NAME_PATTERN);
+908:+    ...to === "agent" && command === undefined && entry.nextOnRed !== undefined ? { onRed: entry.nextOnRed } : {},
+909:+  const nextOnRed = NEXT_ON_RED_TAG.readProse(body);
+910:+    ...nextOnRed === undefined ? {} : { nextOnRed },
+921:+var NEXT_ON_RED_TAG = stringTag("next-on-red", AGENT_NAME_PATTERN);
+922:+    ...to === "agent" && command === undefined && entry.nextOnRed !== undefined ? { onRed: entry.nextOnRed } : {},
+923:+  const nextOnRed = NEXT_ON_RED_TAG.readProse(body);
+924:+    ...nextOnRed === undefined ? {} : { nextOnRed },
+941:+    ...to === "agent" && command === undefined && entry.nextOnRed !== undefined ? { onRed: entry.nextOnRed } : {},
+943:+    return `the request on the thread waited for the checks of ${request.staleSha.slice(0, 7)}, and a newer commit has arrived since`;
+946:+  const split = request !== undefined && "onRed" in request;
+947:+  const chosen = split && !conclusionPassed(conclusion) ? request?.onRed : request?.addressee;
+951:-    if (handedOn)
+958:+var NEXT_ON_RED_TAG = stringTag("next-on-red", AGENT_NAME_PATTERN);
+959:+  const nextOnRed = NEXT_ON_RED_TAG.readProse(body);
+960:+    ...nextOnRed === undefined ? {} : { nextOnRed },
+971:+    ...request.onRed === undefined ? {} : { onRed: addresseeOf(resolve(request.onRed)) }
+974:+    return waitingForChecks(readRequest(repo, number), headSha)?.onRed !== undefined;
+980:-  const ci = machineryProblems.length > 0 || deliverableProblems.length > 0 || cannotCheck !== "" || unfinished !== "" ? { conclusion: "", runId: 0, runStatus: "", runUrl: "", refused: "" } : runCiAndWait(repo, values.number ?? "", workflow, branch, headSha, Number(values["timeout-seconds"] ?? 
+981:+  const ci = machineryProblems.length > 0 || deliverableProblems.length > 0 || cannotCheck !== "" || unfinished !== "" ? { conclusion: "", runId: 0, runStatus: "", runUrl: "", refused: "" } : runCiAndWait(repo, values.number ?? "", workflow, branch, headSha, Number(values["timeout-seconds"] ?? 
+982:-  const request = requestToStart(waiting === undefined ? undefined : validationRequestOf(waiting, resolver), command !== undefined ? validationRequestOf(command, resolver) : inBody === undefined ? undefined : { claim: inBody.claim, to: "agent", addressee: inBody.agent }, latest?.hold ?? { kind:
+983:+  const waitsElsewhere = asked?.state === "waiting" && asked.when.kind === "checks" && waiting === undefined;
+989:+  const stale = waiting === undefined && asked?.state === "waiting" && asked.when.kind === "checks" && asked.to === "agent" && stillTheHead ? { claim: { kind: "comment", id: asked.ask }, to: "agent", staleSha: asked.when.sha } : undefined;
+990:+  const current = requestToStart(waiting === undefined ? undefined : validationRequestOf(waiting, resolver), command !== undefined ? validationRequestOf(command, resolver) : inBody === undefined ? undefined : { claim: inBody.claim, to: "agent", addressee: inBody.agent }, latest?.hold ?? { kind:
+996:-    if (standing.readable && standing.machineryHold !== undefined && standing.newestTurnEvent?.id === standing.machineryHold) {
+997:-      const released = commentOnWithIdDetailed(repo, values.number ?? "", holdReleasedRecord());
+999:+    const holding = standing.readable && standing.machineryHold !== undefined && standing.newestTurnEvent?.id === standing.machineryHold;
+1000:+    if (holding || answers !== undefined) {
+1001:+      const released = commentOnWithIdDetailed(repo, values.number ?? "", holdReleasedRecord(answers));
+1020:+var NEXT_ON_RED_TAG = stringTag("next-on-red", AGENT_NAME_PATTERN);
+1029:+var NEXT_ON_RED_TAG = stringTag("next-on-red", AGENT_NAME_PATTERN);
+1030:+var NEXT_ON_RED_TAG = stringTag("next-on-red", AGENT_NAME_PATTERN);
+1042:+    ...to === "agent" && command === undefined && entry.nextOnRed !== undefined ? { onRed: entry.nextOnRed } : {},
+1043:+  const nextOnRed = NEXT_ON_RED_TAG.readProse(body);
+1044:+    ...nextOnRed === undefined ? {} : { nextOnRed },
+1045:-  reviewer: stringType().describe("The pull request's next holder, as one value -- required, because there is no way to open a " + "pull request without saying who takes it next. Pass an existing agent's name (for example " + `'reviewer') and that agent is dispatched once CI passes. Pass "" to
+1046:+  reviewer: stringType().describe("The pull request's next holder, as one value -- required, because there is no way to open a " + "pull request without saying who takes it next. Pass an existing agent's name (for example " + `'reviewer') and that agent is dispatched once CI passes. Pass "" to
+1047:+  on_red: stringType().optional().describe("The agent dispatched when CI does not pass, required when `reviewer` names an agent and refused when " + 'it is "". Name `reviewer`\'s own value when the red is intended (tests committed before the ' + "implementation), and the agent that fixes it ot
+1051:+  on_red: stringType().describe("The agent dispatched when CI does not pass: an existing agent's name."),
+1081:+  const redGiven = (a.on_red ?? "").trim();
+1082:+  if (reviewer === "" && redGiven !== "") {
+1083:+    mcpFail(`\`on_red\` names an agent to start after CI, and \`reviewer: ""\` hands the pull request to a person. Drop one of them.`);
+1085:+  const onRed = reviewer === "" ? "" : agentArgument("on_red", redGiven);
+1086:-    const next = reviewer ? `Running CI; \`${reviewer}\` follows if it passes.` : "Running CI.";
+1087:+    const next = reviewer ? `Running CI; \`${reviewer}\` follows if it passes, \`${onRed}\` if it does not.` : "Running CI.";
+1088:+      NEXT_ON_RED_TAG.write(onRed),
+1090:+function handOffAfterCi(a) {
+1093:+    mcpFail("hand_off_after_ci works on a pull request run. To open a pull request, call create_pr with `reviewer` and `on_red`.");
+1096:+  const onRed = agentArgument("on_red", a.on_red);
+1120:+    ENDED_TAG.write({ verb: "waiting", answers, run, to: "agent", checksSha: head }),
+1122:+    NEXT_ON_RED_TAG.write(onRed),
+1125:+    `Atomaton: waiting for CI on ${head.slice(0, 7)}. \`${onGreen}\` follows if it passes, \`${onRed}\` if it does not.`
+1131:+  logOp("hand_off_after_ci", { number, onGreen, onRed });
+1144:-    description: "Create a pull request from the checked-out Atomaton branch and return its number, URL and base. The base is resolved from the tree and is not yours to choose: a sub-issue's pull request targets its parent's branch (created here if it is not on origin yet; the call is refused 
+1145:+    description: "Create a pull request from the checked-out Atomaton branch and return its number, URL and base. The base is resolved from the tree and is not yours to choose: a sub-issue's pull request targets its parent's branch (created here if it is not on origin yet; the call is refused 
+1148:+    description: "End this pull request run by handing the pull request on once CI has judged its head: `on_green` is dispatched when CI passes and `on_red` when it does not. Call commit_and_push first: local HEAD must be the pull request's head, with a clean worktree. CI that already finished
+1150:+    handler: handOffAfterCi

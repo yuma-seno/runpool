@@ -1,0 +1,406 @@
+.github/atomaton-runtime/scripts/aggregate-sub-issues.ts:2699:  const conditionKeys = keys?.when ?? CONDITION_KEYS;
+.github/atomaton-runtime/scripts/aggregate-sub-issues.ts:2722:    if (!isRecord3(entry.when)) {
+.github/atomaton-runtime/scripts/aggregate-sub-issues.ts:2726:    const declared = entry.when;
+.github/atomaton-runtime/scripts/aggregate-sub-issues.ts:2733:      filesAdded: readPatterns(declared.files_added, `${where}.when.files_added`, problems),
+.github/atomaton-runtime/scripts/aggregate-sub-issues.ts:2734:      filesRemoved: readPatterns(declared.files_removed, `${where}.when.files_removed`, problems),
+.github/atomaton-runtime/scripts/aggregate-sub-issues.ts:2735:      filesModified: readPatterns(declared.files_modified, `${where}.when.files_modified`, problems),
+.github/atomaton-runtime/scripts/aggregate-sub-issues.ts:2736:      filesChanged: readPatterns(declared.files_changed, `${where}.when.files_changed`, problems),
+.github/atomaton-runtime/scripts/aggregate-sub-issues.ts:2737:      labels: readLabels(declared.labels, `${where}.when.labels`, problems),
+.github/atomaton-runtime/scripts/aggregate-sub-issues.ts:2738:      titleMatches: readTitleMatches(declared.title_matches, `${where}.when.title_matches`, problems)
+.github/atomaton-runtime/scripts/aggregate-sub-issues.ts:4101:  if (treeHold([own, ...reads.hold.above()]).kind === "none")
+.github/atomaton-runtime/scripts/auto-merge.ts:2549:  const conditionKeys = keys?.when ?? CONDITION_KEYS;
+.github/atomaton-runtime/scripts/auto-merge.ts:2572:    if (!isRecord3(entry.when)) {
+.github/atomaton-runtime/scripts/auto-merge.ts:2576:    const declared = entry.when;
+.github/atomaton-runtime/scripts/auto-merge.ts:2583:      filesAdded: readPatterns(declared.files_added, `${where}.when.files_added`, problems),
+.github/atomaton-runtime/scripts/auto-merge.ts:2584:      filesRemoved: readPatterns(declared.files_removed, `${where}.when.files_removed`, problems),
+.github/atomaton-runtime/scripts/auto-merge.ts:2585:      filesModified: readPatterns(declared.files_modified, `${where}.when.files_modified`, problems),
+.github/atomaton-runtime/scripts/auto-merge.ts:2586:      filesChanged: readPatterns(declared.files_changed, `${where}.when.files_changed`, problems),
+.github/atomaton-runtime/scripts/auto-merge.ts:2587:      labels: readLabels(declared.labels, `${where}.when.labels`, problems),
+.github/atomaton-runtime/scripts/auto-merge.ts:2588:      titleMatches: readTitleMatches(declared.title_matches, `${where}.when.title_matches`, problems)
+.github/atomaton-runtime/scripts/auto-merge.ts:3436:  if (treeHold([own, ...reads.hold.above()]).kind === "none")
+.github/atomaton-runtime/scripts/claim-turn.ts:2501:  const conditionKeys = keys?.when ?? CONDITION_KEYS;
+.github/atomaton-runtime/scripts/claim-turn.ts:2524:    if (!isRecord3(entry.when)) {
+.github/atomaton-runtime/scripts/claim-turn.ts:2528:    const declared = entry.when;
+.github/atomaton-runtime/scripts/claim-turn.ts:2535:      filesAdded: readPatterns(declared.files_added, `${where}.when.files_added`, problems),
+.github/atomaton-runtime/scripts/claim-turn.ts:2536:      filesRemoved: readPatterns(declared.files_removed, `${where}.when.files_removed`, problems),
+.github/atomaton-runtime/scripts/claim-turn.ts:2537:      filesModified: readPatterns(declared.files_modified, `${where}.when.files_modified`, problems),
+.github/atomaton-runtime/scripts/claim-turn.ts:2538:      filesChanged: readPatterns(declared.files_changed, `${where}.when.files_changed`, problems),
+.github/atomaton-runtime/scripts/claim-turn.ts:2539:      labels: readLabels(declared.labels, `${where}.when.labels`, problems),
+.github/atomaton-runtime/scripts/claim-turn.ts:2540:      titleMatches: readTitleMatches(declared.title_matches, `${where}.when.title_matches`, problems)
+.github/atomaton-runtime/scripts/claim-turn.ts:3605:  if (treeHold([own, ...reads.hold.above()]).kind === "none")
+.github/atomaton-runtime/scripts/close-with-remove-branch.ts:2421:  if (treeHold([own, ...reads.hold.above()]).kind === "none")
+.github/atomaton-runtime/scripts/decide-reask.ts:2749:  const conditionKeys = keys?.when ?? CONDITION_KEYS;
+.github/atomaton-runtime/scripts/decide-reask.ts:2772:    if (!isRecord3(entry.when)) {
+.github/atomaton-runtime/scripts/decide-reask.ts:2776:    const declared = entry.when;
+.github/atomaton-runtime/scripts/decide-reask.ts:2783:      filesAdded: readPatterns(declared.files_added, `${where}.when.files_added`, problems),
+.github/atomaton-runtime/scripts/decide-reask.ts:2784:      filesRemoved: readPatterns(declared.files_removed, `${where}.when.files_removed`, problems),
+.github/atomaton-runtime/scripts/decide-reask.ts:2785:      filesModified: readPatterns(declared.files_modified, `${where}.when.files_modified`, problems),
+.github/atomaton-runtime/scripts/decide-reask.ts:2786:      filesChanged: readPatterns(declared.files_changed, `${where}.when.files_changed`, problems),
+.github/atomaton-runtime/scripts/decide-reask.ts:2787:      labels: readLabels(declared.labels, `${where}.when.labels`, problems),
+.github/atomaton-runtime/scripts/decide-reask.ts:2788:      titleMatches: readTitleMatches(declared.title_matches, `${where}.when.title_matches`, problems)
+.github/atomaton-runtime/scripts/decide-reask.ts:4017:  if (treeHold([own, ...reads.hold.above()]).kind === "none")
+.github/atomaton-runtime/scripts/decide-turn-ending.ts:657:  if (treeHold([own, ...reads.hold.above()]).kind === "none")
+.github/atomaton-runtime/scripts/decide-turn-ending.ts:2892:  const conditionKeys = keys?.when ?? CONDITION_KEYS;
+.github/atomaton-runtime/scripts/decide-turn-ending.ts:2915:    if (!isRecord3(entry.when)) {
+.github/atomaton-runtime/scripts/decide-turn-ending.ts:2919:    const declared = entry.when;
+.github/atomaton-runtime/scripts/decide-turn-ending.ts:2926:      filesAdded: readPatterns(declared.files_added, `${where}.when.files_added`, problems),
+.github/atomaton-runtime/scripts/decide-turn-ending.ts:2927:      filesRemoved: readPatterns(declared.files_removed, `${where}.when.files_removed`, problems),
+.github/atomaton-runtime/scripts/decide-turn-ending.ts:2928:      filesModified: readPatterns(declared.files_modified, `${where}.when.files_modified`, problems),
+.github/atomaton-runtime/scripts/decide-turn-ending.ts:2929:      filesChanged: readPatterns(declared.files_changed, `${where}.when.files_changed`, problems),
+.github/atomaton-runtime/scripts/decide-turn-ending.ts:2930:      labels: readLabels(declared.labels, `${where}.when.labels`, problems),
+.github/atomaton-runtime/scripts/decide-turn-ending.ts:2931:      titleMatches: readTitleMatches(declared.title_matches, `${where}.when.title_matches`, problems)
+.github/atomaton-runtime/scripts/dispatch-agent.ts:1516:  if (treeHold([own, ...reads.hold.above()]).kind === "none")
+.github/atomaton-runtime/scripts/dispatch-agent.ts:3370:  const conditionKeys = keys?.when ?? CONDITION_KEYS;
+.github/atomaton-runtime/scripts/dispatch-agent.ts:3393:    if (!isRecord3(entry.when)) {
+.github/atomaton-runtime/scripts/dispatch-agent.ts:3397:    const declared = entry.when;
+.github/atomaton-runtime/scripts/dispatch-agent.ts:3404:      filesAdded: readPatterns(declared.files_added, `${where}.when.files_added`, problems),
+.github/atomaton-runtime/scripts/dispatch-agent.ts:3405:      filesRemoved: readPatterns(declared.files_removed, `${where}.when.files_removed`, problems),
+.github/atomaton-runtime/scripts/dispatch-agent.ts:3406:      filesModified: readPatterns(declared.files_modified, `${where}.when.files_modified`, problems),
+.github/atomaton-runtime/scripts/dispatch-agent.ts:3407:      filesChanged: readPatterns(declared.files_changed, `${where}.when.files_changed`, problems),
+.github/atomaton-runtime/scripts/dispatch-agent.ts:3408:      labels: readLabels(declared.labels, `${where}.when.labels`, problems),
+.github/atomaton-runtime/scripts/dispatch-agent.ts:3409:      titleMatches: readTitleMatches(declared.title_matches, `${where}.when.title_matches`, problems)
+.github/atomaton-runtime/scripts/dispatch-ci.ts:1765:  const conditionKeys = keys?.when ?? CONDITION_KEYS;
+.github/atomaton-runtime/scripts/dispatch-ci.ts:1788:    if (!isRecord3(entry.when)) {
+.github/atomaton-runtime/scripts/dispatch-ci.ts:1792:    const declared = entry.when;
+.github/atomaton-runtime/scripts/dispatch-ci.ts:1799:      filesAdded: readPatterns(declared.files_added, `${where}.when.files_added`, problems),
+.github/atomaton-runtime/scripts/dispatch-ci.ts:1800:      filesRemoved: readPatterns(declared.files_removed, `${where}.when.files_removed`, problems),
+.github/atomaton-runtime/scripts/dispatch-ci.ts:1801:      filesModified: readPatterns(declared.files_modified, `${where}.when.files_modified`, problems),
+.github/atomaton-runtime/scripts/dispatch-ci.ts:1802:      filesChanged: readPatterns(declared.files_changed, `${where}.when.files_changed`, problems),
+.github/atomaton-runtime/scripts/dispatch-ci.ts:1803:      labels: readLabels(declared.labels, `${where}.when.labels`, problems),
+.github/atomaton-runtime/scripts/dispatch-ci.ts:1804:      titleMatches: readTitleMatches(declared.title_matches, `${where}.when.title_matches`, problems)
+.github/atomaton-runtime/scripts/dispatch-deploy-entry.ts:1765:  const conditionKeys = keys?.when ?? CONDITION_KEYS;
+.github/atomaton-runtime/scripts/dispatch-deploy-entry.ts:1788:    if (!isRecord3(entry.when)) {
+.github/atomaton-runtime/scripts/dispatch-deploy-entry.ts:1792:    const declared = entry.when;
+.github/atomaton-runtime/scripts/dispatch-deploy-entry.ts:1799:      filesAdded: readPatterns(declared.files_added, `${where}.when.files_added`, problems),
+.github/atomaton-runtime/scripts/dispatch-deploy-entry.ts:1800:      filesRemoved: readPatterns(declared.files_removed, `${where}.when.files_removed`, problems),
+.github/atomaton-runtime/scripts/dispatch-deploy-entry.ts:1801:      filesModified: readPatterns(declared.files_modified, `${where}.when.files_modified`, problems),
+.github/atomaton-runtime/scripts/dispatch-deploy-entry.ts:1802:      filesChanged: readPatterns(declared.files_changed, `${where}.when.files_changed`, problems),
+.github/atomaton-runtime/scripts/dispatch-deploy-entry.ts:1803:      labels: readLabels(declared.labels, `${where}.when.labels`, problems),
+.github/atomaton-runtime/scripts/dispatch-deploy-entry.ts:1804:      titleMatches: readTitleMatches(declared.title_matches, `${where}.when.title_matches`, problems)
+.github/atomaton-runtime/scripts/dispatch-if-siblings-done.ts:2699:  const conditionKeys = keys?.when ?? CONDITION_KEYS;
+.github/atomaton-runtime/scripts/dispatch-if-siblings-done.ts:2722:    if (!isRecord3(entry.when)) {
+.github/atomaton-runtime/scripts/dispatch-if-siblings-done.ts:2726:    const declared = entry.when;
+.github/atomaton-runtime/scripts/dispatch-if-siblings-done.ts:2733:      filesAdded: readPatterns(declared.files_added, `${where}.when.files_added`, problems),
+.github/atomaton-runtime/scripts/dispatch-if-siblings-done.ts:2734:      filesRemoved: readPatterns(declared.files_removed, `${where}.when.files_removed`, problems),
+.github/atomaton-runtime/scripts/dispatch-if-siblings-done.ts:2735:      filesModified: readPatterns(declared.files_modified, `${where}.when.files_modified`, problems),
+.github/atomaton-runtime/scripts/dispatch-if-siblings-done.ts:2736:      filesChanged: readPatterns(declared.files_changed, `${where}.when.files_changed`, problems),
+.github/atomaton-runtime/scripts/dispatch-if-siblings-done.ts:2737:      labels: readLabels(declared.labels, `${where}.when.labels`, problems),
+.github/atomaton-runtime/scripts/dispatch-if-siblings-done.ts:2738:      titleMatches: readTitleMatches(declared.title_matches, `${where}.when.title_matches`, problems)
+.github/atomaton-runtime/scripts/dispatch-if-siblings-done.ts:4101:  if (treeHold([own, ...reads.hold.above()]).kind === "none")
+.github/atomaton-runtime/scripts/dispatch-new-tags.ts:1765:  const conditionKeys = keys?.when ?? CONDITION_KEYS;
+.github/atomaton-runtime/scripts/dispatch-new-tags.ts:1788:    if (!isRecord3(entry.when)) {
+.github/atomaton-runtime/scripts/dispatch-new-tags.ts:1792:    const declared = entry.when;
+.github/atomaton-runtime/scripts/dispatch-new-tags.ts:1799:      filesAdded: readPatterns(declared.files_added, `${where}.when.files_added`, problems),
+.github/atomaton-runtime/scripts/dispatch-new-tags.ts:1800:      filesRemoved: readPatterns(declared.files_removed, `${where}.when.files_removed`, problems),
+.github/atomaton-runtime/scripts/dispatch-new-tags.ts:1801:      filesModified: readPatterns(declared.files_modified, `${where}.when.files_modified`, problems),
+.github/atomaton-runtime/scripts/dispatch-new-tags.ts:1802:      filesChanged: readPatterns(declared.files_changed, `${where}.when.files_changed`, problems),
+.github/atomaton-runtime/scripts/dispatch-new-tags.ts:1803:      labels: readLabels(declared.labels, `${where}.when.labels`, problems),
+.github/atomaton-runtime/scripts/dispatch-new-tags.ts:1804:      titleMatches: readTitleMatches(declared.title_matches, `${where}.when.title_matches`, problems)
+.github/atomaton-runtime/scripts/dispatch-post-merge.ts:2648:  const conditionKeys = keys?.when ?? CONDITION_KEYS;
+.github/atomaton-runtime/scripts/dispatch-post-merge.ts:2671:    if (!isRecord3(entry.when)) {
+.github/atomaton-runtime/scripts/dispatch-post-merge.ts:2675:    const declared = entry.when;
+.github/atomaton-runtime/scripts/dispatch-post-merge.ts:2682:      filesAdded: readPatterns(declared.files_added, `${where}.when.files_added`, problems),
+.github/atomaton-runtime/scripts/dispatch-post-merge.ts:2683:      filesRemoved: readPatterns(declared.files_removed, `${where}.when.files_removed`, problems),
+.github/atomaton-runtime/scripts/dispatch-post-merge.ts:2684:      filesModified: readPatterns(declared.files_modified, `${where}.when.files_modified`, problems),
+.github/atomaton-runtime/scripts/dispatch-post-merge.ts:2685:      filesChanged: readPatterns(declared.files_changed, `${where}.when.files_changed`, problems),
+.github/atomaton-runtime/scripts/dispatch-post-merge.ts:2686:      labels: readLabels(declared.labels, `${where}.when.labels`, problems),
+.github/atomaton-runtime/scripts/dispatch-post-merge.ts:2687:      titleMatches: readTitleMatches(declared.title_matches, `${where}.when.title_matches`, problems)
+.github/atomaton-runtime/scripts/dispatch-post-merge.ts:3897:  if (treeHold([own, ...reads.hold.above()]).kind === "none")
+.github/atomaton-runtime/scripts/dispatch-post-merge.ts:5235:  if (hold.kind === "none")
+.github/atomaton-runtime/scripts/dispatch-pr-validation.ts:2409:  if (treeHold([own, ...reads.hold.above()]).kind === "none")
+.github/atomaton-runtime/scripts/expire-checks-wait.ts:1385:  if (treeHold([own, ...reads.hold.above()]).kind === "none")
+.github/atomaton-runtime/scripts/expire-checks-wait.ts:2925:  const conditionKeys = keys?.when ?? CONDITION_KEYS;
+.github/atomaton-runtime/scripts/expire-checks-wait.ts:2948:    if (!isRecord3(entry.when)) {
+.github/atomaton-runtime/scripts/expire-checks-wait.ts:2952:    const declared = entry.when;
+.github/atomaton-runtime/scripts/expire-checks-wait.ts:2959:      filesAdded: readPatterns(declared.files_added, `${where}.when.files_added`, problems),
+.github/atomaton-runtime/scripts/expire-checks-wait.ts:2960:      filesRemoved: readPatterns(declared.files_removed, `${where}.when.files_removed`, problems),
+.github/atomaton-runtime/scripts/expire-checks-wait.ts:2961:      filesModified: readPatterns(declared.files_modified, `${where}.when.files_modified`, problems),
+.github/atomaton-runtime/scripts/expire-checks-wait.ts:2962:      filesChanged: readPatterns(declared.files_changed, `${where}.when.files_changed`, problems),
+.github/atomaton-runtime/scripts/expire-checks-wait.ts:2963:      labels: readLabels(declared.labels, `${where}.when.labels`, problems),
+.github/atomaton-runtime/scripts/expire-checks-wait.ts:2964:      titleMatches: readTitleMatches(declared.title_matches, `${where}.when.title_matches`, problems)
+.github/atomaton-runtime/scripts/freeze-guard.ts:1246:  if (treeHold([own, ...reads.hold.above()]).kind === "none")
+.github/atomaton-runtime/scripts/guard-comment-during-run.ts:1407:  if (treeHold([own, ...reads.hold.above()]).kind === "none")
+.github/atomaton-runtime/scripts/guard-comment-during-run.ts:2925:  const conditionKeys = keys?.when ?? CONDITION_KEYS;
+.github/atomaton-runtime/scripts/guard-comment-during-run.ts:2948:    if (!isRecord3(entry.when)) {
+.github/atomaton-runtime/scripts/guard-comment-during-run.ts:2952:    const declared = entry.when;
+.github/atomaton-runtime/scripts/guard-comment-during-run.ts:2959:      filesAdded: readPatterns(declared.files_added, `${where}.when.files_added`, problems),
+.github/atomaton-runtime/scripts/guard-comment-during-run.ts:2960:      filesRemoved: readPatterns(declared.files_removed, `${where}.when.files_removed`, problems),
+.github/atomaton-runtime/scripts/guard-comment-during-run.ts:2961:      filesModified: readPatterns(declared.files_modified, `${where}.when.files_modified`, problems),
+.github/atomaton-runtime/scripts/guard-comment-during-run.ts:2962:      filesChanged: readPatterns(declared.files_changed, `${where}.when.files_changed`, problems),
+.github/atomaton-runtime/scripts/guard-comment-during-run.ts:2963:      labels: readLabels(declared.labels, `${where}.when.labels`, problems),
+.github/atomaton-runtime/scripts/guard-comment-during-run.ts:2964:      titleMatches: readTitleMatches(declared.title_matches, `${where}.when.title_matches`, problems)
+.github/atomaton-runtime/scripts/launch-gate.ts:2711:  const conditionKeys = keys?.when ?? CONDITION_KEYS;
+.github/atomaton-runtime/scripts/launch-gate.ts:2734:    if (!isRecord3(entry.when)) {
+.github/atomaton-runtime/scripts/launch-gate.ts:2738:    const declared = entry.when;
+.github/atomaton-runtime/scripts/launch-gate.ts:2745:      filesAdded: readPatterns(declared.files_added, `${where}.when.files_added`, problems),
+.github/atomaton-runtime/scripts/launch-gate.ts:2746:      filesRemoved: readPatterns(declared.files_removed, `${where}.when.files_removed`, problems),
+.github/atomaton-runtime/scripts/launch-gate.ts:2747:      filesModified: readPatterns(declared.files_modified, `${where}.when.files_modified`, problems),
+.github/atomaton-runtime/scripts/launch-gate.ts:2748:      filesChanged: readPatterns(declared.files_changed, `${where}.when.files_changed`, problems),
+.github/atomaton-runtime/scripts/launch-gate.ts:2749:      labels: readLabels(declared.labels, `${where}.when.labels`, problems),
+.github/atomaton-runtime/scripts/launch-gate.ts:2750:      titleMatches: readTitleMatches(declared.title_matches, `${where}.when.title_matches`, problems)
+.github/atomaton-runtime/scripts/launch-gate.ts:4056:  if (treeHold([own, ...reads.hold.above()]).kind === "none")
+.github/atomaton-runtime/scripts/launch-gate.ts:5598:  if (hold.kind === "none")
+.github/atomaton-runtime/scripts/manage-turn-labels.ts:1454:  const conditionKeys = keys?.when ?? CONDITION_KEYS;
+.github/atomaton-runtime/scripts/manage-turn-labels.ts:1477:    if (!isRecord3(entry.when)) {
+.github/atomaton-runtime/scripts/manage-turn-labels.ts:1481:    const declared = entry.when;
+.github/atomaton-runtime/scripts/manage-turn-labels.ts:1488:      filesAdded: readPatterns(declared.files_added, `${where}.when.files_added`, problems),
+.github/atomaton-runtime/scripts/manage-turn-labels.ts:1489:      filesRemoved: readPatterns(declared.files_removed, `${where}.when.files_removed`, problems),
+.github/atomaton-runtime/scripts/manage-turn-labels.ts:1490:      filesModified: readPatterns(declared.files_modified, `${where}.when.files_modified`, problems),
+.github/atomaton-runtime/scripts/manage-turn-labels.ts:1491:      filesChanged: readPatterns(declared.files_changed, `${where}.when.files_changed`, problems),
+.github/atomaton-runtime/scripts/manage-turn-labels.ts:1492:      labels: readLabels(declared.labels, `${where}.when.labels`, problems),
+.github/atomaton-runtime/scripts/manage-turn-labels.ts:1493:      titleMatches: readTitleMatches(declared.title_matches, `${where}.when.title_matches`, problems)
+.github/atomaton-runtime/scripts/manage-turn-labels.ts:3629:  if (treeHold([own, ...reads.hold.above()]).kind === "none")
+.github/atomaton-runtime/scripts/merge-queue.ts:3220:  const conditionKeys = keys?.when ?? CONDITION_KEYS;
+.github/atomaton-runtime/scripts/merge-queue.ts:3243:    if (!isRecord3(entry.when)) {
+.github/atomaton-runtime/scripts/merge-queue.ts:3247:    const declared = entry.when;
+.github/atomaton-runtime/scripts/merge-queue.ts:3254:      filesAdded: readPatterns(declared.files_added, `${where}.when.files_added`, problems),
+.github/atomaton-runtime/scripts/merge-queue.ts:3255:      filesRemoved: readPatterns(declared.files_removed, `${where}.when.files_removed`, problems),
+.github/atomaton-runtime/scripts/merge-queue.ts:3256:      filesModified: readPatterns(declared.files_modified, `${where}.when.files_modified`, problems),
+.github/atomaton-runtime/scripts/merge-queue.ts:3257:      filesChanged: readPatterns(declared.files_changed, `${where}.when.files_changed`, problems),
+.github/atomaton-runtime/scripts/merge-queue.ts:3258:      labels: readLabels(declared.labels, `${where}.when.labels`, problems),
+.github/atomaton-runtime/scripts/merge-queue.ts:3259:      titleMatches: readTitleMatches(declared.title_matches, `${where}.when.title_matches`, problems)
+.github/atomaton-runtime/scripts/merge-queue.ts:4639:  if (treeHold([own, ...reads.hold.above()]).kind === "none")
+.github/atomaton-runtime/scripts/notify-limit-reached.ts:2411:  const conditionKeys = keys?.when ?? CONDITION_KEYS;
+.github/atomaton-runtime/scripts/notify-limit-reached.ts:2434:    if (!isRecord3(entry.when)) {
+.github/atomaton-runtime/scripts/notify-limit-reached.ts:2438:    const declared = entry.when;
+.github/atomaton-runtime/scripts/notify-limit-reached.ts:2445:      filesAdded: readPatterns(declared.files_added, `${where}.when.files_added`, problems),
+.github/atomaton-runtime/scripts/notify-limit-reached.ts:2446:      filesRemoved: readPatterns(declared.files_removed, `${where}.when.files_removed`, problems),
+.github/atomaton-runtime/scripts/notify-limit-reached.ts:2447:      filesModified: readPatterns(declared.files_modified, `${where}.when.files_modified`, problems),
+.github/atomaton-runtime/scripts/notify-limit-reached.ts:2448:      filesChanged: readPatterns(declared.files_changed, `${where}.when.files_changed`, problems),
+.github/atomaton-runtime/scripts/notify-limit-reached.ts:2449:      labels: readLabels(declared.labels, `${where}.when.labels`, problems),
+.github/atomaton-runtime/scripts/notify-limit-reached.ts:2450:      titleMatches: readTitleMatches(declared.title_matches, `${where}.when.title_matches`, problems)
+.github/atomaton-runtime/scripts/notify-limit-reached.ts:3776:  if (treeHold([own, ...reads.hold.above()]).kind === "none")
+.github/atomaton-runtime/scripts/notify-new-release.ts:2148:  const conditionKeys = keys?.when ?? CONDITION_KEYS;
+.github/atomaton-runtime/scripts/notify-new-release.ts:2171:    if (!isRecord3(entry.when)) {
+.github/atomaton-runtime/scripts/notify-new-release.ts:2175:    const declared = entry.when;
+.github/atomaton-runtime/scripts/notify-new-release.ts:2182:      filesAdded: readPatterns(declared.files_added, `${where}.when.files_added`, problems),
+.github/atomaton-runtime/scripts/notify-new-release.ts:2183:      filesRemoved: readPatterns(declared.files_removed, `${where}.when.files_removed`, problems),
+.github/atomaton-runtime/scripts/notify-new-release.ts:2184:      filesModified: readPatterns(declared.files_modified, `${where}.when.files_modified`, problems),
+.github/atomaton-runtime/scripts/notify-new-release.ts:2185:      filesChanged: readPatterns(declared.files_changed, `${where}.when.files_changed`, problems),
+.github/atomaton-runtime/scripts/notify-new-release.ts:2186:      labels: readLabels(declared.labels, `${where}.when.labels`, problems),
+.github/atomaton-runtime/scripts/notify-new-release.ts:2187:      titleMatches: readTitleMatches(declared.title_matches, `${where}.when.title_matches`, problems)
+.github/atomaton-runtime/scripts/notify-pr-rejected.ts:2181:  const conditionKeys = keys?.when ?? CONDITION_KEYS;
+.github/atomaton-runtime/scripts/notify-pr-rejected.ts:2204:    if (!isRecord3(entry.when)) {
+.github/atomaton-runtime/scripts/notify-pr-rejected.ts:2208:    const declared = entry.when;
+.github/atomaton-runtime/scripts/notify-pr-rejected.ts:2215:      filesAdded: readPatterns(declared.files_added, `${where}.when.files_added`, problems),
+.github/atomaton-runtime/scripts/notify-pr-rejected.ts:2216:      filesRemoved: readPatterns(declared.files_removed, `${where}.when.files_removed`, problems),
+.github/atomaton-runtime/scripts/notify-pr-rejected.ts:2217:      filesModified: readPatterns(declared.files_modified, `${where}.when.files_modified`, problems),
+.github/atomaton-runtime/scripts/notify-pr-rejected.ts:2218:      filesChanged: readPatterns(declared.files_changed, `${where}.when.files_changed`, problems),
+.github/atomaton-runtime/scripts/notify-pr-rejected.ts:2219:      labels: readLabels(declared.labels, `${where}.when.labels`, problems),
+.github/atomaton-runtime/scripts/notify-pr-rejected.ts:2220:      titleMatches: readTitleMatches(declared.title_matches, `${where}.when.title_matches`, problems)
+.github/atomaton-runtime/scripts/notify-pr-rejected.ts:3843:  if (treeHold([own, ...reads.hold.above()]).kind === "none")
+.github/atomaton-runtime/scripts/patrol-turns.ts:3313:  const conditionKeys = keys?.when ?? CONDITION_KEYS;
+.github/atomaton-runtime/scripts/patrol-turns.ts:3336:    if (!isRecord3(entry.when)) {
+.github/atomaton-runtime/scripts/patrol-turns.ts:3340:    const declared = entry.when;
+.github/atomaton-runtime/scripts/patrol-turns.ts:3347:      filesAdded: readPatterns(declared.files_added, `${where}.when.files_added`, problems),
+.github/atomaton-runtime/scripts/patrol-turns.ts:3348:      filesRemoved: readPatterns(declared.files_removed, `${where}.when.files_removed`, problems),
+.github/atomaton-runtime/scripts/patrol-turns.ts:3349:      filesModified: readPatterns(declared.files_modified, `${where}.when.files_modified`, problems),
+.github/atomaton-runtime/scripts/patrol-turns.ts:3350:      filesChanged: readPatterns(declared.files_changed, `${where}.when.files_changed`, problems),
+.github/atomaton-runtime/scripts/patrol-turns.ts:3351:      labels: readLabels(declared.labels, `${where}.when.labels`, problems),
+.github/atomaton-runtime/scripts/patrol-turns.ts:3352:      titleMatches: readTitleMatches(declared.title_matches, `${where}.when.title_matches`, problems)
+.github/atomaton-runtime/scripts/patrol-turns.ts:5213:  if (treeHold([own, ...reads.hold.above()]).kind === "none")
+.github/atomaton-runtime/scripts/patrol-turns.ts:9058:  if (hold.kind === "none")
+.github/atomaton-runtime/scripts/patrol-turns.ts:10563:  const checks = waiting?.when.kind === "checks" ? waiting.when.sha : undefined;
+.github/atomaton-runtime/scripts/plan-checks.ts:580:  const conditionKeys = keys?.when ?? CONDITION_KEYS;
+.github/atomaton-runtime/scripts/plan-checks.ts:603:    if (!isRecord3(entry.when)) {
+.github/atomaton-runtime/scripts/plan-checks.ts:607:    const declared = entry.when;
+.github/atomaton-runtime/scripts/plan-checks.ts:614:      filesAdded: readPatterns(declared.files_added, `${where}.when.files_added`, problems),
+.github/atomaton-runtime/scripts/plan-checks.ts:615:      filesRemoved: readPatterns(declared.files_removed, `${where}.when.files_removed`, problems),
+.github/atomaton-runtime/scripts/plan-checks.ts:616:      filesModified: readPatterns(declared.files_modified, `${where}.when.files_modified`, problems),
+.github/atomaton-runtime/scripts/plan-checks.ts:617:      filesChanged: readPatterns(declared.files_changed, `${where}.when.files_changed`, problems),
+.github/atomaton-runtime/scripts/plan-checks.ts:618:      labels: readLabels(declared.labels, `${where}.when.labels`, problems),
+.github/atomaton-runtime/scripts/plan-checks.ts:619:      titleMatches: readTitleMatches(declared.title_matches, `${where}.when.title_matches`, problems)
+.github/atomaton-runtime/scripts/plan-deploy.ts:1369:  const conditionKeys = keys?.when ?? CONDITION_KEYS;
+.github/atomaton-runtime/scripts/plan-deploy.ts:1392:    if (!isRecord4(entry.when)) {
+.github/atomaton-runtime/scripts/plan-deploy.ts:1396:    const declared = entry.when;
+.github/atomaton-runtime/scripts/plan-deploy.ts:1403:      filesAdded: readPatterns2(declared.files_added, `${where}.when.files_added`, problems),
+.github/atomaton-runtime/scripts/plan-deploy.ts:1404:      filesRemoved: readPatterns2(declared.files_removed, `${where}.when.files_removed`, problems),
+.github/atomaton-runtime/scripts/plan-deploy.ts:1405:      filesModified: readPatterns2(declared.files_modified, `${where}.when.files_modified`, problems),
+.github/atomaton-runtime/scripts/plan-deploy.ts:1406:      filesChanged: readPatterns2(declared.files_changed, `${where}.when.files_changed`, problems),
+.github/atomaton-runtime/scripts/plan-deploy.ts:1407:      labels: readLabels(declared.labels, `${where}.when.labels`, problems),
+.github/atomaton-runtime/scripts/plan-deploy.ts:1408:      titleMatches: readTitleMatches(declared.title_matches, `${where}.when.title_matches`, problems)
+.github/atomaton-runtime/scripts/plan-environment-extras.ts:655:  const conditionKeys = keys?.when ?? CONDITION_KEYS;
+.github/atomaton-runtime/scripts/plan-environment-extras.ts:678:    if (!isRecord3(entry.when)) {
+.github/atomaton-runtime/scripts/plan-environment-extras.ts:682:    const declared = entry.when;
+.github/atomaton-runtime/scripts/plan-environment-extras.ts:689:      filesAdded: readPatterns(declared.files_added, `${where}.when.files_added`, problems),
+.github/atomaton-runtime/scripts/plan-environment-extras.ts:690:      filesRemoved: readPatterns(declared.files_removed, `${where}.when.files_removed`, problems),
+.github/atomaton-runtime/scripts/plan-environment-extras.ts:691:      filesModified: readPatterns(declared.files_modified, `${where}.when.files_modified`, problems),
+.github/atomaton-runtime/scripts/plan-environment-extras.ts:692:      filesChanged: readPatterns(declared.files_changed, `${where}.when.files_changed`, problems),
+.github/atomaton-runtime/scripts/plan-environment-extras.ts:693:      labels: readLabels(declared.labels, `${where}.when.labels`, problems),
+.github/atomaton-runtime/scripts/plan-environment-extras.ts:694:      titleMatches: readTitleMatches(declared.title_matches, `${where}.when.title_matches`, problems)
+.github/atomaton-runtime/scripts/post-result-comment.ts:2661:  const conditionKeys = keys?.when ?? CONDITION_KEYS;
+.github/atomaton-runtime/scripts/post-result-comment.ts:2684:    if (!isRecord3(entry.when)) {
+.github/atomaton-runtime/scripts/post-result-comment.ts:2688:    const declared = entry.when;
+.github/atomaton-runtime/scripts/post-result-comment.ts:2695:      filesAdded: readPatterns(declared.files_added, `${where}.when.files_added`, problems),
+.github/atomaton-runtime/scripts/post-result-comment.ts:2696:      filesRemoved: readPatterns(declared.files_removed, `${where}.when.files_removed`, problems),
+.github/atomaton-runtime/scripts/post-result-comment.ts:2697:      filesModified: readPatterns(declared.files_modified, `${where}.when.files_modified`, problems),
+.github/atomaton-runtime/scripts/post-result-comment.ts:2698:      filesChanged: readPatterns(declared.files_changed, `${where}.when.files_changed`, problems),
+.github/atomaton-runtime/scripts/post-result-comment.ts:2699:      labels: readLabels(declared.labels, `${where}.when.labels`, problems),
+.github/atomaton-runtime/scripts/post-result-comment.ts:2700:      titleMatches: readTitleMatches(declared.title_matches, `${where}.when.title_matches`, problems)
+.github/atomaton-runtime/scripts/post-result-comment.ts:4005:  if (treeHold([own, ...reads.hold.above()]).kind === "none")
+.github/atomaton-runtime/scripts/prune-rescue-branches.ts:1565:  if (treeHold([own, ...reads.hold.above()]).kind === "none")
+.github/atomaton-runtime/scripts/reconcile-run-ending.ts:2714:  const conditionKeys = keys?.when ?? CONDITION_KEYS;
+.github/atomaton-runtime/scripts/reconcile-run-ending.ts:2737:    if (!isRecord3(entry.when)) {
+.github/atomaton-runtime/scripts/reconcile-run-ending.ts:2741:    const declared = entry.when;
+.github/atomaton-runtime/scripts/reconcile-run-ending.ts:2748:      filesAdded: readPatterns(declared.files_added, `${where}.when.files_added`, problems),
+.github/atomaton-runtime/scripts/reconcile-run-ending.ts:2749:      filesRemoved: readPatterns(declared.files_removed, `${where}.when.files_removed`, problems),
+.github/atomaton-runtime/scripts/reconcile-run-ending.ts:2750:      filesModified: readPatterns(declared.files_modified, `${where}.when.files_modified`, problems),
+.github/atomaton-runtime/scripts/reconcile-run-ending.ts:2751:      filesChanged: readPatterns(declared.files_changed, `${where}.when.files_changed`, problems),
+.github/atomaton-runtime/scripts/reconcile-run-ending.ts:2752:      labels: readLabels(declared.labels, `${where}.when.labels`, problems),
+.github/atomaton-runtime/scripts/reconcile-run-ending.ts:2753:      titleMatches: readTitleMatches(declared.title_matches, `${where}.when.title_matches`, problems)
+.github/atomaton-runtime/scripts/reconcile-run-ending.ts:4332:  if (treeHold([own, ...reads.hold.above()]).kind === "none")
+.github/atomaton-runtime/scripts/reconcile-run-ending.ts:6329:  const checks = waiting?.when.kind === "checks" ? waiting.when.sha : undefined;
+.github/atomaton-runtime/scripts/report-cancelled-run.ts:2627:  const conditionKeys = keys?.when ?? CONDITION_KEYS;
+.github/atomaton-runtime/scripts/report-cancelled-run.ts:2650:    if (!isRecord3(entry.when)) {
+.github/atomaton-runtime/scripts/report-cancelled-run.ts:2654:    const declared = entry.when;
+.github/atomaton-runtime/scripts/report-cancelled-run.ts:2661:      filesAdded: readPatterns(declared.files_added, `${where}.when.files_added`, problems),
+.github/atomaton-runtime/scripts/report-cancelled-run.ts:2662:      filesRemoved: readPatterns(declared.files_removed, `${where}.when.files_removed`, problems),
+.github/atomaton-runtime/scripts/report-cancelled-run.ts:2663:      filesModified: readPatterns(declared.files_modified, `${where}.when.files_modified`, problems),
+.github/atomaton-runtime/scripts/report-cancelled-run.ts:2664:      filesChanged: readPatterns(declared.files_changed, `${where}.when.files_changed`, problems),
+.github/atomaton-runtime/scripts/report-cancelled-run.ts:2665:      labels: readLabels(declared.labels, `${where}.when.labels`, problems),
+.github/atomaton-runtime/scripts/report-cancelled-run.ts:2666:      titleMatches: readTitleMatches(declared.title_matches, `${where}.when.title_matches`, problems)
+.github/atomaton-runtime/scripts/report-cancelled-run.ts:4186:  if (treeHold([own, ...reads.hold.above()]).kind === "none")
+.github/atomaton-runtime/scripts/report-config-findings.ts:2654:  const conditionKeys = keys?.when ?? CONDITION_KEYS;
+.github/atomaton-runtime/scripts/report-config-findings.ts:2677:    if (!isRecord3(entry.when)) {
+.github/atomaton-runtime/scripts/report-config-findings.ts:2681:    const declared = entry.when;
+.github/atomaton-runtime/scripts/report-config-findings.ts:2688:      filesAdded: readPatterns(declared.files_added, `${where}.when.files_added`, problems),
+.github/atomaton-runtime/scripts/report-config-findings.ts:2689:      filesRemoved: readPatterns(declared.files_removed, `${where}.when.files_removed`, problems),
+.github/atomaton-runtime/scripts/report-config-findings.ts:2690:      filesModified: readPatterns(declared.files_modified, `${where}.when.files_modified`, problems),
+.github/atomaton-runtime/scripts/report-config-findings.ts:2691:      filesChanged: readPatterns(declared.files_changed, `${where}.when.files_changed`, problems),
+.github/atomaton-runtime/scripts/report-config-findings.ts:2692:      labels: readLabels(declared.labels, `${where}.when.labels`, problems),
+.github/atomaton-runtime/scripts/report-config-findings.ts:2693:      titleMatches: readTitleMatches(declared.title_matches, `${where}.when.title_matches`, problems)
+.github/atomaton-runtime/scripts/report-config-findings.ts:3906:  if (treeHold([own, ...reads.hold.above()]).kind === "none")
+.github/atomaton-runtime/scripts/report-pre-claim-failure.ts:2703:  const conditionKeys = keys?.when ?? CONDITION_KEYS;
+.github/atomaton-runtime/scripts/report-pre-claim-failure.ts:2726:    if (!isRecord3(entry.when)) {
+.github/atomaton-runtime/scripts/report-pre-claim-failure.ts:2730:    const declared = entry.when;
+.github/atomaton-runtime/scripts/report-pre-claim-failure.ts:2737:      filesAdded: readPatterns(declared.files_added, `${where}.when.files_added`, problems),
+.github/atomaton-runtime/scripts/report-pre-claim-failure.ts:2738:      filesRemoved: readPatterns(declared.files_removed, `${where}.when.files_removed`, problems),
+.github/atomaton-runtime/scripts/report-pre-claim-failure.ts:2739:      filesModified: readPatterns(declared.files_modified, `${where}.when.files_modified`, problems),
+.github/atomaton-runtime/scripts/report-pre-claim-failure.ts:2740:      filesChanged: readPatterns(declared.files_changed, `${where}.when.files_changed`, problems),
+.github/atomaton-runtime/scripts/report-pre-claim-failure.ts:2741:      labels: readLabels(declared.labels, `${where}.when.labels`, problems),
+.github/atomaton-runtime/scripts/report-pre-claim-failure.ts:2742:      titleMatches: readTitleMatches(declared.title_matches, `${where}.when.title_matches`, problems)
+.github/atomaton-runtime/scripts/report-pre-claim-failure.ts:3803:  if (treeHold([own, ...reads.hold.above()]).kind === "none")
+.github/atomaton-runtime/scripts/report-validation-failure.ts:2849:  const conditionKeys = keys?.when ?? CONDITION_KEYS;
+.github/atomaton-runtime/scripts/report-validation-failure.ts:2872:    if (!isRecord3(entry.when)) {
+.github/atomaton-runtime/scripts/report-validation-failure.ts:2876:    const declared = entry.when;
+.github/atomaton-runtime/scripts/report-validation-failure.ts:2883:      filesAdded: readPatterns(declared.files_added, `${where}.when.files_added`, problems),
+.github/atomaton-runtime/scripts/report-validation-failure.ts:2884:      filesRemoved: readPatterns(declared.files_removed, `${where}.when.files_removed`, problems),
+.github/atomaton-runtime/scripts/report-validation-failure.ts:2885:      filesModified: readPatterns(declared.files_modified, `${where}.when.files_modified`, problems),
+.github/atomaton-runtime/scripts/report-validation-failure.ts:2886:      filesChanged: readPatterns(declared.files_changed, `${where}.when.files_changed`, problems),
+.github/atomaton-runtime/scripts/report-validation-failure.ts:2887:      labels: readLabels(declared.labels, `${where}.when.labels`, problems),
+.github/atomaton-runtime/scripts/report-validation-failure.ts:2888:      titleMatches: readTitleMatches(declared.title_matches, `${where}.when.title_matches`, problems)
+.github/atomaton-runtime/scripts/report-validation-failure.ts:3586:  if (treeHold([own, ...reads.hold.above()]).kind === "none")
+.github/atomaton-runtime/scripts/request-stop.ts:2836:  const conditionKeys = keys?.when ?? CONDITION_KEYS;
+.github/atomaton-runtime/scripts/request-stop.ts:2859:    if (!isRecord3(entry.when)) {
+.github/atomaton-runtime/scripts/request-stop.ts:2863:    const declared = entry.when;
+.github/atomaton-runtime/scripts/request-stop.ts:2870:      filesAdded: readPatterns(declared.files_added, `${where}.when.files_added`, problems),
+.github/atomaton-runtime/scripts/request-stop.ts:2871:      filesRemoved: readPatterns(declared.files_removed, `${where}.when.files_removed`, problems),
+.github/atomaton-runtime/scripts/request-stop.ts:2872:      filesModified: readPatterns(declared.files_modified, `${where}.when.files_modified`, problems),
+.github/atomaton-runtime/scripts/request-stop.ts:2873:      filesChanged: readPatterns(declared.files_changed, `${where}.when.files_changed`, problems),
+.github/atomaton-runtime/scripts/request-stop.ts:2874:      labels: readLabels(declared.labels, `${where}.when.labels`, problems),
+.github/atomaton-runtime/scripts/request-stop.ts:2875:      titleMatches: readTitleMatches(declared.title_matches, `${where}.when.title_matches`, problems)
+.github/atomaton-runtime/scripts/request-stop.ts:4766:  if (treeHold([own, ...reads.hold.above()]).kind === "none")
+.github/atomaton-runtime/scripts/resolve-issue-branch.ts:1826:  const conditionKeys = keys?.when ?? CONDITION_KEYS;
+.github/atomaton-runtime/scripts/resolve-issue-branch.ts:1849:    if (!isRecord3(entry.when)) {
+.github/atomaton-runtime/scripts/resolve-issue-branch.ts:1853:    const declared = entry.when;
+.github/atomaton-runtime/scripts/resolve-issue-branch.ts:1860:      filesAdded: readPatterns(declared.files_added, `${where}.when.files_added`, problems),
+.github/atomaton-runtime/scripts/resolve-issue-branch.ts:1861:      filesRemoved: readPatterns(declared.files_removed, `${where}.when.files_removed`, problems),
+.github/atomaton-runtime/scripts/resolve-issue-branch.ts:1862:      filesModified: readPatterns(declared.files_modified, `${where}.when.files_modified`, problems),
+.github/atomaton-runtime/scripts/resolve-issue-branch.ts:1863:      filesChanged: readPatterns(declared.files_changed, `${where}.when.files_changed`, problems),
+.github/atomaton-runtime/scripts/resolve-issue-branch.ts:1864:      labels: readLabels(declared.labels, `${where}.when.labels`, problems),
+.github/atomaton-runtime/scripts/resolve-issue-branch.ts:1865:      titleMatches: readTitleMatches(declared.title_matches, `${where}.when.title_matches`, problems)
+.github/atomaton-runtime/scripts/resolve-reranker.ts:559:  const conditionKeys = keys?.when ?? CONDITION_KEYS;
+.github/atomaton-runtime/scripts/resolve-reranker.ts:582:    if (!isRecord3(entry.when)) {
+.github/atomaton-runtime/scripts/resolve-reranker.ts:586:    const declared = entry.when;
+.github/atomaton-runtime/scripts/resolve-reranker.ts:593:      filesAdded: readPatterns(declared.files_added, `${where}.when.files_added`, problems),
+.github/atomaton-runtime/scripts/resolve-reranker.ts:594:      filesRemoved: readPatterns(declared.files_removed, `${where}.when.files_removed`, problems),
+.github/atomaton-runtime/scripts/resolve-reranker.ts:595:      filesModified: readPatterns(declared.files_modified, `${where}.when.files_modified`, problems),
+.github/atomaton-runtime/scripts/resolve-reranker.ts:596:      filesChanged: readPatterns(declared.files_changed, `${where}.when.files_changed`, problems),
+.github/atomaton-runtime/scripts/resolve-reranker.ts:597:      labels: readLabels(declared.labels, `${where}.when.labels`, problems),
+.github/atomaton-runtime/scripts/resolve-reranker.ts:598:      titleMatches: readTitleMatches(declared.title_matches, `${where}.when.title_matches`, problems)
+.github/atomaton-runtime/scripts/resume-subtree.ts:1301:  if (treeHold([own, ...reads.hold.above()]).kind === "none")
+.github/atomaton-runtime/scripts/resume-subtree.ts:2723:  const conditionKeys = keys?.when ?? CONDITION_KEYS;
+.github/atomaton-runtime/scripts/resume-subtree.ts:2746:    if (!isRecord3(entry.when)) {
+.github/atomaton-runtime/scripts/resume-subtree.ts:2750:    const declared = entry.when;
+.github/atomaton-runtime/scripts/resume-subtree.ts:2757:      filesAdded: readPatterns(declared.files_added, `${where}.when.files_added`, problems),
+.github/atomaton-runtime/scripts/resume-subtree.ts:2758:      filesRemoved: readPatterns(declared.files_removed, `${where}.when.files_removed`, problems),
+.github/atomaton-runtime/scripts/resume-subtree.ts:2759:      filesModified: readPatterns(declared.files_modified, `${where}.when.files_modified`, problems),
+.github/atomaton-runtime/scripts/resume-subtree.ts:2760:      filesChanged: readPatterns(declared.files_changed, `${where}.when.files_changed`, problems),
+.github/atomaton-runtime/scripts/resume-subtree.ts:2761:      labels: readLabels(declared.labels, `${where}.when.labels`, problems),
+.github/atomaton-runtime/scripts/resume-subtree.ts:2762:      titleMatches: readTitleMatches(declared.title_matches, `${where}.when.title_matches`, problems)
+.github/atomaton-runtime/scripts/resume-waiting-issue.ts:2672:  const conditionKeys = keys?.when ?? CONDITION_KEYS;
+.github/atomaton-runtime/scripts/resume-waiting-issue.ts:2695:    if (!isRecord3(entry.when)) {
+.github/atomaton-runtime/scripts/resume-waiting-issue.ts:2699:    const declared = entry.when;
+.github/atomaton-runtime/scripts/resume-waiting-issue.ts:2706:      filesAdded: readPatterns(declared.files_added, `${where}.when.files_added`, problems),
+.github/atomaton-runtime/scripts/resume-waiting-issue.ts:2707:      filesRemoved: readPatterns(declared.files_removed, `${where}.when.files_removed`, problems),
+.github/atomaton-runtime/scripts/resume-waiting-issue.ts:2708:      filesModified: readPatterns(declared.files_modified, `${where}.when.files_modified`, problems),
+.github/atomaton-runtime/scripts/resume-waiting-issue.ts:2709:      filesChanged: readPatterns(declared.files_changed, `${where}.when.files_changed`, problems),
+.github/atomaton-runtime/scripts/resume-waiting-issue.ts:2710:      labels: readLabels(declared.labels, `${where}.when.labels`, problems),
+.github/atomaton-runtime/scripts/resume-waiting-issue.ts:2711:      titleMatches: readTitleMatches(declared.title_matches, `${where}.when.title_matches`, problems)
+.github/atomaton-runtime/scripts/resume-waiting-issue.ts:3924:  if (treeHold([own, ...reads.hold.above()]).kind === "none")
+.github/atomaton-runtime/scripts/run-environment-setup.ts:567:  const conditionKeys = keys?.when ?? CONDITION_KEYS;
+.github/atomaton-runtime/scripts/run-environment-setup.ts:590:    if (!isRecord3(entry.when)) {
+.github/atomaton-runtime/scripts/run-environment-setup.ts:594:    const declared = entry.when;
+.github/atomaton-runtime/scripts/run-environment-setup.ts:601:      filesAdded: readPatterns(declared.files_added, `${where}.when.files_added`, problems),
+.github/atomaton-runtime/scripts/run-environment-setup.ts:602:      filesRemoved: readPatterns(declared.files_removed, `${where}.when.files_removed`, problems),
+.github/atomaton-runtime/scripts/run-environment-setup.ts:603:      filesModified: readPatterns(declared.files_modified, `${where}.when.files_modified`, problems),
+.github/atomaton-runtime/scripts/run-environment-setup.ts:604:      filesChanged: readPatterns(declared.files_changed, `${where}.when.files_changed`, problems),
+.github/atomaton-runtime/scripts/run-environment-setup.ts:605:      labels: readLabels(declared.labels, `${where}.when.labels`, problems),
+.github/atomaton-runtime/scripts/run-environment-setup.ts:606:      titleMatches: readTitleMatches(declared.title_matches, `${where}.when.title_matches`, problems)
+.github/atomaton-runtime/scripts/scan-secrets.ts:737:  const conditionKeys = keys?.when ?? CONDITION_KEYS;
+.github/atomaton-runtime/scripts/scan-secrets.ts:760:    if (!isRecord3(entry.when)) {
+.github/atomaton-runtime/scripts/scan-secrets.ts:764:    const declared = entry.when;
+.github/atomaton-runtime/scripts/scan-secrets.ts:771:      filesAdded: readPatterns(declared.files_added, `${where}.when.files_added`, problems),
+.github/atomaton-runtime/scripts/scan-secrets.ts:772:      filesRemoved: readPatterns(declared.files_removed, `${where}.when.files_removed`, problems),
+.github/atomaton-runtime/scripts/scan-secrets.ts:773:      filesModified: readPatterns(declared.files_modified, `${where}.when.files_modified`, problems),
+.github/atomaton-runtime/scripts/scan-secrets.ts:774:      filesChanged: readPatterns(declared.files_changed, `${where}.when.files_changed`, problems),
+.github/atomaton-runtime/scripts/scan-secrets.ts:775:      labels: readLabels(declared.labels, `${where}.when.labels`, problems),
+.github/atomaton-runtime/scripts/scan-secrets.ts:776:      titleMatches: readTitleMatches(declared.title_matches, `${where}.when.title_matches`, problems)
+.github/atomaton-runtime/scripts/signal-validation.ts:2447:  if (treeHold([own, ...reads.hold.above()]).kind === "none")
+.github/atomaton-runtime/scripts/unfreeze-tree.ts:1699:  if (treeHold([own, ...reads.hold.above()]).kind === "none")
+.github/atomaton-runtime/scripts/unfreeze-tree.ts:3345:  const conditionKeys = keys?.when ?? CONDITION_KEYS;
+.github/atomaton-runtime/scripts/unfreeze-tree.ts:3368:    if (!isRecord3(entry.when)) {
+.github/atomaton-runtime/scripts/unfreeze-tree.ts:3372:    const declared = entry.when;
+.github/atomaton-runtime/scripts/unfreeze-tree.ts:3379:      filesAdded: readPatterns(declared.files_added, `${where}.when.files_added`, problems),
+.github/atomaton-runtime/scripts/unfreeze-tree.ts:3380:      filesRemoved: readPatterns(declared.files_removed, `${where}.when.files_removed`, problems),
+.github/atomaton-runtime/scripts/unfreeze-tree.ts:3381:      filesModified: readPatterns(declared.files_modified, `${where}.when.files_modified`, problems),
+.github/atomaton-runtime/scripts/unfreeze-tree.ts:3382:      filesChanged: readPatterns(declared.files_changed, `${where}.when.files_changed`, problems),
+.github/atomaton-runtime/scripts/unfreeze-tree.ts:3383:      labels: readLabels(declared.labels, `${where}.when.labels`, problems),
+.github/atomaton-runtime/scripts/unfreeze-tree.ts:3384:      titleMatches: readTitleMatches(declared.title_matches, `${where}.when.title_matches`, problems)
+.github/atomaton-runtime/scripts/unfreeze-tree.ts:5581:      return request.when.kind === "none" ? request.addressee : undefined;
+.github/atomaton-runtime/scripts/unfreeze-tree.ts:6715:  if (request?.state === "waiting" && request.when.kind === "checks") {
+.github/atomaton-runtime/scripts/update-atomaton.ts:1304:  if (treeHold([own, ...reads.hold.above()]).kind === "none")
+.github/atomaton-runtime/scripts/update-atomaton.ts:2581:  const conditionKeys = keys?.when ?? CONDITION_KEYS;
+.github/atomaton-runtime/scripts/update-atomaton.ts:2604:    if (!isRecord3(entry.when)) {
+.github/atomaton-runtime/scripts/update-atomaton.ts:2608:    const declared = entry.when;
+.github/atomaton-runtime/scripts/update-atomaton.ts:2615:      filesAdded: readPatterns(declared.files_added, `${where}.when.files_added`, problems),
+.github/atomaton-runtime/scripts/update-atomaton.ts:2616:      filesRemoved: readPatterns(declared.files_removed, `${where}.when.files_removed`, problems),
+.github/atomaton-runtime/scripts/update-atomaton.ts:2617:      filesModified: readPatterns(declared.files_modified, `${where}.when.files_modified`, problems),
+.github/atomaton-runtime/scripts/update-atomaton.ts:2618:      filesChanged: readPatterns(declared.files_changed, `${where}.when.files_changed`, problems),
+.github/atomaton-runtime/scripts/update-atomaton.ts:2619:      labels: readLabels(declared.labels, `${where}.when.labels`, problems),
+.github/atomaton-runtime/scripts/update-atomaton.ts:2620:      titleMatches: readTitleMatches(declared.title_matches, `${where}.when.title_matches`, problems)
+.github/atomaton-runtime/scripts/update-atomaton.ts:2820:  const when = strings(entryKeys.gates.when);
+.github/atomaton-runtime/scripts/validate-deliverable.ts:579:  const conditionKeys = keys?.when ?? CONDITION_KEYS;
+.github/atomaton-runtime/scripts/validate-deliverable.ts:602:    if (!isRecord3(entry.when)) {
+.github/atomaton-runtime/scripts/validate-deliverable.ts:606:    const declared = entry.when;
+.github/atomaton-runtime/scripts/validate-deliverable.ts:613:      filesAdded: readPatterns(declared.files_added, `${where}.when.files_added`, problems),
+.github/atomaton-runtime/scripts/validate-deliverable.ts:614:      filesRemoved: readPatterns(declared.files_removed, `${where}.when.files_removed`, problems),
+.github/atomaton-runtime/scripts/validate-deliverable.ts:615:      filesModified: readPatterns(declared.files_modified, `${where}.when.files_modified`, problems),
+.github/atomaton-runtime/scripts/validate-deliverable.ts:616:      filesChanged: readPatterns(declared.files_changed, `${where}.when.files_changed`, problems),
+.github/atomaton-runtime/scripts/validate-deliverable.ts:617:      labels: readLabels(declared.labels, `${where}.when.labels`, problems),
+.github/atomaton-runtime/scripts/validate-deliverable.ts:618:      titleMatches: readTitleMatches(declared.title_matches, `${where}.when.title_matches`, problems)
+.github/atomaton-runtime/scripts/validate-deliverable.ts:818:  const when = strings(entryKeys.gates.when);
+.github/atomaton-runtime/scripts/validate-pull-request.ts:928:  if (request === undefined || request.state !== "waiting" || request.when.kind !== "checks")
+.github/atomaton-runtime/scripts/validate-pull-request.ts:930:  const { sha } = request.when;
+.github/atomaton-runtime/scripts/validate-pull-request.ts:3304:  const conditionKeys = keys?.when ?? CONDITION_KEYS;
+.github/atomaton-runtime/scripts/validate-pull-request.ts:3327:    if (!isRecord3(entry.when)) {
+.github/atomaton-runtime/scripts/validate-pull-request.ts:3331:    const declared = entry.when;
+.github/atomaton-runtime/scripts/validate-pull-request.ts:3338:      filesAdded: readPatterns(declared.files_added, `${where}.when.files_added`, problems),
+.github/atomaton-runtime/scripts/validate-pull-request.ts:3339:      filesRemoved: readPatterns(declared.files_removed, `${where}.when.files_removed`, problems),
+.github/atomaton-runtime/scripts/validate-pull-request.ts:3340:      filesModified: readPatterns(declared.files_modified, `${where}.when.files_modified`, problems),
+.github/atomaton-runtime/scripts/validate-pull-request.ts:3341:      filesChanged: readPatterns(declared.files_changed, `${where}.when.files_changed`, problems),
+.github/atomaton-runtime/scripts/validate-pull-request.ts:3342:      labels: readLabels(declared.labels, `${where}.when.labels`, problems),
+.github/atomaton-runtime/scripts/validate-pull-request.ts:3343:      titleMatches: readTitleMatches(declared.title_matches, `${where}.when.title_matches`, problems)
+.github/atomaton-runtime/scripts/validate-pull-request.ts:4192:  if (treeHold([own, ...reads.hold.above()]).kind === "none")
+.github/atomaton-runtime/scripts/validate-pull-request.ts:7234:  const waitsElsewhere = asked?.state === "waiting" && asked.when.kind === "checks" && waiting === undefined;
+.github/atomaton-runtime/scripts/validate-pull-request.ts:7240:  const stale = waiting === undefined && asked?.state === "waiting" && asked.when.kind === "checks" && asked.to === "agent" && stillTheHead ? { claim: { kind: "comment", id: asked.ask }, to: "agent

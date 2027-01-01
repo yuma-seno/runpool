@@ -1,0 +1,138 @@
+diff --git a/.github/atomaton-runtime/scripts/decide-turn-ending.ts b/.github/atomaton-runtime/scripts/decide-turn-ending.ts
+index f6ce7a3..eb8b67b 100755
+--- a/.github/atomaton-runtime/scripts/decide-turn-ending.ts
++++ b/.github/atomaton-runtime/scripts/decide-turn-ending.ts
+@@ -309,4 +309,5 @@ var DISPATCHED_BY_TAG = stringTag("dispatched-by", AGENT_NAME_PATTERN);
+ var DISPATCHES_TAG = makeTag("dispatches", String.raw`\d+|self`, (raw) => raw === "self" ? { kind: "self" } : Number(raw) === 0 ? { kind: "body" } : { kind: "comment", id: Number(raw) }, (value) => value.kind === "self" ? "self" : value.kind === "body" ? "0" 
+ var NEXT_TAG = stringTag("next", AGENT_NAME_PATTERN);
++var NEXT_ON_RED_TAG = stringTag("next-on-red", AGENT_NAME_PATTERN);
+ var AGENT_TAG = stringTag("agent", AGENT_NAME_PATTERN);
+ var EXPIRY_HEAD_TAG = stringTag("expiry-head", "[0-9a-f]{7,40}");
+@@ -410,4 +411,5 @@ function requestOf(entries) {
+     to,
+     ...to === "agent" && addressee !== undefined ? { addressee } : {},
++    ...to === "agent" && command === undefined && entry.nextOnRed !== undefined ? { onRed: entry.nextOnRed } : {},
+     when: ended?.checksSha === undefined ? { kind: "none" } : { kind: "checks", sha: ended.checksSha },
+     state,
+@@ -1484,13 +1486,13 @@ function runPaginated(args, env) {
+ function ghRead(...args) {
+   refuseWriteInRead(args);
+-  return retryRead(args, () => gh(...args));
++  return retryRead(`gh ${args.slice(0, 2).join(" ")}`, () => gh(...args), looksTransient);
+ }
+ var READ_RETRY_DELAY_MS = [2000, 6000];
+-function retryRead(argv, attempt) {
++function retryRead(what, attempt, transient) {
+   let result = attempt();
+   for (const delay of READ_RETRY_DELAY_MS) {
+-    if (result.code === 0 || !looksTransient(result))
++    if (result.code === 0 || !transient(result))
+       return result;
+-    console.error(`::warning::gh ${argv.slice(0, 2).join(" ")} failed transiently, retrying: ${result.stderr || result.stdout}`);
++    console.error(`::warning::${what} failed transiently, retrying: ${result.stderr || result.stdout}`);
+     pause(delay);
+     result = attempt();
+@@ -2073,4 +2075,5 @@ function requestFieldsOf(body, author = { isHuman: false }, repo = process.env.G
+   const next = NEXT_TAG.readProse(body);
+   const ended = ENDED_TAG.readProse(body);
++  const nextOnRed = NEXT_ON_RED_TAG.readProse(body);
+   const dispatches = DISPATCHES_TAG.readProse(body);
+   const took = TOOK_TAG.readProse(body);
+@@ -2084,4 +2087,5 @@ function requestFieldsOf(body, author = { isHuman: false }, repo = process.env.G
+     ...sender === undefined ? {} : { agent: sender },
+     ...addressee === undefined ? {} : { next: addressee },
++    ...nextOnRed === undefined ? {} : { nextOnRed },
+     ...ended !== undefined ? {
+       ended: {
+diff --git a/.github/atomaton-runtime/scripts/dispatch-agent.ts b/.github/atomaton-runtime/scripts/dispatch-agent.ts
+index 21d9492..1113ff0 100755
+--- a/.github/atomaton-runtime/scripts/dispatch-agent.ts
++++ b/.github/atomaton-runtime/scripts/dispatch-agent.ts
+@@ -830,13 +830,13 @@ function runDispatch(argv) {
+ function ghRead(...args) {
+   refuseWriteInRead(args);
+-  return retryRead(args, () => gh(...args));
++  return retryRead(`gh ${args.slice(0, 2).join(" ")}`, () => gh(...args), looksTransient);
+ }
+ var READ_RETRY_DELAY_MS = [2000, 6000];
+-function retryRead(argv, attempt) {
++function retryRead(what, attempt, transient) {
+   let result = attempt();
+   for (const delay of READ_RETRY_DELAY_MS) {
+-    if (result.code === 0 || !looksTransient(result))
++    if (result.code === 0 || !transient(result))
+       return result;
+-    console.error(`::warning::gh ${argv.slice(0, 2).join(" ")} failed transiently, retrying: ${result.stderr || result.stdout}`);
++    console.error(`::warning::${what} failed transiently, retrying: ${result.stderr || result.stdout}`);
+     pause(delay);
+     result = attempt();
+@@ -1029,4 +1029,5 @@ function requestOf(entries) {
+     to,
+     ...to === "agent" && addressee !== undefined ? { addressee } : {},
++    ...to === "agent" && command === undefined && entry.nextOnRed !== undefined ? { onRed: entry.nextOnRed } : {},
+     when: ended?.checksSha === undefined ? { kind: "none" } : { kind: "checks", sha: ended.checksSha },
+     state,
+@@ -1694,4 +1695,5 @@ var DISPATCHED_BY_TAG = stringTag("dispatched-by", AGENT_NAME_PATTERN);
+ var DISPATCHES_TAG = makeTag("dispatches", String.raw`\d+|self`, (raw) => raw === "self" ? { kind: "self" } : Number(raw) === 0 ? { kind: "body" } : { kind: "comment", id: Number(raw) }, (value) => value.kind === "self" ? "self" : value.kind === "body" ? "0" 
+ var NEXT_TAG = stringTag("next", AGENT_NAME_PATTERN);
++var NEXT_ON_RED_TAG = stringTag("next-on-red", AGENT_NAME_PATTERN);
+ var AGENT_TAG = stringTag("agent", AGENT_NAME_PATTERN);
+ var EXPIRY_HEAD_TAG = stringTag("expiry-head", "[0-9a-f]{7,40}");
+@@ -2234,4 +2236,5 @@ function requestFieldsOf(body, author = { isHuman: false }, repo = process.env.G
+   const next = NEXT_TAG.readProse(body);
+   const ended = ENDED_TAG.readProse(body);
++  const nextOnRed = NEXT_ON_RED_TAG.readProse(body);
+   const dispatches = DISPATCHES_TAG.readProse(body);
+   const took = TOOK_TAG.readProse(body);
+@@ -2245,4 +2248,5 @@ function requestFieldsOf(body, author = { isHuman: false }, repo = process.env.G
+     ...sender === undefined ? {} : { agent: sender },
+     ...addressee === undefined ? {} : { next: addressee },
++    ...nextOnRed === undefined ? {} : { nextOnRed },
+     ...ended !== undefined ? {
+       ended: {
+diff --git a/.github/atomaton-runtime/scripts/post-result-comment.ts b/.github/atomaton-runtime/scripts/post-result-comment.ts
+index e933174..a440089 100755
+--- a/.github/atomaton-runtime/scripts/post-result-comment.ts
++++ b/.github/atomaton-runtime/scripts/post-result-comment.ts
+@@ -916,13 +916,13 @@ function runPaginated(args, env) {
+ function ghRead(...args) {
+   refuseWriteInRead(args);
+-  return retryRead(args, () => gh(...args));
++  return retryRead(`gh ${args.slice(0, 2).join(" ")}`, () => gh(...args), looksTransient);
+ }
+ var READ_RETRY_DELAY_MS = [2000, 6000];
+-function retryRead(argv, attempt) {
++function retryRead(what, attempt, transient) {
+   let result = attempt();
+   for (const delay of READ_RETRY_DELAY_MS) {
+-    if (result.code === 0 || !looksTransient(result))
++    if (result.code === 0 || !transient(result))
+       return result;
+-    console.error(`::warning::gh ${argv.slice(0, 2).join(" ")} failed transiently, retrying: ${result.stderr || result.stdout}`);
++    console.error(`::warning::${what} failed transiently, retrying: ${result.stderr || result.stdout}`);
+     pause(delay);
+     result = attempt();
+@@ -1205,4 +1205,5 @@ var DISPATCHED_BY_TAG = stringTag("dispatched-by", AGENT_NAME_PATTERN);
+ var DISPATCHES_TAG = makeTag("dispatches", String.raw`\d+|self`, (raw) => raw === "self" ? { kind: "self" } : Number(raw) === 0 ? { kind: "body" } : { kind: "comment", id: Number(raw) }, (value) => value.kind === "self" ? "self" : value.kind === "body" ? "0" 
+ var NEXT_TAG = stringTag("next", AGENT_NAME_PATTERN);
++var NEXT_ON_RED_TAG = stringTag("next-on-red", AGENT_NAME_PATTERN);
+ var AGENT_TAG = stringTag("agent", AGENT_NAME_PATTERN);
+ var EXPIRY_HEAD_TAG = stringTag("expiry-head", "[0-9a-f]{7,40}");
+@@ -1672,4 +1673,5 @@ function requestFieldsOf(body, author = { isHuman: false }, repo = process.env.G
+   const next = NEXT_TAG.readProse(body);
+   const ended = ENDED_TAG.readProse(body);
++  const nextOnRed = NEXT_ON_RED_TAG.readProse(body);
+   const dispatches = DISPATCHES_TAG.readProse(body);
+   const took = TOOK_TAG.readProse(body);
+@@ -1683,4 +1685,5 @@ function requestFieldsOf(body, author = { isHuman: false }, repo = process.env.G
+     ...sender === undefined ? {} : { agent: sender },
+     ...addressee === undefined ? {} : { next: addressee },
++    ...nextOnRed === undefined ? {} : { nextOnRed },
+     ...ended !== undefined ? {
+       ended: {
+@@ -3215,4 +3218,5 @@ function requestOf(entries) {
+     to,
+     ...to === "agent" && addressee !== undefined ? { addressee } : {},
++    ...to === "agent" && command === undefined && entry.nextOnRed !== undefined ? { onRed: entry.nextOnRed } : {},
+     when: ended?.checksSha === undefined ? { kind: "none" } : { kind: "checks", sha: ended.checksSha },
+     state,

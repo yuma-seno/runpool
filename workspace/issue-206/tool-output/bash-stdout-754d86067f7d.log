@@ -1,0 +1,90 @@
+185,186c185,194
+< | No defects, and `check_merge_readiness(pull_number=...)` reports ready | `merge_pr` |
+< | No defects, but it reports blockers | act by kind, using the table below, then end |
+---
+> | No defects, and `check_merge_readiness(pull_number=...)` reports ready, or reports nothing beyond `behind`, `checks-pending` and `mergeability-unknown` | `merge_pr(report=...)` |
+> | No defects, but it reports other blockers | act by kind, using the table below, then end |
+> 
+> **The merge queue.** `merge_pr` does not always merge on the spot. When the branch
+> is only behind its base, CI is still running, or other pull requests are queued for
+> that base, it queues the pull request and ends the session: the queue merges the
+> base in, waits for CI and merges, and on a conflict or a failing check gives it back
+> to the agent that opened it. So pass `report` — your closing comment — in the call
+> itself; nothing you write after it is posted. Queueing is the call having been made
+> on this head, so make it only for a head you have reviewed.
+195a204,206
+> While a child is running, do not wake the parent or write to it to set it
+> going. Keep the shape of the tree intact.
+> 
+212,219c223,233
+< implementation to follow.` and its diff changes nothing but tests. CI is red on
+< purpose, so the failure by itself is not a defect. Read the failing run
+< (`get_workflow_run`, `get_job_log`) and check that (a) the tests fail for the
+< right reason — an assertion whose expected value does not match, not an import or
+< compile error — and (b) they look only at behaviour, not at how the code is
+< written. Either one failing is a defect to return, and so is a green run: tests
+< that pass without the implementation do not test the change. Once the diff holds
+< anything besides tests, judge it as any other pull request, whatever its body
+---
+> implementation to follow.` and its diff changes nothing but tests and the empty
+> shape of new code they import: names and types, with bodies that only return a
+> placeholder. CI is red on purpose, so the failure by itself is not a defect. Read
+> the failing run (`get_workflow_run`, `get_job_log`) and check that (a) every test
+> the pull request adds fails, and for the right reason — an assertion whose
+> expected value does not match, not an import or compile error; an added test that
+> passes in that run does not pin the behaviour — and (b) they look only at
+> behaviour, not at how the code is written. Either one failing is a defect to
+> return, and so is a green run: tests that pass without the implementation do not
+> test the change. Once the diff holds anything besides tests and that empty shape,
+> any implementation included, judge it as any other pull request, whatever its body
+241c255
+< | `checks-pending` | a required check has not finished | the same: report which one and end, with `/reviewer` on a line of its own to be called back on the verdict |
+---
+> | `checks-pending` | a required check has not finished | not a reason to wait or to come back: call `merge_pr`, which queues it and merges once CI passes |
+245c259
+< | `behind` | the branch is not current with its base | return to the agent `Opened by` names, to call `merge_base_into_branch` (which brings the base in; `sync_branch` only fast-forwards this branch from its own remote branch) |
+---
+> | `behind` | the branch lacks commits its base has | not a reason to return it: call `merge_pr`, which queues it |
+---
+== post-result-comment
+918c918
+<   return retryRead(args, () => gh(...args));
+---
+>   return retryRead(`gh ${args.slice(0, 2).join(" ")}`, () => gh(...args), looksTransient);
+921c921
+< function retryRead(argv, attempt) {
+---
+> function retryRead(what, attempt, transient) {
+924c924
+<     if (result.code === 0 || !looksTransient(result))
+---
+>     if (result.code === 0 || !transient(result))
+926c926
+<     console.error(`::warning::gh ${argv.slice(0, 2).join(" ")} failed transiently, retrying: ${result.stderr || result.stdout}`);
+---
+>     console.error(`::warning::${what} failed transiently, retrying: ${result.stderr || result.stdout}`);
+1206a1207
+1673a1675
+1684a1687
+3216a3220
+== decide-turn-ending
+310a311
+411a413
+1486c1488
+<   return retryRead(args, () => gh(...args));
+---
+>   return retryRead(`gh ${args.slice(0, 2).join(" ")}`, () => gh(...args), looksTransient);
+1489c1491
+< function retryRead(argv, attempt) {
+---
+> function retryRead(what, attempt, transient) {
+1492c1494
+<     if (result.code === 0 || !looksTransient(result))
+---
+>     if (result.code === 0 || !transient(result))
+1494c1496
+<     console.error(`::warning::gh ${argv.slice(0, 2).join(" ")} failed transiently, retrying: ${result.stderr || result.stdout}`);
+---
+>     console.error(`::warning::${what} failed transiently, retrying: ${result.stderr || result.stdout}`);
+2074a2077
+2085a2089

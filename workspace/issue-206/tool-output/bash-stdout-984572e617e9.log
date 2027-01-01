@@ -1,0 +1,53 @@
+hand_off_after_ci: old=0 new=3
+on_red: old=0 new=9
+held until: old=0 new=0
+call is held: old=0 new=0
+nextOnRed: old=0 new=3
+checksSha: old=0 new=9
+29265:    name: "hand_off_after_ci",
+29266-    description: "End this pull request run by handing the pull request on once CI has judged its head: `on_green` is dispatched when CI passes and `on_red` when it does not. Call commit_and_push first: local HEAD must be the pull request's head, with a clean worktree. CI that already finished is used as it stands. CI cancelled or never concluding, or a newer commit arriving first, starts nobody and tells a person. Use a `/<agent>` line in your closing message instead when the next agent should start at once. THE SESSION ENDS: pass `report`, your closing report.",
+29267-    schema: HAND_OFF_AFTER_CI_SCHEMA,
+29268-    handler: handOffAfterCi
+29269-  }),
+29270-  defineMcpTool({
+29271-    name: "update_pr",
+29272-    description: "Replace one pull request's body, keeping the parts of it the machinery wrote. Use this after a review round " + "or a conflict resolution has changed what the pull request does: its body is what a later reader reads " + "first, and this is the only tool that writes one. `pull_number` is required \u2014 the target is never inferred " + "from this run. The text you pass replaces the prose, and these are kept from the body being replaced and " + "written around it: the `/<agent>` reviewer line, the parent-issue, notify and origin-agent tags, the " + "`Part of #N` line and the `Opened by` footnote. None of those may appear in the body you pass \u2014 the call is " + "refu
+29273-    schema: UPDATE_PR_SCHEMA,
+29274-    handler: updatePr
+29275-  }),
+29276-  defineMcpTool({
+29277-    name: "get_issue_family",
+29278-    description: "See the current state of this run's issue and its relatives in one call: the parent, the siblings, this issue and " + "its children, each with whose turn it is and how many of its own children are done, and each pull request with " + "OPEN/MERGED/CLOSED, draft, CI and whose turn. Takes no arguments; on a pull request run it starts from the issue " + "that pull request delivers. Turn words: needs (a person's), running (an agent run holds it), open (neither), done. " + "Makes no GitHub API call: it reads the dashboard's data.json over git, a snapshot, not live. The writes at the start and " + "end of agent runs and when an issue closes re-read only around their own issu
+29279-    schema: objectType({}),
+29280-    handler: getIssueFamily
+29281-  }),
+29282-  defineMcpTool({ name: "get_pr", description: "Retrieve one pull request's metadata, including state and base/head branches. Use this for PR status and identity; use get_pr_diff or review tools for code and review details. Returns a JSON object and does not mutate GitHub.", schema: PR_CONTEXT_NUMBER_ARG_SCHEMA, handler: getPr }),
+29283-  defineMcpTool({ name: "get_pr_diff", description: "Retrieve one pull request's unified diff, saved to a file rather than returned as text: the result is that path and a summary, never the diff itself. The file holds the whole diff when it fits; past that it holds the first part, with a note where the cut falls and `truncated` plus `dropped` saying how much is missing, so read it as partial rather than as all of it. Read the part you need from that path with the `read` tool and a line range, and `grep -n '^diff --git' <path>` shows where each file's section starts. Calling it again for the same pull request overwrites the file with the diff as it is at that call. Returns {saved_to, fi
+29284-  defineMcpTool({ name: "list_prs", description: "List pull request summaries in the current repository, optionally filtered by state. Use this to discover PRs; use get_pr for full metadata. Returns {state, limit, returned, total, pull_requests} and does not mutate GitHub: `state` and `limit` are the values actually applied, defaults included, `returned` is how many `pull_requests` holds, and `total` is how many match the same filter on GitHub -- a `total` above `returned` means this answer is one page of them. (`total_unavailable` says why instead, when the count could not be read.)", schema: LIST_PRS_SCHEMA, handler: listPrs }),
+29285-  defineMcpTool({ name: "search_remote_code", description: "Search code through GitHub within the current repository. Use this for remote repository text or symbol discovery when local filesystem search is unavailable; do not use it for uncommitted changes. Returns GitHub CLI search text; a long result is truncated and says so where the cut falls.", schema: SEARCH_CODE_SCHEMA, handler: searchCode }),
+29286-  defineMcpTool({ name: "get_branch", description: "Retrieve GitHub's branch metadata for an exact branch name, or report that no such branch exists. Use this to inspect remote branch identity and protection information, not local worktree state. A branch that is not there is an answer, not an error: it returns `{branch, exists: false}`, so this is the tool for checking before you create one. When the branch does exist it returns `branch`, `exists`, `sha` and `protected` -- the head commit's SHA, not the commit itself; use get_pr_diff or bash git log for commit content. Does not mutate GitHub.", schema: GET_BRANCH_SCHEMA, handler: getBranch }),
+29287-  defineMcpTool({
+29288-    name: "sync_branch",
+29289-    description: "Synchronize the checked-out branch with its remote counterpart and report ahead/behind status. Use this after a non-fast-forward push failure or before retrying branch publication; it fast-forwards only when safe. It never rebases or force-pushes, and reports diverged branches for explicit resolution. A branch that is not on the remote reports `remote_missing` with `ahead` and `behind` null: neither was measured, so neither reads as an up-to-date branch. It does NOT bring the base branch in \u2014 a conflict with the base, or a change you need from it, is merge_base_into_branch's job.",
+29290-    schema: SYNC_BRANCH_SCHEMA,
+29291-    handler: syncBranch
+29292-  }),
+29293-  defineMcpTool({
+29294-    name: "merge_base_into_branch",
+29295-    description: "Bring this run's base branch into the checked-out branch, as a merge commit, and push it. Use it for a conflict with the base, or for a change your work needs from it; a pull request that is only behind its base does not need it, because merge_pr queues it and the queue brings the base in. The base is resolved the way create_pr resolves it: a sub-issue's is its parent's branch, anything else the configured base branch, and a pull request run's is the base the pull request aims at. A sub-issue's run with no branch of its own yet gets none here and nothing is pushed: the parent's branch is checked out, detached, as it stands now, and the answer is 'up_to_date' with `bra
+29296-    schema: objectType({}),
+29297-    handler: mergeBaseIntoBranch
+29298-  }),
+29299-  defineMcpTool({ name: "get_check_runs", description: "Retrieve GitHub Actions and other check runs for a commit, branch, or tag. Use this to verify CI status after pushing or before merge decisions. Returns one object per check with `name`, `status`, `conclusion` and `html_url` -- follow the URL for a failing check's log, which is not included. Does not wait for incomplete checks.", schema: GET_CHECK_RUNS_SCHEMA, handler: getCheckRuns }),
+29300-  defineMcpTool({
+29301-    name: "list_workflow_runs",
+29302-    description: "List GitHub Actions workflow runs in this repository, newest first, optionally for one workflow file, branch or status. " + "Returns {limit, total, returned, runs}; each run is {id, name, status, conclusion, head_branch, head_sha, created_at, html_url}. " + "`limit` defaults to 10, maximum 50. `total` is GitHub's count of the same filter, and a `note` says when the list is a page of it or was cut to fit the output budget. " + "Use get_workflow_run with a run's `id` for its jobs and steps. Read-only.",
+29303-    schema: LIST_WORKFLOW_RUNS_SCHEMA,
+29304-    handler: listWorkflowRuns
+29305-  }),
+29306-  defineMcpTool({
+29307-    name: "get_workflow_run",
+29308-    description: "Read one workflow run and its jobs. Returns the run's {id, name, status, conclusion, head_branch, head_sha, created_at, html_url} and `jobs`, each with {id, name, status, conclusion, failed_steps, steps}, " + "where `steps` are {name, status, conclusion} (at most 40 per job; `failed_steps` always names the failing ones). Failed and timed-out jobs come first, passed and skipped ones last. " + "When the answer is too large, `steps` are dropped from jobs before any job is; if jobs are still left over, the `note` names the `from` that reads them. " + "Use get_job_log with a job's `id` for its log. Read-only.",
+29309-    schema: GET_WORKFLOW_RUN_SCHEMA,
+29310-    handler: getWorkflowRun
+---

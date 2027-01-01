@@ -1,0 +1,120 @@
+.github/workflows/atomaton-check.yml:19:        description: The pull request's head commit SHA. The tree this run checks, checked out as data -- never the branch the workflow itself is read from. Empty checks out the re
+.github/workflows/atomaton-check.yml:25:    runs-on: ${{ fromJSON(github.event.repository.private && vars.ATOMATON_RUNS_ON || '["ubuntu-latest"]') }}
+.github/workflows/atomaton-check.yml:74:          bun-version: 1.4.2
+.github/workflows/atomaton-check.yml:173:    runs-on: ${{ fromJSON(matrix.runs_on) }}
+.github/workflows/atomaton-check.yml:231:          bun-version: 1.4.2
+.github/workflows/atomaton-check.yml:306:    runs-on: ${{ fromJSON(matrix.runs_on) }}
+.github/workflows/atomaton-check.yml:354:          bun-version: 1.4.2
+.github/workflows/atomaton-check.yml:451:    runs-on: ${{ fromJSON(matrix.runs_on) }}
+.github/workflows/atomaton-check.yml:511:          bun-version: 1.4.2
+.github/workflows/atomaton-check.yml:586:    runs-on: ${{ fromJSON(matrix.runs_on) }}
+.github/workflows/atomaton-check.yml:636:          bun-version: 1.4.2
+.github/workflows/atomaton-check.yml:733:    runs-on: ${{ fromJSON(matrix.runs_on) }}
+.github/workflows/atomaton-check.yml:793:          bun-version: 1.4.2
+.github/workflows/atomaton-check.yml:868:    runs-on: ${{ fromJSON(matrix.runs_on) }}
+.github/workflows/atomaton-check.yml:918:          bun-version: 1.4.2
+.github/workflows/atomaton-check.yml:1015:    runs-on: ${{ fromJSON(matrix.runs_on) }}
+.github/workflows/atomaton-check.yml:1075:          bun-version: 1.4.2
+.github/workflows/atomaton-check.yml:1150:    runs-on: ${{ fromJSON(matrix.runs_on) }}
+.github/workflows/atomaton-check.yml:1200:          bun-version: 1.4.2
+.github/workflows/atomaton-check.yml:1297:    runs-on: ${{ fromJSON(matrix.runs_on) }}
+.github/workflows/atomaton-check.yml:1357:          bun-version: 1.4.2
+.github/workflows/atomaton-check.yml:1432:    runs-on: ${{ fromJSON(matrix.runs_on) }}
+.github/workflows/atomaton-check.yml:1482:          bun-version: 1.4.2
+.github/workflows/atomaton-check.yml:1578:    runs-on: ${{ fromJSON(github.event.repository.private && vars.ATOMATON_RUNS_ON || '["ubuntu-latest"]') }}
+.github/workflows/atomaton-check.yml:1630:          bun-version: 1.4.2
+.github/workflows/atomaton-check.yml:1804:    runs-on: ${{ fromJSON(github.event.repository.private && vars.ATOMATON_RUNS_ON || '["ubuntu-latest"]') }}
+.github/workflows/atomaton-check.yml:1858:          bun-version: 1.4.2
+.github/workflows/atomaton-check.yml:1935:    runs-on: ${{ fromJSON(github.event.repository.private && vars.ATOMATON_RUNS_ON || '["ubuntu-latest"]') }}
+.github/workflows/atomaton-check.yml:1981:          bun-version: 1.4.2
+.github/workflows/atomaton-check.yml:2015:  signal-validation:
+.github/workflows/atomaton-check.yml:2016:    runs-on: ${{ fromJSON(github.event.repository.private && vars.ATOMATON_RUNS_ON || '["ubuntu-latest"]') }}
+.github/workflows/atomaton-check.yml:2059:          bun-version: 1.4.2
+.github/workflows/atomaton-deploy-entry.yml:28:    runs-on: ${{ fromJSON(github.event.repository.private && vars.ATOMATON_RUNS_ON || '["ubuntu-latest"]') }}
+.github/workflows/atomaton-deploy-entry.yml:63:          bun-version: 1.4.2
+.github/workflows/atomaton-deploy.yml:19:        description: Name of the deployment to run, as written under `deploy` in config.yaml. Leaving it empty deploys nothing.
+.github/workflows/atomaton-deploy.yml:24:        description: Leave this alone. Atomaton sets it when it starts this workflow itself.
+.github/workflows/atomaton-deploy.yml:29:        description: The branch or tag to deploy, as `refs/heads/<branch>` or `refs/tags/<tag>`. Leave it empty to deploy the ref this run was started at.
+.github/workflows/atomaton-deploy.yml:34:        description: Leave this alone. The commit a push started from, on the run Atomaton starts for one.
+.github/workflows/atomaton-deploy.yml:39:        description: Leave this alone. The commit a push delivered, on the run Atomaton starts for one.
+.github/workflows/atomaton-deploy.yml:50:    runs-on: ${{ fromJSON(github.event.repository.private && vars.ATOMATON_RUNS_ON || '["ubuntu-latest"]') }}
+.github/workflows/atomaton-deploy.yml:94:          bun-version: 1.4.2
+.github/workflows/atomaton-deploy.yml:170:    runs-on: ${{ fromJSON(matrix.runs_on) }}
+.github/workflows/atomaton-deploy.yml:214:          bun-version: 1.4.2
+.github/workflows/atomaton-deploy.yml:311:    runs-on: ${{ fromJSON(matrix.runs_on) }}
+.github/workflows/atomaton-deploy.yml:356:          bun-version: 1.4.2
+.github/workflows/atomaton-deploy.yml:453:    runs-on: ${{ fromJSON(matrix.runs_on) }}
+.github/workflows/atomaton-deploy.yml:498:          bun-version: 1.4.2
+.github/workflows/atomaton-deploy.yml:595:    runs-on: ${{ fromJSON(matrix.runs_on) }}
+.github/workflows/atomaton-deploy.yml:640:          bun-version: 1.4.2
+.github/workflows/atomaton-deploy.yml:737:    runs-on: ${{ fromJSON(matrix.runs_on) }}
+.github/workflows/atomaton-deploy.yml:782:          bun-version: 1.4.2
+.github/workflows/atomaton-deploy.yml:878:    runs-on: ${{ fromJSON(github.event.repository.private && vars.ATOMATON_RUNS_ON || '["ubuntu-latest"]') }}
+.github/workflows/atomaton-deploy.yml:924:          bun-version: 1.4.2
+.github/workflows/atomaton-entry.yml:27:    runs-on: ${{ fromJSON(github.event.repository.private && vars.ATOMATON_RUNS_ON || '["ubuntu-latest"]') }}
+.github/workflows/atomaton-entry.yml:67:          bun-version: 1.4.2
+.github/workflows/atomaton-manual-comment.yml:27:    runs-on: ${{ fromJSON(github.event.repository.private && vars.ATOMATON_RUNS_ON || '["ubuntu-latest"]') }}
+.github/workflows/atomaton-manual-comment.yml:35:    if: (github.event.comment.user.type != 'Bot') || ((github.event.comment.user.type == 'Bot') && (contains(github.event.comment.body, 'atomaton:dispatch')))
+.github/workflows/atomaton-manual-comment.yml:69:          bun-version: 1.4.2
+.github/workflows/atomaton-manual-comment.yml:88:        if: ((github.event.comment.user.type == 'Bot') && (contains(github.event.comment.body, 'atomaton:dispatch'))) || (github.event.comment.user.type != 'Bot')
+.github/workflows/atomaton-manual-comment.yml:253:          bun run "./.github/atomaton-runtime/scripts/dispatch-pr-validation.ts" --repo "${REPO}" --number "${NUMBER}" --commenter "${COMMENTER}" --asked-by-person "true"
+.github/workflows/atomaton-merge-queue.yml:18:        description: Base branch whose queue to advance.
+.github/workflows/atomaton-merge-queue.yml:30:    runs-on: ${{ fromJSON(github.event.repository.private && vars.ATOMATON_RUNS_ON || '["ubuntu-latest"]') }}
+.github/workflows/atomaton-merge-queue.yml:68:          bun-version: 1.4.2
+.github/workflows/atomaton-new-release.yml:16:    - cron: 0 * * * *
+.github/workflows/atomaton-new-release.yml:24:    runs-on: ${{ fromJSON(github.event.repository.private && vars.ATOMATON_RUNS_ON || '["ubuntu-latest"]') }}
+.github/workflows/atomaton-new-release.yml:59:          bun-version: 1.4.2
+.github/workflows/atomaton-patrol.yml:16:    - cron: '*/30 * * * *'
+.github/workflows/atomaton-patrol.yml:29:    runs-on: ${{ fromJSON(github.event.repository.private && (vars.ATOMATON_RUNS_ON_WATCH || vars.ATOMATON_RUNS_ON) || '["ubuntu-latest"]') }}
+.github/workflows/atomaton-patrol.yml:64:          bun-version: 1.4.2
+.github/workflows/atomaton-patrol.yml:119:    runs-on: ${{ fromJSON(github.event.repository.private && (vars.ATOMATON_RUNS_ON_WATCH || vars.ATOMATON_RUNS_ON) || '["ubuntu-latest"]') }}
+.github/workflows/atomaton-patrol.yml:163:          bun-version: 1.4.2
+.github/workflows/atomaton-patrol.yml:211:    runs-on: ${{ fromJSON(github.event.repository.private && (vars.ATOMATON_RUNS_ON_WATCH || vars.ATOMATON_RUNS_ON) || '["ubuntu-latest"]') }}
+.github/workflows/atomaton-patrol.yml:251:          bun-version: 1.4.2
+.github/workflows/atomaton-patrol.yml:298:    runs-on: ${{ fromJSON(github.event.repository.private && (vars.ATOMATON_RUNS_ON_WATCH || vars.ATOMATON_RUNS_ON) || '["ubuntu-latest"]') }}
+.github/workflows/atomaton-patrol.yml:337:          bun-version: 1.4.2
+.github/workflows/atomaton-pr-closed.yml:26:    runs-on: ${{ fromJSON(github.event.repository.private && vars.ATOMATON_RUNS_ON || '["ubuntu-latest"]') }}
+.github/workflows/atomaton-pr-closed.yml:63:          bun-version: 1.4.2
+.github/workflows/atomaton-pr-closed.yml:100:    runs-on: ${{ fromJSON(github.event.repository.private && vars.ATOMATON_RUNS_ON || '["ubuntu-latest"]') }}
+.github/workflows/atomaton-pr-closed.yml:140:          bun-version: 1.4.2
+.github/workflows/atomaton-pr-closed.yml:176:    runs-on: ${{ fromJSON(github.event.repository.private && vars.ATOMATON_RUNS_ON || '["ubuntu-latest"]') }}
+.github/workflows/atomaton-pr-closed.yml:216:          bun-version: 1.4.2
+.github/workflows/atomaton-pr-closed.yml:254:    runs-on: ${{ fromJSON(github.event.repository.private && vars.ATOMATON_RUNS_ON || '["ubuntu-latest"]') }}
+.github/workflows/atomaton-pr-closed.yml:293:          bun-version: 1.4.2
+.github/workflows/atomaton-pr-closed.yml:329:    runs-on: ${{ fromJSON(github.event.repository.private && vars.ATOMATON_RUNS_ON || '["ubuntu-latest"]') }}
+.github/workflows/atomaton-pr-closed.yml:371:          bun-version: 1.4.2
+.github/workflows/atomaton-pr-closed.yml:409:    runs-on: ${{ fromJSON(github.event.repository.private && vars.ATOMATON_RUNS_ON || '["ubuntu-latest"]') }}
+.github/workflows/atomaton-pr-closed.yml:451:          bun-version: 1.4.2
+.github/workflows/atomaton-pr-closed.yml:488:    runs-on: ${{ fromJSON(github.event.repository.private && vars.ATOMATON_RUNS_ON || '["ubuntu-latest"]') }}
+.github/workflows/atomaton-pr-closed.yml:528:          bun-version: 1.4.2
+.github/workflows/atomaton-pr-closed.yml:569:    runs-on: ${{ fromJSON(github.event.repository.private && vars.ATOMATON_RUNS_ON || '["ubuntu-latest"]') }}
+.github/workflows/atomaton-pr-closed.yml:607:          bun-version: 1.4.2
+.github/workflows/atomaton-pr-closed.yml:644:    runs-on: ${{ fromJSON(github.event.repository.private && vars.ATOMATON_RUNS_ON || '["ubuntu-latest"]') }}
+.github/workflows/atomaton-pr-closed.yml:682:          bun-version: 1.4.2
+.github/workflows/atomaton-pr-entry.yml:31:    runs-on: ${{ fromJSON(github.event.repository.private && vars.ATOMATON_RUNS_ON || '["ubuntu-latest"]') }}
+.github/workflows/atomaton-pr-entry.yml:66:          bun-version: 1.4.2
+.github/workflows/atomaton-pr-entry.yml:85:          bun run "./.github/atomaton-runtime/scripts/dispatch-pr-validation.ts" --repo "${REPO}" --number "${NUMBER}" --commenter "${COMMENTER}" --asked-by-person "true"
+.github/workflows/atomaton-run-watch.yml:15:  workflow_run:
+.github/workflows/atomaton-run-watch.yml:16:    workflows:
+.github/workflows/atomaton-run-watch.yml:31:      group: atomaton-run-watch-${{ github.event_name }}-${{ github.event.workflow_run.display_title }}
+.github/workflows/atomaton-run-watch.yml:33:    runs-on: ${{ fromJSON(github.event.repository.private && (vars.ATOMATON_RUNS_ON_WATCH || vars.ATOMATON_RUNS_ON) || '["ubuntu-latest"]') }}
+.github/workflows/atomaton-run-watch.yml:35:    if: (github.event.workflow_run.conclusion != 'success') || (github.event.workflow_run.run_attempt > 1)
+.github/workflows/atomaton-run-watch.yml:69:          bun-version: 1.4.2
+.github/workflows/atomaton-run-watch.yml:91:          DISPLAY_TITLE: ${{ github.event.workflow_run.display_title }}
+.github/workflows/atomaton-run-watch.yml:92:          RUN_ID: ${{ github.event.workflow_run.id }}
+.github/workflows/atomaton-run-watch.yml:93:          CONCLUSION: ${{ github.event.workflow_run.conclusion }}
+.github/workflows/atomaton-run-watch.yml:94:          STARTED_AT: ${{ github.event.workflow_run.run_started_at }}
+.github/workflows/atomaton-runner.yml:19:        description: Agent name to invoke
+.github/workflows/atomaton-runner.yml:23:        description: Issue or PR number
+.github/workflows/atomaton-runner.yml:27:        description: Context type
+.github/workflows/atomaton-runner.yml:31:        description: GitHub login to mention on completion
+.github/workflows/atomaton-runner.yml:36:        description: 'Session mode: continue restores history; recover archives history and rebuilds from GitHub context'
+.github/workflows/atomaton-runner.yml:40:      atoma_version:
+.github/workflows/atomaton-runner.yml:41:        description: Atoma CLI version tag to install (e.g. v0.4.5). Use `source` to build from a checkout of yuma-seno/atoma@main.
+.github/workflows/atomaton-runner.yml:46:        description: How many times this work has already rebuilt its environment (set by reload_environment; leave at 0)
+.github/workflows/atomaton-runner.yml:51:        description: Agent that started this run, for the run to report back to (empty when a person or the machinery started it)
+.github/workflows/atomaton-runner.yml:56:        description: Ask comment id this run claims (atomaton:took); empty when the ask is the node's body (minted at claim time)
+.github/workflows/atomaton-runner.yml:63:        description: Agent name to invoke
+.github/workflows/atomaton-runner.yml:67:        description: Issue or PR number
+.github/workflows/atomaton-runner.yml:71:        description: Context type
+.github/workflows/atomaton-runner.yml:78:        description: GitHub login to mention on completion

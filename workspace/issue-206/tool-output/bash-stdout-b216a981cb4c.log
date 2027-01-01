@@ -1,0 +1,82 @@
+== dispatch-agent
+693:  "pr checks",
+974:var DEFAULT_CI_WORKFLOW = dispatchableWorkflow("atomaton-check.yml");
+1032:    when: ended?.checksSha === undefined ? { kind: "none" } : { kind: "checks", sha: ended.checksSha },
+1442:  const checks = readOrUndefined(reads.checks);
+1444:    return { readable: false, nodeClosed, checks };
+1455:    checks,
+1635:var ENDED_TAG = makeCompoundTag("ended", String.raw`(stopped|limit|done|handoff|waiting|refused) answers=(\d+) run=(\d+)(?: to=(agent|person|subtree))?(?: when=checks@([0-9a-f]{7,64}))?`, (match) => {
+1642:  const checksSha = match[5];
+1648:    ...checksSha === undefined ? {} : { checksSha }
+1650:}, ({ verb, answers, run, to, checksSha }) => `${verb} answers=${answers} run=${run}${to === undefined ? "" : ` to=${to}`}${checksSha === undefined ? "" : ` when=checks@${checksSha}`}`, ({ verb }) => `atomaton:ended
+2244:  const review = hold?.head !== undefined && hold.next !== undefined ? { verb: "waiting", answers: 0, to: "agent", checksSha: hold.head } : undefined;
+2256:        ...ended.checksSha === undefined ? {} : { checksSha: ended.checksSha }
+2874:var CHECK_JOB_NAME = "atomaton-check";
+3259:  where: "checks.jobs",
+3275:var NO_CHECKS = "This check verified nothing: `checks.jobs` in .github/atomaton/config.yaml is empty, " + "so a pull request satisfying it has not been tested. Add the commands that check this project, " + "or point
+3578:    checks: {
+3692:      checks: jobKeys(CHECKS),
+3722:  const checks = resolveChecks(config.checks, declaration.entryKeys.checks);
+3723:  problems.push(...checks.problems);
+3727:  for (const job of checks.jobs) {
+3730:        problems.push(`\`checks.jobs\` entry '${job.name}' names extra '${name}', which \`environment.extras\` does not declare.`);
+3764:      ["checks", DEFAULT_CI_WORKFLOW],
+3873:  return resolveChecks(loadConfig().checks, undefined, defaultRunner);
+3875:function checksWaitMinutes() {
+3883:  return checksWaitMinutes() + WAIT_MARGIN_MINUTES;
+3886:  const section = kind === "ci" ? loadConfig().checks : loadConfig().deploy;
+4014:  return isResultComment(body) || ENDED_TAG.readProse(body)?.checksSha !== undefined;
+4868:  let check;
+4871:      check = checkDispatchMarker(repoPath, d.number, markerId, d.peerMark, d.fulfils);
+4877:    if (check.markerVisible)
+4885:  if (check === undefined || !check.markerVisible) {
+4901:    return refuseUnconfirmed(d, `the dispatch marker on #${d.number} never became visible, so the ordering check could not be trusted`);
+4903:  if (check.peer !== undefined) {
+4904:    if (check.peer.senior) {
+4905:      log(`${d.context}: the peer marker #${check.peer.other} standing on #${d.number} was written after this ` + `dispatch's own, so it is the same completion being aggregated twice and this one \u2014 the older \u
+4909:    log(`${d.context}: the peer marker #${check.peer.other} standing on #${d.number} was written first, so it is ` + `the one carrying this completion; ${d.agent} was not started and this dispatch's marker was remov
+4912:  if (!check.outstanding)
+5249:  if (state.checksScope === "passing" && standing.checks !== undefined && standing.checks.length > 0) {
+5250:    if (standing.checks.every((verdict) => verdict.standing === "passing")) {
+5253:        why: "the head's required checks have concluded passing, so the verdict that wrote them owns the hand-off"
+== launch-gate
+681:  "pr checks",
+1010:var ENDED_TAG = makeCompoundTag("ended", String.raw`(stopped|limit|done|handoff|waiting|refused) answers=(\d+) run=(\d+)(?: to=(agent|person|subtree))?(?: when=checks@([0-9a-f]{7,64}))?`, (match) => {
+1017:  const checksSha = match[5];
+1023:    ...checksSha === undefined ? {} : { checksSha }
+1025:}, ({ verb, answers, run, to, checksSha }) => `${verb} answers=${answers} run=${run}${to === undefined ? "" : ` to=${to}`}${checksSha === undefined ? "" : ` when=checks@${checksSha}`}`, ({ verb }) => `atomaton:ended
+1454:  const review = hold?.head !== undefined && hold.next !== undefined ? { verb: "waiting", answers: 0, to: "agent", checksSha: hold.head } : undefined;
+1466:        ...ended.checksSha === undefined ? {} : { checksSha: ended.checksSha }
+1521:var DEFAULT_CI_WORKFLOW = dispatchableWorkflow("atomaton-check.yml");
+2221:var CHECK_JOB_NAME = "atomaton-check";
+2600:  where: "checks.jobs",
+2616:var NO_CHECKS = "This check verified nothing: `checks.jobs` in .github/atomaton/config.yaml is empty, " + "so a pull request satisfying it has not been tested. Add the commands that check this project, " + "or point
+2871:    checks: {
+2985:      checks: jobKeys(CHECKS),
+3015:  const checks = resolveChecks(config.checks, declaration.entryKeys.checks);
+3016:  problems.push(...checks.problems);
+3020:  for (const job of checks.jobs) {
+3023:        problems.push(`\`checks.jobs\` entry '${job.name}' names extra '${name}', which \`environment.extras\` does not declare.`);
+3057:      ["checks", DEFAULT_CI_WORKFLOW],
+3163:  return resolveChecks(loadConfig().checks, undefined, defaultRunner);
+3165:function checksWaitMinutes() {
+3173:  return checksWaitMinutes() + WAIT_MARGIN_MINUTES;
+3176:  const section = kind === "ci" ? loadConfig().checks : loadConfig().deploy;
+3307:    when: ended?.checksSha === undefined ? { kind: "none" } : { kind: "checks", sha: ended.checksSha },
+3688:  return isResultComment(body) || ENDED_TAG.readProse(body)?.checksSha !== undefined;
+3982:  const checks = readOrUndefined(reads.checks);
+3984:    return { readable: false, nodeClosed, checks };
+3995:    checks,
+4863:  let check;
+4866:      check = checkDispatchMarker(repoPath, d.number, markerId, d.peerMark, d.fulfils);
+4872:    if (check.markerVisible)
+4880:  if (check === undefined || !check.markerVisible) {
+4896:    return refuseUnconfirmed(d, `the dispatch marker on #${d.number} never became visible, so the ordering check could not be trusted`);
+4898:  if (check.peer !== undefined) {
+4899:    if (check.peer.senior) {
+4900:      log(`${d.context}: the peer marker #${check.peer.other} standing on #${d.number} was written after this ` + `dispatch's own, so it is the same completion being aggregated twice and this one \u2014 the older \u
+4904:    log(`${d.context}: the peer marker #${check.peer.other} standing on #${d.number} was written first, so it is ` + `the one carrying this completion; ${d.agent} was not started and this dispatch's marker was remov
+4907:  if (!check.outstanding)
+5242:function ciRunJudged(ci) {
+5243:  const conclusion = (ci.conclusion ?? "").trim().toLowerCase();
+5244:  return ci.status === COMPLETED && (conclusionPassed(conclusion) || conclusion === "failure" || conclusion === "timed_out");

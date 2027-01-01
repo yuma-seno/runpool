@@ -1,0 +1,150 @@
+--- a/.github/atomaton-runtime/scripts/dispatch-pr-validation.ts
++++ b/.github/atomaton-runtime/scripts/dispatch-pr-validation.ts
+@@ -701,11 +701,11 @@ function ghRead(...args) {
+-  return retryRead(args, () => gh(...args));
++  return retryRead(`gh ${args.slice(0, 2).join(" ")}`, () => gh(...args), looksTransient);
+-function retryRead(argv, attempt) {
++function retryRead(what, attempt, transient) {
+-    if (result.code === 0 || !looksTransient(result))
++    if (result.code === 0 || !transient(result))
+-    console.error(`::warning::gh ${argv.slice(0, 2).join(" ")} failed transiently, retrying: ${result.stderr || result.stdout}`);
++    console.error(`::warning::${what} failed transiently, retrying: ${result.stderr || result.stdout}`);
+@@ -744,2 +744,5 @@ function gitRun(...args) {
++function gitRemoteRead(command, ...args) {
++  return retryRead(`git ${command}`, () => gitRun(command, ...args), (result) => looksTransient(result) || /(could not resolve host|failed to connect|couldn't connect|connection (refused|timed out)|returned error: (429|5[0-9][0-9
++}
+@@ -1327,2 +1330,3 @@ var DISPATCHES_TAG = makeTag("dispatches", String.raw`\d+|self`, (raw) => raw ==
++var NEXT_ON_RED_TAG = stringTag("next-on-red", AGENT_NAME_PATTERN);
+@@ -1408,2 +1412,3 @@ function requestFieldsOf(body, author = { isHuman: false }, repo = process.env.G
++  const nextOnRed = NEXT_ON_RED_TAG.readProse(body);
+@@ -1419,2 +1424,3 @@ function requestFieldsOf(body, author = { isHuman: false }, repo = process.env.G
++    ...nextOnRed === undefined ? {} : { nextOnRed },
+@@ -2078,2 +2084,3 @@ function requestOf(entries) {
++    ...to === "agent" && command === undefined && entry.nextOnRed !== undefined ? { onRed: entry.nextOnRed } : {},
+@@ -2610,3 +2617,3 @@ function log3(message) {
+-  const { code, stdout, stderr } = gitRun("ls-remote", "--heads", "origin", `refs/heads/${branch}`);
++  const { code, stdout, stderr } = gitRemoteRead("ls-remote", "--heads", "origin", `refs/heads/${branch}`);
+@@ -2779,3 +2786,3 @@ function describePrHeadRefusal(number, refusal) {
+-      return `pull request #${number}'s head branch '${refusal.branch}' is not a branch of this repository`;
++      return `pull request #${number}'s head branch '${refusal.branch}' is not a branch of this repository` + (refusal.closed ? " (the pull request is closed)" : "");
+@@ -2837,3 +2844,3 @@ var UNREADABLE_ENTRY = "[diff not shown: an entry of the file list could not be
+-var PR_HEAD_FIELDS = "headRefName,isCrossRepository";
++var PR_HEAD_FIELDS = "headRefName,isCrossRepository,state";
+@@ -2867,3 +2874,5 @@ function resolvePrHeadBranch(repo, number) {
+-    return { branch: "", refusal: { kind: "not-on-origin", branch: head.branch } };
++    const state = read.value?.state;
++    const closed = state === "MERGED" || state === "CLOSED";
++    return { branch: "", refusal: { kind: "not-on-origin", branch: head.branch, closed } };
+--- a/.github/atomaton-runtime/scripts/launch-gate.ts
++++ b/.github/atomaton-runtime/scripts/launch-gate.ts
+@@ -819,11 +819,11 @@ function ghRead(...args) {
+-  return retryRead(args, () => gh(...args));
++  return retryRead(`gh ${args.slice(0, 2).join(" ")}`, () => gh(...args), looksTransient);
+-function retryRead(argv, attempt) {
++function retryRead(what, attempt, transient) {
+-    if (result.code === 0 || !looksTransient(result))
++    if (result.code === 0 || !transient(result))
+-    console.error(`::warning::gh ${argv.slice(0, 2).join(" ")} failed transiently, retrying: ${result.stderr || result.stdout}`);
++    console.error(`::warning::${what} failed transiently, retrying: ${result.stderr || result.stdout}`);
+@@ -862,2 +862,5 @@ function gitRun(...args) {
++function gitRemoteRead(command, ...args) {
++  return retryRead(`git ${command}`, () => gitRun(command, ...args), (result) => looksTransient(result) || /(could not resolve host|failed to connect|couldn't connect|connection (refused|timed out)|returned error: (429|5[0-9][0-9
++}
+@@ -1068,2 +1071,3 @@ var DISPATCHES_TAG = makeTag("dispatches", String.raw`\d+|self`, (raw) => raw ==
++var NEXT_ON_RED_TAG = stringTag("next-on-red", AGENT_NAME_PATTERN);
+@@ -1443,2 +1447,3 @@ function requestFieldsOf(body, author = { isHuman: false }, repo = process.env.G
++  const nextOnRed = NEXT_ON_RED_TAG.readProse(body);
+@@ -1454,2 +1459,3 @@ function requestFieldsOf(body, author = { isHuman: false }, repo = process.env.G
++    ...nextOnRed === undefined ? {} : { nextOnRed },
+@@ -3299,2 +3305,3 @@ function requestOf(entries) {
++    ...to === "agent" && command === undefined && entry.nextOnRed !== undefined ? { onRed: entry.nextOnRed } : {},
+@@ -5253,3 +5260,3 @@ function waitable(run) {
+-function findReusableCiRun(runs, workflow, headSha) {
++function findReusableCiRun(runs, workflow, headSha, adoptFailure = false) {
+@@ -5258,3 +5265,3 @@ function findReusableCiRun(runs, workflow, headSha) {
+-  const run = newest(onThisCommit.filter((candidate) => reusableVerdict(candidate) && startedAt(candidate) > failedAt)) ?? newest(onThisCommit.filter(waitable));
++  const run = newest(onThisCommit.filter((candidate) => reusableVerdict(candidate) && startedAt(candidate) > failedAt)) ?? newest(onThisCommit.filter(waitable)) ?? (adoptFailure ? newest(onThisCommit.filter((candidate) => ciRunJu
+@@ -5366,3 +5373,3 @@ function log4(message) {
+-  const { code, stdout, stderr } = gitRun("ls-remote", "--heads", "origin", `refs/heads/${branch}`);
++  const { code, stdout, stderr } = gitRemoteRead("ls-remote", "--heads", "origin", `refs/heads/${branch}`);
+--- a/.github/atomaton-runtime/scripts/validate-pull-request.ts
++++ b/.github/atomaton-runtime/scripts/validate-pull-request.ts
+@@ -702,11 +702,11 @@ function ghRead(...args) {
+-  return retryRead(args, () => gh(...args));
++  return retryRead(`gh ${args.slice(0, 2).join(" ")}`, () => gh(...args), looksTransient);
+-function retryRead(argv, attempt) {
++function retryRead(what, attempt, transient) {
+-    if (result.code === 0 || !looksTransient(result))
++    if (result.code === 0 || !transient(result))
+-    console.error(`::warning::gh ${argv.slice(0, 2).join(" ")} failed transiently, retrying: ${result.stderr || result.stdout}`);
++    console.error(`::warning::${what} failed transiently, retrying: ${result.stderr || result.stdout}`);
+@@ -891,2 +891,3 @@ function requestOf(entries) {
++    ...to === "agent" && command === undefined && entry.nextOnRed !== undefined ? { onRed: entry.nextOnRed } : {},
+@@ -1325,2 +1326,5 @@ function noConclusionLead(runStatus) {
++  if (request?.staleSha !== undefined) {
++    return `the request on the thread waited for the checks of ${request.staleSha.slice(0, 7)}, and a newer commit has arrived since`;
++  }
+@@ -1329,3 +1333,5 @@ function decideValidationOutcome(input) {
+-  const next = handTo(request, request?.to === "agent" ? request.addressee : undefined);
++  const split = request !== undefined && "onRed" in request;
++  const chosen = split && !conclusionPassed(conclusion) ? request?.onRed : request?.addressee;
++  const next = handTo(request, request?.to === "agent" ? chosen : undefined);
+@@ -1402,9 +1408,8 @@ function decideValidationOutcome(input) {
+-  if (!normalised) {
+-    const lead = noConclusionLead(input.ciRunStatus ?? "");
+-    if (handedOn)
+-      return { verdict: "no-conclusion", ...next, summary: lead };
++  const cancelled = normalised === "cancelled";
++  if (!normalised || cancelled) {
++    const lead = cancelled ? "CI was cancelled, so it judged nothing." : noConclusionLead(input.ciRunStatus ?? "");
+-      verdict: "no-conclusion",
++      verdict: cancelled ? "failed" : "no-conclusion",
+@@ -1573,2 +1578,3 @@ var DISPATCHES_TAG = makeTag("dispatches", String.raw`\d+|self`, (raw) => raw ==
++var NEXT_ON_RED_TAG = stringTag("next-on-red", AGENT_NAME_PATTERN);
+@@ -2185,2 +2191,3 @@ function requestFieldsOf(body, author = { isHuman: false }, repo = process.env.G
++  const nextOnRed = NEXT_ON_RED_TAG.readProse(body);
+@@ -2196,2 +2203,3 @@ function requestFieldsOf(body, author = { isHuman: false }, repo = process.env.G
++    ...nextOnRed === undefined ? {} : { nextOnRed },
+@@ -4885,3 +4893,3 @@ function waitable(run) {
+-function findReusableCiRun(runs, workflow, headSha) {
++function findReusableCiRun(runs, workflow, headSha, adoptFailure = false) {
+@@ -4890,3 +4898,3 @@ function findReusableCiRun(runs, workflow, headSha) {
+-  const run = newest(onThisCommit.filter((candidate) => reusableVerdict(candidate) && startedAt(candidate) > failedAt)) ?? newest(onThisCommit.filter(waitable));
++  const run = newest(onThisCommit.filter((candidate) => reusableVerdict(candidate) && startedAt(candidate) > failedAt)) ?? newest(onThisCommit.filter(waitable)) ?? (adoptFailure ? newest(onThisCommit.filter((candidate) => ciRunJu
+@@ -6766,3 +6774,3 @@ function ownCiPollSeconds() {
+-function runCiAndWait(repo, number, workflow, branch, headSha, timeoutSeconds, askedByPerson, ask, ciRunId) {
++function runCiAndWait(repo, number, workflow, branch, headSha, timeoutSeconds, askedByPerson, ask, ciRunId, adoptFailure) {
+@@ -6829,3 +6837,3 @@ function runCiAndWait(repo, number, workflow, branch, headSha, timeoutSeconds, a
+-  const existing = findReusableCiRun(listRuns(), workflow, headSha);
++  const existing = findReusableCiRun(listRuns(), workflow, headSha, adoptFailure);
+@@ -6978,5 +6986,14 @@ function validationRequestOf(request, resolve) {
+-    ...addressee === undefined ? {} : { addressee }
++    ...addressee === undefined ? {} : { addressee },
++    ...request.onRed === undefined ? {} : { onRed: addresseeOf(resolve(request.onRed)) }
++function namesRedAgent(repo, number, headSha) {
++  try {
++    return waitingForChecks(readRequest(repo, number), headSha)?.onRed !== undefined;
++  } catch (e) {
++    log10(`could not read the thread for the request, so a failed CI run is not reused: ${e.message}`);
++    return false;
++  }
++}
+@@ -7184,3 +7201,3 @@ function validate(values) {
+-  const ci = machineryProblems.length > 0 || deliverableProblems.length > 0 || cannotCheck !== "" || unfinished !== "" ? { conclusion: "", runId: 0, runStatus: "", runUrl: "", refused: "" } : runCiAndWait(repo, values.number ?? "
++  const ci = machineryProblems.length > 0 || deliverableProblems.length > 0 || cannotCheck !== "" || unfinished !== "" ? { conclusion: "", runId: 0, runStatus: "", runUrl: "", refused: "" } : runCiAndWait(repo, values.number ?? "
+@@ -7216,3 +7233,11 @@ function validate(values) {
+-  const request = requestToStart(waiting === undefined ? undefined : validationRequestOf(waiting, resolver), command !== undefined ? validationRequestOf(command, resolver) : inBody === undefined ? undefined : { claim: inBody.clai
++  const waitsElsewhere = asked?.state === "waiting" && asked.when.kind === "checks" && waiting === undefined;
++  let stillTheHead = false;
++  if (waitsElsewhere) {
++    const head = readPullRequest(repo, Number(values.number), ["headRefOid"]);
++    stillTheHead = head.known && head.value.headRefOid === headSha;
++  }
++  const stale = waiting === undefined && asked?.state === "waiting" && asked.when.kind === "checks" && asked.to === "agent" && stillTheHead ? { claim: { kind: "comment", id: asked.ask }, to: "agent", staleSha: asked.when.sha } : 
++  const current = requestToStart(waiting === undefined ? undefined : validationRequestOf(waiting, resolver), command !== undefined ? validationRequestOf(command, resolver) : inBody === undefined ? undefined : { claim: inBody.clai
++  const request = current ?? stale;
+@@ -7280,7 +7305,11 @@ function validate(values) {
++  const queueNotStarted = queued && !dispatchMergeQueue(repo, baseRef, Number(values.number));
++  const brief = queued ? queueNotStarted ? "CI did not pass on a queued head, and the merge queue could not be started." : "CI did not pass on a queued head. The merge queue decides what happens next." : outcome.handOver === unde
+-  if (outcome.next === undefined && !queued) {
++  if (outcome.next === undefined && !queued && !(waitsElsewhere && !stillTheHead)) {
