@@ -1488,7 +1488,7 @@
     {
       "lastHumanComment": {
         "login": "yuma-seno",
-        "at": "2026-12-31T09:12:06Z"
+        "at": "2027-01-02T04:06:41Z"
       },
       "number": 186,
       "title": "公開のリポジトリの job も、安全に runpool の runner で動かせるようにする",
