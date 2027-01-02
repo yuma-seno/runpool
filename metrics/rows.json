@@ -12821,6 +12821,68 @@
       ]
     },
     {
+      "path": "sessions/pr-214/engineer.json",
+      "agent": "engineer",
+      "messages": 63,
+      "calls": 29,
+      "failed": 1,
+      "refused": 0,
+      "skills": [],
+      "reported": false,
+      "tools": {
+        "get_issue_comments": 1,
+        "read": 5,
+        "glob": 3,
+        "fetch": 1,
+        "grep": 5,
+        "bash": 8,
+        "search_public_issues": 1,
+        "read_public_thread": 2,
+        "edit": 1,
+        "commit_and_push": 1,
+        "hand_off_after_ci": 1
+      },
+      "acts": {
+        "other": 6,
+        "verify": 2
+      },
+      "runs": [
+        {
+          "started": "2027-01-02T03:32:54Z",
+          "ended": "2027-01-02T03:34:07Z",
+          "seconds": 73,
+          "ended_because": "completed",
+          "messages": 63,
+          "compactions": 0,
+          "iterations": 9,
+          "server_calls": {
+            "files": {
+              "edit": 1,
+              "glob": 3,
+              "grep": 5,
+              "read": 5
+            },
+            "github": {
+              "commit_and_push": 1,
+              "get_issue_comments": 1,
+              "hand_off_after_ci": 1
+            },
+            "github_public": {
+              "read_public_thread": 2,
+              "search_public_issues": 1
+            },
+            "shell": {
+              "bash": 8
+            },
+            "web": {
+              "fetch": 1
+            }
+          },
+          "loop_recoveries": 0
+        }
+      ]
+    },
+    {
       "path": "sessions/pr-64/engineer.json",
       "agent": "engineer",
       "messages": 28,
