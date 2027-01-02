@@ -1,8 +1,8 @@
 {
   "schemaVersion": 2,
   "repo": "yuma-seno/runpool",
-  "generatedAt": "2027-01-02T17:03:47.811Z",
-  "fullReadAt": "2027-01-02T17:03:47.811Z",
+  "generatedAt": "2027-01-02T18:04:46.047Z",
+  "fullReadAt": "2027-01-02T18:04:46.047Z",
   "truncated": [],
   "issues": [
     {
@@ -1478,90 +1478,6 @@
         "total": 0
       },
       "updatedAt": "2026-12-19T18:14:48Z",
-      "prs": []
-    },
-    {
-      "number": 95,
-      "title": "Atomaton 動作確認（全リポ入れ替え後）",
-      "url": "https://github.com/yuma-seno/runpool/issues/95",
-      "state": "done",
-      "subtreeState": "done",
-      "labels": [],
-      "author": {
-        "login": "yuma-seno",
-        "avatarUrl": "https://avatars.githubusercontent.com/u/118330057?u=21aaa84b2d2c2c5de74ac83557d30c7a94fff204&v=4"
-      },
-      "commenters": [
-        {
-          "login": "github-actions",
-          "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
-        }
-      ],
-      "lastHumanComment": {
-        "login": "yuma-seno",
-        "at": "2026-12-19T17:54:04Z"
-      },
-      "agent": "atomaton",
-      "parent": null,
-      "children": [],
-      "progress": {
-        "done": 0,
-        "total": 0
-      },
-      "updatedAt": "2026-12-19T17:56:52Z",
-      "prs": [
-        {
-          "number": 96,
-          "title": "README に runpool の名前を追記（動作確認 #95）",
-          "url": "https://github.com/yuma-seno/runpool/pull/96",
-          "state": "MERGED",
-          "turnState": "done",
-          "draft": false,
-          "checks": "SUCCESS",
-          "labels": [],
-          "updatedAt": "2026-12-19T16:13:47Z",
-          "author": {
-            "login": "github-actions",
-            "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
-          },
-          "commenters": [],
-          "lastHumanComment": null,
-          "agent": "reviewer",
-          "issues": [
-            95
-          ]
-        }
-      ]
-    },
-    {
-      "number": 97,
-      "title": "Atomaton 動作確認（v0.45.10 入れ替え後）",
-      "url": "https://github.com/yuma-seno/runpool/issues/97",
-      "state": "done",
-      "subtreeState": "done",
-      "labels": [],
-      "author": {
-        "login": "yuma-seno",
-        "avatarUrl": "https://avatars.githubusercontent.com/u/118330057?u=21aaa84b2d2c2c5de74ac83557d30c7a94fff204&v=4"
-      },
-      "commenters": [
-        {
-          "login": "github-actions",
-          "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4"
-        }
-      ],
-      "lastHumanComment": {
-        "login": "yuma-seno",
-        "at": "2026-12-19T17:54:02Z"
-      },
-      "agent": "atomaton",
-      "parent": null,
-      "children": [],
-      "progress": {
-        "done": 0,
-        "total": 0
-      },
-      "updatedAt": "2026-12-19T17:55:13Z",
       "prs": []
     }
   ],
